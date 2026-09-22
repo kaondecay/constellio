@@ -19,7 +19,7 @@ export function StarMark() {
       src={starMarkUrl}
       alt=""
       aria-hidden="true"
-      className="star-shine h-11 w-11 shrink-0 -mr-1 object-contain"
+      className="star-shine h-9 w-9 shrink-0 -mr-1 object-contain"
     />
   );
 }
