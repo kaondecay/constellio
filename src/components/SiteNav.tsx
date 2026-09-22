@@ -16,7 +16,7 @@ const LINKS: { to: string; key: TKey }[] = [
 export function StarMark() {
   return (
     <img
-      src={starMarkAsset.url}
+      src={starMarkUrl}
       alt=""
       aria-hidden="true"
       className="h-10 w-10 shrink-0 object-contain drop-shadow-[0_0_7px_var(--star-warm)]"
