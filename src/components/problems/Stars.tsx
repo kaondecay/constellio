@@ -1,4 +1,5 @@
 import { Star } from "lucide-react";
+import { difficultyLabel } from "@/lib/problems";
 
 export function DifficultyStars({
   value,
@@ -8,7 +9,7 @@ export function DifficultyStars({
   size?: number;
 }) {
   return (
-    <span className="inline-flex items-center gap-0.5 align-middle">
+    <span className="group/stars relative inline-flex items-center gap-0.5 align-middle">
       {[1, 2, 3, 4, 5].map((n) => (
         <Star
           key={n}
@@ -21,6 +22,12 @@ export function DifficultyStars({
           }
         />
       ))}
+      <span
+        className="pointer-events-none absolute -top-7 left-1/2 -translate-x-1/2 rounded-md border border-border bg-popover px-2 py-0.5 text-xs whitespace-nowrap text-popover-foreground opacity-0 shadow-md transition-opacity duration-150 group-hover/stars:opacity-100"
+        role="tooltip"
+      >
+        {difficultyLabel(value)}
+      </span>
     </span>
   );
 }
