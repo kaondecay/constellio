@@ -94,8 +94,8 @@ function Home() {
       <div className="relative mx-auto flex min-h-screen w-full max-w-6xl flex-col items-center px-4">
         <div
           ref={wrapRef}
-          className="relative flex w-full flex-1 items-center justify-center"
-          style={{ minHeight: "65vh" }}
+          className="relative flex w-full flex-1 items-center justify-center pt-12 md:pt-16"
+          style={{ minHeight: "70vh" }}
         >
           {/* Centre wordmark */}
           <div className="pointer-events-none z-10 text-center">
@@ -103,7 +103,7 @@ function Home() {
               className="font-[family-name:var(--font-script)] text-7xl leading-[1.15] text-[oklch(0.9_0.07_235)] md:text-[10rem]"
               style={{
                 textShadow:
-                  "0 0 18px oklch(0.85 0.09 235 / 0.55), 0 0 55px oklch(0.72 0.12 240 / 0.35), 0 0 120px oklch(0.65 0.13 245 / 0.22)",
+                  "0 0 16px oklch(0.9 0.07 225 / 0.7), 0 0 40px oklch(0.85 0.09 228 / 0.55), 0 0 90px oklch(0.78 0.11 232 / 0.4), 0 0 160px oklch(0.72 0.12 235 / 0.28)",
               }}
             >
               Constellio
@@ -143,7 +143,7 @@ function Home() {
         </div>
 
         {/* Mission statement */}
-        <section className="relative z-10 w-full max-w-3xl px-4 pb-20 pt-24 text-center">
+        <section className="relative z-10 w-full max-w-3xl px-4 pb-20 pt-32 text-center">
           <h2
             className="font-[family-name:var(--font-seasons)] text-3xl md:text-4xl"
             style={{
