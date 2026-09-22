@@ -9,38 +9,204 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as ResourcesRouteImport } from './routes/resources'
+import { Route as ProblemBankRouteImport } from './routes/problem-bank'
+import { Route as OurContestRouteImport } from './routes/our-contest'
+import { Route as MeetTheTeamRouteImport } from './routes/meet-the-team'
+import { Route as DailyPuzzleRouteImport } from './routes/daily-puzzle'
+import { Route as ContactRouteImport } from './routes/contact'
+import { Route as AstronewsRouteImport } from './routes/astronews'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ProblemBankIndexRouteImport } from './routes/problem-bank.index'
+import { Route as ProblemBankIdRouteImport } from './routes/problem-bank.$id'
 
+const ResourcesRoute = ResourcesRouteImport.update({
+  id: '/resources',
+  path: '/resources',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProblemBankRoute = ProblemBankRouteImport.update({
+  id: '/problem-bank',
+  path: '/problem-bank',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OurContestRoute = OurContestRouteImport.update({
+  id: '/our-contest',
+  path: '/our-contest',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MeetTheTeamRoute = MeetTheTeamRouteImport.update({
+  id: '/meet-the-team',
+  path: '/meet-the-team',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DailyPuzzleRoute = DailyPuzzleRouteImport.update({
+  id: '/daily-puzzle',
+  path: '/daily-puzzle',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContactRoute = ContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AstronewsRoute = AstronewsRouteImport.update({
+  id: '/astronews',
+  path: '/astronews',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ProblemBankIndexRoute = ProblemBankIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => ProblemBankRoute,
+} as any)
+const ProblemBankIdRoute = ProblemBankIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => ProblemBankRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/astronews': typeof AstronewsRoute
+  '/contact': typeof ContactRoute
+  '/daily-puzzle': typeof DailyPuzzleRoute
+  '/meet-the-team': typeof MeetTheTeamRoute
+  '/our-contest': typeof OurContestRoute
+  '/problem-bank': typeof ProblemBankRouteWithChildren
+  '/resources': typeof ResourcesRoute
+  '/problem-bank/$id': typeof ProblemBankIdRoute
+  '/problem-bank/': typeof ProblemBankIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/astronews': typeof AstronewsRoute
+  '/contact': typeof ContactRoute
+  '/daily-puzzle': typeof DailyPuzzleRoute
+  '/meet-the-team': typeof MeetTheTeamRoute
+  '/our-contest': typeof OurContestRoute
+  '/resources': typeof ResourcesRoute
+  '/problem-bank/$id': typeof ProblemBankIdRoute
+  '/problem-bank': typeof ProblemBankIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/astronews': typeof AstronewsRoute
+  '/contact': typeof ContactRoute
+  '/daily-puzzle': typeof DailyPuzzleRoute
+  '/meet-the-team': typeof MeetTheTeamRoute
+  '/our-contest': typeof OurContestRoute
+  '/problem-bank': typeof ProblemBankRouteWithChildren
+  '/resources': typeof ResourcesRoute
+  '/problem-bank/$id': typeof ProblemBankIdRoute
+  '/problem-bank/': typeof ProblemBankIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/astronews'
+    | '/contact'
+    | '/daily-puzzle'
+    | '/meet-the-team'
+    | '/our-contest'
+    | '/problem-bank'
+    | '/resources'
+    | '/problem-bank/$id'
+    | '/problem-bank/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/astronews'
+    | '/contact'
+    | '/daily-puzzle'
+    | '/meet-the-team'
+    | '/our-contest'
+    | '/resources'
+    | '/problem-bank/$id'
+    | '/problem-bank'
+  id:
+    | '__root__'
+    | '/'
+    | '/astronews'
+    | '/contact'
+    | '/daily-puzzle'
+    | '/meet-the-team'
+    | '/our-contest'
+    | '/problem-bank'
+    | '/resources'
+    | '/problem-bank/$id'
+    | '/problem-bank/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AstronewsRoute: typeof AstronewsRoute
+  ContactRoute: typeof ContactRoute
+  DailyPuzzleRoute: typeof DailyPuzzleRoute
+  MeetTheTeamRoute: typeof MeetTheTeamRoute
+  OurContestRoute: typeof OurContestRoute
+  ProblemBankRoute: typeof ProblemBankRouteWithChildren
+  ResourcesRoute: typeof ResourcesRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/resources': {
+      id: '/resources'
+      path: '/resources'
+      fullPath: '/resources'
+      preLoaderRoute: typeof ResourcesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/problem-bank': {
+      id: '/problem-bank'
+      path: '/problem-bank'
+      fullPath: '/problem-bank'
+      preLoaderRoute: typeof ProblemBankRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/our-contest': {
+      id: '/our-contest'
+      path: '/our-contest'
+      fullPath: '/our-contest'
+      preLoaderRoute: typeof OurContestRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/meet-the-team': {
+      id: '/meet-the-team'
+      path: '/meet-the-team'
+      fullPath: '/meet-the-team'
+      preLoaderRoute: typeof MeetTheTeamRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/daily-puzzle': {
+      id: '/daily-puzzle'
+      path: '/daily-puzzle'
+      fullPath: '/daily-puzzle'
+      preLoaderRoute: typeof DailyPuzzleRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/contact': {
+      id: '/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/astronews': {
+      id: '/astronews'
+      path: '/astronews'
+      fullPath: '/astronews'
+      preLoaderRoute: typeof AstronewsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
@@ -48,11 +214,46 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/problem-bank/': {
+      id: '/problem-bank/'
+      path: '/'
+      fullPath: '/problem-bank/'
+      preLoaderRoute: typeof ProblemBankIndexRouteImport
+      parentRoute: typeof ProblemBankRoute
+    }
+    '/problem-bank/$id': {
+      id: '/problem-bank/$id'
+      path: '/$id'
+      fullPath: '/problem-bank/$id'
+      preLoaderRoute: typeof ProblemBankIdRouteImport
+      parentRoute: typeof ProblemBankRoute
+    }
   }
 }
 
+interface ProblemBankRouteChildren {
+  ProblemBankIdRoute: typeof ProblemBankIdRoute
+  ProblemBankIndexRoute: typeof ProblemBankIndexRoute
+}
+
+const ProblemBankRouteChildren: ProblemBankRouteChildren = {
+  ProblemBankIdRoute: ProblemBankIdRoute,
+  ProblemBankIndexRoute: ProblemBankIndexRoute,
+}
+
+const ProblemBankRouteWithChildren = ProblemBankRoute._addFileChildren(
+  ProblemBankRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AstronewsRoute: AstronewsRoute,
+  ContactRoute: ContactRoute,
+  DailyPuzzleRoute: DailyPuzzleRoute,
+  MeetTheTeamRoute: MeetTheTeamRoute,
+  OurContestRoute: OurContestRoute,
+  ProblemBankRoute: ProblemBankRouteWithChildren,
+  ResourcesRoute: ResourcesRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

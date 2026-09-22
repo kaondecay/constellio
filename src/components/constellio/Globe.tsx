@@ -1,0 +1,614 @@
+import { useEffect, useRef } from "react";
+import * as THREE from "three";
+import {
+  CONSTELLIO,
+  eqToVec,
+  nearestConstellation,
+} from "@/lib/constellio";
+import linesData from "@/data/constellationLines.json";
+import starsData from "@/data/starsD3.json";
+
+// Asterism (star-figure) lines and IAU boundary polygons, keyed by 3-letter
+// constellation code. Loaded from d3-celestial's data files at build time.
+const LINES = linesData as unknown as {
+  lines: Record<string, number[][][]>;
+  bounds: Record<string, number[][][]>;
+};
+
+// Star catalog sourced from d3-celestial's stars.6.json.
+// Format: [ra_deg, dec_deg, magnitude].
+const STARS = starsData as unknown as Array<[number, number, number]>;
+
+// Convert an [RA in degrees, Dec in degrees] pair to a unit vector.
+function raDegDecToVec(raDeg: number, decDeg: number): [number, number, number] {
+  // Our eqToVec expects RA in *hours* — celestial data uses degrees, so /15.
+  return eqToVec(raDeg / 15, decDeg);
+}
+
+// Precompute unit vectors for every catalog star so we can snap constellation
+// line endpoints to the exact center of the nearest star. d3-celestial's line
+// endpoints are *supposed* to be catalog stars, but rounding drift means a
+// naive draw skims past the star instead of through it.
+const STAR_VECS: Array<[number, number, number]> = STARS.map((s) =>
+  raDegDecToVec(s[0], s[1]),
+);
+function snapToStar(
+  raDeg: number,
+  decDeg: number,
+): [number, number, number] {
+  const target = raDegDecToVec(raDeg, decDeg);
+  let best = target;
+  let bestDot = Math.cos((2 * Math.PI) / 180); // 2° search radius
+  for (let i = 0; i < STAR_VECS.length; i++) {
+    const v = STAR_VECS[i];
+    const d = target[0] * v[0] + target[1] * v[1] + target[2] * v[2];
+    if (d > bestDot) {
+      bestDot = d;
+      best = v;
+    }
+  }
+  return best;
+}
+
+// Great-circle interpolate two unit vectors so straight polygon edges bend
+// nicely along the sphere surface.
+function slerpPoints(
+  a: [number, number, number],
+  b: [number, number, number],
+  segments: number,
+): number[] {
+  const va = new THREE.Vector3(...a);
+  const vb = new THREE.Vector3(...b);
+  const dot = Math.max(-1, Math.min(1, va.dot(vb)));
+  const omega = Math.acos(dot);
+  const out: number[] = [];
+  if (omega < 1e-4) {
+    out.push(va.x, va.y, va.z, vb.x, vb.y, vb.z);
+    return out;
+  }
+  const sinO = Math.sin(omega);
+  for (let i = 0; i <= segments; i++) {
+    const t = i / segments;
+    const s1 = Math.sin((1 - t) * omega) / sinO;
+    const s2 = Math.sin(t * omega) / sinO;
+    out.push(
+      va.x * s1 + vb.x * s2,
+      va.y * s1 + vb.y * s2,
+      va.z * s1 + vb.z * s2,
+    );
+  }
+  return out;
+}
+
+interface GlobeProps {
+  start: string;
+  target: string;
+  chain: string[]; // chain of constellations already played (including start)
+  hovered: string | null;
+  onPick: (code: string) => void;
+  onHover: (code: string | null) => void;
+  won?: boolean;
+  // When set (win state), these constellations should be highlighted in green
+  // — either the user's own solved path (perfect) or an example optimal path.
+  greenPath?: string[];
+}
+
+/**
+ * A slowly rotating celestial sphere. We render the *inside* of a sphere the
+ * camera sits at the center of, so the sky wraps around like the real thing.
+ * Stars are drawn as GL_POINTS sized by magnitude. Constellation markers
+ * highlight the start, target, chain, and hovered constellation — never the
+ * IAU border lines or stick-figure line art, per the brief.
+ */
+export function ConstellioGlobe(props: GlobeProps) {
+  const mountRef = useRef<HTMLDivElement | null>(null);
+  const propsRef = useRef(props);
+  propsRef.current = props;
+
+  useEffect(() => {
+    const mount = mountRef.current;
+    if (!mount) return;
+
+    const width = mount.clientWidth;
+    const height = mount.clientHeight;
+
+    const scene = new THREE.Scene();
+    scene.background = null;
+
+    const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 200);
+    // View the celestial globe from outside.
+    let camDist = 26;
+    camera.position.set(0, 0, camDist);
+    camera.lookAt(0, 0, 0);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(width, height);
+    mount.appendChild(renderer.domElement);
+
+    const RADIUS = 10;
+
+    // World group we rotate on drag. Everything celestial lives here so the
+    // globe rotates as one object.
+    const world = new THREE.Group();
+    // Mirror one axis so the celestial sphere reads as if viewed from *inside*
+    // (like the real night sky) even though the camera sits outside it. Without
+    // this the constellations are the correct shape but chirally flipped.
+    world.scale.set(-1, 1, 1);
+    scene.add(world);
+
+    // Opaque inner sphere so stars on the far side are occluded — this is
+    // what makes it read as a globe, not a floating point cloud.
+    {
+      const innerGeo = new THREE.SphereGeometry(RADIUS * 0.985, 64, 48);
+      const innerMat = new THREE.MeshBasicMaterial({
+        color: 0x080a15,
+        side: THREE.DoubleSide,
+      });
+      const inner = new THREE.Mesh(innerGeo, innerMat);
+      world.add(inner);
+
+      // Very subtle rim halo — kept faint so it reads as a globe silhouette
+      // without looking like an atmosphere.
+      const atmGeo = new THREE.SphereGeometry(RADIUS * 1.04, 64, 48);
+      const atmMat = new THREE.ShaderMaterial({
+        side: THREE.BackSide,
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        vertexShader: `
+          varying vec3 vN; varying vec3 vP;
+          void main(){
+            vN = normalize(normalMatrix * normal);
+            vec4 mv = modelViewMatrix * vec4(position,1.0);
+            vP = -mv.xyz;
+            gl_Position = projectionMatrix * mv;
+          }
+        `,
+        fragmentShader: `
+          varying vec3 vN; varying vec3 vP;
+          void main(){
+            float f = pow(1.0 - abs(dot(normalize(vN), normalize(vP))), 4.0);
+            gl_FragColor = vec4(vec3(0.35, 0.5, 0.85) * f * 0.25, f * 0.6);
+          }
+        `,
+      });
+      world.add(new THREE.Mesh(atmGeo, atmMat));
+    }
+
+
+    // Stars sourced from d3-celestial (stars.6.json). Positions are in RA/Dec
+    // degrees, magnitude is standard visual magnitude. Solar-system objects
+    // are already excluded upstream.
+    const realStars = STARS.filter((s) => s[2] < 6.0);
+    const N = realStars.length;
+    const posN = new Float32Array(N * 3);
+    const sizN = new Float32Array(N);
+    const colN = new Float32Array(N * 3);
+    for (let i = 0; i < N; i++) {
+      const [raDeg, dec, mag] = realStars[i];
+      const [x, y, z] = raDegDecToVec(raDeg, dec);
+      const R = RADIUS * 1.002;
+      posN[i * 3 + 0] = x * R;
+      posN[i * 3 + 1] = y * R;
+      posN[i * 3 + 2] = z * R;
+      // Size scales with magnitude directly so bright stars visibly pop.
+      // mag -1.46 (Sirius) → ~15px, mag 0 → ~13px, mag 3 → ~7px,
+      // mag 5.9 → ~2px. Faint stars stay small, bright stars dominate.
+      const s = Math.max(0.4, 6.5 - Math.min(mag, 6));
+      sizN[i] = 1.0 + s * 1.85;
+      // Warm tint for bright stars, cool for faint — proxy for spectral type.
+      const b = Math.min(1, Math.max(0, (6 - mag) / 7));
+      colN[i * 3 + 0] = 0.85 + 0.15 * b;
+      colN[i * 3 + 1] = 0.92;
+      colN[i * 3 + 2] = 0.9 + 0.1 * (1 - b);
+    }
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute("position", new THREE.BufferAttribute(posN, 3));
+    geometry.setAttribute("aSize", new THREE.BufferAttribute(sizN, 1));
+    geometry.setAttribute("aColor", new THREE.BufferAttribute(colN, 3));
+
+    const material = new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      depthTest: true,
+      uniforms: {
+        uPixelRatio: { value: renderer.getPixelRatio() },
+        uStarScale: { value: 0.56 },
+        uStarAlpha: { value: 0.62 },
+      },
+      vertexShader: `
+        attribute float aSize;
+        attribute vec3 aColor;
+        varying vec3 vColor;
+        uniform float uPixelRatio;
+        uniform float uStarScale;
+        void main(){
+          vColor = aColor;
+          vec4 mv = modelViewMatrix * vec4(position, 1.0);
+          gl_Position = projectionMatrix * mv;
+          gl_PointSize = aSize * uStarScale * uPixelRatio;
+        }
+      `,
+      fragmentShader: `
+        varying vec3 vColor;
+        uniform float uStarAlpha;
+        void main(){
+          vec2 c = gl_PointCoord - 0.5;
+          float d = length(c);
+          float core = smoothstep(0.45, 0.05, d);
+          float halo = smoothstep(0.5, 0.2, d) * 0.18;
+          float a = clamp(core + halo, 0.0, 1.0);
+          if (a < 0.02) discard;
+          gl_FragColor = vec4(vColor, a * uStarAlpha);
+        }
+      `,
+    });
+    const points = new THREE.Points(geometry, material);
+    world.add(points);
+
+    // Constellation marker rings (start, target, chain, hover). We use a
+    // simple ring geometry oriented tangent to the sphere at that center.
+    const markerGroup = new THREE.Group();
+    world.add(markerGroup);
+
+    // Animated highlights (chain glow pulses) — collected each rebuild so
+    // the render loop can pulse them without re-allocating.
+    // (Removed — highlights are now static bright lines, no pulse.)
+
+    function ringAt(code: string, color: number, size = 0.55, opacity = 0.9) {
+      const c = CONSTELLIO.centers[code];
+      if (!c) return null;
+      const [x, y, z] = eqToVec(c.ra, c.dec);
+      const geo = new THREE.RingGeometry(size * 0.85, size, 48);
+      const mat = new THREE.MeshBasicMaterial({
+        color,
+        side: THREE.DoubleSide,
+        transparent: true,
+        opacity,
+        depthWrite: false,
+      });
+      const mesh = new THREE.Mesh(geo, mat);
+      const dir = new THREE.Vector3(x, y, z);
+      // Ring sits just outside the sphere so it's visible from outside.
+      mesh.position.copy(dir.clone().multiplyScalar(RADIUS * 1.01));
+      // Face outward (away from center).
+      mesh.lookAt(dir.clone().multiplyScalar(RADIUS * 2));
+      return mesh;
+    }
+
+    // Draw a constellation's asterism (star-figure) as bright line segments
+    // lifted off the sphere so they read on top of the point cloud.
+    function asterismFor(code: string, color: number, opacity = 1) {
+      const strokes = LINES.lines[code];
+      if (!strokes) return null;
+      const verts: number[] = [];
+      // Draw lines at the same radius as the star points so endpoints sit
+      // exactly at star centers from any viewing angle (no parallax drift
+      // when zoomed in).
+      const R = RADIUS * 1.002;
+      for (const stroke of strokes) {
+        for (let i = 0; i < stroke.length - 1; i++) {
+          const a = snapToStar(stroke[i][0], stroke[i][1]);
+          const b = snapToStar(stroke[i + 1][0], stroke[i + 1][1]);
+          // Long segments must follow the sphere surface, otherwise the
+          // straight chord sinks inside the globe and gets clipped mid-way.
+          const dot = Math.max(-1, Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2]));
+          const ang = Math.acos(dot);
+          const segs = Math.max(1, Math.ceil((ang * 180) / Math.PI / 2));
+          const seg = slerpPoints(a, b, segs);
+          for (let k = 0; k < seg.length - 3; k += 3) {
+            verts.push(seg[k] * R, seg[k + 1] * R, seg[k + 2] * R);
+            verts.push(seg[k + 3] * R, seg[k + 4] * R, seg[k + 5] * R);
+          }
+        }
+      }
+      const g = new THREE.BufferGeometry();
+      g.setAttribute("position", new THREE.Float32BufferAttribute(verts, 3));
+      const m = new THREE.LineBasicMaterial({
+        color,
+        transparent: true,
+        opacity,
+        depthWrite: false,
+      });
+      return new THREE.LineSegments(g, m);
+    }
+
+    // Draw the IAU boundary polygon as a great-circle-smoothed closed loop.
+    function boundaryFor(code: string, color: number, opacity = 0.9) {
+      const rings = LINES.bounds[code];
+      if (!rings) return null;
+      const group = new THREE.Group();
+      const R = RADIUS * 1.015;
+      for (const ring of rings) {
+        const verts: number[] = [];
+        for (let i = 0; i < ring.length; i++) {
+          const a = raDegDecToVec(ring[i][0], ring[i][1]);
+          const b = raDegDecToVec(
+            ring[(i + 1) % ring.length][0],
+            ring[(i + 1) % ring.length][1],
+          );
+          const seg = slerpPoints(a, b, 8);
+          // Emit as pairs for LineSegments so segments don't wrap around.
+          for (let k = 0; k < seg.length - 3; k += 3) {
+            verts.push(seg[k] * R, seg[k + 1] * R, seg[k + 2] * R);
+            verts.push(seg[k + 3] * R, seg[k + 4] * R, seg[k + 5] * R);
+          }
+        }
+        const g = new THREE.BufferGeometry();
+        g.setAttribute("position", new THREE.Float32BufferAttribute(verts, 3));
+        const m = new THREE.LineBasicMaterial({
+          color,
+          transparent: true,
+          opacity,
+          depthWrite: false,
+        });
+        group.add(new THREE.LineSegments(g, m));
+      }
+      return group;
+    }
+
+    function labelAt(code: string, text: string, color: string) {
+      const c = CONSTELLIO.centers[code];
+      if (!c) return null;
+      const canvas = document.createElement("canvas");
+      canvas.width = 512;
+      canvas.height = 128;
+      const ctx = canvas.getContext("2d")!;
+      ctx.font = "500 44px 'Fraunces', Georgia, serif";
+      ctx.fillStyle = color;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.shadowColor = "rgba(0,0,0,0.85)";
+      ctx.shadowBlur = 14;
+      ctx.fillText(text, canvas.width / 2, canvas.height / 2);
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.anisotropy = 8;
+      const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false });
+      const s = new THREE.Sprite(mat);
+      const [x, y, z] = eqToVec(c.ra, c.dec);
+      // Sit the label just outside the sphere surface.
+      const dir = new THREE.Vector3(x, y, z).multiplyScalar(RADIUS * 1.05);
+      s.position.copy(dir);
+      s.scale.set(1.8, 0.45, 1);
+      return s;
+    }
+
+    // Invisible sphere for click hit-testing — lives in the world group so
+    // it rotates with everything else and the returned point can be mapped
+    // back to celestial coords by inverse-rotating.
+    const raycasterSphere = new THREE.Mesh(
+      new THREE.SphereGeometry(RADIUS * 1.02, 32, 24),
+      new THREE.MeshBasicMaterial({ visible: false, side: THREE.FrontSide }),
+    );
+    world.add(raycasterSphere);
+
+    function rebuildMarkers() {
+      while (markerGroup.children.length) {
+        const c = markerGroup.children.pop()!;
+        c.traverse((n) => {
+          const mesh = n as THREE.Mesh & { material?: THREE.Material | THREE.Material[] };
+          mesh.geometry?.dispose?.();
+          const mat = mesh.material;
+          if (Array.isArray(mat)) mat.forEach((x) => x.dispose());
+          else mat?.dispose?.();
+        });
+      }
+      const { start, target, chain, hovered, won, greenPath } = propsRef.current;
+      // Multiply an 0xRRGGBB colour towards black.
+      const darken = (col: number, f: number) => {
+        const r = Math.round(((col >> 16) & 0xff) * f);
+        const g = Math.round(((col >> 8) & 0xff) * f);
+        const b = Math.round((col & 0xff) * f);
+        return (r << 16) | (g << 8) | b;
+      };
+      // Helper: light a constellation with a static bright boundary + asterism.
+      const lightUp = (
+        code: string,
+        col: number,
+        labelColor: string,
+        labelText?: string,
+        withLabel = true,
+      ) => {
+        // The border uses a darker shade of the constellation's colour so the
+        // star figure reads brighter than its outline.
+        const boundary = boundaryFor(code, darken(col, 0.55), 0.9);
+        if (boundary) markerGroup.add(boundary);
+        const ast = asterismFor(code, col, 1);
+        if (ast) markerGroup.add(ast);
+        if (withLabel) {
+          const ring = ringAt(code, col, 0.35, 0.95);
+          if (ring) markerGroup.add(ring);
+          const l = labelAt(code, labelText ?? CONSTELLIO.names[code], labelColor);
+          if (l) markerGroup.add(l);
+        }
+      };
+
+      // Colors: start & target share a cool blue; guessed intermediates are
+      // warm yellow. When the puzzle is won, the constellations along the
+      // green path (either the player's own if perfect, or an example
+      // optimal path otherwise) turn green. Start and target are shown in a
+      // darker green so they stand apart from the intermediate ones.
+      const BLUE = 0x7ec8ff;
+      const YELLOW = 0xf5d06b;
+      const GREEN = 0x7ee787;
+      const DARK_GREEN = 0x2d8a4e;
+
+      const green = new Set(won && greenPath ? greenPath : []);
+      const colorFor = (code: string): number => {
+        if (green.has(code)) {
+          if (code === start || code === target) return DARK_GREEN;
+          return GREEN;
+        }
+        if (code === start || code === target) return BLUE;
+        return YELLOW;
+      };
+
+      // Always light start and target.
+      lightUp(start, colorFor(start), "#8dd3ff", undefined, false);
+      lightUp(target, colorFor(target), "#8dd3ff", undefined, false);
+
+      // Each guessed constellation in the chain.
+      for (let i = 1; i < chain.length; i++) {
+        const code = chain[i];
+        if (code === start || code === target) continue;
+        lightUp(code, colorFor(code), "#ffd8c2", undefined, false);
+      }
+
+      // On win, also light any greenPath constellations that weren't in the
+      // user's chain (so an example optimal path renders fully in green).
+      if (won && greenPath) {
+        for (const code of greenPath) {
+          if (code === start || code === target) continue;
+          if (chain.includes(code)) continue;
+          lightUp(code, GREEN, "#ffd8c2", undefined, false);
+        }
+      }
+
+      // Intentionally no hover highlight for unguessed constellations —
+      // the sky stays quiet until the player commits to a guess.
+      void hovered;
+    }
+    rebuildMarkers();
+
+    // Interaction: drag rotates the globe (world), wheel dollies the camera,
+    // click selects the constellation under the pointer. Rotation is stored
+    // as a quaternion so the user can drag past the celestial poles without
+    // hitting gimbal lock or a clamp.
+    // Rotation state: yaw spins around the celestial pole axis (right
+    // ascension) and pitch tilts declination. Composed as
+    // q = Rx(pitch) * Ry(yaw) so horizontal drag always rotates around the
+    // world Y axis (no roll) and vertical drag always tilts around the
+    // screen-horizontal axis. Starts at 0/0 → north celestial pole faces up.
+    let yaw = 0;
+    let pitch = 0;
+    const worldQuat = new THREE.Quaternion();
+    let dragging = false;
+    let downX = 0;
+    let downY = 0;
+    let dragDist = 0;
+    let lastX = 0;
+    let lastY = 0;
+    const qYaw = new THREE.Quaternion();
+    const qPitch = new THREE.Quaternion();
+    const axisX = new THREE.Vector3(1, 0, 0);
+    const axisY = new THREE.Vector3(0, 1, 0);
+    function updateQuat() {
+      qYaw.setFromAxisAngle(axisY, yaw);
+      qPitch.setFromAxisAngle(axisX, pitch);
+      worldQuat.copy(qPitch).multiply(qYaw);
+    }
+    updateQuat();
+
+    const onDown = (e: PointerEvent) => {
+      dragging = true;
+      downX = lastX = e.clientX;
+      downY = lastY = e.clientY;
+      dragDist = 0;
+      (e.target as Element).setPointerCapture?.(e.pointerId);
+    };
+    const onMove = (e: PointerEvent) => {
+      updateHover(e);
+      if (!dragging) return;
+      const dx = e.clientX - lastX;
+      const dy = e.clientY - lastY;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      dragDist += Math.abs(dx) + Math.abs(dy);
+      // Horizontal drag → yaw (RA), vertical drag → pitch (Dec).
+      yaw += dx * 0.005;
+      pitch += dy * 0.005;
+      updateQuat();
+    };
+    const onUp = (e: PointerEvent) => {
+      void e;
+      dragging = false;
+    };
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      // Dolly the camera closer / farther.
+      camDist = Math.max(RADIUS * 1.4, Math.min(60, camDist + e.deltaY * 0.03));
+      camera.position.set(0, 0, camDist);
+    };
+
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    function toNDC(e: PointerEvent | MouseEvent) {
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+    }
+    function pickCode(e: PointerEvent | MouseEvent): string | null {
+      toNDC(e);
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObject(raycasterSphere);
+      if (!hits.length) return null;
+      // hits are in world space; convert to the world-group's local space so
+      // celestial coords line up regardless of drag rotation.
+      const local = world.worldToLocal(hits[0].point.clone()).normalize();
+      return nearestConstellation([local.x, local.y, local.z]);
+    }
+    function updateHover(e: PointerEvent) {
+      const code = pickCode(e);
+      propsRef.current.onHover(code);
+    }
+    const onLeave = () => propsRef.current.onHover(null);
+
+    const el = renderer.domElement;
+    el.addEventListener("pointerdown", onDown);
+    el.addEventListener("pointermove", onMove);
+    el.addEventListener("pointerup", onUp);
+    el.addEventListener("pointerleave", onLeave);
+    el.addEventListener("wheel", onWheel, { passive: false });
+
+    const onResize = () => {
+      const w = mount.clientWidth;
+      const h = mount.clientHeight;
+      renderer.setSize(w, h);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+    };
+    const ro = new ResizeObserver(onResize);
+    ro.observe(mount);
+
+    // Poll props each frame so React updates flow into markers without
+    // tearing down the scene.
+    let lastKey = "";
+    let raf = 0;
+    const tick = (t: number) => {
+      // Rotate the world (globe), not the camera. No auto-rotation.
+      world.quaternion.copy(worldQuat);
+      const p = propsRef.current;
+      const key = `${p.start}|${p.target}|${p.chain.join(",")}|${p.hovered ?? ""}|${p.won ? "w" : ""}|${(p.greenPath ?? []).join(",")}`;
+      const zoomT = Math.max(0, Math.min(1, (camDist - RADIUS * 1.4) / 28));
+      material.uniforms.uStarScale.value = 1 - zoomT * 0.5;
+      material.uniforms.uStarAlpha.value = 1 - zoomT * 0.45;
+      if (key !== lastKey) {
+        lastKey = key;
+        rebuildMarkers();
+      }
+      void t;
+      renderer.render(scene, camera);
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+
+    return () => {
+      cancelAnimationFrame(raf);
+      ro.disconnect();
+      el.removeEventListener("pointerdown", onDown);
+      el.removeEventListener("pointermove", onMove);
+      el.removeEventListener("pointerup", onUp);
+      el.removeEventListener("pointerleave", onLeave);
+      el.removeEventListener("wheel", onWheel);
+      renderer.dispose();
+      geometry.dispose();
+      material.dispose();
+      raycasterSphere.geometry.dispose();
+      (raycasterSphere.material as THREE.Material).dispose();
+      mount.removeChild(el);
+    };
+  }, []);
+
+  return <div ref={mountRef} className="absolute inset-0" />;
+}
