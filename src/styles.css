@@ -185,3 +185,16 @@
     color: var(--color-foreground);
   }
 }
+
+@keyframes star-shine {
+  0%, 100% {
+    filter: drop-shadow(0 0 4px var(--star-warm)) drop-shadow(0 0 10px oklch(0.9 0.16 90 / 0.6)) brightness(1);
+  }
+  50% {
+    filter: drop-shadow(0 0 8px var(--star-warm)) drop-shadow(0 0 20px oklch(0.92 0.17 90 / 0.9)) brightness(1.18);
+  }
+}
+
+.star-shine {
+  animation: star-shine 2.6s ease-in-out infinite;
+}
