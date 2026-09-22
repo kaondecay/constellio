@@ -5,11 +5,13 @@ export function PageShell({
   eyebrow,
   title,
   intro,
+  titleClassName,
   children,
 }: {
   eyebrow: string;
   title: string;
   intro?: string;
+  titleClassName?: string;
   children?: ReactNode;
 }) {
   return (
@@ -20,7 +22,9 @@ export function PageShell({
         <p className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.32em] text-primary/80">
           {eyebrow}
         </p>
-        <h1 className="mt-3 text-4xl font-semibold tracking-tight text-foreground md:text-5xl">
+        <h1
+          className={`mt-3 text-4xl font-semibold tracking-tight text-foreground md:text-5xl ${titleClassName ?? ""}`}
+        >
           {title}
         </h1>
         {intro ? (
