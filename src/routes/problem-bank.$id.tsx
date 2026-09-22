@@ -60,7 +60,11 @@ function ProblemDetail() {
   }
 
   return (
-    <PageShell eyebrow={`${data.contest} · ${data.year}`} title={data.title}>
+    <PageShell
+      eyebrow={`${data.contest} · ${data.year}`}
+      title={data.title}
+      titleClassName="font-alice text-baby-blue"
+    >
       <Link
         to="/problem-bank"
         className="inline-flex items-center gap-2 text-xs uppercase tracking-widest text-muted-foreground transition hover:text-primary"
