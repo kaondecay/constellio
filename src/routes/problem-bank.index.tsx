@@ -294,15 +294,15 @@ function ProblemBank() {
           )
         )}
 
-        <ul className="divide-y divide-border/40">
+        <ul className="space-y-2 p-3">
           {rows.map((p) => (
             <li key={p.id}>
               <Link
                 to="/problem-bank/$id"
                 params={{ id: p.id }}
-                className="flex flex-col gap-2 px-4 py-3 transition hover:bg-primary/5 md:flex-row md:items-center md:gap-4"
+                className="flex flex-col gap-2 rounded-xl border border-baby-blue/25 bg-card/40 px-4 py-3.5 shadow-[0_0_10px_var(--baby-blue-glow)] transition hover:border-baby-blue/60 hover:bg-baby-blue/5 hover:shadow-[0_0_22px_var(--baby-blue-glow)] md:flex-row md:items-center md:gap-4"
               >
-                <span className="flex-1 text-sm font-medium text-foreground">
+                <span className="font-alice text-lg text-baby-blue md:text-xl">
                   {p.title}
                 </span>
                 <span className="shrink-0 text-xs text-muted-foreground">
