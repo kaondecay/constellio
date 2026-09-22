@@ -94,7 +94,7 @@ function Home() {
       <div className="relative mx-auto flex min-h-screen w-full max-w-6xl flex-col items-center px-4">
         <div
           ref={wrapRef}
-          className="relative flex w-full flex-1 items-center justify-center pt-12 md:pt-16"
+          className="relative flex w-full flex-1 items-center justify-center pt-32 md:pt-40"
           style={{ minHeight: "70vh" }}
         >
           {/* Centre wordmark */}
@@ -143,7 +143,7 @@ function Home() {
         </div>
 
         {/* Mission statement */}
-        <section className="relative z-10 w-full max-w-3xl px-4 pb-20 pt-32 text-center">
+        <section className="relative z-10 w-full max-w-3xl px-4 pb-20 pt-48 text-center">
           <h2
             className="font-[family-name:var(--font-seasons)] text-3xl md:text-4xl"
             style={{
