@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import starMarkAsset from "@/assets/constellio-stars.png.asset.json";
+import starMarkUrl from "@/assets/constellio-stars.png";
 import { useI18n, type TKey } from "@/lib/i18n";
 
 const LINKS: { to: string; key: TKey }[] = [
@@ -16,7 +16,7 @@ const LINKS: { to: string; key: TKey }[] = [
 export function StarMark() {
   return (
     <img
-      src={starMarkAsset.url}
+      src={starMarkUrl}
       alt=""
       aria-hidden="true"
       className="h-10 w-10 shrink-0 object-contain drop-shadow-[0_0_7px_var(--star-warm)]"
