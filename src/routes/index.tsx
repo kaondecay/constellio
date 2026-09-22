@@ -50,14 +50,17 @@ function Home() {
       const w = el.clientWidth;
       const h = el.clientHeight;
       const isPhone = w < 640;
-      setRadii({
-        rx: isPhone
-          ? Math.max(70, Math.min(w * 0.3, 130))
-          : Math.max(150, Math.min(w * 0.4, 460)),
-        ry: isPhone
-          ? Math.max(150, Math.min(h * 0.34, 270))
-          : Math.max(90, Math.min(h * 0.36, 260)),
-      });
+      setRadii(
+        isPhone
+          ? {
+              rx: Math.max(105, Math.min(w * 0.36, 150)),
+              ry: Math.max(130, Math.min(h * 0.3, 200)),
+            }
+          : {
+              rx: Math.max(150, Math.min(w * 0.33, 380)),
+              ry: Math.max(150, Math.min(h * 0.46, 380)),
+            },
+      );
     };
     measure();
     const ro = new ResizeObserver(measure);
@@ -140,7 +143,7 @@ function Home() {
         </div>
 
         {/* Mission statement */}
-        <section className="relative z-10 w-full max-w-3xl px-4 pb-16 pt-8 text-center">
+        <section className="relative z-10 w-full max-w-3xl px-4 pb-20 pt-24 text-center">
           <h2
             className="font-[family-name:var(--font-seasons)] text-3xl md:text-4xl"
             style={{
