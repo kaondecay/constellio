@@ -106,7 +106,13 @@ function Constellio() {
     [daily, difficulty],
   );
   const puzzle = useMemo(
-    () => pickPuzzle(seed, visibleSet ?? undefined, difficulty === "easy" ? 3 : undefined),
+    () =>
+      pickPuzzle(
+        seed,
+        visibleSet ?? undefined,
+        difficulty === "easy" ? 3 : undefined,
+        difficulty === "hard" ? 4 : undefined,
+      ),
     [difficulty, seed, visibleSet],
   );
   const [chain, setChain] = useState<string[]>([puzzle.start]);
