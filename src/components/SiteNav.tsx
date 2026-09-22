@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import starMarkAsset from "@/assets/constellio-stars.png.asset.json";
+import starMarkUrl from "@/assets/constellio-stars.png";
 import { useI18n, type TKey } from "@/lib/i18n";
 
 const LINKS: { to: string; key: TKey }[] = [
