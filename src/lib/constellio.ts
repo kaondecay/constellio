@@ -131,6 +131,7 @@ export function pickPuzzle(
   seed: number,
   allowed?: Set<string>,
   maxIntermediateSteps?: number,
+  minIntermediateSteps?: number,
 ): {
   start: string;
   target: string;
@@ -151,7 +152,10 @@ export function pickPuzzle(
       p.length >= 4 &&
       (maxIntermediateSteps === undefined
         ? true
-        : intermediateSteps <= maxIntermediateSteps)
+        : intermediateSteps <= maxIntermediateSteps) &&
+      (minIntermediateSteps === undefined
+        ? true
+        : intermediateSteps >= minIntermediateSteps)
     ) {
       return { start: a, target: b, optimal: p };
     }
