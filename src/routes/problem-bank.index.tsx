@@ -294,7 +294,7 @@ function ProblemBank() {
           )
         )}
 
-        <ul className="space-y-2 p-3">
+        <ul className="space-y-2 py-2">
           {rows.map((p) => (
             <li key={p.id}>
               <Link
