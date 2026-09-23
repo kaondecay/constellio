@@ -300,9 +300,9 @@ function ProblemBank() {
               <Link
                 to="/problem-bank/$id"
                 params={{ id: p.id }}
-                className="flex flex-col gap-2 rounded-xl border border-baby-blue/25 bg-card/40 px-4 py-3.5 shadow-[0_0_10px_var(--baby-blue-glow)] transition hover:border-baby-blue/60 hover:bg-baby-blue/5 hover:shadow-[0_0_22px_var(--baby-blue-glow)] md:flex-row md:items-center md:gap-4"
+                className="flex flex-col gap-2 rounded-xl border border-baby-blue/40 bg-card/40 px-4 py-3.5 transition hover:border-baby-blue/70 hover:bg-card/60 md:flex-row md:items-center md:gap-4"
               >
-                <span className="font-alice text-lg text-baby-blue md:text-xl">
+                <span className="flex-1 text-sm font-medium text-foreground">
                   {p.title}
                 </span>
                 <span className="shrink-0 text-xs text-muted-foreground">
