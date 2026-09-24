@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, ChevronLeft, ChevronRight } from "lucide-react";
@@ -36,6 +36,12 @@ function ProblemDetail() {
   const [hintsShown, setHintsShown] = useState(0);
   const [showAnswer, setShowAnswer] = useState(false);
   const [showSolution, setShowSolution] = useState(false);
+
+  useEffect(() => {
+    setHintsShown(0);
+    setShowAnswer(false);
+    setShowSolution(false);
+  }, [id]);
 
   const { data, isPending, isError } = useQuery({
     queryKey: ["problem", id],
@@ -80,6 +86,35 @@ function ProblemDetail() {
       >
         <ArrowLeft size={14} /> Back to the list
       </Link>
+
+      {(prev || next) && (
+        <div className="flex items-center justify-between gap-3">
+          {prev ? (
+            <Link
+              to="/problem-bank/$id"
+              params={{ id: prev.id }}
+              className="inline-flex max-w-[45%] items-center gap-2 rounded-full border border-baby-blue/40 px-4 py-2 text-xs uppercase tracking-widest text-baby-blue transition hover:bg-baby-blue/10"
+            >
+              <ChevronLeft size={14} className="shrink-0" />
+              <span className="truncate">{prev.title}</span>
+            </Link>
+          ) : (
+            <span />
+          )}
+          {next ? (
+            <Link
+              to="/problem-bank/$id"
+              params={{ id: next.id }}
+              className="inline-flex max-w-[45%] items-center gap-2 rounded-full border border-baby-blue/40 px-4 py-2 text-xs uppercase tracking-widest text-baby-blue transition hover:bg-baby-blue/10"
+            >
+              <span className="truncate">{next.title}</span>
+              <ChevronRight size={14} className="shrink-0" />
+            </Link>
+          ) : (
+            <span />
+          )}
+        </div>
+      )}
 
       <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
         {data.round && <span>{data.round}</span>}
