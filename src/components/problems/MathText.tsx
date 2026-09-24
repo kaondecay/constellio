@@ -48,7 +48,8 @@ function renderImages(segment: string, render: (part: string) => string) {
     out += render(segment.slice(last, match.index));
     const alt = escapeAttr(match[1] ?? "");
     const src = escapeAttr(normaliseImageSrc(match[2] ?? ""));
-    out += `<img src="${src}" alt="${alt}" loading="lazy" />`;
+    // A figure that has not been added yet should not leave a broken icon.
+    out += `<img src="${src}" alt="${alt}" loading="lazy" onerror="this.style.display='none'" />`;
     last = match.index + match[0].length;
   }
   out += render(segment.slice(last));
