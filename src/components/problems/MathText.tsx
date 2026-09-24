@@ -56,32 +56,39 @@ function renderImages(segment: string, render: (part: string) => string) {
   return out;
 }
 
+/** Escapes prose and turns single newlines into line breaks. */
+function escapeProse(value: string) {
+  return escapeHtml(value).replace(/\n/g, "<br/>");
+}
+
 function renderMath(segment: string) {
   let out = "";
   let index = 0;
   while (index < segment.length) {
     const start = segment.indexOf("$", index);
     if (start === -1) {
-      out += escapeHtml(segment.slice(index));
+      out += escapeProse(segment.slice(index));
       break;
     }
-    out += escapeHtml(segment.slice(index, start));
+    out += escapeProse(segment.slice(index, start));
     const display = segment.startsWith("$$", start);
     const delimiter = display ? "$$" : "$";
     const end = segment.indexOf(delimiter, start + delimiter.length);
     if (end === -1) {
-      out += escapeHtml(segment.slice(start));
+      out += escapeProse(segment.slice(start));
       break;
     }
     const formula = segment.slice(start + delimiter.length, end);
     try {
+      // KaTeX output must be left untouched: tall radicals and fractions are
+      // drawn with inline <svg> paths that break if newlines are rewritten.
       out += katex.renderToString(formula, {
         displayMode: display,
         throwOnError: false,
         output: "html",
       });
     } catch {
-      out += escapeHtml(delimiter + formula + delimiter);
+      out += escapeProse(delimiter + formula + delimiter);
     }
     index = end + delimiter.length;
   }
@@ -95,9 +102,7 @@ function renderSegment(segment: string) {
 export function renderMathText(text: string) {
   return text
     .split(/\n\s*\n/)
-    .map(
-      (paragraph) =>
-        `<p>${renderSegment(paragraph).replace(/\n/g, "<br/>")}</p>`,
-    )
+    .map((paragraph) => `<p>${renderSegment(paragraph)}</p>`)
     .join("");
 }
+
