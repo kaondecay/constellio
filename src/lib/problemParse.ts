@@ -75,15 +75,17 @@ export function splitFrontMatter(raw: string): {
   return { meta, body };
 }
 
-const IMAGE_RE = /!\[[^\]]*\]\(([^)\s]+)[^)]*\)/g;
-
-function extractImages(text: string) {
-  const images: string[] = [];
-  const stripped = text.replace(IMAGE_RE, (_m, src: string) => {
-    images.push(src);
-    return "";
-  });
-  return { images, text: stripped.trim() };
+/**
+ * Normalises an image reference written in a problem file to a URL the browser
+ * can resolve. Files live in `public/problems/`, which is served from
+ * `/problems/...`, so both `public/problems/x.png` and `problems/x.png` need a
+ * leading slash and no `public` segment. Absolute URLs are left alone.
+ */
+export function normaliseImageSrc(src: string) {
+  const value = src.trim().replace(/^<|>$/g, "");
+  if (/^(https?:)?\/\//i.test(value) || value.startsWith("data:")) return value;
+  const withoutPublic = value.replace(/^\/?public\//, "/");
+  return withoutPublic.startsWith("/") ? withoutPublic : `/${withoutPublic}`;
 }
 
 /** Splits the body into `## Section` blocks (case-insensitive headings). */
@@ -120,7 +122,9 @@ export function parseProblem(raw: string, fallbackId: string): ParsedProblem {
     .map((b) => b.content.trim())
     .join("\n\n");
 
-  const { images, text: statement } = extractImages(statementRaw);
+  // Images stay inline in the statement text; MathText renders them where the
+  // author put them.
+  const statement = statementRaw;
 
   const hints = blocks
     .filter((b) => b.name === "hint" || b.name.startsWith("hint "))
@@ -153,7 +157,7 @@ export function parseProblem(raw: string, fallbackId: string): ParsedProblem {
         ? Math.round(difficulty)
         : 3,
     statement,
-    images: [...images, ...parseList(meta["images"] ?? "")],
+    images: parseList(meta["images"] ?? "").map(normaliseImageSrc),
     hints,
     answer: meta["answer"] ? stripQuotes(meta["answer"]) : answerSection,
     solution,
