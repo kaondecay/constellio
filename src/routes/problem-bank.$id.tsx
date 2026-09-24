@@ -59,6 +59,16 @@ function ProblemDetail() {
     );
   }
 
+  const siblings = PROBLEM_INDEX.filter(
+    (p) => p.contest === data.contest && p.year === data.year,
+  );
+  const position = siblings.findIndex((p) => p.id === data.id);
+  const prev = position > 0 ? siblings[position - 1] : null;
+  const next =
+    position >= 0 && position < siblings.length - 1
+      ? siblings[position + 1]
+      : null;
+
   return (
     <PageShell
       eyebrow={`${data.contest} · ${data.year}`}
