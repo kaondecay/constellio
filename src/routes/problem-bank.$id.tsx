@@ -1,12 +1,12 @@
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, ChevronLeft, ChevronRight } from "lucide-react";
 
 import { PageShell } from "@/components/PageShell";
 import { MathText } from "@/components/problems/MathText";
 import { DifficultyStars } from "@/components/problems/Stars";
-import { loadProblem } from "@/lib/problemContent";
+import { loadProblem, PROBLEM_INDEX } from "@/lib/problemContent";
 import { difficultyLabel } from "@/lib/problems";
 
 export const Route = createFileRoute("/problem-bank/$id")({
