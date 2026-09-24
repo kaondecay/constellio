@@ -2,9 +2,12 @@ import { useMemo } from "react";
 import katex from "katex";
 import "katex/dist/katex.min.css";
 
+import { normaliseImageSrc } from "@/lib/problemParse";
+
 /**
  * Renders text that mixes plain prose with LaTeX written between
- * `$...$` (inline) or `$$...$$` (display). Blank lines start a new paragraph.
+ * `$...$` (inline) or `$$...$$` (display), plus Markdown images written as
+ * `![alt](/problems/figure.png)`. Blank lines start a new paragraph.
  */
 export function MathText({
   text,
@@ -16,7 +19,7 @@ export function MathText({
   const html = useMemo(() => renderMathText(text), [text]);
   return (
     <div
-      className={`space-y-3 leading-relaxed [&_.katex-display]:my-4 [&_.katex-display]:overflow-x-auto ${className}`}
+      className={`space-y-3 leading-relaxed [&_.katex-display]:my-4 [&_.katex-display]:overflow-x-auto [&_img]:mt-3 [&_img]:max-w-full [&_img]:rounded-xl [&_img]:border [&_img]:border-border/50 ${className}`}
       dangerouslySetInnerHTML={{ __html: html }}
     />
   );
@@ -29,7 +32,30 @@ function escapeHtml(value: string) {
     .replace(/>/g, "&gt;");
 }
 
-function renderSegment(segment: string) {
+function escapeAttr(value: string) {
+  return escapeHtml(value).replace(/"/g, "&quot;");
+}
+
+const IMAGE_RE = /!\[([^\]]*)\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g;
+
+/** Turns Markdown image tags into <img> markup. */
+function renderImages(segment: string, render: (part: string) => string) {
+  let out = "";
+  let last = 0;
+  IMAGE_RE.lastIndex = 0;
+  let match: RegExpExecArray | null;
+  while ((match = IMAGE_RE.exec(segment)) !== null) {
+    out += render(segment.slice(last, match.index));
+    const alt = escapeAttr(match[1] ?? "");
+    const src = escapeAttr(normaliseImageSrc(match[2] ?? ""));
+    out += `<img src="${src}" alt="${alt}" loading="lazy" />`;
+    last = match.index + match[0].length;
+  }
+  out += render(segment.slice(last));
+  return out;
+}
+
+function renderMath(segment: string) {
   let out = "";
   let index = 0;
   while (index < segment.length) {
@@ -61,9 +87,16 @@ function renderSegment(segment: string) {
   return out;
 }
 
+function renderSegment(segment: string) {
+  return renderImages(segment, renderMath);
+}
+
 export function renderMathText(text: string) {
   return text
     .split(/\n\s*\n/)
-    .map((paragraph) => `<p>${renderSegment(paragraph).replace(/\n/g, "<br/>")}</p>`)
+    .map(
+      (paragraph) =>
+        `<p>${renderSegment(paragraph).replace(/\n/g, "<br/>")}</p>`,
+    )
     .join("");
 }
