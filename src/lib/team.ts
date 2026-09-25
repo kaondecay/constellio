@@ -10,7 +10,7 @@ export type TeamMember = {
   bio: string;
 };
 
-const files = import.meta.glob("../content/team/*.md", {
+const files = import.meta.glob("../../content/team/*.md", {
   query: "?raw",
   import: "default",
   eager: true,
