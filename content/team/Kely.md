@@ -1,6 +1,6 @@
 ---
-name: Kelemen Alexandru
-role: Founder, Leader
+name: freaKelemen
+role: something something
 photo:
 ---
 
