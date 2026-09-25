@@ -1,6 +1,6 @@
 ---
-name: Member three
-role:
+name: robert.amr.games
+role: lafufu onorific
 photo:
 ---
 
