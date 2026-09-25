@@ -1,6 +1,6 @@
 ---
-name: Lițcanu Tiana
-role: Co-founder, Leader of Problem Bank
+name: braTiana
+role: main brat
 photo:
 ---
 
