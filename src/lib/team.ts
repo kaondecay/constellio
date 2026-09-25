@@ -13,7 +13,8 @@ export type TeamMember = {
 const files = import.meta.glob("../content/team/*.md", {
   query: "?raw",
   import: "default",
-}) as Record<string, () => Promise<string>>;
+  eager: true,
+}) as Record<string, string>;
 
 function idOf(filePath: string) {
   return (filePath.split("/").pop() ?? filePath).replace(/\.md$/i, "");
@@ -38,8 +39,8 @@ function parseFrontMatter(raw: string) {
 }
 
 export const TEAM_MEMBERS: TeamMember[] = Object.entries(files)
-  .map(([filePath, load]) => {
-    const { meta, body } = parseFrontMatter(load() as unknown as string);
+  .map(([filePath, raw]) => {
+    const { meta, body } = parseFrontMatter(raw);
     const id = idOf(filePath);
     return {
       id,
