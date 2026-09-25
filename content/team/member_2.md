@@ -1,6 +1,6 @@
 ---
 name: braTiana
-role: main brat
+role: Main Brat
 photo:
 ---
 
