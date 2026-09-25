@@ -1,6 +1,6 @@
 ---
-name: Member one
-role:
+name: Kelemen Alexandru
+role: Founder, Leader
 photo:
 ---
 
