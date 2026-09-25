@@ -39,6 +39,7 @@ function parseFrontMatter(raw: string) {
 }
 
 export const TEAM_MEMBERS: TeamMember[] = Object.entries(files)
+  .filter(([filePath]) => idOf(filePath).toLowerCase() !== "readme")
   .map(([filePath, raw]) => {
     const { meta, body } = parseFrontMatter(raw);
     const id = idOf(filePath);
