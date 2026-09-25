@@ -27,7 +27,7 @@ export const Route = createFileRoute("/our-contests")({
   component: OurContests,
 });
 
-function OurContests() {
+function OurContest() {
   return (
     <PageShell
       eyebrow="Compete"
