@@ -58,7 +58,9 @@ function renderImages(segment: string, render: (part: string) => string) {
 
 /** Escapes prose and turns single newlines into line breaks. */
 function escapeProse(value: string) {
-  return escapeHtml(value).replace(/\n/g, "<br/>");
+  // `<br>` (not `<br/>`): the browser serialises br elements back as `<br>`,
+  // so the slash-less form keeps server and client HTML identical.
+  return escapeHtml(value).replace(/\n/g, "<br>");
 }
 
 function renderMath(segment: string) {
