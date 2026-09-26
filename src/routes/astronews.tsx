@@ -5,13 +5,13 @@ import { PageShell } from "@/components/PageShell";
 export const Route = createFileRoute("/astronews")({
   head: () => ({
     meta: [
-      { title: "AstroNews · Constellio" },
+      { title: "ONAA Archive · Constellio" },
       {
         name: "description",
         content:
           "Short reads on upcoming sky events, meteor showers, eclipses and astronomy research worth knowing about.",
       },
-      { property: "og:title", content: "AstroNews · Constellio" },
+      { property: "og:title", content: "ONAA Archive · Constellio" },
       {
         property: "og:description",
         content: "Sky events and astronomy updates, in short reads.",
@@ -24,5 +24,5 @@ export const Route = createFileRoute("/astronews")({
 });
 
 function AstroNews() {
-  return <PageShell eyebrow="Read" title="AstroNews" />;
+  return <PageShell eyebrow="Read" title="ONAA Archive" />;
 }

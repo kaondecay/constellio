@@ -1,6 +1,6 @@
 # Our contests
 
-Each contest on the **Our contest** page is one Markdown file in this folder.
+Each contest on the **Our contests** page is one Markdown file in this folder.
 Adding a file adds a new contest section to the page.
 
 ## File format
