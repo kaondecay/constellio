@@ -1,6 +1,5 @@
 ---
 name: ONAA-Sim.
-logo: /contests/onaa-sim.png
 short: Replace this line with a short description of ONAA-Sim.
 dates: Replace with a date, e.g. 17 October 2026 — registration opens
 categories: e.g. Stellar physics, Photometry, Cosmology

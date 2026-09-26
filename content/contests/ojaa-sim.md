@@ -1,6 +1,5 @@
 ---
 name: OJAA-Sim.
-logo: /contests/ojaa-sim.png
 short: Replace this line with a short description of OJAA-Sim.
 dates: Replace with a date, e.g. 17 October 2026 — registration opens
 categories: e.g. Data analysis, Observation, Astrometry
