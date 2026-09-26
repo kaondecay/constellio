@@ -10,7 +10,7 @@ import {
 /** Summary rows for the list page (built at compile time, no network call). */
 export const PROBLEM_INDEX: ProblemSummary[] = problemIndex;
 
-const files = import.meta.glob("../../content/problems/*.md", {
+const files = import.meta.glob("../../content/problems/**/*.md", {
   query: "?raw",
   import: "default",
 }) as Record<string, () => Promise<string>>;

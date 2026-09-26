@@ -18,11 +18,11 @@ export function problemIndexPlugin(): Plugin {
   function buildIndex() {
     if (!fs.existsSync(dir)) return [];
     return fs
-      .readdirSync(dir)
+      .readdirSync(dir, { recursive: true, encoding: "utf8" })
       .filter(isProblemFile)
       .map((file) => {
         const raw = fs.readFileSync(path.join(dir, file), "utf8");
-        return toSummary(parseProblem(raw, file.replace(/\.md$/i, "")));
+        return toSummary(parseProblem(raw, path.basename(file).replace(/\.md$/i, "")));
       })
       .sort((a, b) => a.id.localeCompare(b.id));
   }
