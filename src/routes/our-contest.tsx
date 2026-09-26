@@ -8,13 +8,13 @@ import { CONTESTS_INFO, type ContestInfo } from "@/lib/contests";
 export const Route = createFileRoute("/our-contest")({
   head: () => ({
     meta: [
-      { title: "Our contest · Constellio" },
+      { title: "Our contests · Constellio" },
       {
         name: "description",
         content:
           "OJAA-Sim. and ONAA-Sim., two simulated astronomy olympiads hosted by Constellio: dates, categories and how each contest works.",
       },
-      { property: "og:title", content: "Our contest · Constellio" },
+      { property: "og:title", content: "Our contests · Constellio" },
       {
         property: "og:description",
         content:
@@ -31,7 +31,7 @@ function OurContest() {
   return (
     <PageShell
       eyebrow="Compete"
-      title="Our contest"
+      title="Our contests"
       intro="Two simulated astronomy olympiads, hosted by Constellio."
     >
       <div className="grid gap-12 md:grid-cols-2 md:gap-0 md:divide-x md:divide-border/40">
