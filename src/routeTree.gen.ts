@@ -12,10 +12,12 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as ResourcesRouteImport } from './routes/resources'
 import { Route as ProblemBankRouteImport } from './routes/problem-bank'
 import { Route as OurContestsRouteImport } from './routes/our-contests'
+import { Route as OurContestRouteImport } from './routes/our-contest'
 import { Route as OnaaArchiveRouteImport } from './routes/onaa-archive'
 import { Route as MeetTheTeamRouteImport } from './routes/meet-the-team'
 import { Route as DailyPuzzleRouteImport } from './routes/daily-puzzle'
 import { Route as ContactRouteImport } from './routes/contact'
+import { Route as AstronewsRouteImport } from './routes/astronews'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ProblemBankIndexRouteImport } from './routes/problem-bank.index'
 import { Route as ProblemBankIdRouteImport } from './routes/problem-bank.$id'
@@ -33,6 +35,11 @@ const ProblemBankRoute = ProblemBankRouteImport.update({
 const OurContestsRoute = OurContestsRouteImport.update({
   id: '/our-contests',
   path: '/our-contests',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OurContestRoute = OurContestRouteImport.update({
+  id: '/our-contest',
+  path: '/our-contest',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OnaaArchiveRoute = OnaaArchiveRouteImport.update({
@@ -55,6 +62,11 @@ const ContactRoute = ContactRouteImport.update({
   path: '/contact',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AstronewsRoute = AstronewsRouteImport.update({
+  id: '/astronews',
+  path: '/astronews',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
@@ -73,10 +85,12 @@ const ProblemBankIdRoute = ProblemBankIdRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/astronews': typeof AstronewsRoute
   '/contact': typeof ContactRoute
   '/daily-puzzle': typeof DailyPuzzleRoute
   '/meet-the-team': typeof MeetTheTeamRoute
   '/onaa-archive': typeof OnaaArchiveRoute
+  '/our-contest': typeof OurContestRoute
   '/our-contests': typeof OurContestsRoute
   '/problem-bank': typeof ProblemBankRouteWithChildren
   '/resources': typeof ResourcesRoute
@@ -85,10 +99,12 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/astronews': typeof AstronewsRoute
   '/contact': typeof ContactRoute
   '/daily-puzzle': typeof DailyPuzzleRoute
   '/meet-the-team': typeof MeetTheTeamRoute
   '/onaa-archive': typeof OnaaArchiveRoute
+  '/our-contest': typeof OurContestRoute
   '/our-contests': typeof OurContestsRoute
   '/resources': typeof ResourcesRoute
   '/problem-bank/$id': typeof ProblemBankIdRoute
@@ -97,10 +113,12 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/astronews': typeof AstronewsRoute
   '/contact': typeof ContactRoute
   '/daily-puzzle': typeof DailyPuzzleRoute
   '/meet-the-team': typeof MeetTheTeamRoute
   '/onaa-archive': typeof OnaaArchiveRoute
+  '/our-contest': typeof OurContestRoute
   '/our-contests': typeof OurContestsRoute
   '/problem-bank': typeof ProblemBankRouteWithChildren
   '/resources': typeof ResourcesRoute
@@ -111,10 +129,12 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/astronews'
     | '/contact'
     | '/daily-puzzle'
     | '/meet-the-team'
     | '/onaa-archive'
+    | '/our-contest'
     | '/our-contests'
     | '/problem-bank'
     | '/resources'
@@ -123,10 +143,12 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/astronews'
     | '/contact'
     | '/daily-puzzle'
     | '/meet-the-team'
     | '/onaa-archive'
+    | '/our-contest'
     | '/our-contests'
     | '/resources'
     | '/problem-bank/$id'
@@ -134,10 +156,12 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/astronews'
     | '/contact'
     | '/daily-puzzle'
     | '/meet-the-team'
     | '/onaa-archive'
+    | '/our-contest'
     | '/our-contests'
     | '/problem-bank'
     | '/resources'
@@ -147,10 +171,12 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AstronewsRoute: typeof AstronewsRoute
   ContactRoute: typeof ContactRoute
   DailyPuzzleRoute: typeof DailyPuzzleRoute
   MeetTheTeamRoute: typeof MeetTheTeamRoute
   OnaaArchiveRoute: typeof OnaaArchiveRoute
+  OurContestRoute: typeof OurContestRoute
   OurContestsRoute: typeof OurContestsRoute
   ProblemBankRoute: typeof ProblemBankRouteWithChildren
   ResourcesRoute: typeof ResourcesRoute
@@ -179,6 +205,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OurContestsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/our-contest': {
+      id: '/our-contest'
+      path: '/our-contest'
+      fullPath: '/our-contest'
+      preLoaderRoute: typeof OurContestRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/onaa-archive': {
       id: '/onaa-archive'
       path: '/onaa-archive'
@@ -205,6 +238,13 @@ declare module '@tanstack/react-router' {
       path: '/contact'
       fullPath: '/contact'
       preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/astronews': {
+      id: '/astronews'
+      path: '/astronews'
+      fullPath: '/astronews'
+      preLoaderRoute: typeof AstronewsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/': {
@@ -247,10 +287,12 @@ const ProblemBankRouteWithChildren = ProblemBankRoute._addFileChildren(
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AstronewsRoute: AstronewsRoute,
   ContactRoute: ContactRoute,
   DailyPuzzleRoute: DailyPuzzleRoute,
   MeetTheTeamRoute: MeetTheTeamRoute,
   OnaaArchiveRoute: OnaaArchiveRoute,
+  OurContestRoute: OurContestRoute,
   OurContestsRoute: OurContestsRoute,
   ProblemBankRoute: ProblemBankRouteWithChildren,
   ResourcesRoute: ResourcesRoute,
