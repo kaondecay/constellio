@@ -5,7 +5,7 @@ import { PageShell } from "@/components/PageShell";
 import { MathText } from "@/components/problems/MathText";
 import { CONTESTS_INFO, type ContestInfo } from "@/lib/contests";
 
-export const Route = createFileRoute("/our-contest")({
+export const Route = createFileRoute("/our-contests")({
   head: () => ({
     meta: [
       { title: "Our contests · Constellio" },

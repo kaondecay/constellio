@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 
 import { PageShell } from "@/components/PageShell";
 
-export const Route = createFileRoute("/astronews")({
+export const Route = createFileRoute("/onaa-archive")({
   head: () => ({
     meta: [
       { title: "ONAA Archive · Constellio" },

@@ -28,9 +28,9 @@ export const Route = createFileRoute("/")({
 const SECTIONS: { to: string; key: TKey }[] = [
   { to: "/resources", key: "home.orbit.resources" },
   { to: "/daily-puzzle", key: "home.orbit.daily" },
-  { to: "/astronews", key: "home.orbit.news" },
+  { to: "/onaa-archive", key: "home.orbit.news" },
   { to: "/contact", key: "home.orbit.contact" },
-  { to: "/our-contest", key: "home.orbit.contest" },
+  { to: "/our-contests", key: "home.orbit.contest" },
   { to: "/problem-bank", key: "home.orbit.problems" },
 ];
 
