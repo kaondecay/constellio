@@ -14,7 +14,7 @@ import {
 } from "@/lib/constellio";
 import { useI18n } from "@/lib/i18n";
 
-export const Route = createFileRoute("/daily-puzzle")({
+export const Route = createFileRoute("/daily-puzzles/constellio")({
   head: () => ({
     meta: [
       { title: "Constellio — a nightly star-hopping puzzle" },
