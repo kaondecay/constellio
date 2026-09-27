@@ -13,7 +13,7 @@ const STORAGE_KEY = "constellio:lang";
 
 const en = {
   "nav.home": "Home",
-  "nav.daily": "Daily Puzzle",
+  "nav.daily": "Daily Puzzles",
   "nav.resources": "Resources",
   "nav.problems": "Problem bank",
   "nav.contest": "Our contests",
@@ -23,7 +23,7 @@ const en = {
   "lang.label": "Change language",
 
   "home.orbit.resources": "Resources",
-  "home.orbit.daily": "Daily puzzle",
+  "home.orbit.daily": "Daily puzzles",
   "home.orbit.news": "ONAA Archive",
   "home.orbit.contact": "Contact",
   "home.orbit.contest": "Our Contests",
@@ -93,7 +93,7 @@ export type TKey = keyof typeof en;
 
 const ro: Record<TKey, string> = {
   "nav.home": "Acasă",
-  "nav.daily": "Puzzle-ul zilei",
+  "nav.daily": "Puzzle-urile zilei",
   "nav.resources": "Resurse",
   "nav.problems": "Culegere",
   "nav.contest": "Concursurile noastre",
@@ -103,7 +103,7 @@ const ro: Record<TKey, string> = {
   "lang.label": "Schimbă limba",
 
   "home.orbit.resources": "Resurse",
-  "home.orbit.daily": "Puzzle-ul zilei",
+  "home.orbit.daily": "Puzzle-urile zilei",
   "home.orbit.news": "ONAA Archive",
   "home.orbit.contact": "Contact",
   "home.orbit.contest": "Concursurile noastre",

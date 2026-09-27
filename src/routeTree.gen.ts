@@ -20,7 +20,10 @@ import { Route as ContactRouteImport } from './routes/contact'
 import { Route as AstronewsRouteImport } from './routes/astronews'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ProblemBankIndexRouteImport } from './routes/problem-bank.index'
+import { Route as DailyPuzzlesIndexRouteImport } from './routes/daily-puzzles.index'
 import { Route as ProblemBankIdRouteImport } from './routes/problem-bank.$id'
+import { Route as DailyPuzzlesMessierOfTheDayRouteImport } from './routes/daily-puzzles.messier-of-the-day'
+import { Route as DailyPuzzlesConstellioRouteImport } from './routes/daily-puzzles.constellio'
 
 const ResourcesRoute = ResourcesRouteImport.update({
   id: '/resources',
@@ -77,10 +80,26 @@ const ProblemBankIndexRoute = ProblemBankIndexRouteImport.update({
   path: '/',
   getParentRoute: () => ProblemBankRoute,
 } as any)
+const DailyPuzzlesIndexRoute = DailyPuzzlesIndexRouteImport.update({
+  id: '/daily-puzzles/',
+  path: '/daily-puzzles/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProblemBankIdRoute = ProblemBankIdRouteImport.update({
   id: '/$id',
   path: '/$id',
   getParentRoute: () => ProblemBankRoute,
+} as any)
+const DailyPuzzlesMessierOfTheDayRoute =
+  DailyPuzzlesMessierOfTheDayRouteImport.update({
+    id: '/daily-puzzles/messier-of-the-day',
+    path: '/daily-puzzles/messier-of-the-day',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const DailyPuzzlesConstellioRoute = DailyPuzzlesConstellioRouteImport.update({
+  id: '/daily-puzzles/constellio',
+  path: '/daily-puzzles/constellio',
+  getParentRoute: () => rootRouteImport,
 } as any)
 
 export interface FileRoutesByFullPath {
@@ -94,7 +113,10 @@ export interface FileRoutesByFullPath {
   '/our-contests': typeof OurContestsRoute
   '/problem-bank': typeof ProblemBankRouteWithChildren
   '/resources': typeof ResourcesRoute
+  '/daily-puzzles/constellio': typeof DailyPuzzlesConstellioRoute
+  '/daily-puzzles/messier-of-the-day': typeof DailyPuzzlesMessierOfTheDayRoute
   '/problem-bank/$id': typeof ProblemBankIdRoute
+  '/daily-puzzles/': typeof DailyPuzzlesIndexRoute
   '/problem-bank/': typeof ProblemBankIndexRoute
 }
 export interface FileRoutesByTo {
@@ -107,7 +129,10 @@ export interface FileRoutesByTo {
   '/our-contest': typeof OurContestRoute
   '/our-contests': typeof OurContestsRoute
   '/resources': typeof ResourcesRoute
+  '/daily-puzzles/constellio': typeof DailyPuzzlesConstellioRoute
+  '/daily-puzzles/messier-of-the-day': typeof DailyPuzzlesMessierOfTheDayRoute
   '/problem-bank/$id': typeof ProblemBankIdRoute
+  '/daily-puzzles': typeof DailyPuzzlesIndexRoute
   '/problem-bank': typeof ProblemBankIndexRoute
 }
 export interface FileRoutesById {
@@ -122,7 +147,10 @@ export interface FileRoutesById {
   '/our-contests': typeof OurContestsRoute
   '/problem-bank': typeof ProblemBankRouteWithChildren
   '/resources': typeof ResourcesRoute
+  '/daily-puzzles/constellio': typeof DailyPuzzlesConstellioRoute
+  '/daily-puzzles/messier-of-the-day': typeof DailyPuzzlesMessierOfTheDayRoute
   '/problem-bank/$id': typeof ProblemBankIdRoute
+  '/daily-puzzles/': typeof DailyPuzzlesIndexRoute
   '/problem-bank/': typeof ProblemBankIndexRoute
 }
 export interface FileRouteTypes {
@@ -138,7 +166,10 @@ export interface FileRouteTypes {
     | '/our-contests'
     | '/problem-bank'
     | '/resources'
+    | '/daily-puzzles/constellio'
+    | '/daily-puzzles/messier-of-the-day'
     | '/problem-bank/$id'
+    | '/daily-puzzles/'
     | '/problem-bank/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -151,7 +182,10 @@ export interface FileRouteTypes {
     | '/our-contest'
     | '/our-contests'
     | '/resources'
+    | '/daily-puzzles/constellio'
+    | '/daily-puzzles/messier-of-the-day'
     | '/problem-bank/$id'
+    | '/daily-puzzles'
     | '/problem-bank'
   id:
     | '__root__'
@@ -165,7 +199,10 @@ export interface FileRouteTypes {
     | '/our-contests'
     | '/problem-bank'
     | '/resources'
+    | '/daily-puzzles/constellio'
+    | '/daily-puzzles/messier-of-the-day'
     | '/problem-bank/$id'
+    | '/daily-puzzles/'
     | '/problem-bank/'
   fileRoutesById: FileRoutesById
 }
@@ -180,6 +217,9 @@ export interface RootRouteChildren {
   OurContestsRoute: typeof OurContestsRoute
   ProblemBankRoute: typeof ProblemBankRouteWithChildren
   ResourcesRoute: typeof ResourcesRoute
+  DailyPuzzlesConstellioRoute: typeof DailyPuzzlesConstellioRoute
+  DailyPuzzlesMessierOfTheDayRoute: typeof DailyPuzzlesMessierOfTheDayRoute
+  DailyPuzzlesIndexRoute: typeof DailyPuzzlesIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -261,12 +301,33 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProblemBankIndexRouteImport
       parentRoute: typeof ProblemBankRoute
     }
+    '/daily-puzzles/': {
+      id: '/daily-puzzles/'
+      path: '/daily-puzzles'
+      fullPath: '/daily-puzzles/'
+      preLoaderRoute: typeof DailyPuzzlesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/problem-bank/$id': {
       id: '/problem-bank/$id'
       path: '/$id'
       fullPath: '/problem-bank/$id'
       preLoaderRoute: typeof ProblemBankIdRouteImport
       parentRoute: typeof ProblemBankRoute
+    }
+    '/daily-puzzles/messier-of-the-day': {
+      id: '/daily-puzzles/messier-of-the-day'
+      path: '/daily-puzzles/messier-of-the-day'
+      fullPath: '/daily-puzzles/messier-of-the-day'
+      preLoaderRoute: typeof DailyPuzzlesMessierOfTheDayRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/daily-puzzles/constellio': {
+      id: '/daily-puzzles/constellio'
+      path: '/daily-puzzles/constellio'
+      fullPath: '/daily-puzzles/constellio'
+      preLoaderRoute: typeof DailyPuzzlesConstellioRouteImport
+      parentRoute: typeof rootRouteImport
     }
   }
 }
@@ -296,6 +357,9 @@ const rootRouteChildren: RootRouteChildren = {
   OurContestsRoute: OurContestsRoute,
   ProblemBankRoute: ProblemBankRouteWithChildren,
   ResourcesRoute: ResourcesRoute,
+  DailyPuzzlesConstellioRoute: DailyPuzzlesConstellioRoute,
+  DailyPuzzlesMessierOfTheDayRoute: DailyPuzzlesMessierOfTheDayRoute,
+  DailyPuzzlesIndexRoute: DailyPuzzlesIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

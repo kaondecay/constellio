@@ -4,7 +4,7 @@ import { useI18n, type TKey } from "@/lib/i18n";
 
 const LINKS: { to: string; key: TKey }[] = [
   { to: "/", key: "nav.home" },
-  { to: "/daily-puzzle", key: "nav.daily" },
+  { to: "/daily-puzzles", key: "nav.daily" },
   { to: "/resources", key: "nav.resources" },
   { to: "/problem-bank", key: "nav.problems" },
   { to: "/our-contests", key: "nav.contest" },
