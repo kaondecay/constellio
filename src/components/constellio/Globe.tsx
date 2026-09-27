@@ -91,6 +91,8 @@ interface GlobeProps {
   // When set (win state), these constellations should be highlighted in green
   // — either the user's own solved path (perfect) or an example optimal path.
   greenPath?: string[];
+  /** Extra point markers (RA/Dec in degrees), e.g. Messier guesses. */
+  points?: Array<{ ra: number; dec: number; color: number; label: string }>;
 }
 
 /**
@@ -445,8 +447,42 @@ export function ConstellioGlobe(props: GlobeProps) {
       };
 
       // Always light start and target.
-      lightUp(start, colorFor(start), "#8dd3ff", undefined, false);
-      lightUp(target, colorFor(target), "#8dd3ff", undefined, false);
+      if (start) lightUp(start, colorFor(start), "#8dd3ff", undefined, false);
+      if (target) lightUp(target, colorFor(target), "#8dd3ff", undefined, false);
+
+      for (const pt of propsRef.current.points ?? []) {
+        const [x, y, z] = raDegDecToVec(pt.ra, pt.dec);
+        const dir = new THREE.Vector3(x, y, z);
+        const dot = new THREE.Mesh(
+          new THREE.SphereGeometry(0.14, 16, 12),
+          new THREE.MeshBasicMaterial({ color: pt.color }),
+        );
+        dot.position.copy(dir.clone().multiplyScalar(RADIUS * 1.02));
+        markerGroup.add(dot);
+        const halo = new THREE.Mesh(
+          new THREE.SphereGeometry(0.32, 16, 12),
+          new THREE.MeshBasicMaterial({ color: pt.color, transparent: true, opacity: 0.25, depthWrite: false }),
+        );
+        halo.position.copy(dot.position);
+        markerGroup.add(halo);
+        const canvas = document.createElement("canvas");
+        canvas.width = 256;
+        canvas.height = 96;
+        const ctx = canvas.getContext("2d")!;
+        ctx.font = "600 44px 'Fraunces', Georgia, serif";
+        ctx.fillStyle = "#" + pt.color.toString(16).padStart(6, "0");
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.shadowColor = "rgba(0,0,0,0.85)";
+        ctx.shadowBlur = 12;
+        ctx.fillText(pt.label, 128, 48);
+        const tex = new THREE.CanvasTexture(canvas);
+        const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }));
+        sp.position.copy(dir.multiplyScalar(RADIUS * 1.06));
+        sp.position.y += 0.45;
+        sp.scale.set(1.2, 0.45, 1);
+        markerGroup.add(sp);
+      }
 
       // Each guessed constellation in the chain.
       for (let i = 1; i < chain.length; i++) {
@@ -579,7 +615,7 @@ export function ConstellioGlobe(props: GlobeProps) {
       // Rotate the world (globe), not the camera. No auto-rotation.
       world.quaternion.copy(worldQuat);
       const p = propsRef.current;
-      const key = `${p.start}|${p.target}|${p.chain.join(",")}|${p.hovered ?? ""}|${p.won ? "w" : ""}|${(p.greenPath ?? []).join(",")}`;
+      const key = `${p.start}|${p.target}|${p.chain.join(",")}|${p.hovered ?? ""}|${p.won ? "w" : ""}|${(p.greenPath ?? []).join(",")}|${(p.points ?? []).map((q) => q.label + q.color).join(",")}`;
       const zoomT = Math.max(0, Math.min(1, (camDist - RADIUS * 1.4) / 28));
       material.uniforms.uStarScale.value = 1 - zoomT * 0.5;
       material.uniforms.uStarAlpha.value = 1 - zoomT * 0.45;
