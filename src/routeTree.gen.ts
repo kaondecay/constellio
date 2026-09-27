@@ -15,10 +15,12 @@ import { Route as OurContestsRouteImport } from './routes/our-contests'
 import { Route as OurContestRouteImport } from './routes/our-contest'
 import { Route as OnaaArchiveRouteImport } from './routes/onaa-archive'
 import { Route as MeetTheTeamRouteImport } from './routes/meet-the-team'
+import { Route as DailyPuzzleRouteImport } from './routes/daily-puzzle'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as AstronewsRouteImport } from './routes/astronews'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ProblemBankIndexRouteImport } from './routes/problem-bank.index'
+import { Route as DailyPuzzlesIndexRouteImport } from './routes/daily-puzzles.index'
 import { Route as ProblemBankIdRouteImport } from './routes/problem-bank.$id'
 import { Route as DailyPuzzlesConstellioRouteImport } from './routes/daily-puzzles.constellio'
 
@@ -52,6 +54,11 @@ const MeetTheTeamRoute = MeetTheTeamRouteImport.update({
   path: '/meet-the-team',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DailyPuzzleRoute = DailyPuzzleRouteImport.update({
+  id: '/daily-puzzle',
+  path: '/daily-puzzle',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ContactRoute = ContactRouteImport.update({
   id: '/contact',
   path: '/contact',
@@ -72,6 +79,11 @@ const ProblemBankIndexRoute = ProblemBankIndexRouteImport.update({
   path: '/',
   getParentRoute: () => ProblemBankRoute,
 } as any)
+const DailyPuzzlesIndexRoute = DailyPuzzlesIndexRouteImport.update({
+  id: '/daily-puzzles/',
+  path: '/daily-puzzles/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProblemBankIdRoute = ProblemBankIdRouteImport.update({
   id: '/$id',
   path: '/$id',
@@ -87,6 +99,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/astronews': typeof AstronewsRoute
   '/contact': typeof ContactRoute
+  '/daily-puzzle': typeof DailyPuzzleRoute
   '/meet-the-team': typeof MeetTheTeamRoute
   '/onaa-archive': typeof OnaaArchiveRoute
   '/our-contest': typeof OurContestRoute
@@ -95,12 +108,14 @@ export interface FileRoutesByFullPath {
   '/resources': typeof ResourcesRoute
   '/daily-puzzles/constellio': typeof DailyPuzzlesConstellioRoute
   '/problem-bank/$id': typeof ProblemBankIdRoute
+  '/daily-puzzles/': typeof DailyPuzzlesIndexRoute
   '/problem-bank/': typeof ProblemBankIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/astronews': typeof AstronewsRoute
   '/contact': typeof ContactRoute
+  '/daily-puzzle': typeof DailyPuzzleRoute
   '/meet-the-team': typeof MeetTheTeamRoute
   '/onaa-archive': typeof OnaaArchiveRoute
   '/our-contest': typeof OurContestRoute
@@ -108,6 +123,7 @@ export interface FileRoutesByTo {
   '/resources': typeof ResourcesRoute
   '/daily-puzzles/constellio': typeof DailyPuzzlesConstellioRoute
   '/problem-bank/$id': typeof ProblemBankIdRoute
+  '/daily-puzzles': typeof DailyPuzzlesIndexRoute
   '/problem-bank': typeof ProblemBankIndexRoute
 }
 export interface FileRoutesById {
@@ -115,6 +131,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/astronews': typeof AstronewsRoute
   '/contact': typeof ContactRoute
+  '/daily-puzzle': typeof DailyPuzzleRoute
   '/meet-the-team': typeof MeetTheTeamRoute
   '/onaa-archive': typeof OnaaArchiveRoute
   '/our-contest': typeof OurContestRoute
@@ -123,6 +140,7 @@ export interface FileRoutesById {
   '/resources': typeof ResourcesRoute
   '/daily-puzzles/constellio': typeof DailyPuzzlesConstellioRoute
   '/problem-bank/$id': typeof ProblemBankIdRoute
+  '/daily-puzzles/': typeof DailyPuzzlesIndexRoute
   '/problem-bank/': typeof ProblemBankIndexRoute
 }
 export interface FileRouteTypes {
@@ -131,6 +149,7 @@ export interface FileRouteTypes {
     | '/'
     | '/astronews'
     | '/contact'
+    | '/daily-puzzle'
     | '/meet-the-team'
     | '/onaa-archive'
     | '/our-contest'
@@ -139,12 +158,14 @@ export interface FileRouteTypes {
     | '/resources'
     | '/daily-puzzles/constellio'
     | '/problem-bank/$id'
+    | '/daily-puzzles/'
     | '/problem-bank/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/astronews'
     | '/contact'
+    | '/daily-puzzle'
     | '/meet-the-team'
     | '/onaa-archive'
     | '/our-contest'
@@ -152,12 +173,14 @@ export interface FileRouteTypes {
     | '/resources'
     | '/daily-puzzles/constellio'
     | '/problem-bank/$id'
+    | '/daily-puzzles'
     | '/problem-bank'
   id:
     | '__root__'
     | '/'
     | '/astronews'
     | '/contact'
+    | '/daily-puzzle'
     | '/meet-the-team'
     | '/onaa-archive'
     | '/our-contest'
@@ -166,6 +189,7 @@ export interface FileRouteTypes {
     | '/resources'
     | '/daily-puzzles/constellio'
     | '/problem-bank/$id'
+    | '/daily-puzzles/'
     | '/problem-bank/'
   fileRoutesById: FileRoutesById
 }
@@ -173,6 +197,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AstronewsRoute: typeof AstronewsRoute
   ContactRoute: typeof ContactRoute
+  DailyPuzzleRoute: typeof DailyPuzzleRoute
   MeetTheTeamRoute: typeof MeetTheTeamRoute
   OnaaArchiveRoute: typeof OnaaArchiveRoute
   OurContestRoute: typeof OurContestRoute
@@ -180,6 +205,7 @@ export interface RootRouteChildren {
   ProblemBankRoute: typeof ProblemBankRouteWithChildren
   ResourcesRoute: typeof ResourcesRoute
   DailyPuzzlesConstellioRoute: typeof DailyPuzzlesConstellioRoute
+  DailyPuzzlesIndexRoute: typeof DailyPuzzlesIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -226,6 +252,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MeetTheTeamRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/daily-puzzle': {
+      id: '/daily-puzzle'
+      path: '/daily-puzzle'
+      fullPath: '/daily-puzzle'
+      preLoaderRoute: typeof DailyPuzzleRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/contact': {
       id: '/contact'
       path: '/contact'
@@ -253,6 +286,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/problem-bank/'
       preLoaderRoute: typeof ProblemBankIndexRouteImport
       parentRoute: typeof ProblemBankRoute
+    }
+    '/daily-puzzles/': {
+      id: '/daily-puzzles/'
+      path: '/daily-puzzles'
+      fullPath: '/daily-puzzles/'
+      preLoaderRoute: typeof DailyPuzzlesIndexRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/problem-bank/$id': {
       id: '/problem-bank/$id'
@@ -289,6 +329,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AstronewsRoute: AstronewsRoute,
   ContactRoute: ContactRoute,
+  DailyPuzzleRoute: DailyPuzzleRoute,
   MeetTheTeamRoute: MeetTheTeamRoute,
   OnaaArchiveRoute: OnaaArchiveRoute,
   OurContestRoute: OurContestRoute,
@@ -296,6 +337,7 @@ const rootRouteChildren: RootRouteChildren = {
   ProblemBankRoute: ProblemBankRouteWithChildren,
   ResourcesRoute: ResourcesRoute,
   DailyPuzzlesConstellioRoute: DailyPuzzlesConstellioRoute,
+  DailyPuzzlesIndexRoute: DailyPuzzlesIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
