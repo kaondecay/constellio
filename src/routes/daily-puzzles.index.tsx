@@ -48,7 +48,7 @@ function DailyPuzzlesHub() {
                 ) : null}
                 <span className="absolute inset-0 bg-background/55 transition group-hover:bg-background/40" />
                 <span className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_5%,var(--background)_115%)]" />
-                <span className="relative flex max-w-[82%] flex-col items-center text-center">
+                <span className="relative flex max-w-[74%] flex-col items-center text-center">
                   <span className="font-[family-name:var(--font-display)] text-4xl font-medium text-baby-blue drop-shadow-lg sm:text-5xl lg:text-6xl">
                     {info?.title ?? h.fallback}
                   </span>
