@@ -75,10 +75,12 @@ function ProblemDetail() {
       ? siblings[position + 1]
       : null;
 
+  const problemNumber = (data.id.split("-").pop() ?? "").toUpperCase();
+
   return (
     <PageShell
-      eyebrow={`${data.contest} · ${data.year}`}
       title={data.title}
+      subtitle={`${data.contest} ${data.year} - Problem ${problemNumber}`}
     >
       <Link
         to="/problem-bank"
