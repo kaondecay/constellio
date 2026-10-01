@@ -9,60 +9,25 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
-import { Route as AstronewsRouteImport } from './routes/astronews'
-import { Route as ContactRouteImport } from './routes/contact'
-import { Route as DailyPuzzleRouteImport } from './routes/daily-puzzle'
-import { Route as MeetTheTeamRouteImport } from './routes/meet-the-team'
-import { Route as OnaaArchiveRouteImport } from './routes/onaa-archive'
-import { Route as OurContestRouteImport } from './routes/our-contest'
-import { Route as OurContestsRouteImport } from './routes/our-contests'
-import { Route as ProblemBankRouteImport } from './routes/problem-bank'
 import { Route as ResourcesRouteImport } from './routes/resources'
-import { Route as DailyPuzzlesIndexRouteImport } from './routes/daily-puzzles.index'
-import { Route as DailyPuzzlesConstellioRouteImport } from './routes/daily-puzzles.constellio'
-import { Route as DailyPuzzlesMessierOfTheDayRouteImport } from './routes/daily-puzzles.messier-of-the-day'
+import { Route as ProblemBankRouteImport } from './routes/problem-bank'
+import { Route as OurContestsRouteImport } from './routes/our-contests'
+import { Route as OurContestRouteImport } from './routes/our-contest'
+import { Route as OnaaArchiveRouteImport } from './routes/onaa-archive'
+import { Route as MeetTheTeamRouteImport } from './routes/meet-the-team'
+import { Route as DailyPuzzleRouteImport } from './routes/daily-puzzle'
+import { Route as ContactRouteImport } from './routes/contact'
+import { Route as AstronewsRouteImport } from './routes/astronews'
+import { Route as IndexRouteImport } from './routes/index'
 import { Route as ProblemBankIndexRouteImport } from './routes/problem-bank.index'
+import { Route as DailyPuzzlesIndexRouteImport } from './routes/daily-puzzles.index'
 import { Route as ProblemBankIdRouteImport } from './routes/problem-bank.$id'
+import { Route as DailyPuzzlesMessierOfTheDayRouteImport } from './routes/daily-puzzles.messier-of-the-day'
+import { Route as DailyPuzzlesConstellioRouteImport } from './routes/daily-puzzles.constellio'
 
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AstronewsRoute = AstronewsRouteImport.update({
-  id: '/astronews',
-  path: '/astronews',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ContactRoute = ContactRouteImport.update({
-  id: '/contact',
-  path: '/contact',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DailyPuzzleRoute = DailyPuzzleRouteImport.update({
-  id: '/daily-puzzle',
-  path: '/daily-puzzle',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const MeetTheTeamRoute = MeetTheTeamRouteImport.update({
-  id: '/meet-the-team',
-  path: '/meet-the-team',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const OnaaArchiveRoute = OnaaArchiveRouteImport.update({
-  id: '/onaa-archive',
-  path: '/onaa-archive',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const OurContestRoute = OurContestRouteImport.update({
-  id: '/our-contest',
-  path: '/our-contest',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const OurContestsRoute = OurContestsRouteImport.update({
-  id: '/our-contests',
-  path: '/our-contests',
+const ResourcesRoute = ResourcesRouteImport.update({
+  id: '/resources',
+  path: '/resources',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProblemBankRoute = ProblemBankRouteImport.update({
@@ -70,20 +35,60 @@ const ProblemBankRoute = ProblemBankRouteImport.update({
   path: '/problem-bank',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ResourcesRoute = ResourcesRouteImport.update({
-  id: '/resources',
-  path: '/resources',
+const OurContestsRoute = OurContestsRouteImport.update({
+  id: '/our-contests',
+  path: '/our-contests',
   getParentRoute: () => rootRouteImport,
+} as any)
+const OurContestRoute = OurContestRouteImport.update({
+  id: '/our-contest',
+  path: '/our-contest',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OnaaArchiveRoute = OnaaArchiveRouteImport.update({
+  id: '/onaa-archive',
+  path: '/onaa-archive',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MeetTheTeamRoute = MeetTheTeamRouteImport.update({
+  id: '/meet-the-team',
+  path: '/meet-the-team',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DailyPuzzleRoute = DailyPuzzleRouteImport.update({
+  id: '/daily-puzzle',
+  path: '/daily-puzzle',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContactRoute = ContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AstronewsRoute = AstronewsRouteImport.update({
+  id: '/astronews',
+  path: '/astronews',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProblemBankIndexRoute = ProblemBankIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => ProblemBankRoute,
 } as any)
 const DailyPuzzlesIndexRoute = DailyPuzzlesIndexRouteImport.update({
   id: '/daily-puzzles/',
   path: '/daily-puzzles/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const DailyPuzzlesConstellioRoute = DailyPuzzlesConstellioRouteImport.update({
-  id: '/daily-puzzles/constellio',
-  path: '/daily-puzzles/constellio',
-  getParentRoute: () => rootRouteImport,
+const ProblemBankIdRoute = ProblemBankIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => ProblemBankRoute,
 } as any)
 const DailyPuzzlesMessierOfTheDayRoute =
   DailyPuzzlesMessierOfTheDayRouteImport.update({
@@ -91,15 +96,10 @@ const DailyPuzzlesMessierOfTheDayRoute =
     path: '/daily-puzzles/messier-of-the-day',
     getParentRoute: () => rootRouteImport,
   } as any)
-const ProblemBankIndexRoute = ProblemBankIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => ProblemBankRoute,
-} as any)
-const ProblemBankIdRoute = ProblemBankIdRouteImport.update({
-  id: '/$id',
-  path: '/$id',
-  getParentRoute: () => ProblemBankRoute,
+const DailyPuzzlesConstellioRoute = DailyPuzzlesConstellioRouteImport.update({
+  id: '/daily-puzzles/constellio',
+  path: '/daily-puzzles/constellio',
+  getParentRoute: () => rootRouteImport,
 } as any)
 
 export interface FileRoutesByFullPath {
@@ -224,60 +224,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/astronews': {
-      id: '/astronews'
-      path: '/astronews'
-      fullPath: '/astronews'
-      preLoaderRoute: typeof AstronewsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/contact': {
-      id: '/contact'
-      path: '/contact'
-      fullPath: '/contact'
-      preLoaderRoute: typeof ContactRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/daily-puzzle': {
-      id: '/daily-puzzle'
-      path: '/daily-puzzle'
-      fullPath: '/daily-puzzle'
-      preLoaderRoute: typeof DailyPuzzleRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/meet-the-team': {
-      id: '/meet-the-team'
-      path: '/meet-the-team'
-      fullPath: '/meet-the-team'
-      preLoaderRoute: typeof MeetTheTeamRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/onaa-archive': {
-      id: '/onaa-archive'
-      path: '/onaa-archive'
-      fullPath: '/onaa-archive'
-      preLoaderRoute: typeof OnaaArchiveRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/our-contest': {
-      id: '/our-contest'
-      path: '/our-contest'
-      fullPath: '/our-contest'
-      preLoaderRoute: typeof OurContestRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/our-contests': {
-      id: '/our-contests'
-      path: '/our-contests'
-      fullPath: '/our-contests'
-      preLoaderRoute: typeof OurContestsRouteImport
+    '/resources': {
+      id: '/resources'
+      path: '/resources'
+      fullPath: '/resources'
+      preLoaderRoute: typeof ResourcesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/problem-bank': {
@@ -287,32 +238,60 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProblemBankRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/resources': {
-      id: '/resources'
-      path: '/resources'
-      fullPath: '/resources'
-      preLoaderRoute: typeof ResourcesRouteImport
+    '/our-contests': {
+      id: '/our-contests'
+      path: '/our-contests'
+      fullPath: '/our-contests'
+      preLoaderRoute: typeof OurContestsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/daily-puzzles/': {
-      id: '/daily-puzzles/'
-      path: '/daily-puzzles'
-      fullPath: '/daily-puzzles/'
-      preLoaderRoute: typeof DailyPuzzlesIndexRouteImport
+    '/our-contest': {
+      id: '/our-contest'
+      path: '/our-contest'
+      fullPath: '/our-contest'
+      preLoaderRoute: typeof OurContestRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/daily-puzzles/constellio': {
-      id: '/daily-puzzles/constellio'
-      path: '/daily-puzzles/constellio'
-      fullPath: '/daily-puzzles/constellio'
-      preLoaderRoute: typeof DailyPuzzlesConstellioRouteImport
+    '/onaa-archive': {
+      id: '/onaa-archive'
+      path: '/onaa-archive'
+      fullPath: '/onaa-archive'
+      preLoaderRoute: typeof OnaaArchiveRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/daily-puzzles/messier-of-the-day': {
-      id: '/daily-puzzles/messier-of-the-day'
-      path: '/daily-puzzles/messier-of-the-day'
-      fullPath: '/daily-puzzles/messier-of-the-day'
-      preLoaderRoute: typeof DailyPuzzlesMessierOfTheDayRouteImport
+    '/meet-the-team': {
+      id: '/meet-the-team'
+      path: '/meet-the-team'
+      fullPath: '/meet-the-team'
+      preLoaderRoute: typeof MeetTheTeamRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/daily-puzzle': {
+      id: '/daily-puzzle'
+      path: '/daily-puzzle'
+      fullPath: '/daily-puzzle'
+      preLoaderRoute: typeof DailyPuzzleRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/contact': {
+      id: '/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/astronews': {
+      id: '/astronews'
+      path: '/astronews'
+      fullPath: '/astronews'
+      preLoaderRoute: typeof AstronewsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/problem-bank/': {
@@ -322,12 +301,33 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProblemBankIndexRouteImport
       parentRoute: typeof ProblemBankRoute
     }
+    '/daily-puzzles/': {
+      id: '/daily-puzzles/'
+      path: '/daily-puzzles'
+      fullPath: '/daily-puzzles/'
+      preLoaderRoute: typeof DailyPuzzlesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/problem-bank/$id': {
       id: '/problem-bank/$id'
       path: '/$id'
       fullPath: '/problem-bank/$id'
       preLoaderRoute: typeof ProblemBankIdRouteImport
       parentRoute: typeof ProblemBankRoute
+    }
+    '/daily-puzzles/messier-of-the-day': {
+      id: '/daily-puzzles/messier-of-the-day'
+      path: '/daily-puzzles/messier-of-the-day'
+      fullPath: '/daily-puzzles/messier-of-the-day'
+      preLoaderRoute: typeof DailyPuzzlesMessierOfTheDayRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/daily-puzzles/constellio': {
+      id: '/daily-puzzles/constellio'
+      path: '/daily-puzzles/constellio'
+      fullPath: '/daily-puzzles/constellio'
+      preLoaderRoute: typeof DailyPuzzlesConstellioRouteImport
+      parentRoute: typeof rootRouteImport
     }
   }
 }
