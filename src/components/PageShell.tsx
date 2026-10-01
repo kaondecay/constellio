@@ -32,7 +32,7 @@ export function PageShell({
           {title}
         </h1>
         {subtitle ? (
-          <p className="mt-2 font-[family-name:var(--font-mono)] text-xs uppercase tracking-[0.28em] text-baby-blue">
+          <p className="mt-2 font-[family-name:var(--font-mono)] text-xs tracking-[0.28em] text-baby-blue">
             {subtitle}
           </p>
         ) : null}
