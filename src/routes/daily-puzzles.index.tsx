@@ -25,7 +25,7 @@ function DailyPuzzlesHub() {
   return (
     <main className="relative min-h-screen overflow-hidden bg-background px-4 pb-10 pt-24 md:px-8 md:pb-8">
       <Starfield />
-      <div className="relative mx-auto flex min-h-[calc(100vh-8rem)] w-full max-w-[100rem] flex-col">
+      <div className="relative mx-auto flex min-h-[calc(100vh-15rem)] w-full max-w-[100rem] flex-col">
         <h1 className="text-center font-[family-name:var(--font-display)] text-4xl font-medium text-foreground md:text-6xl">
           Daily Puzzles
         </h1>
