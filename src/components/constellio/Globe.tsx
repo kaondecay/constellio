@@ -552,8 +552,13 @@ export function ConstellioGlobe(props: GlobeProps) {
       lastY = e.clientY;
       dragDist += Math.abs(dx) + Math.abs(dy);
       // Horizontal drag → yaw (RA), vertical drag → pitch (Dec).
-      yaw += dx * 0.005;
-      pitch += dy * 0.005;
+      // Scale by the sphere's on-screen radius so the sky tracks the finger.
+      const rPx =
+        (mount.clientHeight / 2 / Math.tan((camera.fov * Math.PI) / 360)) *
+        (RADIUS / camDist);
+      const k = 1 / Math.max(rPx, 1);
+      yaw += dx * k;
+      pitch += dy * k;
       updateQuat();
     };
     const onUp = (e: PointerEvent) => {
@@ -594,6 +599,9 @@ export function ConstellioGlobe(props: GlobeProps) {
     el.addEventListener("pointerdown", onDown);
     el.addEventListener("pointermove", onMove);
     el.addEventListener("pointerup", onUp);
+    el.addEventListener("pointercancel", onUp);
+    // Stop the browser from hijacking touch drags for page scrolling.
+    el.style.touchAction = "none";
     el.addEventListener("pointerleave", onLeave);
     el.addEventListener("wheel", onWheel, { passive: false });
 
@@ -635,6 +643,7 @@ export function ConstellioGlobe(props: GlobeProps) {
       el.removeEventListener("pointerdown", onDown);
       el.removeEventListener("pointermove", onMove);
       el.removeEventListener("pointerup", onUp);
+      el.removeEventListener("pointercancel", onUp);
       el.removeEventListener("pointerleave", onLeave);
       el.removeEventListener("wheel", onWheel);
       renderer.dispose();
