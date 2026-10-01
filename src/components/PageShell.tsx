@@ -4,12 +4,14 @@ import { Starfield } from "@/components/Starfield";
 export function PageShell({
   eyebrow,
   title,
+  subtitle,
   intro,
   titleClassName,
   children,
 }: {
-  eyebrow: string;
+  eyebrow?: string;
   title: string;
+  subtitle?: string;
   intro?: string;
   titleClassName?: string;
   children?: ReactNode;
@@ -19,14 +21,21 @@ export function PageShell({
       <Starfield />
       <div className="pointer-events-none absolute inset-x-0 top-0 h-64 bg-[radial-gradient(60%_100%_at_50%_0%,var(--primary)_0%,transparent_70%)] opacity-[0.07]" />
       <div className="relative mx-auto w-full max-w-4xl">
-        <p className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.32em] text-primary/80">
-          {eyebrow}
-        </p>
+        {eyebrow ? (
+          <p className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.32em] text-primary/80">
+            {eyebrow}
+          </p>
+        ) : null}
         <h1
-          className={`mt-3 text-4xl font-semibold tracking-tight md:text-5xl ${titleClassName ?? "text-foreground"}`}
+          className={`${eyebrow ? "mt-3" : ""} text-4xl font-semibold tracking-tight md:text-5xl ${titleClassName ?? "text-foreground"}`}
         >
           {title}
         </h1>
+        {subtitle ? (
+          <p className="mt-2 font-[family-name:var(--font-mono)] text-xs tracking-[0.28em] text-baby-blue">
+            {subtitle}
+          </p>
+        ) : null}
         {intro ? (
           <p className="mt-4 max-w-2xl text-base leading-relaxed text-muted-foreground">
             {intro}
