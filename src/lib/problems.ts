@@ -25,10 +25,9 @@ export const YEARS = Array.from(
 
 export const TOPICS = [
   "Spherical astronomy",
-  "Astrometry",
   "Celestial mechanics",
   "Time",
-  "Precession",
+  "Coordinates",
   "Distance Ladder",
   "Magnitudes",
   "Radiation",
