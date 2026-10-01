@@ -9,19 +9,13 @@ export type ProblemListItem = ProblemSummary;
 export const CONTESTS = [
   "IOAA",
   "IOAA jr.",
-  "IAO",
   "USAAAO",
-  "US First Round",
-  "US NAC",
-  "US Third Round",
   "ONAA",
   "OJAA",
-  "BAAO",
-  "APAO",
   "Other",
 ] as const;
 
-export const FIRST_YEAR = 1996;
+export const FIRST_YEAR = 2007;
 export const LAST_YEAR = 2026;
 
 export const YEARS = Array.from(
