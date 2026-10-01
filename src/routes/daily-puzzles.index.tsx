@@ -37,7 +37,7 @@ function DailyPuzzlesHub() {
                 key={h.id}
                 to={h.to}
                 aria-label={`Play ${info?.title ?? h.fallback}`}
-                className="group relative isolate flex aspect-square w-full max-w-[min(42vw,calc(100vh-13rem))] items-center justify-center overflow-hidden rounded-full border border-baby-blue/50 bg-card shadow-[0_0_50px_var(--baby-blue-glow)] transition duration-500 hover:-translate-y-1 hover:border-baby-blue focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary max-md:max-w-[min(88vw,32rem)]"
+                className="group relative isolate flex aspect-square w-full max-w-[min(33vw,calc(100vh-14rem),30rem)] items-center justify-center overflow-hidden rounded-full border border-baby-blue/50 bg-card shadow-[0_0_50px_var(--baby-blue-glow)] transition duration-500 hover:-translate-y-1 hover:border-baby-blue focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary max-md:max-w-[min(88vw,32rem)]"
               >
                 {info?.background ? (
                   <img
