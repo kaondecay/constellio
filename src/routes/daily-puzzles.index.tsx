@@ -1,6 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Starfield } from "@/components/Starfield";
-import { MathText } from "@/components/problems/MathText";
 import { DAILY_PUZZLES } from "@/lib/dailyPuzzles";
 
 export const Route = createFileRoute("/daily-puzzles/")({
@@ -24,32 +23,40 @@ const HALVES = [
 
 function DailyPuzzlesHub() {
   return (
-    <main className="relative min-h-screen bg-background px-4 pt-24 pb-14 md:px-8">
+    <main className="relative min-h-screen overflow-hidden bg-background px-4 pb-10 pt-24 md:px-8 md:pb-8">
       <Starfield />
-      <div className="relative mx-auto w-full max-w-6xl">
-        <h1 className="text-center text-4xl font-semibold tracking-tight text-foreground md:text-5xl">
+      <div className="relative mx-auto flex min-h-[calc(100vh-8rem)] w-full max-w-[100rem] flex-col">
+        <h1 className="text-center font-[family-name:var(--font-display)] text-4xl font-medium text-foreground md:text-6xl">
           Daily Puzzles
         </h1>
-        <div className="mt-10 grid gap-6 md:grid-cols-2">
+        <div className="mt-7 grid flex-1 place-items-center gap-8 md:grid-cols-2 md:gap-5">
           {HALVES.map((h) => {
             const info = DAILY_PUZZLES[h.id];
             return (
               <Link
                 key={h.id}
                 to={h.to}
-                className="group flex min-h-[60vh] flex-col rounded-2xl border border-baby-blue/40 bg-card/40 p-8 backdrop-blur-sm transition hover:border-baby-blue/80 hover:bg-card/60"
+                aria-label={`Play ${info?.title ?? h.fallback}`}
+                className="group relative isolate flex aspect-square w-full max-w-[min(42vw,calc(100vh-13rem))] items-center justify-center overflow-hidden rounded-full border border-baby-blue/50 bg-card shadow-[0_0_50px_var(--baby-blue-glow)] transition duration-500 hover:-translate-y-1 hover:border-baby-blue focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary max-md:max-w-[min(88vw,32rem)]"
               >
-                <h2 className="font-[family-name:var(--font-display)] text-3xl text-baby-blue md:text-4xl">
-                  {info?.title ?? h.fallback}
-                </h2>
-                {info?.short && <p className="mt-3 text-lg text-foreground/90">{info.short}</p>}
-                {info?.description && (
-                  <div className="mt-6 flex-1 text-sm leading-relaxed text-muted-foreground">
-                    <MathText text={info.description} />
-                  </div>
-                )}
-                <span className="mt-8 font-[family-name:var(--font-mono)] text-xs uppercase tracking-[0.3em] text-baby-blue transition group-hover:translate-x-1">
-                  Play →
+                {info?.background ? (
+                  <img
+                    src={info.background}
+                    alt=""
+                    className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-105"
+                  />
+                ) : null}
+                <span className="absolute inset-0 bg-background/55 transition group-hover:bg-background/40" />
+                <span className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_5%,var(--background)_115%)]" />
+                <span className="relative flex max-w-[82%] flex-col items-center text-center">
+                  <span className="font-[family-name:var(--font-display)] text-4xl font-medium text-baby-blue drop-shadow-lg sm:text-5xl lg:text-6xl">
+                    {info?.title ?? h.fallback}
+                  </span>
+                  {info?.short ? (
+                    <span className="mt-4 max-w-md text-base leading-relaxed text-foreground sm:text-lg lg:text-xl">
+                      {info.short}
+                    </span>
+                  ) : null}
                 </span>
               </Link>
             );

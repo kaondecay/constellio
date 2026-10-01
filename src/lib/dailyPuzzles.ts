@@ -1,4 +1,10 @@
-export type DailyPuzzleInfo = { id: string; title: string; short: string; description: string };
+export type DailyPuzzleInfo = {
+  id: string;
+  title: string;
+  short: string;
+  background: string;
+  description: string;
+};
 
 const files = import.meta.glob("../../content/daily-puzzles/*.md", {
   query: "?raw",
@@ -18,7 +24,13 @@ function parse(id: string, raw: string): DailyPuzzleInfo {
     }
     body = text.slice(m[0].length);
   }
-  return { id, title: meta.title ?? id, short: meta.short ?? "", description: body.trim() };
+  return {
+    id,
+    title: meta.title ?? id,
+    short: meta.short ?? "",
+    background: meta.background ?? "",
+    description: body.trim(),
+  };
 }
 
 export const DAILY_PUZZLES: Record<string, DailyPuzzleInfo> = Object.fromEntries(
