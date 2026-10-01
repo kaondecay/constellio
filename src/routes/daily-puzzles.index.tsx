@@ -25,7 +25,7 @@ function DailyPuzzlesHub() {
   return (
     <main className="relative min-h-screen overflow-hidden bg-background px-4 pb-10 pt-24 md:px-8 md:pb-8">
       <Starfield />
-      <div className="relative mx-auto flex min-h-[calc(100vh-8rem)] w-full max-w-[100rem] flex-col">
+      <div className="relative mx-auto flex min-h-[calc(100vh-15rem)] w-full max-w-[100rem] flex-col">
         <h1 className="text-center font-[family-name:var(--font-display)] text-4xl font-medium text-foreground md:text-6xl">
           Daily Puzzles
         </h1>
@@ -37,7 +37,7 @@ function DailyPuzzlesHub() {
                 key={h.id}
                 to={h.to}
                 aria-label={`Play ${info?.title ?? h.fallback}`}
-                className="group relative isolate flex aspect-square w-full max-w-[min(42vw,calc(100vh-13rem))] items-center justify-center overflow-hidden rounded-full border border-baby-blue/50 bg-card shadow-[0_0_50px_var(--baby-blue-glow)] transition duration-500 hover:-translate-y-1 hover:border-baby-blue focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary max-md:max-w-[min(88vw,32rem)]"
+                className="group relative isolate flex aspect-square w-full max-w-[min(33vw,calc(100vh-14rem),30rem)] items-center justify-center overflow-hidden rounded-full border border-baby-blue/50 bg-card shadow-[0_0_50px_var(--baby-blue-glow)] transition duration-500 hover:-translate-y-1 hover:border-baby-blue focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary max-md:max-w-[min(88vw,32rem)]"
               >
                 {info?.background ? (
                   <img
@@ -48,7 +48,7 @@ function DailyPuzzlesHub() {
                 ) : null}
                 <span className="absolute inset-0 bg-background/55 transition group-hover:bg-background/40" />
                 <span className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_5%,var(--background)_115%)]" />
-                <span className="relative flex max-w-[82%] flex-col items-center text-center">
+                <span className="relative flex max-w-[74%] flex-col items-center text-center">
                   <span className="font-[family-name:var(--font-display)] text-4xl font-medium text-baby-blue drop-shadow-lg sm:text-5xl lg:text-6xl">
                     {info?.title ?? h.fallback}
                   </span>
