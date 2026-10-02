@@ -159,10 +159,41 @@ export function parseProblem(raw: string, fallbackId: string): ParsedProblem {
     statement,
     images: parseList(meta["images"] ?? "").map(normaliseImageSrc),
     hints,
-    answer: meta["answer"] ? stripQuotes(meta["answer"]) : answerSection,
+    answer: meta["answer"] ? formatAnswer(stripQuotes(meta["answer"])) : answerSection,
     solution,
     sourceUrl: meta["sourceUrl"] ? stripQuotes(meta["sourceUrl"]) : null,
   };
+}
+
+/**
+ * Front-matter answers are often written as raw LaTeX without `$` delimiters
+ * (e.g. `a) 1.6 \times 10^{-11} M_\odot, b) 4 \text{ T}`). Wrap each part's
+ * value in inline math and put each labelled part on its own line.
+ */
+function formatAnswer(raw: string): string {
+  if (raw.includes("$")) return raw;
+  if (!/[\\^_{}]/.test(raw)) return raw;
+  const labelRe = /(?:^|,\s*)(\(?[A-Za-z]?\d*[A-Za-z0-9.]*\)\s)/g;
+  const parts: { label: string; value: string }[] = [];
+  let last = 0;
+  let label = "";
+  let m: RegExpExecArray | null;
+  while ((m = labelRe.exec(raw))) {
+    if (m.index > last || parts.length || label) {
+      const value = raw.slice(last, m.index).trim();
+      if (value || label) parts.push({ label, value });
+    }
+    label = m[1].trim();
+    last = m.index + m[0].length;
+  }
+  parts.push({ label, value: raw.slice(last).trim() });
+  return parts
+    .filter((p) => p.label || p.value)
+    .map((p) => {
+      const v = p.value ? `$${p.value}$` : "";
+      return p.label ? `${p.label} ${v}` : v;
+    })
+    .join("\n");
 }
 
 export function toSummary(p: ParsedProblem): ProblemSummary {
