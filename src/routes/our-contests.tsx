@@ -59,19 +59,19 @@ function ContestPanel({
       className={first ? "md:px-0 md:pr-10" : "md:px-0 md:pl-10"}
       aria-label={contest.name}
     >
-      {/* Logo slot + name */}
-      <div className="flex items-center gap-5">
-        <LogoSlot logo={contest.logo} name={contest.name} />
-        <div className="min-w-0">
-          <h2 className="text-3xl font-semibold tracking-tight text-baby-blue">
-            {contest.name}
-          </h2>
-          {contest.short ? (
-            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-              {contest.short}
-            </p>
-          ) : null}
-        </div>
+      {/* Logo slot — wide rectangle on top */}
+      <LogoSlot logo={contest.logo} name={contest.name} />
+
+      {/* Name + short description under the image */}
+      <div className="mt-6 min-w-0">
+        <h2 className="text-3xl font-semibold tracking-tight text-baby-blue">
+          {contest.name}
+        </h2>
+        {contest.short ? (
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+            {contest.short}
+          </p>
+        ) : null}
       </div>
 
       {/* Dates */}
@@ -122,12 +122,12 @@ function ContestPanel({
 
 function LogoSlot({ logo, name }: { logo: string; name: string }) {
   return (
-    <div className="relative flex size-24 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-dashed border-baby-blue/40 bg-card/40 sm:size-28">
+    <div className="relative flex h-44 w-full items-center justify-center overflow-hidden rounded-2xl border border-dashed border-baby-blue/40 bg-card/40 sm:h-52">
       {logo ? (
         <img
           src={logo}
           alt={`${name} logo`}
-          className="size-full object-contain"
+          className="size-full object-cover"
           onError={(event) => {
             event.currentTarget.style.display = "none";
           }}
