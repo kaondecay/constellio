@@ -18,8 +18,9 @@ Longer description goes here. Blank lines start new paragraphs.
 ```
 
 - `logo` — put the image file in `public/contests/` and write its path as
-  `/contests/your-logo.png`. While the file does not exist, a placeholder
-  box is shown instead.
+  `/contests/your-logo.png`. The image is shown as a wide banner across the
+  top of the contest half (about 16:5), so a horizontal picture works best.
+  While the file does not exist, a placeholder box is shown instead.
 - `dates` — separate several dates with semicolons (`;`); each one gets its
   own line on the page.
 - `categories` — separate with commas (`,`); each one becomes a small tag.
