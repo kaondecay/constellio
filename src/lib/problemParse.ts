@@ -191,7 +191,7 @@ function formatAnswer(raw: string): string {
     .filter((p) => p.label || p.value)
     .map((p) => {
       const v = p.value ? `$${p.value}$` : "";
-      return p.label ? `**${p.label}** ${v}` : v;
+      return p.label ? `${p.label} ${v}` : v;
     })
     .join("\n");
 }
