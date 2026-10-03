@@ -1,6 +1,6 @@
 ---
-name: freaKelemen
-role: something something
+name: Alexandru Kelemen
+role: Founder, Lead Developer and Lead of Daily Puzzles
 photo:
 ---
 
