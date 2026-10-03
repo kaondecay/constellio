@@ -1,6 +1,6 @@
 ---
-name: braTiana
-role: Main Brat
+name: Tiana Lițcanu
+role: Co-founder, Lead of ONAA Archive & Grile thing
 photo:
 ---
 
