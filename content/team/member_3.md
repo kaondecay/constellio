@@ -1,6 +1,6 @@
 ---
-name: robert.amr.games
-role: lafufu onorific
+name: Amariei Robert
+role: Co-founder, Lead of OJAA Sim. & ONAA Sim.
 photo:
 ---
 
