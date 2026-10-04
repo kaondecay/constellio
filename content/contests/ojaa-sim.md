@@ -1,5 +1,6 @@
 ---
 name: OJAA-Sim.
+logo: /images/ojaa-sim-ss.png
 short: Replace this line with a short description of OJAA-Sim.
 dates: TBD - approximately 2 weeks before the official OJAA
 categories: Multiple Choice Questions, Short Problems, Blind Map 
