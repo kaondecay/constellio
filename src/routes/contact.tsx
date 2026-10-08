@@ -24,5 +24,5 @@ export const Route = createFileRoute("/contact")({
 });
 
 function Contact() {
-  return <PageShell eyebrow="Say hello" title="Contact" />;
+  return <PageShell title="Contact" />;
 }
