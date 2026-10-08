@@ -86,6 +86,17 @@ export const EASY_MESSIERS = [
   "2026-12-30": ,
   "2026-12-31": 
 ,
+  const answer = useMemo(() => {
+    // If Hard mode has a manual pick scheduled for today's date, use it:
+    if (difficulty === "hard" && HARD_SCHEDULE[key]) {
+      const scheduled = MESSIER.find((m) => m.n === HARD_SCHEDULE[key]);
+      if (scheduled) return scheduled;
+    }
+
+    const pool =
+      difficulty === "easy" ? MESSIER.filter((m) => EASY_MESSIERS.includes(m.n)) : MESSIER;
+    return pool[stringSeed(`messier-${difficulty}-${key}`) % pool.length];
+  }, [key, difficulty]);
 
 };*/
 
