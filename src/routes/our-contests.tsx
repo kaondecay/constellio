@@ -122,12 +122,12 @@ function ContestPanel({
 
 function LogoSlot({ logo, name }: { logo: string; name: string }) {
   return (
-    <div className="relative flex h-44 w-full items-center justify-center overflow-hidden rounded-2xl border border-dashed border-baby-blue/40 bg-card/40 sm:h-52">
+    <div className="relative flex aspect-[2/1] w-full items-center justify-center overflow-hidden rounded-2xl border border-dashed border-baby-blue/40 bg-card/40">
       {logo ? (
         <img
           src={logo}
           alt={`${name} logo`}
-          className="size-full object-cover"
+          className="size-full object-contain"
           onError={(event) => {
             event.currentTarget.style.display = "none";
           }}
