@@ -45,13 +45,39 @@ function todayKey() {
   return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}-${String(d.getUTCDate()).padStart(2, "0")}`;
 }
 
+type Difficulty = "easy" | "hard";
+const DIFFICULTY_KEY = "messier:difficulty";
+const HARD_GUESS_LIMIT = 10;
+/** Well-known Messier objects commonly required for ONAA (Easy rotation). */
+export const EASY_MESSIERS = [
+  1, 8, 11, 13, 16, 17, 20, 27, 31, 33, 42, 44, 45, 51, 57, 81, 82, 101, 104,
+];
+
 function MessierOfTheDay() {
   const key = useMemo(todayKey, []);
-  const answer = useMemo(() => MESSIER[stringSeed(`messier-${key}`) % MESSIER.length], [key]);
+  const [difficulty, setDifficulty] = useState<Difficulty>("easy");
+  useEffect(() => {
+    const saved = window.localStorage.getItem(DIFFICULTY_KEY);
+    if (saved === "easy" || saved === "hard") setDifficulty(saved);
+  }, []);
+  const answer = useMemo(() => {
+    const pool =
+      difficulty === "easy" ? MESSIER.filter((m) => EASY_MESSIERS.includes(m.n)) : MESSIER;
+    return pool[stringSeed(`messier-${difficulty}-${key}`) % pool.length];
+  }, [key, difficulty]);
   const [guesses, setGuesses] = useState<Array<{ m: M; sep: number }>>([]);
   const [input, setInput] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [status, setStatus] = useState<"playing" | "won" | "forfeited">("playing");
+  const [status, setStatus] = useState<"playing" | "won" | "forfeited" | "failed">("playing");
+
+  function changeDifficulty(d: Difficulty) {
+    setDifficulty(d);
+    window.localStorage.setItem(DIFFICULTY_KEY, d);
+    setGuesses([]);
+    setInput("");
+    setError(null);
+    setStatus("playing");
+  }
 
   function submit() {
     const n = Number(input.trim().replace(/^m\s*/i, ""));
@@ -59,10 +85,12 @@ function MessierOfTheDay() {
     if (!Number.isInteger(n) || !m) return setError("Enter a Messier number from 1 to 110");
     if (guesses.some((g) => g.m.n === n)) return setError(`You already guessed M${n}`);
     const sep = separation(m, answer);
+    const count = guesses.length + 1;
     setGuesses((g) => [...g, { m, sep }]);
     setInput("");
     setError(null);
     if (m.n === answer.n) setStatus("won");
+    else if (difficulty === "hard" && count >= HARD_GUESS_LIMIT) setStatus("failed");
   }
 
   const points = [
@@ -72,21 +100,35 @@ function MessierOfTheDay() {
       color: g.m.n === answer.n ? 0x22c55e : band(g.sep).color,
       label: `M${g.m.n}`,
     })),
-    ...(status === "forfeited" ? [{ ra: answer.ra, dec: answer.dec, color: 0x7ec8ff, label: `M${answer.n}` }] : []),
+    ...(status === "forfeited" || status === "failed"
+      ? [{ ra: answer.ra, dec: answer.dec, color: 0x7ec8ff, label: `M${answer.n}` }]
+      : []),
   ];
 
   return (
     <div className="relative flex min-h-screen flex-col bg-background pt-20">
       <Starfield />
+      <div className="relative z-10 flex justify-end px-6 md:px-10">
+        <select
+          value={difficulty}
+          onChange={(e) => changeDifficulty(e.target.value as Difficulty)}
+          title="Difficulty"
+          className="rounded-full border border-border/60 bg-card/70 px-3 py-1 text-xs uppercase tracking-widest text-muted-foreground outline-none transition hover:border-primary/60 hover:text-primary focus:border-primary/60"
+        >
+          <option value="easy">Easy</option>
+          <option value="hard">Hard</option>
+        </select>
+      </div>
       <div className="relative z-10 px-6 text-center">
         <p className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.32em] text-primary/80">
-          {key} · UTC
+          {key} · UTC · {difficulty.toUpperCase()}
         </p>
         <h1 className="mt-2 font-[family-name:var(--font-display)] text-3xl text-baby-blue md:text-4xl">
           Messier of the Day
         </h1>
         <p className="mt-1 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-widest text-muted-foreground">
           Guesses: <span className="text-foreground">{guesses.length}</span>
+          {difficulty === "hard" && <> / {HARD_GUESS_LIMIT}</>}
         </p>
       </div>
 
