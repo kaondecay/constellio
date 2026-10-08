@@ -30,11 +30,11 @@ const en = {
   "home.orbit.problems": "Problem Bank",
   "home.mission.title": "What is Constellio?",
   "home.mission.p1":
-    "The astronomy and astrophysics olympiads have gained massive traction in the last years, and there are a lot of students who would benefit from a centralized learning tool for the Olympiads, as pnline practice problems from past editions are scattered in rigid pdfs on multiple sites.
+    "The astronomy and astrophysics olympiads have gained massive traction in the last years, and there are a lot of students who would benefit from a centralized learning tool for the Olympiads, as pnline practice problems from past editions are scattered in rigid pdfs on multiple sites.",
   "home.mission.p2":
     "We came up with the ultimate solution: Constellio. The first dynamic archive of the world's biggest and most challenging astronomy and astrophysics olympiads and contests! But it doesn't stop there... Our site presents a new and fun way to practice for the observational rounds... through daily minigames! Whether you have fun playing a daily game of worlde, solving some chess.com puzzles, or doing your daily Duolingo lesson, Constellio introduces daily challenges for all astronomy enthusiasts, beginners and experts!",
   "home.mission.p3":
-    "Our site also contains dozens of books and online resources recommendations, covering every required topic. We compiled the best resources that deserve your time.
+    "Our site also contains dozens of books and online resources recommendations, covering every required topic. We compiled the best resources that deserve your time.",
   "home.mission.p4":
     "Looking forward, we are planning to introduce a new type of contest, aimed at romanian students, but available to anyone willing to challenge themselves! OJAA-Sim. and ONAA-Sim. will serve as training rounds for the county/national olympiads, and will be held online 1-2 weeks in advance. They will have the specific olympiad problem format, and will also be graded by our team if you wish. Additionally, we will create an official ranking, but no prize will be handed out, as we cannot verify the integrity of any participant. The main focus of our contests is to help students practice problem-solving, time management, and to simulate the olympiad subjects. Our site serves as a learning tool, and in the hands of students determined to become a better version of themselves, it is able to do extraordinary things.",
 
