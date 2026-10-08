@@ -1,6 +1,6 @@
 ---
 name: Tiana Lițcanu
-role: Co-founder, Lead of ONAA Archive & Grile thing
+role: Lead of ONAA Archive & Grile thing
 photo:
 ---
 
