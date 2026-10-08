@@ -30,7 +30,7 @@ const en = {
   "home.orbit.problems": "Problem Bank",
   "home.mission.title": "What is Constellio?",
   "home.mission.p1":
-    "The astronomy and astrophysics olympiads have gained massive traction in the last years, and there are a lot of students who would benefit from a centralized learning tool for the Olympiads, as pnline practice problems from past editions are scattered in rigid pdfs on multiple sites.",
+    "The astronomy and astrophysics olympiads have gained massive traction in the last years, and there are a lot of students who would benefit from a centralized learning tool for the Olympiads, as online practice problems from past editions are scattered in rigid pdfs on multiple sites.",
   "home.mission.p2":
     "We came up with the ultimate solution: Constellio. The first dynamic archive of the world's biggest and most challenging astronomy and astrophysics olympiads and contests! But it doesn't stop there... Our site presents a new and fun way to practice for the observational rounds... through daily minigames! Whether you have fun playing a daily game of worlde, solving some chess.com puzzles, or doing your daily Duolingo lesson, Constellio introduces daily challenges for all astronomy enthusiasts, beginners and experts!",
   "home.mission.p3":
