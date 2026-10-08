@@ -49,12 +49,12 @@ function ProblemDetail() {
   });
 
   if (isPending) {
-    return <PageShell eyebrow="Practice" title="Loading problem…" />;
+    return <PageShell title="Loading problem…" />;
   }
 
   if (isError || !data) {
     return (
-      <PageShell eyebrow="Practice" title="Problem not found">
+      <PageShell title="Problem not found">
         <Link
           to="/problem-bank"
           className="text-sm text-primary underline-offset-4 hover:underline"
