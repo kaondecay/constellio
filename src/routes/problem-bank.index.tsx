@@ -74,7 +74,7 @@ function ProblemBank() {
 
   return (
     <PageShell
-      eyebrow="Practice"
+      title="Problem bank"
       title="Problem bank"
       intro="Problems from past astronomy olympiads — IOAA, IAO, USAAAO, ONAA, BAAO and more. Filter by contest, year, topic and difficulty, then open a problem for hints, the final answer and a full solution."
     >
