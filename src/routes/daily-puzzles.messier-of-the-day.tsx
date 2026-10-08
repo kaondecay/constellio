@@ -50,7 +50,7 @@ const DIFFICULTY_KEY = "messier:difficulty";
 const HARD_GUESS_LIMIT = 10;
 /** Well-known Messier objects commonly required for ONAA (Easy rotation). */
 export const EASY_MESSIERS = [
-  1, 8, 11, 13, 16, 17, 20, 27, 31, 33, 42, 44, 45, 51, 57, 81, 82, 101, 104,
+  1, 8, 11, 13, 16, 17, 20, 21, 24, 27, 31, 32, 33, 41, 42, 43, 44, 45, 47, 51, 52, 57, 65, 66, 81, 82, 101, 104,
 ];
 
 function MessierOfTheDay() {
