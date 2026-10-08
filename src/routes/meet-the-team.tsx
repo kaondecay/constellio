@@ -30,7 +30,14 @@ function MeetTheTeam() {
     <PageShell title="Meet the team" intro="The people behind Constellio.">
       <div className="grid gap-4 md:grid-cols-2 md:items-stretch">
         {TEAM_MEMBERS.map((member, index) => (
-          <div key={member.id} className={index === 0 ? "md:col-span-2" : ""}>
+          <div
+            key={member.id}
+            className={
+              index === 0
+                ? "md:col-span-2 md:justify-self-center md:w-1/2"
+                : ""
+            }
+          >
             <TeamCard member={member} />
           </div>
         ))}
@@ -55,12 +62,12 @@ function TeamCard({ member }: { member: TeamMember }) {
         </p>
       ) : null}
 
-      <div className="mt-4 flex flex-1 flex-col-reverse gap-5 sm:flex-row sm:items-start sm:gap-6">
+      <div className="mt-4 flex flex-1 flex-col gap-5 sm:flex-row sm:items-start sm:gap-6">
+        <PhotoSlot member={member} />
         <MathText
           text={lead}
           className="min-w-0 flex-1 text-sm leading-relaxed text-muted-foreground"
         />
-        <PhotoSlot member={member} />
       </div>
 
       {longer ? (
