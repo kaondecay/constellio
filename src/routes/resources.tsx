@@ -102,7 +102,6 @@ const sections: { title: string; intro: string; items: Resource[] }[] = [
 function Resources() {
   return (
     <PageShell
-      eyebrow="Learn"
       title="Resources"
       intro="A friendly, curated starting point for astronomy olympiad study. Start with problems, then dig into the books."
     >

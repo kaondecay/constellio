@@ -24,5 +24,5 @@ export const Route = createFileRoute("/onaa-archive")({
 });
 
 function AstroNews() {
-  return <PageShell eyebrow="Read" title="ONAA Archive" />;
+  return <PageShell title="ONAA Archive" />;
 }

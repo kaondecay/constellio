@@ -30,7 +30,6 @@ export const Route = createFileRoute("/our-contests")({
 function OurContest() {
   return (
     <PageShell
-      eyebrow="Compete"
       title="Our contests"
       intro="Two simulated astronomy olympiads, hosted by Constellio."
     >
