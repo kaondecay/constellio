@@ -1,5 +1,5 @@
 import { createFileRoute, ClientOnly } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ConstellioGlobe } from "@/components/constellio/Globe";
 import { Starfield } from "@/components/Starfield";
 import { stringSeed } from "@/lib/constellio";
@@ -211,7 +211,7 @@ function MessierOfTheDay() {
         ) : (
           <div className="rounded-2xl border border-baby-blue/40 bg-card/60 p-6 text-center backdrop-blur-md">
             <p className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.3em] text-muted-foreground">
-              {status === "won" ? "Found it" : "DNF"}
+              {status === "won" ? "Found it" : status === "failed" ? "Out of guesses" : "DNF"}
             </p>
             <p className="mt-2 font-[family-name:var(--font-display)] text-2xl text-foreground">
               Today's Messier was <span className="text-baby-blue">M{answer.n}</span>
@@ -219,7 +219,9 @@ function MessierOfTheDay() {
             <p className="mt-2 text-muted-foreground">
               {status === "won"
                 ? `It took you ${guesses.length} ${guesses.length === 1 ? "guess" : "guesses"}.`
-                : `You made ${guesses.length} ${guesses.length === 1 ? "guess" : "guesses"} before forfeiting.`}
+                : status === "failed"
+                  ? `You used all ${HARD_GUESS_LIMIT} guesses without finding it.`
+                  : `You made ${guesses.length} ${guesses.length === 1 ? "guess" : "guesses"} before forfeiting.`}
             </p>
           </div>
         )}
