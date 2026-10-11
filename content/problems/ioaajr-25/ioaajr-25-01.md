@@ -1,4 +1,4 @@
-
+```
 id: ioaajr-25-th-01
 title: Binary System
 contest: IOAA-Jr.
