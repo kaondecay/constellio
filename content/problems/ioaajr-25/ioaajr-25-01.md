@@ -1,4 +1,5 @@
-```
+---
+
 id: ioaajr-25-th-01
 title: Binary System
 contest: IOAA-Jr.
@@ -6,7 +7,7 @@ year: 2025
 round: Theory
 topics: [Blackbody Radiation, Stellar Luminosity, Absolute Magnitude]
 difficulty: 1
-answer: a) M_A - M_B \approx 0.60; b) M_A \approx 1.10, M_B \approx 0.49
+answer: a) M_A - M_B $\approx$ 0.60; b) M_A $\approx$ 1.10, M_B $\approx$ 0.49
 ---
 
 ## Problem
