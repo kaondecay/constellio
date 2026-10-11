@@ -1,7 +1,3 @@
-Here is IOAA-Jr. 2025 T1 — Binary System in your requested Markdown format, using the official problem statement and marking scheme. ioaajr2025.ro
-
-markdown
-```
 
 id: ioaajr-25-th-01
 title: Binary System
