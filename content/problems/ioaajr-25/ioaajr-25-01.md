@@ -1,7 +1,7 @@
 ---
 id: ioaajr-25-01
 title: Binary System
-contest: IOAA
+contest: IOAA Jr.
 year: 2025
 round: Theory
 topics: [Astrophysics, Binary Stars, Radiation Laws]

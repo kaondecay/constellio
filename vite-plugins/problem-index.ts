@@ -24,7 +24,14 @@ export function problemIndexPlugin(): Plugin {
         const raw = fs.readFileSync(path.join(dir, file), "utf8");
         return toSummary(parseProblem(raw, path.basename(file).replace(/\.md$/i, "")));
       })
-      .sort((a, b) => a.id.localeCompare(b.id));
+      .sort((a, b) => a.id.localeCompare(b.id))
+      .filter((p, i, all) => {
+        if (i > 0 && all[i - 1].id === p.id) {
+          console.warn(`[problem-index] Duplicate problem id "${p.id}" — only the first file is used.`);
+          return false;
+        }
+        return true;
+      });
   }
 
   return {

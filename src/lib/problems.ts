@@ -8,7 +8,7 @@ export type ProblemListItem = ProblemSummary;
 /** Contests shown in the filter bar. Extend freely as the bank grows. */
 export const CONTESTS = [
   "IOAA",
-  "IOAA jr.",
+  "IOAA Jr.",
   "USAAAO",
   "ONAA",
   "OJAA",
