@@ -1,5 +1,5 @@
 ---
-id: ioaa-25-01
+id: ioaajr-25-01
 title: Binary System
 contest: IOAA
 year: 2025
