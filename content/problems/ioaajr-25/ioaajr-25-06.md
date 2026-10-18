@@ -27,6 +27,8 @@ Note: In your solution, please use the following notation: $a$ - altitude; $H$ -
 
 ## Solution
 
+![spherical-triangle](/problems/ioaajr-25-06-pb.png)
+
 a) Drawing of the spherical triangle: North Celestial Pole - Zenith - Star
 Using the spherical law of cosines in the previous triangle:
 $$\sin a_{\text{Altair}} = \sin\varphi\sin\delta_{\text{Altair}}+\cos\varphi\cos\delta_{\text{Altair}}\cos H_{\text{Altair}}$$
