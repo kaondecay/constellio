@@ -14,13 +14,174 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      problems: {
+        Row: {
+          answer: string | null
+          contest: string
+          created_at: string
+          difficulty: number
+          hints: string[]
+          id: number
+          images: string[]
+          round: string | null
+          solution: string | null
+          source_url: string | null
+          statement: string
+          title: string
+          topics: string[]
+          year: number
+        }
+        Insert: {
+          answer?: string | null
+          contest: string
+          created_at?: string
+          difficulty?: number
+          hints?: string[]
+          id?: number
+          images?: string[]
+          round?: string | null
+          solution?: string | null
+          source_url?: string | null
+          statement: string
+          title: string
+          topics?: string[]
+          year: number
+        }
+        Update: {
+          answer?: string | null
+          contest?: string
+          created_at?: string
+          difficulty?: number
+          hints?: string[]
+          id?: number
+          images?: string[]
+          round?: string | null
+          solution?: string | null
+          source_url?: string | null
+          statement?: string
+          title?: string
+          topics?: string[]
+          year?: number
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          created_at: string
+          id: string
+          rating: number
+        }
+        Insert: {
+          created_at?: string
+          id: string
+          rating?: number
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          rating?: number
+        }
+        Relationships: []
+      }
+      quiz_attempts: {
+        Row: {
+          category: string
+          correct: boolean
+          created_at: string
+          id: number
+          question_delta: number
+          question_id: string
+          round: number
+          seconds: number
+          user_delta: number
+          user_id: string
+        }
+        Insert: {
+          category: string
+          correct: boolean
+          created_at?: string
+          id?: number
+          question_delta: number
+          question_id: string
+          round: number
+          seconds: number
+          user_delta: number
+          user_id: string
+        }
+        Update: {
+          category?: string
+          correct?: boolean
+          created_at?: string
+          id?: number
+          question_delta?: number
+          question_id?: string
+          round?: number
+          seconds?: number
+          user_delta?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
+      quiz_question_ratings: {
+        Row: {
+          category: string
+          question_id: string
+          rating: number
+        }
+        Insert: {
+          category: string
+          question_id: string
+          rating: number
+        }
+        Update: {
+          category?: string
+          question_id?: string
+          rating?: number
+        }
+        Relationships: []
+      }
+      quiz_sessions: {
+        Row: {
+          category: string
+          question_id: string
+          round: number
+          served_at: string
+          user_id: string
+        }
+        Insert: {
+          category: string
+          question_id: string
+          round: number
+          served_at?: string
+          user_id: string
+        }
+        Update: {
+          category?: string
+          question_id?: string
+          round?: number
+          served_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      quiz_record: {
+        Args: {
+          p_category: string
+          p_correct: boolean
+          p_question: string
+          p_question_delta: number
+          p_round: number
+          p_seconds: number
+          p_user: string
+          p_user_delta: number
+        }
+        Returns: undefined
+      }
     }
     Enums: {
       [_ in never]: never
