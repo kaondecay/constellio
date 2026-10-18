@@ -11,7 +11,7 @@ answer: City 1 (Kutaisi); $\varphi = -10^\circ 38^\prime$, $L = 37^\circ 47^\pri
 
 ## Problem
 
-![The four cities]("")
+![The four cities](/problems/ioaajr-25-03-pb.png)
 
 Theodor is in a random city somewhere in the world. Using his knowledge of geography, he narrows down the possible locations to the four cities listed below. Then, on October $20^{\text{th}}$, he measures the time between sunrise and sunset and finds it to be $t=10^{\text{h}}42^{\text{m}}$.
 Can you help him figure out which city he is in? Ignore atmospheric refraction and Sun's apparent size.
