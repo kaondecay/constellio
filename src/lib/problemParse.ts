@@ -113,6 +113,23 @@ function sections(body: string) {
   return out;
 }
 
+/**
+ * The id prefix decides the contest, so files can't be filed under the wrong
+ * one by mistake (e.g. `ioaajr-25-01` is always IOAA Jr.).
+ */
+const CONTEST_BY_PREFIX: [string, string][] = [
+  ["ioaajr-", "IOAA Jr."],
+  ["ioaa-", "IOAA"],
+  ["usaaao-", "USAAAO"],
+  ["ojaa-", "OJAA"],
+  ["onaa-", "ONAA"],
+];
+
+export function contestFromId(id: string): string | null {
+  const lower = id.toLowerCase();
+  return CONTEST_BY_PREFIX.find(([p]) => lower.startsWith(p))?.[1] ?? null;
+}
+
 export function parseProblem(raw: string, fallbackId: string): ParsedProblem {
   const { meta, body } = splitFrontMatter(raw);
   const blocks = sections(body);
@@ -145,10 +162,12 @@ export function parseProblem(raw: string, fallbackId: string): ParsedProblem {
 
   const difficulty = Number(meta["difficulty"] ?? 3);
 
+  const id = stripQuotes(meta["id"] ?? fallbackId);
+
   return {
-    id: stripQuotes(meta["id"] ?? fallbackId),
+    id,
     title: stripQuotes(meta["title"] ?? fallbackId),
-    contest: stripQuotes(meta["contest"] ?? "Other"),
+    contest: contestFromId(id) ?? stripQuotes(meta["contest"] ?? "Other"),
     year: Number(meta["year"] ?? 0),
     round: meta["round"] ? stripQuotes(meta["round"]) : null,
     topics: parseList(meta["topics"] ?? ""),
