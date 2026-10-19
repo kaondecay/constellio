@@ -18,6 +18,7 @@ import { Route as OnaaArchiveRouteImport } from './routes/onaa-archive'
 import { Route as OurContestRouteImport } from './routes/our-contest'
 import { Route as OurContestsRouteImport } from './routes/our-contests'
 import { Route as ProblemBankRouteImport } from './routes/problem-bank'
+import { Route as QuizRouteImport } from './routes/quiz'
 import { Route as ResourcesRouteImport } from './routes/resources'
 import { Route as DailyPuzzlesIndexRouteImport } from './routes/daily-puzzles.index'
 import { Route as DailyPuzzlesConstellioRouteImport } from './routes/daily-puzzles.constellio'
@@ -70,6 +71,11 @@ const ProblemBankRoute = ProblemBankRouteImport.update({
   path: '/problem-bank',
   getParentRoute: () => rootRouteImport,
 } as any)
+const QuizRoute = QuizRouteImport.update({
+  id: '/quiz',
+  path: '/quiz',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ResourcesRoute = ResourcesRouteImport.update({
   id: '/resources',
   path: '/resources',
@@ -112,6 +118,7 @@ export interface FileRoutesByFullPath {
   '/our-contest': typeof OurContestRoute
   '/our-contests': typeof OurContestsRoute
   '/problem-bank': typeof ProblemBankRouteWithChildren
+  '/quiz': typeof QuizRoute
   '/resources': typeof ResourcesRoute
   '/daily-puzzles/constellio': typeof DailyPuzzlesConstellioRoute
   '/daily-puzzles/messier-of-the-day': typeof DailyPuzzlesMessierOfTheDayRoute
@@ -128,6 +135,7 @@ export interface FileRoutesByTo {
   '/onaa-archive': typeof OnaaArchiveRoute
   '/our-contest': typeof OurContestRoute
   '/our-contests': typeof OurContestsRoute
+  '/quiz': typeof QuizRoute
   '/resources': typeof ResourcesRoute
   '/daily-puzzles/constellio': typeof DailyPuzzlesConstellioRoute
   '/daily-puzzles/messier-of-the-day': typeof DailyPuzzlesMessierOfTheDayRoute
@@ -146,6 +154,7 @@ export interface FileRoutesById {
   '/our-contest': typeof OurContestRoute
   '/our-contests': typeof OurContestsRoute
   '/problem-bank': typeof ProblemBankRouteWithChildren
+  '/quiz': typeof QuizRoute
   '/resources': typeof ResourcesRoute
   '/daily-puzzles/constellio': typeof DailyPuzzlesConstellioRoute
   '/daily-puzzles/messier-of-the-day': typeof DailyPuzzlesMessierOfTheDayRoute
@@ -165,6 +174,7 @@ export interface FileRouteTypes {
     | '/our-contest'
     | '/our-contests'
     | '/problem-bank'
+    | '/quiz'
     | '/resources'
     | '/daily-puzzles/constellio'
     | '/daily-puzzles/messier-of-the-day'
@@ -181,6 +191,7 @@ export interface FileRouteTypes {
     | '/onaa-archive'
     | '/our-contest'
     | '/our-contests'
+    | '/quiz'
     | '/resources'
     | '/daily-puzzles/constellio'
     | '/daily-puzzles/messier-of-the-day'
@@ -198,6 +209,7 @@ export interface FileRouteTypes {
     | '/our-contest'
     | '/our-contests'
     | '/problem-bank'
+    | '/quiz'
     | '/resources'
     | '/daily-puzzles/constellio'
     | '/daily-puzzles/messier-of-the-day'
@@ -216,6 +228,7 @@ export interface RootRouteChildren {
   OurContestRoute: typeof OurContestRoute
   OurContestsRoute: typeof OurContestsRoute
   ProblemBankRoute: typeof ProblemBankRouteWithChildren
+  QuizRoute: typeof QuizRoute
   ResourcesRoute: typeof ResourcesRoute
   DailyPuzzlesConstellioRoute: typeof DailyPuzzlesConstellioRoute
   DailyPuzzlesMessierOfTheDayRoute: typeof DailyPuzzlesMessierOfTheDayRoute
@@ -287,6 +300,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProblemBankRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/quiz': {
+      id: '/quiz'
+      path: '/quiz'
+      fullPath: '/quiz'
+      preLoaderRoute: typeof QuizRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/resources': {
       id: '/resources'
       path: '/resources'
@@ -356,6 +376,7 @@ const rootRouteChildren: RootRouteChildren = {
   OurContestRoute: OurContestRoute,
   OurContestsRoute: OurContestsRoute,
   ProblemBankRoute: ProblemBankRouteWithChildren,
+  QuizRoute: QuizRoute,
   ResourcesRoute: ResourcesRoute,
   DailyPuzzlesConstellioRoute: DailyPuzzlesConstellioRoute,
   DailyPuzzlesMessierOfTheDayRoute: DailyPuzzlesMessierOfTheDayRoute,

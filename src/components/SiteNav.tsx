@@ -8,7 +8,7 @@ const LINKS: { to: string; key: TKey }[] = [
   { to: "/resources", key: "nav.resources" },
   { to: "/problem-bank", key: "nav.problems" },
   { to: "/our-contests", key: "nav.contest" },
-  { to: "/onaa-archive", key: "nav.news" },
+  { to: "/quiz", key: "nav.news" },
   { to: "/meet-the-team", key: "nav.team" },
   { to: "/contact", key: "nav.contact" },
 ];
