@@ -1,28 +1,8 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 
-import { PageShell } from "@/components/PageShell";
-
+// Old address — the ONAA Archive was replaced by the Quiz.
 export const Route = createFileRoute("/onaa-archive")({
-  head: () => ({
-    meta: [
-      { title: "ONAA Archive · Constellio" },
-      {
-        name: "description",
-        content:
-          "Short reads on upcoming sky events, meteor showers, eclipses and astronomy research worth knowing about.",
-      },
-      { property: "og:title", content: "ONAA Archive · Constellio" },
-      {
-        property: "og:description",
-        content: "Sky events and astronomy updates, in short reads.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
-  component: AstroNews,
+  beforeLoad: () => {
+    throw redirect({ to: "/quiz", replace: true });
+  },
 });
-
-function AstroNews() {
-  return <PageShell title="ONAA Archive" />;
-}
