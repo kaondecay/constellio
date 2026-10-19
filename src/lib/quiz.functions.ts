@@ -43,7 +43,9 @@ export const getNextQuestion = createServerFn({ method: "POST" })
     let servedAt = session?.served_at ?? new Date().toISOString();
 
     if (!chosen) {
-      const candidates: { q: (typeof pool)[number]; round: number }[] = [];
+      type Cand = { q: (typeof pool)[number]; round: number };
+      const fresh: Cand[] = [];
+      const restart: Cand[] = [];
       for (const cat of cats) {
         const catQs = pool.filter((q) => q.category === cat);
         if (!catQs.length) continue;
@@ -54,7 +56,7 @@ export const getNextQuestion = createServerFn({ method: "POST" })
           .eq("category", cat)
           .order("round", { ascending: false })
           .limit(1);
-        let r = last?.[0]?.round ?? 1;
+        const r = last?.[0]?.round ?? 1;
         const { data: seenRows } = await db
           .from("quiz_attempts")
           .select("question_id")
@@ -62,13 +64,12 @@ export const getNextQuestion = createServerFn({ method: "POST" })
           .eq("category", cat)
           .eq("round", r);
         const seen = new Set((seenRows ?? []).map((s) => s.question_id));
-        let unseen = catQs.filter((q) => !seen.has(q.id));
-        if (unseen.length === 0) {
-          r += 1;
-          unseen = catQs;
-        }
-        unseen.forEach((q) => candidates.push({ q, round: r }));
+        const unseen = catQs.filter((q) => !seen.has(q.id));
+        // A category starts a new round only once every question in it was answered.
+        if (unseen.length) unseen.forEach((q) => fresh.push({ q, round: r }));
+        else catQs.forEach((q) => restart.push({ q, round: r + 1 }));
       }
+      const candidates = fresh.length ? fresh : restart;
       const pick = candidates[Math.floor(Math.random() * candidates.length)];
       chosen = pick.q;
       round = pick.round;
