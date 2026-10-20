@@ -32,6 +32,9 @@ f) On 26 June 2029, a central total lunar eclipse will take place[cite: 12]. Thi
 
 g) Calculate the total duration of the eclipse in 2029 (from Penumbral first contact to Penumbral last contact)[cite: 12].
 
+![first eclipse](/problems/ioaajr-25-07-pb-1.png)
+![second eclipse](/problems/ioaajr-25-07-pb-2.png)
+
 ## Hint
 
 
@@ -41,6 +44,8 @@ g) Calculate the total duration of the eclipse in 2029 (from Penumbral first con
 a) The angle of inclination measured is about $5^{\circ}-6^{\circ}$[cite: 15].
 
 b) A) and C)[cite: 15].
+
+![measured eclipse](/problems/ioaajr-25-07-sol.png)
 
 c) The scale of the image is given at the bottom of the page[cite: 16]. From there, we find the correspondence $2.5\text{ cm} \cong 60\text{ arc-minutes}$[cite: 16]. Measuring the diameter of the Moon on the figure, we get $1.6\text{ cm}$[cite: 16]. Applying a simple proportion, we determine the angular diameter of the Moon to be[cite: 16]:
 $$d_{\text{Moon}}=\frac{1.3\text{ cm}\times 60^{\prime}}{2.5\text{ cm}}=31.2^{\prime}$$
