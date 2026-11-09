@@ -28,6 +28,8 @@ Spectroscopic binary star systems are those systems in which individual stars of
 
 Suppose an astronomer observed a hypothetical spectroscopic binary system having a circular orbit. The plane of the orbit makes an angle $i$ w.r.t the plane of the sky. Star 1 (mass $m_{1}$) is located on the outer orbit and Star 2 (mass $m_{2}$) is located in the inner orbit.
 
+![Tux, the Linux mascot](/problems/ioaajr-24-10-pb-1.png)
+![Tux, the Linux mascot](/problems/ioaajr-24-10-pb-2.png)
 1. The binary mass function is an expression which depends upon only the observable quantities such as radial velocity and period. Find the binary mass function for both star 1 and star 2.
 2. Use your expression in (1) to estimate the masses for the stars. Is your estimate exact, a lower-limit or an upper-limit?
 
