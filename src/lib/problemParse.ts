@@ -54,15 +54,18 @@ export function splitFrontMatter(raw: string): {
   body: string;
 } {
   const text = raw.replace(/^\uFEFF/, "").replace(/\r\n/g, "\n");
+  const trimmedStart = text.trimStart();
   const meta: Record<string, string> = {};
 
-  if (!text.startsWith("---")) return { meta, body: text };
+  if (!trimmedStart.startsWith("---")) return { meta, body: text };
 
-  const end = text.indexOf("\n---", 3);
+  const end = trimmedStart.indexOf("\n---", 3);
   if (end === -1) return { meta, body: text };
 
-  const header = text.slice(3, end);
-  const body = text.slice(text.indexOf("\n", end + 1) + 1);
+  const header = trimmedStart.slice(3, end);
+  const newlineAfterEnd = trimmedStart.indexOf("\n", end + 1);
+  const body =
+    newlineAfterEnd === -1 ? "" : trimmedStart.slice(newlineAfterEnd + 1);
 
   for (const line of header.split("\n")) {
     const trimmed = line.trim();
@@ -119,6 +122,7 @@ function sections(body: string) {
  */
 const CONTEST_BY_PREFIX: [string, string][] = [
   ["ioaajr-", "IOAA Jr."],
+  ["ioaa-jr-", "IOAA Jr."],
   ["ioaa-", "IOAA"],
   ["usaaao-", "USAAAO"],
   ["ojaa-", "OJAA"],
@@ -130,7 +134,40 @@ export function contestFromId(id: string): string | null {
   return CONTEST_BY_PREFIX.find(([p]) => lower.startsWith(p))?.[1] ?? null;
 }
 
-export function parseProblem(raw: string, fallbackId: string): ParsedProblem {
+/**
+ * Extracts contest and year from a folder segment like `ojaa-15` (OJAA, 2015)
+ * or `ojaa-2015` (OJAA, 2015). Works for both relative paths (`ojaa-15/p1.md`)
+ * and Vite glob keys (`../../content/problems/ojaa-15/p1.md`).
+ */
+export function contestAndYearFromPath(
+  filePath?: string,
+): { contest: string; year: number } | null {
+  if (!filePath) return null;
+  const normalized = filePath.replace(/\\/g, "/");
+  const marker = "content/problems/";
+  const idx = normalized.lastIndexOf(marker);
+  const rel = idx >= 0 ? normalized.slice(idx + marker.length) : normalized;
+  const dirs = rel.split("/").slice(0, -1);
+
+  for (const dir of dirs) {
+    const lower = dir.toLowerCase();
+    for (const [prefix, contest] of CONTEST_BY_PREFIX) {
+      if (!lower.startsWith(prefix)) continue;
+      const rest = lower.slice(prefix.length);
+      if (!/^(\d{2}|\d{4})$/.test(rest)) continue;
+      const n = Number(rest);
+      const year = rest.length === 2 ? (n < 70 ? 2000 + n : 1900 + n) : n;
+      return { contest, year };
+    }
+  }
+  return null;
+}
+
+export function parseProblem(
+  raw: string,
+  fallbackId: string,
+  filePath?: string,
+): ParsedProblem {
   const { meta, body } = splitFrontMatter(raw);
   const blocks = sections(body);
 
@@ -163,12 +200,17 @@ export function parseProblem(raw: string, fallbackId: string): ParsedProblem {
   const difficulty = Number(meta["difficulty"] ?? 3);
 
   const id = stripQuotes(meta["id"] ?? fallbackId);
+  const fromFolder = contestAndYearFromPath(filePath);
+  const parsedYear = Number(meta["year"] ?? 0);
 
   return {
     id,
     title: stripQuotes(meta["title"] ?? fallbackId),
-    contest: contestFromId(id) ?? stripQuotes(meta["contest"] ?? "Other"),
-    year: Number(meta["year"] ?? 0),
+    contest:
+      fromFolder?.contest ??
+      contestFromId(id) ??
+      stripQuotes(meta["contest"] ?? "Other"),
+    year: fromFolder?.year ?? (Number.isFinite(parsedYear) ? parsedYear : 0),
     round: meta["round"] ? stripQuotes(meta["round"]) : null,
     topics: parseList(meta["topics"] ?? ""),
     difficulty:
