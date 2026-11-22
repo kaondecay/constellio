@@ -15,6 +15,13 @@
       "when": 1792344317740,
       "tag": "0001_migration",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795383772525,
+      "tag": "0002_restrict_problems_and_quiz_ratings_rls",
+      "breakpoints": true
     }
   ]
 }
