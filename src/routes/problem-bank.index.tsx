@@ -3,10 +3,11 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 
 import { PageShell } from "@/components/PageShell";
 import { DifficultyStars } from "@/components/problems/Stars";
-import { PROBLEM_INDEX } from "@/lib/problemContent";
+import { getProblemIndex } from "@/lib/problems.functions";
 import { CONTESTS, PAGE_SIZE, TOPICS, YEARS } from "@/lib/problems";
 
 export const Route = createFileRoute("/problem-bank/")({
+  loader: () => getProblemIndex(),
   head: () => ({
     meta: [
       { title: "Problem bank · Constellio" },
@@ -32,6 +33,7 @@ const selectClass =
   "rounded-full border border-border/60 bg-card/60 px-3 py-1.5 text-xs uppercase tracking-widest text-muted-foreground outline-none transition hover:border-primary/50 hover:text-primary focus:border-primary/60";
 
 function ProblemBank() {
+  const problemIndex = Route.useLoaderData();
   const [contests, setContests] = useState<string[]>([]);
   const [years, setYears] = useState<number[]>([]);
   const [topics, setTopics] = useState<string[]>([]);
@@ -42,9 +44,17 @@ function ProblemBank() {
   const [yearsOpen, setYearsOpen] = useState(false);
   const [topicsOpen, setTopicsOpen] = useState(false);
 
+  const availableYears = useMemo(() => {
+    const set = new Set<number>(YEARS);
+    for (const p of problemIndex) {
+      if (p.year > 0) set.add(p.year);
+    }
+    return Array.from(set).sort((a, b) => b - a);
+  }, [problemIndex]);
+
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return PROBLEM_INDEX.filter((p) => {
+    return problemIndex.filter((p) => {
       if (contests.length > 0 && !contests.includes(p.contest)) return false;
       if (years.length > 0 && !years.includes(p.year)) return false;
       if (topics.length && !p.topics.some((t) => topics.includes(t)))
@@ -54,7 +64,7 @@ function ProblemBank() {
       if (q && !p.title.toLowerCase().includes(q)) return false;
       return true;
     });
-  }, [contests, years, topics, difficulties, search]);
+  }, [problemIndex, contests, years, topics, difficulties, search]);
 
   const total = filtered.length;
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
@@ -203,7 +213,7 @@ function ProblemBank() {
                   Years
                 </p>
                 <div className="grid grid-cols-4 gap-2 sm:grid-cols-6 md:grid-cols-8">
-                  {YEARS.map((y) => {
+                  {availableYears.map((y) => {
                     const on = years.includes(y);
                     return (
                       <label
@@ -277,7 +287,7 @@ function ProblemBank() {
           </span>
         </div>
 
-        {PROBLEM_INDEX.length === 0 ? (
+        {problemIndex.length === 0 ? (
           <p className="px-4 py-10 text-center text-sm text-muted-foreground">
             No problems yet. Add a Markdown file in{" "}
             <span className="font-[family-name:var(--font-mono)] text-foreground">

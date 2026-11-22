@@ -1,15 +1,15 @@
 import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, ChevronLeft, ChevronRight } from "lucide-react";
 
 import { PageShell } from "@/components/PageShell";
 import { MathText } from "@/components/problems/MathText";
 import { DifficultyStars } from "@/components/problems/Stars";
-import { loadProblem, PROBLEM_INDEX } from "@/lib/problemContent";
+import { getProblemById } from "@/lib/problems.functions";
 import { difficultyLabel } from "@/lib/problems";
 
 export const Route = createFileRoute("/problem-bank/$id")({
+  loader: ({ params }) => getProblemById({ data: params.id }),
   head: () => ({
     meta: [
       { title: "Problem · Constellio problem bank" },
@@ -33,6 +33,7 @@ export const Route = createFileRoute("/problem-bank/$id")({
 
 function ProblemDetail() {
   const { id } = Route.useParams();
+  const { problem: data, siblings } = Route.useLoaderData();
   const [hintsShown, setHintsShown] = useState(0);
   const [showAnswer, setShowAnswer] = useState(false);
   const [showSolution, setShowSolution] = useState(false);
@@ -43,16 +44,7 @@ function ProblemDetail() {
     setShowSolution(false);
   }, [id]);
 
-  const { data, isPending, isError } = useQuery({
-    queryKey: ["problem", id],
-    queryFn: () => loadProblem(id),
-  });
-
-  if (isPending) {
-    return <PageShell title="Loading problem…" />;
-  }
-
-  if (isError || !data) {
+  if (!data) {
     return (
       <PageShell title="Problem not found">
         <Link
@@ -65,9 +57,6 @@ function ProblemDetail() {
     );
   }
 
-  const siblings = PROBLEM_INDEX.filter(
-    (p) => p.contest === data.contest && p.year === data.year,
-  );
   const position = siblings.findIndex((p) => p.id === data.id);
   const prev = position > 0 ? siblings[position - 1] : null;
   const next =
