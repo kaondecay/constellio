@@ -22,6 +22,8 @@ c) $\rho_{r,max}=53,7^{\prime};$ d) $\rho_{r,max}=33,7^{\prime}$.
 
 ## Solution
 
+![Tux, the Linux mascot](/problems/ioaajr-22-01-2-sol-1.png)
+
 Atmospheric refraction raises the Sun above its horizon, at its limit, at sunrise and sunset, approximately, with an apparent disk, as shown in the drawing in Figure 1.
 
 Therefore, in reality, the rising of the upper arc of the Sun's disk begins after the moment when we already see the entire solar disk above the horizon. We see the sunrise and sunset, later than they actually occur, which makes the day a little longer.
