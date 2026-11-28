@@ -32,6 +32,9 @@ The masses of planets A and B are very small compared to the mass of star S.
 
 ## Solution
 
+![Tux, the Linux mascot](/problems/ioaajr-23-02-sol-1.png)
+
+
 The ratio of the orbits is 9, therefore, according to Kepler’s law is the ratio of the squares of the periods is equal to the ratio of the cubes of the radii of the orbits:
 
 $$(r_1/r_2)^3=(P_1/P_2)^2$$
