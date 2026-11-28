@@ -32,6 +32,8 @@ D) Star 3 is more massive than the Sun.
 
 E) Star 3 is colder than the other two stars.
 
+![Tux, the Linux mascot](/problems/ioaajr-23-10-pb-1.png)
+
 ## Hint
 
 
