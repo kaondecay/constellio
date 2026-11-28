@@ -14,6 +14,9 @@ answer: a) 1. Leo, 2. Aries, 3. Scorpio; b) 1. $\Delta t_{H-R,1} = 223\text{ day
 Problem 1. Zodiac IOAA - J-2022
 In their apparent motions, the Moon and the other large planets in our solar system do not stray far from the plane of the ecliptic. Their apparent trajectories described on the celestial sphere remain contained in a region that extends symmetrically on both sides of the ecliptic, having a total width of about $18^{\circ}.$ In the drawing in figure 1, in the plane of the ecliptic, the heliocentric orbit of the Earth is shown, and in the drawing in figure 2, the equivalent apparent geocentric orbit of the Sun, in relation to the Earth, is shown.
 
+![Tux, the Linux mascot](/problems/ioaajr-22-02-1.png)
+![Tux, the Linux mascot](/problems/ioaajr-22-02-2.png)
+
 The time intervals of the evolution of the true Sun in each of the 12 constellations of the Zodiac are as follows: 1) Aries, 21 III - 20 IV; 2) Taurus, 21 IV - 20 V; 3) Gemini, 21 V - 20 VI; 4) Cancer, 21 VI - 22 VII; 5) Leo, 23 VII - 22 VIII; 6) Virgo, 23 VIII - 22 IX; 7) Libra, 23 IX - 22 X; 8) Scorpio, 23 X - 21 XI; 9) Sagittarius, 22 XI - 21 XII; 10) Capricorn, 22 XII - 21 I; 11) Aquarius, 22 I - 19 II; 12) Pisces, 20 II - 21 III.
 The International Olympics of Astronomy and Astrophysics for Juniors, Edition I, was to take place in SUCEAVA, in ROMANIA, on March 28 - April 3, 2020. The event, proposed by ROMANIA, was established at the International Olympics of Astronomy and Astrophysics, 13th Edition, held in Hungary, on August 2-10, 2019.
 But, given the known conditions, OIAA for Juniors, Edition I, is taking place in Romania, only now, in November 2022!
@@ -46,7 +49,11 @@ Given: gravitational attraction constant, $K=6.67\cdot10^{-11}Nm^{2}kg^{-2}$ mas
 a)
 1) In the drawing in figure 3 are represented the positions of the Earth on its elliptical orbit around the Sun, as well as the positions of the projections of the Sun in the zodiacal belt, corresponding to the moments of the three events, specified in the statement of the problem.
 
+![Tux, the Linux mascot](/problems/ioaajr-22-02-3.png)
+
 In the drawing in figure 4, the positions of the Sun on its apparent elliptical orbit around the Earth are represented, as well as the positions of the projections of the Sun in the zodiac belt, corresponding to the moments of the three events, specified in the statement of the problem.
+
+![Tux, the Linux mascot](/problems/ioaajr-22-02-4.png)
 
 In these conditions, we identify:
 1. the announcement from Hungary was made in the sign of LEO, in the middle of it, on August 6, 2019;
@@ -123,6 +130,8 @@ $$\Delta A_{H-R,2}=2.133\cdot10^{17}\text{ km}^{2}.$$
 d)
 1. According to the notations in figure 5, representing the position of the Earth, in relation to the Sun, on the day of, when, as we have shown, $\vec{r}_{R,1}\perp(\text{Aph}-\text{Ph}),$ it results:
 
+![Tux, the Linux mascot](/problems/ioaajr-22-02-5.png)
+
 $$\frac{x^{2}}{a^{2}}+\frac{y^{2}}{b^{2}}=1;$$
 
 $$x=c; \quad y=r_{R,1};$$
@@ -156,6 +165,8 @@ $$a_{E,1}\approx0.006\frac{\text{m}}{\text{s}^{2}}.$$
 $$g_{S,1}=K\cdot\frac{M_{S}}{r_{R,1}^{2}}=a_{E,1}.$$
 
 3. Corresponding to the position $R_{1}$ of the Earth, represented in the drawing in Figure 6, when its kinetic moment is:
+
+![Tux, the Linux mascot](/problems/ioaajr-22-02-6.png)
 
 $$\vec{L}_{R,1}=\vec{r}_{R,1} \times M_{E}\vec{v}_{R,1}; \quad L_{R,1}=r_{R,1} M_{E} v_{R,1} \sin(\vec{r}_{R,1}; \vec{v}_{R,1})=r_{R,1} M_{E} v_{R,1} \sin\alpha,$$
 
