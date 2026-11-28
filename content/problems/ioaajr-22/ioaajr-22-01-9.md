@@ -20,6 +20,8 @@ a) $r\approx675.25~km;$ b) $r\approx568.88~km;c)$ $r\approx763.23~km;d)$ $r\appr
 
 ## Solution
 
+![Tux, the Linux mascot](/problems/ioaajr-22-01-9-sol-1.png)
+
 The approach of the cosmonaut to the Moon must be such that it determines a variation of the apparent magnitude of the Moon:
 
 $$\Delta m=m-m_{0}=m_{s}-m_{0}=-26.84-(-12.7)=-14.14$$
