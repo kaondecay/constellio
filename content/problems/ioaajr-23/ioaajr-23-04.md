@@ -22,6 +22,8 @@ answer: $0.462$ ms
 
 A neutron star is a rapidly spinning compact star. A particular neutron star has a mass of 1.40 M☉ and its radius is 10.0 km. What is the shortest possible spin period for it, before it starts shedding its mass away?
 
+![Tux, the Linux mascot](/problems/ioaajr-23-04-pb-1.png)
+
 ## Hint
 
 
