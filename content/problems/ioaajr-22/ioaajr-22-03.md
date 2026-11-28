@@ -15,6 +15,10 @@ Problem 2. The rocket that destroys the threatening asteroid
 With the help of a rocket, R, launched from a spaceship, N, an asteroid, A, must be destroyed, approaching the Earth threateningly, coming right in the direction of the center of the Earth, as shown in the drawing in Figure 1. There are positions of the ship spacecraft, N and the asteroid A, respectively, at the time of the launch of the rocket R, to meet the asteroid A, when the speed of the spacecraft, N, relative to Earth, is constant, $\vec{v}_{N}$, oriented along the spacecraft line - asteroid, and the speed of asteroid A, relative to Earth, is considered constant, $\vec{v}_{A}$, its direction forming an angle $\alpha$ with the direction of the spacecraft, N.
 During the flight of the rocket, from its launch to the impact with the asteroid, it is considered that the Earth, relative to the Sun, is at rest, and the movements of the rocket, R, the spacecraft, N, and the asteroid, A, are rectilinear and uniform movements.
 
+
+![Tux, the Linux mascot](/problems/ioaajr-22-03-1.png)
+
+
 Knowing that the direction of the rocket launching R was chosen in such a way that the duration of the rocket's movement, R, from launch to impact with asteroid A, is minimal, determine the angle $\beta$, at which the rocket R was launched, relative to the direction of movement spacecraft, N;
 
 ## Hint
@@ -22,6 +26,8 @@ Knowing that the direction of the rocket launching R was chosen in such a way th
 ## Solution
 
 Reaching the target, asteroid A, by the rocket R, is done in a minimum time, if the direction of absolute displacement of the rocket R, ie the direction of movement NC, is perpendicular to the direction of absolute movement of asteroid A, ie the direction of movement AC, as indicated the drawing in Figure 2, which shows:
+
+![Tux, the Linux mascot](/problems/ioaajr-22-03-2.png)
 
 $$D=v_{A}\cdot t_{min}=L\cdot\cos\alpha;$$
 
