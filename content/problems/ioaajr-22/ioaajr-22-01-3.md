@@ -26,6 +26,9 @@ C) $v_{B}\approx22,22\frac{km}{s};d$ ) $v_{B}\approx42,42\frac{km}{s}$
 
 ## Solution
 
+
+![Tux, the Linux mascot](/problems/ioaajr-22-01-3-sol-1.png)
+
 Let $\vec{V}_{B}$ the speed of body B at the time of its launch from Earth, in relation to the Sun, so that the body reaches the limit of the gravitational attraction of the Sun and there it is at rest in relation to the Sun. Using the details in Figure 1, in accordance with the law of conservation of mechanical energy, it follows:
 
 $$\frac{mv_{B}^{2}}{2}-K\frac{mM_{E}}{R_{E}}-K\frac{mM_{s}}{R_{ES}}=0;$$
