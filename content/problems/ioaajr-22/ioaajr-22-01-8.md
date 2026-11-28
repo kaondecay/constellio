@@ -21,6 +21,8 @@ a) $t\approx3,6\cdot10^{5}$ s; b) $t\approx6,6\cdot10^{6}$ s; c) $t\approx5,6\cd
 
 ## Solution
 
+![Tux, the Linux mascot](/problems/ioaajr-22-01-8-sol-1.png)
+
 Imagine that a spacecraft is launched from the Earth whose speed in relation to the Sun is slightly lower than the orbital speed of the Earth in relation to the Sun. The ship will evolve around the Sun in an elliptical trajectory, with the Sun in the focus opposite the launch point. The lower this initial speed of the ship, the longer the ellipse on which the spacecraft will evolve around the Sun will be longer. For a certain value of this speed, the spacecraft, in its elliptical motion around the Sun, will touch the surface of the Sun, as shown in Figure 1. In this case, the height of the ship's orbit is equal to the Sun's radius. which we know is:
 
 $$r_{min}=R_{S}\approx\frac{r_{ES}}{200}$$
