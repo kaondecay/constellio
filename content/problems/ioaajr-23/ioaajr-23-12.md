@@ -44,6 +44,8 @@ A) We need first to evaluate the radius of the geostationary satellite. The radi
 
 $$T^2=\frac{4\pi^2R_s^3}{GM_E}\Rightarrow R_s=4.2163\times10^7\text{ m}=42163\text{ km}$$
 
+![Tux, the Linux mascot](/problems/ioaajr-23-12-sol-1.png)
+
 Naming all the points and lines in Figure 1:
 
 E: center of Earth, S: satellite, O: observer on Earth, Z: observer’s zenith
