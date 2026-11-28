@@ -18,9 +18,14 @@ The length of the image on the photograph, after developing the photographic pla
 a) $l=\frac{f}{h-f}\cdot\sqrt{K\frac{M}{R+h}}\cdot\Delta t;b)l=\frac{f}{h+f}\cdot\sqrt{K\frac{M}{R+h}}\cdot\Delta t;$
 c) $l=\frac{f}{h-f}\cdot\sqrt{K\frac{M}{h-R}}\cdot\Delta t;d)l=\frac{f}{h-f}\cdot\sqrt{2K\frac{M}{R+h}}\cdot\Delta t.$
 
+
+![Tux, the Linux mascot](/problems/ioaajr-22-01-4-pb-1.png)
+
 ## Hint
 
 ## Solution
+
+![Tux, the Linux mascot](/problems/ioaajr-22-01-4-sol-1.png)
 
 Sector AB, in the circular orbit of the satellite, represented in the drawing in Figure 2, traveled by the satellite during the time $\Delta t.$ equal to the exposure time of the camera, has the length:
 
