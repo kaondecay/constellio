@@ -26,6 +26,9 @@ The maximum distance between the centers of the Earth and the Moon is 405,000 km
 
 Figure not to scale.
 
+![Tux, the Linux mascot](/problems/ioaajr-23-06-pb-1.png)
+
+
 ## Hint
 
 
