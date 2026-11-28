@@ -20,6 +20,8 @@ b) $T_{(a)}=K\frac{mMd}{r^{3}};$ $T_{(b)}=K\frac{mMd}{r^{3}}>0;$ $T_{(c)}=K\frac
 c) $T_{(a)}=3K\frac{mMd}{r^{3}}>0;$ $T_{(b)}=0;$ $T_{(c)}=0;$ $T_{(d)}=3K\frac{mMd}{r^{3}}>0;$
 d) $T_{(a)}=2K\frac{mMd}{r^{3}}>0;$ $T_{(b)}=2K\frac{mMd}{r^{3}}>0;$ $T_{(c)}=2K\frac{mMd}{r^{3}}>0;$ $T_{(d)}=2K\frac{mMd}{r^{3}}>0$ .
 
+![Tux, the Linux mascot](/problems/ioaajr-22-01-7-pb-1.png)
+
 ## Hint
 
 ## Solution
