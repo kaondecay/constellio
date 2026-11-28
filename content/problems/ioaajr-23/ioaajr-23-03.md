@@ -22,6 +22,9 @@ answer: $1.89 \approx 1.9$ mag
 
 An unresolved binary star consists of two members whose apparent magnitudes are $m_1=2.0$ mag and $m_2=4.5$ mag. What is the combined apparent magnitude of this binary system?
 
+![Tux, the Linux mascot](/problems/ioaajr-23-03-pb-1.png)
+
+
 ## Hint
 
 
