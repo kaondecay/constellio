@@ -16,6 +16,9 @@ The diameter of the objective lens of a telescope, represented in the drawing in
 The degree of collection of light, coming from a star, due to this telescope, is:
 a) $g_{c}=2500;$ b) $g_{c}=1500;$ c) $g_{c}=1000;$ d) $g_{c}=3000.$
 
+
+![Tux, the Linux mascot](/problems/ioaajr-22-01-1-pb-1.png)
+
 ## Hint
 
 ## Solution
