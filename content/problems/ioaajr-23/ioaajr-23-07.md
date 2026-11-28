@@ -22,6 +22,8 @@ answer: $139.87$ km/s
 
 The parallax of Barnard’s star is 0.552 arcseconds and its proper motion is μ=10.31arcseconds/year. From its spectrum, an observer noticed that the absorption line Hα is seen at 656.044 nm instead of 656.281nm. What is the total speed of the Barnard’s star relative to this observer?
 
+![Tux, the Linux mascot](/problems/ioaajr-23-07-pb-1.png)
+
 ## Hint
 
 
