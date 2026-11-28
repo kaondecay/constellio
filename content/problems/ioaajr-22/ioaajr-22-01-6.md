@@ -21,6 +21,8 @@ c) $\alpha_{Sun-Saturn}\approx0.003$ radiani; d) $\alpha_{Sun-Saturn}\approx0.00
 
 ## Solution
 
+![Tux, the Linux mascot](/problems/ioaajr-22-01-6-sol-1.png)
+
 Since the distance between Saturn and the Sun is 9.54 times greater than the distance from Earth to the Sun, it turns out that the angular diameter of the Sun's disk, observed from Saturn, is 9.54 times smaller than the angular diameter of the Sun, observed from Earth. so that, using the drawing in Figure 1, it results:
 
 $$\alpha_{\text{Sun-Saturn}} = \frac{\alpha_{\text{Sun-Earth}}}{9.54} = \frac{32'}{9.54} \approx 3.35' \approx 0.001\text{ radiani}$$
