@@ -25,6 +25,9 @@ The Sun, at some location, crosses the horizon at sunrise on autumnal equinox da
 
 You may neglect atmospheric effects.
 
+![Tux, the Linux mascot](/problems/ioaajr-23-01-pb-1.png)
+
+
 ## Hint
 
 
