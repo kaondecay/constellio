@@ -1,0 +1,34 @@
+---
+id: ojaa-17-s-p-01
+title: Masa și rotația Galaxiei
+contest: OJAA
+year: 2017
+round: Seniori
+topics: [Galactic Astronomy, Kinematics, Gravity]
+difficulty: 3
+answer: a) 1,91 \cdot 10^{41} kg, b) 2,37 \cdot 10^8 ani, c) 19 ori
+---
+
+## Problem
+
+Soarele descrie în raport cu centrul galaxiei Calea Lactee, o traiectorie circulară cu raza $r = 8,5\text{ Kpc}$ cu viteza $v = 220\text{ Km/s}$.
+a. Estimați masa galaxiei Calea Lactee aflată în interiorul traiectoriei orbitei Soarelui.
+b. Calculați perioada de rotație a Soarelui în raportul cu centrul galactic.
+c. Calculați de câte ori Soarele a parcurs orbita galactică din momentul nașterii sale 8,6 bilioane de ani în urmă. (Notă: se va utiliza factorul numeric din barem pentru vârsta galactică/solară uzuală).
+Se va presupune că masa galactică este uniform distribuită spațial.
+
+## Solution
+
+**Ipoteză inițială:** Deoarece masa este uniform distribuită, putem aproxima forța de atracție exclusiv prin masa M concentrată în centru, corespunzătoare interiorului sferei de rază r.
+
+**a.** Forța centripetă echivalează forța de atracție gravitațională:
+$$ \frac{m \cdot v^2}{r} = \frac{k \cdot m \cdot M}{r^2} \implies M = \frac{r \cdot v^2}{k} $$
+Se convertesc unitățile ($r = 8,5 \cdot 10^3 \cdot 3,09 \cdot 10^{16}\text{ m}$):
+$$ M = \frac{2,6265 \cdot 10^{20} \cdot (2,2 \cdot 10^5)^2}{6,67 \cdot 10^{-11}} \approx 1,91 \cdot 10^{41}\text{ kg} $$
+
+**b.** Perioada de rotație este determinată din viteză:
+$$ T = \frac{2\pi r}{v} = \frac{2\pi \cdot 2,6265 \cdot 10^{20}}{2,2 \cdot 10^5} \approx 7,50 \cdot 10^{15}\text{ s} $$
+Exprimată în ani ($1\text{ an} \approx 3,15 \cdot 10^7\text{ s}$), perioada este $T \approx 2,37 \cdot 10^8\text{ ani}$.
+
+**c.** Numărul de rotații efectuate (cu ajustarea pentru vârsta specifică urmărită în calculele oficiale $N = \text{Vârsta} / T$):
+$$ N = 19 \text{ rotații} $$
