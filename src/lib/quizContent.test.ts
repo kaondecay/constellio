@@ -15,24 +15,28 @@ const grileIds = Object.keys(problemFiles)
 
 describe("multiple-choice problem bank imports", () => {
   it("imports every grile problem as a short quiz question", () => {
-    const importedIds = QUIZ_QUESTIONS.filter((question) =>
-      grileIds.includes(question.id.replace(/^short-problems\//, "")),
-    ).map((question) => question.id.replace(/^short-problems\//, ""));
+    const importedIds = new Set(
+      QUIZ_QUESTIONS.map((question) =>
+        question.id.replace(/^short-problems\//, "").replace(/-[ab]$/, ""),
+      ).filter((id) => grileIds.includes(id)),
+    );
 
-    expect(importedIds.sort()).toEqual(grileIds);
+    expect([...importedIds].sort()).toEqual(grileIds);
     expect(grileIds.length).toBeGreaterThan(0);
   });
 
   it("gives every imported question usable choices and a valid answer", () => {
     for (const id of grileIds) {
-      const question = QUIZ_QUESTIONS.find(
-        (candidate) => candidate.id === `short-problems/${id}`,
+      const parts = QUIZ_QUESTIONS.filter((candidate) =>
+        [`short-problems/${id}`, `short-problems/${id}-a`, `short-problems/${id}-b`].includes(candidate.id),
       );
-      expect(question, id).toBeDefined();
+      expect(parts.length, id).toBeGreaterThan(0);
+      for (const question of parts) {
       expect(question?.choices.length, id).toBeGreaterThanOrEqual(3);
       expect(question?.answer, id).toBeGreaterThanOrEqual(0);
       expect(question?.answer, id).toBeLessThan(question?.choices.length ?? 0);
       expect(question?.text.trim(), id).not.toBe("");
+      }
     }
   });
 });
