@@ -1,0 +1,30 @@
+---
+id: ojaa-20-s2-g-03
+title: Perioada de rotație siderală din deplasarea Doppler
+contest: OJAA
+year: 2020
+round: Seniori 2
+topics: [Astrophysics, Doppler Effect]
+difficulty: 3
+answer: c
+---
+
+## Problem
+
+Linia spectrală $H_\alpha$ din spectrul unei stele este înregistrată ca având deplasarea $\Delta \lambda = 0,043 \cdot 10^{-10}\text{ m}$. La nivelul laboratorului lungimea de undă a radiației este $\lambda_0 = 6,563 \cdot 10^{-7}\text{ m}$. Care ar fi perioada de rotație siderală a stelei, fiind observată de la nivelul planului ei ecuatorial? Se mai cunosc: $R_{stea}=8 \cdot 10^5\text{ km}$, $c=3 \cdot 10^8\text{ m/s}$.
+a. 14,63 zile
+b. 21,15 zile
+c. 29,58 zile
+d. 34,39 zile
+
+## Solution
+
+Din efectul Doppler pentru mișcarea la ecuator:
+$$ z = \frac{v_{rad}}{c} = \frac{v_A}{c} = \frac{\Delta \lambda}{\lambda_0} $$
+Viteza ecuatorială de rotație este:
+$$ v_A = \frac{2\pi R_{stea}}{T} $$
+Egalând cele două relații ($v_A = c \frac{\Delta \lambda}{\lambda_0}$):
+$$ T = \frac{2\pi R_{stea} \lambda_0}{c \Delta \lambda} $$
+Înlocuind datele problemei:
+$$ T \approx 29,58\text{ zile} $$
+Răspuns corect: **c**.
