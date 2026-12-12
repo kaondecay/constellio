@@ -83,6 +83,8 @@ Never use `t` or `Teorie` in an id, `round` or title.
 | ----- | --------- | ------------- |
 | Juniori | `onaa-<yy>-j-<g\|p>-<nn>.md` | `Juniori` |
 | Seniori | `onaa-<yy>-s-<g\|p>-<nn>.md` | `Seniori` |
+| Juniori 1 / Juniori 2 (separate papers) | `onaa-<yy>-j1-<g\|p>-<nn>.md`, `onaa-<yy>-j2-<g\|p>-<nn>.md` | `Juniori 1`, `Juniori 2` |
+| Seniori 1 / Seniori 2 (separate papers) | `onaa-<yy>-s1-<g\|p>-<nn>.md`, `onaa-<yy>-s2-<g\|p>-<nn>.md` | `Seniori 1`, `Seniori 2` |
 | Combined (one paper for all) | `onaa-<yy>-<g\|p>-<nn>.md` | **omit the field** |
 
 `g` = grilă (multiple choice, `answer` is one letter `a`–`d`), `p` = problemă
