@@ -4,7 +4,7 @@ title: Duratele eclipsei de Soare
 contest: OJAA
 year: 2014
 round: Juniori
-topics: [Eclipses, Celestial Mechanics]
+topics: [Celestial mechanics]
 difficulty: 3
 answer: a) 3m 9s; b) 2h 5m 11,8s
 ---

@@ -4,7 +4,7 @@ title: Unități de măsură universale
 contest: OJAA
 year: 2012
 round: Juniori, Seniori
-topics: [General Astronomy]
+topics: [Radiation]
 difficulty: 1
 answer: D
 ---

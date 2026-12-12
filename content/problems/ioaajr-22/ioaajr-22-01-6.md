@@ -4,7 +4,7 @@ title: Grid 6. The Sun as seen from Saturn
 contest: IOAA-jr
 year: 2022
 round: Theory
-topics: [Solar System, Angular Size]
+topics: [Planetary science, Spherical astronomy]
 difficulty: 1
 answer: $\alpha_{\text{Sun-Saturn}} \approx 0.001$ radians
 ---

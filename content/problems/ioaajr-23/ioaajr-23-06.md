@@ -10,7 +10,7 @@ year: 2023
 
 round: Theory
 
-topics: [Solar Eclipses, Angular Diameters, Geometry]
+topics: [Celestial mechanics, Spherical astronomy]
 
 difficulty: 3
 

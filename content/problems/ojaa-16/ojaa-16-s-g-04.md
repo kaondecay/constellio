@@ -4,7 +4,7 @@ title: Grosismentul telescopului
 contest: OJAA
 year: 2016
 round: Seniori
-topics: [Optics, Telescopes]
+topics: [Optics and Detectors, Instruments]
 difficulty: 2
 answer: c
 ---

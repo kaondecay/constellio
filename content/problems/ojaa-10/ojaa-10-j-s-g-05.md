@@ -4,7 +4,7 @@ title: Paralaxa unui corp ceresc
 contest: OJAA
 year: 2010
 round: Juniori, Seniori
-topics: [Astrometry, Parallax]
+topics: [Spherical astronomy, Distance Ladder]
 difficulty: 1
 answer: A
 ---

@@ -4,7 +4,7 @@ title: Meridianul zero
 contest: OJAA
 year: 2023
 round: Juniori 1
-topics: [Coordinate Systems, Timekeeping]
+topics: [Coordinates, Time]
 difficulty: 1
 answer: a
 ---

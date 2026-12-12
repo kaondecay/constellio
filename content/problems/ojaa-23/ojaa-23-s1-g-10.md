@@ -4,7 +4,7 @@ title: Perioada de rotație a unui pulsar
 contest: OJAA
 year: 2023
 round: Seniori 1
-topics: [Stellar Astrophysics, Angular Momentum]
+topics: [Stellar physics, Celestial mechanics]
 difficulty: 3
 answer: c
 ---

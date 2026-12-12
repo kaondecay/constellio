@@ -4,7 +4,7 @@ title: Strălucirea Soarelui pe Europa
 contest: OJAA
 year: 2013
 round: Juniori, Seniori
-topics: [Photometry, Solar System]
+topics: [Photometry, Planetary science]
 difficulty: 1
 answer: A
 ---

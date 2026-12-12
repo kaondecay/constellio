@@ -4,7 +4,7 @@ title: Observarea continuă a Lunii
 contest: OJAA
 year: 2016
 round: Seniori
-topics: [Spherical Astronomy]
+topics: [Spherical astronomy]
 difficulty: 3
 answer: a
 ---

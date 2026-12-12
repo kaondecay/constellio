@@ -4,7 +4,7 @@ title: Stea la culminație inferioară
 contest: OJAA
 year: 2025
 round: Seniori
-topics: [Spherical Astronomy, Stars]
+topics: [Spherical astronomy, Stellar physics]
 difficulty: 2
 answer: c
 ---

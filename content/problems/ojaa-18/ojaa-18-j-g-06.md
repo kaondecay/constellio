@@ -4,7 +4,7 @@ title: Distanța unei nave față de Pământ
 contest: OJAA
 year: 2018
 round: Juniori
-topics: [Spherical Astronomy, Angular Size]
+topics: [Spherical astronomy]
 difficulty: 2
 answer: b
 ---

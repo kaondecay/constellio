@@ -4,7 +4,7 @@ title: Sateliți coorbitali
 contest: OJAA
 year: 2014
 round: Juniori, Seniori
-topics: [Solar System, Celestial Mechanics]
+topics: [Planetary science, Celestial mechanics]
 difficulty: 1
 answer: c
 ---

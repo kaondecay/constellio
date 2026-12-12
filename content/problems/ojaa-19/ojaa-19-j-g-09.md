@@ -4,7 +4,7 @@ title: Diametrul pupilei de ieșire
 contest: OJAA
 year: 2019
 round: Juniori
-topics: [Optics, Telescopes]
+topics: [Optics and Detectors, Instruments]
 difficulty: 2
 answer: c
 ---

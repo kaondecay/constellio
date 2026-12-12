@@ -4,7 +4,7 @@ title: Mare de pe Lună
 contest: OJAA
 year: 2023
 round: Juniori 2
-topics: [Solar System, Moon]
+topics: [Planetary science]
 difficulty: 1
 answer: B
 ---

@@ -4,7 +4,7 @@ title: Evoluția Soarelui și orbita Pământului
 contest: OJAA
 year: 2014
 round: Seniori
-topics: [Stellar Evolution, Orbital Mechanics]
+topics: [Stellar physics, Celestial mechanics]
 difficulty: 3
 answer: a) 3200 K; b) 2,89 ani
 ---

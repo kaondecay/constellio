@@ -4,7 +4,7 @@ title: Lungimea aparentă a avionului
 contest: OJAA
 year: 2024
 round: Seniori 1
-topics: [Observational Astronomy, Geometry]
+topics: [Instruments, Spherical astronomy]
 difficulty: 1
 answer: c
 ---

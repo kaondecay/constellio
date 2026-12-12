@@ -4,7 +4,7 @@ title: Sistem binar de stele
 contest: OJAA
 year: 2024
 round: Seniori 1
-topics: [Celestial Mechanics, Binary Systems]
+topics: [Celestial mechanics, Binaries and Variables]
 difficulty: 3
 answer: b. a \ge 0,272 \text{ UA}
 ---

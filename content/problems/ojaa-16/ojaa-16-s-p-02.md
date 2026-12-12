@@ -4,7 +4,7 @@ title: Densitatea stelară și coliziunile
 contest: OJAA
 year: 2016
 round: Seniori
-topics: [Galactic Astronomy, Probability]
+topics: [Galaxies, Data analysis]
 difficulty: 3
 answer: Distanța medie 5,2 pc; Probabilitatea de ciocnire 10^{-11}
 ---

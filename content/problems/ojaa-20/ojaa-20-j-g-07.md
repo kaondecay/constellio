@@ -4,7 +4,7 @@ title: Mișcarea Lunii
 contest: OJAA
 year: 2020
 round: Juniori
-topics: [Observational Astronomy, Phases of the Moon]
+topics: [Instruments, Celestial mechanics]
 difficulty: 2
 answer: b
 ---

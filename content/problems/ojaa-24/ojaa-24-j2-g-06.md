@@ -4,7 +4,7 @@ title: Declinația la zenit
 contest: OJAA
 year: 2024
 round: Juniori 2
-topics: [Spherical Astronomy, Coordinate Systems]
+topics: [Spherical astronomy, Coordinates]
 difficulty: 2
 answer: b
 ---

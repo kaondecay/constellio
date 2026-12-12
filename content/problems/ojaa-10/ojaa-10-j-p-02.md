@@ -4,7 +4,7 @@ title: Culminația stelei Deneb
 contest: OJAA
 year: 2010
 round: Juniori
-topics: [Spherical Astronomy, Coordinates]
+topics: [Spherical astronomy, Coordinates]
 difficulty: 2
 answer: \delta = 45^\circ 19', \varphi = 47^\circ 39' 56''
 ---

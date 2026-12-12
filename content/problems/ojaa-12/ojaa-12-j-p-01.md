@@ -4,7 +4,7 @@ title: Timpul sideral al culminației Soarelui
 contest: OJAA
 year: 2012
 round: Juniori
-topics: [Timekeeping, Spherical Astronomy]
+topics: [Time, Spherical astronomy]
 difficulty: 2
 answer: Ora siderală 0h 20m
 ---

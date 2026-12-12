@@ -4,7 +4,7 @@ title: Eclipsa de Lună
 contest: OJAA
 year: 2023
 round: Juniori 1
-topics: [Spherical Astronomy, Eclipses]
+topics: [Spherical astronomy, Celestial mechanics]
 difficulty: 1
 answer: a
 ---

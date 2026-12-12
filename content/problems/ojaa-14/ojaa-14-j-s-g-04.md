@@ -4,7 +4,7 @@ title: Condiții pentru eclipsa totală de Soare
 contest: OJAA
 year: 2014
 round: Juniori, Seniori
-topics: [Eclipses]
+topics: [Celestial mechanics]
 difficulty: 1
 answer: b
 ---

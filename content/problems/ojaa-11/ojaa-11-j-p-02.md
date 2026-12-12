@@ -4,7 +4,7 @@ title: Observarea Pământului de pe Marte
 contest: OJAA
 year: 2011
 round: Juniori
-topics: [Solar System, Planetary Astronomy, Observational Astronomy]
+topics: [Planetary science, Instruments]
 difficulty: 3
 answer: 780,64 zile; 2,73 ore
 ---

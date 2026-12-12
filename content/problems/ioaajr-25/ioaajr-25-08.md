@@ -4,7 +4,7 @@ title: Roche Limit, Hill Sphere, Lagrange Points
 contest: IOAA-jr
 year: 2025
 round: Theory
-topics: [Celestial Mechanics, Gravitation, Roche Limit, Lagrange Points]
+topics: [Celestial mechanics]
 difficulty: 4
 answer: $x_{L1} = 1.08 \times 10^{6} \text{ km}$; $x_{L2} \approx 16 \text{ km}$; $d_{\text{Roche}} = 6386 \text{ km}$, $\Delta t = 1.67 \times 10^{8} \text{ years}$; $l = 2.64 \text{ AU}$
 ---

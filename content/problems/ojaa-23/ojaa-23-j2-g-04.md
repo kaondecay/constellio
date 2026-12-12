@@ -4,7 +4,7 @@ title: Eclipsele din 2023
 contest: OJAA
 year: 2023
 round: Juniori 2
-topics: [Observational Astronomy, Eclipses]
+topics: [Instruments, Celestial mechanics]
 difficulty: 1
 answer: C
 ---

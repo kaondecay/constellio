@@ -4,7 +4,7 @@ title: Sateliții lui Marte
 contest: OJAA
 year: 2026
 round: Juniori
-topics: [Planetary Science, Solar System]
+topics: [Planetary science]
 difficulty: 1
 answer: d
 ---

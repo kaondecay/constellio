@@ -4,7 +4,7 @@ title: Sateliții planetei Uranus
 contest: OJAA
 year: 2016
 round: Juniori
-topics: [Solar System]
+topics: [Planetary science]
 difficulty: 1
 answer: b
 ---

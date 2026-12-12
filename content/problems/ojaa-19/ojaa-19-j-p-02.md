@@ -4,7 +4,7 @@ title: Variația de magnitudine a unei stele pulsante
 contest: OJAA
 year: 2019
 round: Juniori
-topics: [Stellar Astrophysics, Photometry, Blackbody Radiation]
+topics: [Stellar physics, Photometry, Radiation]
 difficulty: 3
 answer: -1,505 magnitudini
 ---

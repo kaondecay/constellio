@@ -4,7 +4,7 @@ title: Distribuția stelelor după magnitudine
 contest: OJAA
 year: 2016
 round: Seniori
-topics: [Stellar Statistics, Photometry]
+topics: [Data analysis, Photometry]
 difficulty: 4
 answer: a) 3,9 b) 2,5
 ---

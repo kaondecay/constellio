@@ -4,7 +4,7 @@ title: Poziția Lunii la răsărit
 contest: OJAA
 year: 2016
 round: Seniori
-topics: [Observational Astronomy]
+topics: [Instruments]
 difficulty: 2
 answer: d
 ---

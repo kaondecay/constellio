@@ -4,7 +4,7 @@ title: Culoarea stelelor în funcție de temperatură
 contest: OJAA
 year: 2013
 round: Juniori
-topics: [Astrophysics, Stellar Evolution]
+topics: [Stellar physics]
 difficulty: 1
 answer: A
 ---

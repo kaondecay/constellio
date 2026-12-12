@@ -4,7 +4,7 @@ title: Masa unui sistem binar
 contest: OJAA
 year: 2019
 round: Seniori 1
-topics: [Binary Systems, Kepler's Laws]
+topics: [Binaries and Variables, Celestial mechanics]
 difficulty: 2
 answer: a
 ---

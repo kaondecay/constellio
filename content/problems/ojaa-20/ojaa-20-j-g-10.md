@@ -4,7 +4,7 @@ title: Înălțimea Soarelui la solstițiu
 contest: OJAA
 year: 2020
 round: Juniori
-topics: [Spherical Astronomy, Coordinate Systems]
+topics: [Spherical astronomy, Coordinates]
 difficulty: 3
 answer: b
 ---

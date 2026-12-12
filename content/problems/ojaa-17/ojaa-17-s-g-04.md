@@ -4,7 +4,7 @@ title: Distanța astrului din paralaxă
 contest: OJAA
 year: 2017
 round: Seniori
-topics: [Spherical Astronomy, Parallax]
+topics: [Spherical astronomy, Distance Ladder]
 difficulty: 2
 answer: c
 ---

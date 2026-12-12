@@ -4,7 +4,7 @@ title: Durata maximă a eclipsei totale de Soare
 contest: OJAA
 year: 2011
 round: Juniori, Seniori
-topics: [Eclipses, Spherical Astronomy]
+topics: [Celestial mechanics, Spherical astronomy]
 difficulty: 1
 answer: b
 ---

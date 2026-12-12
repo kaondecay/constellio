@@ -4,7 +4,7 @@ title: Perioada de rotație a lui Pallas
 contest: OJAA
 year: 2017
 round: Seniori
-topics: [Kepler's Laws, Orbital Mechanics]
+topics: [Celestial mechanics]
 difficulty: 2
 answer: d
 ---

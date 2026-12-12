@@ -4,7 +4,7 @@ title: Unghiul orar la culminația inferioară
 contest: OJAA
 year: 2013
 round: Juniori, Seniori
-topics: [Spherical Astronomy]
+topics: [Spherical astronomy]
 difficulty: 1
 answer: B
 ---

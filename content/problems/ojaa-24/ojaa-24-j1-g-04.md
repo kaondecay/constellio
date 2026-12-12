@@ -4,7 +4,7 @@ title: Stelele reci
 contest: OJAA
 year: 2024
 round: Juniori 1
-topics: [Stellar Astrophysics]
+topics: [Stellar physics]
 difficulty: 1
 answer: d
 ---

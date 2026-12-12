@@ -4,7 +4,7 @@ title: Constelațiile traversate de Soare
 contest: OJAA
 year: 2023
 round: Seniori 1
-topics: [Spherical Astronomy, Constellations]
+topics: [Spherical astronomy]
 difficulty: 1
 answer: c
 ---

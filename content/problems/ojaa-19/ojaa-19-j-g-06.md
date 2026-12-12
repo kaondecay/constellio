@@ -4,7 +4,7 @@ title: Greutatea echivalentă pe Marte
 contest: OJAA
 year: 2019
 round: Juniori
-topics: [Gravity, Planetary Science]
+topics: [Celestial mechanics, Planetary science]
 difficulty: 2
 answer: a
 ---

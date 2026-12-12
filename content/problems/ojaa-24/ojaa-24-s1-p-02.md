@@ -4,7 +4,7 @@ title: Analiza unui roi globular de stele
 contest: OJAA
 year: 2024
 round: Seniori 1
-topics: [Stellar Astrophysics, Photometry, Globular Clusters]
+topics: [Stellar physics, Photometry, Galaxies]
 difficulty: 4
 answer: a) 40\text{ mm}, b) \approx 316228\text{ pc}, c) m \approx 4,06 m_S, d) \approx 11,9\text{ pc}
 ---

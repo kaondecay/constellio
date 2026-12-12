@@ -4,7 +4,7 @@ title: Viteza areolară a asteroidului
 contest: OJAA
 year: 2018
 round: Seniori
-topics: [Kepler's Laws, Celestial Mechanics]
+topics: [Celestial mechanics]
 difficulty: 2
 answer: a
 ---

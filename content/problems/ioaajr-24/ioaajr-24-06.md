@@ -10,7 +10,7 @@ year: 2024
 
 round: Theory
 
-topics: [Spherical Astronomy, Lunar Motion, Calendar Systems]
+topics: [Spherical astronomy, Celestial mechanics, Time]
 
 difficulty: 3
 

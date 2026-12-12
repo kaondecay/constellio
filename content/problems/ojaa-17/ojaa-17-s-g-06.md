@@ -4,7 +4,7 @@ title: Semiaxa mică a lui Hygeia
 contest: OJAA
 year: 2017
 round: Seniori
-topics: [Orbital Elements, Conic Sections]
+topics: [Celestial mechanics]
 difficulty: 2
 answer: c
 ---

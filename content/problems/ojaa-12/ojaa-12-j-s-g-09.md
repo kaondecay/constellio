@@ -4,7 +4,7 @@ title: Inițierea fuziunii nucleare
 contest: OJAA
 year: 2012
 round: Juniori, Seniori
-topics: [Nuclear Astrophysics]
+topics: [Stellar physics]
 difficulty: 1
 answer: A
 ---

@@ -4,7 +4,7 @@ title: Lanțul proton-proton
 contest: OJAA
 year: 2025
 round: Seniori
-topics: [Stellar Astrophysics, Nuclear Physics]
+topics: [Stellar physics]
 difficulty: 1
 answer: c
 ---

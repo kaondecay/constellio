@@ -4,7 +4,7 @@ title: Cele mai vechi grupări de stele
 contest: OJAA
 year: 2022
 round: Seniori 1
-topics: [Galactic Astronomy, Star Clusters]
+topics: [Galaxies, Stellar physics]
 difficulty: 1
 answer: b
 ---

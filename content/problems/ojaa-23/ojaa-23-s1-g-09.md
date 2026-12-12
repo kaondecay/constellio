@@ -4,7 +4,7 @@ title: Luminozitatea bolometrică a unei pitice albe
 contest: OJAA
 year: 2023
 round: Seniori 1
-topics: [Photometry, Stellar Astrophysics]
+topics: [Photometry, Stellar physics]
 difficulty: 2
 answer: d
 ---

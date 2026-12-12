@@ -4,7 +4,7 @@ title: Exploring NEAs
 contest: IOAA-jr
 year: 2025
 round: Theory
-topics: [Instrumentation, Photometry]
+topics: [Instruments, Photometry]
 difficulty: 2
 answer: $s = 29 \text{ arcsec/pix}$; $l = 1.4 \text{ cm}$; $t_{\text{NEA}} \in [2.16 \text{ s}, 43.2 \text{ s}]$
 ---

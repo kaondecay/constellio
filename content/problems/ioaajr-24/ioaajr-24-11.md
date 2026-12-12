@@ -10,7 +10,7 @@ year: 2024
 
 round: Theory
 
-topics: [Cosmology, Critical Density, Astronomical Scale]
+topics: [Cosmology, Distance Ladder]
 
 difficulty: 3
 

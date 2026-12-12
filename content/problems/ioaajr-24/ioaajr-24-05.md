@@ -10,7 +10,7 @@ year: 2024
 
 round: Theory
 
-topics: [Celestial Mechanics, Satellites, Spherical Trigonometry]
+topics: [Celestial mechanics, Spherical astronomy]
 
 difficulty: 4
 

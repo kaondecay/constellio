@@ -4,7 +4,7 @@ title: Scala lunetei
 contest: OJAA
 year: 2018
 round: Juniori
-topics: [Optics, Telescopes]
+topics: [Optics and Detectors, Instruments]
 difficulty: 1
 answer: c
 ---

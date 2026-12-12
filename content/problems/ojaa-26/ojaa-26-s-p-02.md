@@ -4,7 +4,7 @@ title: Fuziune în Soare
 contest: OJAA
 year: 2026
 round: Seniori
-topics: [Stellar Astrophysics, Sun, Nuclear Physics]
+topics: [Stellar physics]
 difficulty: 3
 answer: a) 1.26 \times 10^{44} \text{ J}, b) \approx 10.5 \times 10^9 \text{ ani}, c) X \approx 56.4\%, Y \approx 43.6\%
 ---

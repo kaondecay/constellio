@@ -4,7 +4,7 @@ title: Faza Lunii privită de pe Pământ
 contest: OJAA
 year: 2019
 round: Juniori
-topics: [Phases of the Moon, Observational Astronomy]
+topics: [Celestial mechanics, Instruments]
 difficulty: 2
 answer: b
 ---

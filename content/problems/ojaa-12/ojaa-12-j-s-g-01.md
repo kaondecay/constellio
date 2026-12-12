@@ -4,7 +4,7 @@ title: Forța de atracție între două sfere
 contest: OJAA
 year: 2012
 round: Juniori, Seniori
-topics: [Gravity]
+topics: [Celestial mechanics]
 difficulty: 1
 answer: A
 ---

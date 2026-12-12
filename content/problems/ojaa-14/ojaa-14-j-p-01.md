@@ -4,7 +4,7 @@ title: Orbita și posibilitatea de evadare a unei comete
 contest: OJAA
 year: 2014
 round: Juniori
-topics: [Orbital Mechanics, Kepler's Laws]
+topics: [Celestial mechanics]
 difficulty: 3
 answer: a) 125,3 UA; b) 3,967 \cdot 10^6 ani; c) Nu poate evada (9,19 m/s < 187,91 m/s)
 ---

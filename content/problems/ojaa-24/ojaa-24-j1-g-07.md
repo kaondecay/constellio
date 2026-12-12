@@ -4,7 +4,7 @@ title: Cerul albastru
 contest: OJAA
 year: 2024
 round: Juniori 1
-topics: [Observational Astronomy, Optics]
+topics: [Instruments, Optics and Detectors]
 difficulty: 1
 answer: a
 ---

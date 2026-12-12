@@ -4,7 +4,7 @@ title: Durata de viață a unei stele
 contest: OJAA
 year: 2019
 round: Seniori 1
-topics: [Stellar Evolution]
+topics: [Stellar physics]
 difficulty: 2
 answer: c
 ---

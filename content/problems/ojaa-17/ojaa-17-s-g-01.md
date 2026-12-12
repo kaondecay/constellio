@@ -4,7 +4,7 @@ title: Raza Hill a lui Marte
 contest: OJAA
 year: 2017
 round: Seniori
-topics: [Celestial Mechanics, Hill Sphere]
+topics: [Celestial mechanics]
 difficulty: 2
 answer: a
 ---

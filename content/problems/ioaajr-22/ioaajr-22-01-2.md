@@ -4,7 +4,7 @@ title: Grid 2. The Sun on the Horizon
 contest: IOAA-jr
 year: 2022
 round: Theory
-topics: [Coordinates, Refraction]
+topics: [Coordinates, Optics and Detectors]
 difficulty: 1
 answer: $\rho_{r,max} = 33.7^{\prime}$
 ---

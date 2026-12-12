@@ -4,7 +4,7 @@ title: Forța de atracție gravitațională
 contest: OJAA
 year: 2024
 round: Juniori 2
-topics: [Astrophysics, Gravity]
+topics: [Stellar physics, Celestial mechanics]
 difficulty: 1
 answer: d
 ---

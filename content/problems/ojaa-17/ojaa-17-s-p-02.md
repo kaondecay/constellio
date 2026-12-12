@@ -4,7 +4,7 @@ title: Satelit terestru - orbită și vizibilitate
 contest: OJAA
 year: 2017
 round: Seniori
-topics: [Orbital Mechanics, Spherical Geometry, Synodic Period]
+topics: [Celestial mechanics, Spherical astronomy]
 difficulty: 4
 answer: a) 2,32 R_P (altitudine h), b) 94,98%, c) 1,26 h sau 0,60 h, d) 8,61 h
 ---

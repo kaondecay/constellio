@@ -4,7 +4,7 @@ title: Durata lunii siderale și sinodice
 contest: OJAA
 year: 2010
 round: Juniori, Seniori
-topics: [Lunar Motion, Celestial Mechanics]
+topics: [Celestial mechanics]
 difficulty: 1
 answer: C
 ---

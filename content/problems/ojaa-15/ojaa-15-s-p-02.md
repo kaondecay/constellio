@@ -4,7 +4,7 @@ title: Neutrinii din nucleul Soarelui
 contest: OJAA
 year: 2015
 round: Seniori
-topics: [Solar Physics, Nuclear Astrophysics]
+topics: [Stellar physics]
 difficulty: 4
 answer: a) n_1/n = 0,85, n_2/n = 0,15, n_3/n = 2 \cdot 10^{-4}; b) 8,9 \cdot 10^{24} J/s
 ---

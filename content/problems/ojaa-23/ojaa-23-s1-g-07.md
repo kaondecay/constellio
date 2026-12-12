@@ -4,7 +4,7 @@ title: Centrul de masă al sistemului Pământ-Lună
 contest: OJAA
 year: 2023
 round: Seniori 1
-topics: [Celestial Mechanics, Barycenter]
+topics: [Celestial mechanics]
 difficulty: 2
 answer: a
 ---

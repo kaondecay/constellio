@@ -4,7 +4,7 @@ title: Viteza de evadare de pe Soare
 contest: OJAA
 year: 2018
 round: Seniori
-topics: [Gravity, Celestial Mechanics]
+topics: [Celestial mechanics]
 difficulty: 2
 answer: d
 ---

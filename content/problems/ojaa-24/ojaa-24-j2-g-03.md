@@ -4,7 +4,7 @@ title: Mișcarea retrogradă
 contest: OJAA
 year: 2024
 round: Juniori 2
-topics: [Planetary Science, Spherical Astronomy]
+topics: [Planetary science, Spherical astronomy]
 difficulty: 2
 answer: a
 ---

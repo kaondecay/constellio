@@ -4,7 +4,7 @@ title: Natura roiului Omega Centauri
 contest: OJAA
 year: 2016
 round: Juniori
-topics: [Deep Sky Objects, Galaxies]
+topics: [Galaxies]
 difficulty: 1
 answer: d
 ---

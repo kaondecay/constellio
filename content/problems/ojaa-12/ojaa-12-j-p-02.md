@@ -4,7 +4,7 @@ title: Constanta solară pe Jupiter
 contest: OJAA
 year: 2012
 round: Juniori
-topics: [Photometry, Solar System]
+topics: [Photometry, Planetary science]
 difficulty: 2
 answer: 0,073 cal/(cm² min)
 ---

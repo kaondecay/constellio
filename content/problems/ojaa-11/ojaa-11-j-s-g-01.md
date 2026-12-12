@@ -4,7 +4,7 @@ title: Expresia luminozității unei stele
 contest: OJAA
 year: 2011
 round: Juniori, Seniori
-topics: [Astrophysics, Stellar Properties, Blackbody Radiation]
+topics: [Stellar physics, Radiation]
 difficulty: 1
 answer: Niciuna (corect este L = 4 \pi R^2 \sigma T^4, dar baremul indică c deși c are T^2 în loc de T^4)
 ---

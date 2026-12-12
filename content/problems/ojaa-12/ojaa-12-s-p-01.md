@@ -4,7 +4,7 @@ title: Modificarea orbitei terestre din cauza pierderii de masă a Soarelui
 contest: OJAA
 year: 2012
 round: Seniori
-topics: [Orbital Mechanics, Solar Physics]
+topics: [Celestial mechanics, Stellar physics]
 difficulty: 4
 answer: 1,2 cm/an
 ---

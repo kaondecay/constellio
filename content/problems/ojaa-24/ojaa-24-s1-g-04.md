@@ -4,7 +4,7 @@ title: Timpul de colectare a luminii
 contest: OJAA
 year: 2024
 round: Seniori 1
-topics: [Observational Astronomy, Optics]
+topics: [Instruments, Optics and Detectors]
 difficulty: 2
 answer: c
 ---

@@ -4,7 +4,7 @@ title: Afirmație falsă referitoare la Soare
 contest: OJAA
 year: 2019
 round: Seniori 2
-topics: [Solar Physics]
+topics: [Stellar physics]
 difficulty: 1
 answer: d
 ---

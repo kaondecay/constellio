@@ -4,7 +4,7 @@ title: Observarea celor mai îndepărtate galaxii
 contest: OJAA
 year: 2023
 round: Seniori 1
-topics: [Space Exploration, Telescopes]
+topics: [Celestial mechanics, Instruments]
 difficulty: 1
 answer: b
 ---

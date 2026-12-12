@@ -4,7 +4,7 @@ title: Raza unui astru
 contest: OJAA
 year: 2025
 round: Seniori
-topics: [Observational Astronomy, Geometry]
+topics: [Instruments, Spherical astronomy]
 difficulty: 2
 answer: c
 ---

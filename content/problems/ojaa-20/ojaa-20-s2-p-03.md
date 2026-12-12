@@ -4,7 +4,7 @@ title: Interacțiunea mareică Pământ-Lună
 contest: OJAA
 year: 2020
 round: Seniori 2
-topics: [Celestial Mechanics, Tidal Forces, Eclipses]
+topics: [Celestial mechanics]
 difficulty: 2
 answer: 564 \cdot 10^6 ani
 ---

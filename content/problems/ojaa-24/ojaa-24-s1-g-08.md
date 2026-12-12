@@ -4,7 +4,7 @@ title: Ocultațiile Lunii
 contest: OJAA
 year: 2024
 round: Seniori 1
-topics: [Spherical Astronomy, Moon]
+topics: [Spherical astronomy, Planetary science]
 difficulty: 1
 answer: c
 ---

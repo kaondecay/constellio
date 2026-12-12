@@ -4,7 +4,7 @@ title: Relația luminozitate, rază, temperatură
 contest: OJAA
 year: 2010
 round: Juniori, Seniori
-topics: [Stellar Properties, Blackbody Radiation]
+topics: [Stellar physics, Radiation]
 difficulty: 1
 answer: A
 ---

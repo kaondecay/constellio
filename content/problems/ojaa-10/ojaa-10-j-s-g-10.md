@@ -4,7 +4,7 @@ title: Coordonatele sistemului orizontal
 contest: OJAA
 year: 2010
 round: Juniori, Seniori
-topics: [Coordinate Systems, Spherical Astronomy]
+topics: [Coordinates, Spherical astronomy]
 difficulty: 1
 answer: B
 ---

@@ -4,7 +4,7 @@ title: Magnitudinea Soarelui de la Jupiter
 contest: OJAA
 year: 2026
 round: Seniori
-topics: [Photometry, Inverse Square Law]
+topics: [Photometry, Radiation]
 difficulty: 2
 answer: c
 ---

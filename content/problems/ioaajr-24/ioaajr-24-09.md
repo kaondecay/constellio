@@ -10,7 +10,7 @@ year: 2024
 
 round: Theory
 
-topics: [Celestial Mechanics, Gravitational Potential, Escape Velocity]
+topics: [Celestial mechanics]
 
 difficulty: 4
 

@@ -4,7 +4,7 @@ title: Anul sideral
 contest: OJAA
 year: 2024
 round: Juniori 1
-topics: [Spherical Astronomy, Timekeeping]
+topics: [Spherical astronomy, Time]
 difficulty: 1
 answer: a
 ---

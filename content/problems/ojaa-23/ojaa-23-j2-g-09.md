@@ -4,7 +4,7 @@ title: Latitudinea și declinația (Repetare)
 contest: OJAA
 year: 2023
 round: Juniori 2
-topics: [Spherical Astronomy, Coordinate Systems]
+topics: [Spherical astronomy, Coordinates]
 difficulty: 1
 answer: C
 ---

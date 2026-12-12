@@ -4,7 +4,7 @@ title: Determinarea distanțelor în Calea Lactee
 contest: OJAA
 year: 2015
 round: Juniori, Seniori
-topics: [Distance, Galactic Astronomy, Stellar Variability]
+topics: [Distance Ladder, Galaxies, Binaries and Variables]
 difficulty: 1
 answer: c
 ---

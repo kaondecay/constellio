@@ -4,7 +4,7 @@ title: Viteza maximă pentru a nu părăsi Pământul
 contest: OJAA
 year: 2024
 round: Juniori 2
-topics: [Celestial Mechanics, Escape Velocity]
+topics: [Celestial mechanics]
 difficulty: 3
 answer: c
 ---

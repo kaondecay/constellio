@@ -4,7 +4,7 @@ title: Sonde în punctele Lagrange L4 și L5
 contest: OJAA
 year: 2019
 round: Seniori 2
-topics: [Celestial Mechanics, Lagrange Points]
+topics: [Celestial mechanics]
 difficulty: 4
 answer: a) d = \frac{d_{SP}}{n+1} \sqrt{n^2+n+1}, \Delta d = d_{SP} \left[\frac{\sqrt{n^2+n+1}+1}{n+1} - 1\right], b) F_{SP} = \frac{kn M_P}{d_{SP}^2}\sqrt{n^2+n+1}, c) \alpha = \arctan\left(\frac{2n+1}{3}\sqrt{3}\right)
 ---

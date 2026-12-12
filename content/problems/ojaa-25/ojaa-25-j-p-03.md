@@ -4,7 +4,7 @@ title: Sistemul solar OAA și steaua ONAA
 contest: OJAA
 year: 2025
 round: Juniori
-topics: [Celestial Mechanics, Orbital Elements, Photometry, Spherical Astronomy]
+topics: [Celestial mechanics, Photometry, Spherical astronomy]
 difficulty: 4
 answer: a) 29821,70 \text{ m/s}, 4 \text{ ani}, b) 24 \text{ UA}, 0,58, 19,55 \text{ UA}, 12 \text{ ani}, c) 60 \text{ ani}, d) 8,33 \text{ pc}, e) 2,90^m, f) Nu, \varphi = 55^\circ, \delta = 25^\circ
 ---

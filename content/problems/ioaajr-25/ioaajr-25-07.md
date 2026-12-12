@@ -4,14 +4,14 @@ title: Lunar Eclipse
 contest: IOAA-jr
 year: 2025
 round: Theory
-topics: [Celestial Mechanics, Eclipses, Moon]
+topics: [Celestial mechanics, Planetary science]
 difficulty: 3
 answer: $5^{\circ}-6^{\circ}$; A and C; $373200\text{ km}$; $89^{\prime}$ and $151^{\prime}$; $33.1^{\prime}/\text{h}$; $22.15\%$; $5^{\text{h}}30^{\text{m}}$
 ---
 
 ## Problem
 
-On September $7^{\text{th}}$ 2025, there was a total lunar eclipse, visible from Australia, Asia, Africa and Europe[cite: 12]. A detailed lunar eclipse figure, obtained from the website eclipsewise.com of eclipse predictions by Fred Espenak, is shown below[cite: 12]. Based on the figure, respond to the following items[cite: 12]:
+On September $7^{\text{th}}$ 2025, there was a total lunar eclipse, visible from Australia, Asia, Africa and Europe. A detailed lunar eclipse figure, obtained from the website eclipsewise.com of eclipse predictions by Fred Espenak, is shown below. Based on the figure, respond to the following items:
 
 On September $7^{\text{th}}$ 2025, there was a total lunar eclipse, visible from Australia, Asia, Africa and Europe. A detailed lunar eclipse figure, obtained from the website eclipsewise.com of eclipse predictions by Fred Espenak, is shown below. Based on the figure, respond to the following items:
 

@@ -4,7 +4,7 @@ title: Faza finală a Soarelui
 contest: OJAA
 year: 2024
 round: Juniori 1
-topics: [Stellar Astrophysics, Stellar Evolution]
+topics: [Stellar physics]
 difficulty: 1
 answer: c
 ---

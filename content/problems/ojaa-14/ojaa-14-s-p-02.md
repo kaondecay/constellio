@@ -4,7 +4,7 @@ title: Parametrii fizici ai Soarelui
 contest: OJAA
 year: 2014
 round: Seniori
-topics: [Celestial Mechanics, Basic Astrophysics]
+topics: [Celestial mechanics]
 difficulty: 2
 answer: a) \rho = \frac{24\pi}{k T^2 \alpha^3}; b) g_s = \frac{16\pi^2 d}{T^2 \alpha^2}
 ---

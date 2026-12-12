@@ -4,7 +4,7 @@ title: Anul unei planete extraterestre
 contest: OJAA
 year: 2025
 round: Juniori
-topics: [Celestial Mechanics, Kepler's Laws]
+topics: [Celestial mechanics]
 difficulty: 1
 answer: c
 ---

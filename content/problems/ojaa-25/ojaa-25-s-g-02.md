@@ -4,7 +4,7 @@ title: Anotimp astronomic
 contest: OJAA
 year: 2025
 round: Seniori
-topics: [Spherical Astronomy, Sun]
+topics: [Spherical astronomy, Stellar physics]
 difficulty: 1
 answer: b
 ---

@@ -4,7 +4,7 @@ title: Identificarea anilor bisecți
 contest: OJAA
 year: 2019
 round: Juniori
-topics: [Timekeeping, Calendars]
+topics: [Time]
 difficulty: 1
 answer: d
 ---

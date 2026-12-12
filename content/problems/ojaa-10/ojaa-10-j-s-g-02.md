@@ -4,7 +4,7 @@ title: Constelații zodiacale
 contest: OJAA
 year: 2010
 round: Juniori, Seniori
-topics: [Constellations, Ecliptic]
+topics: [Spherical astronomy, Coordinates]
 difficulty: 1
 answer: B
 ---

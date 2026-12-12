@@ -4,7 +4,7 @@ title: Forma sferică aparentă a unei stele elipsoidale
 contest: OJAA
 year: 2020
 round: Seniori 2
-topics: [Relativity, Length Contraction]
+topics: [Stellar physics]
 difficulty: 3
 answer: d
 ---

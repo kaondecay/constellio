@@ -4,7 +4,7 @@ title: Definiția parsecului
 contest: OJAA
 year: 2025
 round: Juniori
-topics: [General Astronomy, Distances]
+topics: [Distance Ladder]
 difficulty: 1
 answer: a
 ---

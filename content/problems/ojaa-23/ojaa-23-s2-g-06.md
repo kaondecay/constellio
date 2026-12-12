@@ -4,7 +4,7 @@ title: Precesia echinocțiilor
 contest: OJAA
 year: 2023
 round: Seniori 2
-topics: [Spherical Astronomy, Coordinate Systems]
+topics: [Spherical astronomy, Coordinates]
 difficulty: 2
 answer: b
 ---

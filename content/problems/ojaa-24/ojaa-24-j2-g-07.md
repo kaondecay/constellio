@@ -4,7 +4,7 @@ title: Înălțimea maximă a stelei Sirius din Galați
 contest: OJAA
 year: 2024
 round: Juniori 2
-topics: [Spherical Astronomy, Observational Astronomy]
+topics: [Spherical astronomy, Instruments]
 difficulty: 2
 answer: c
 ---

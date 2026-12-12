@@ -4,7 +4,7 @@ title: Poziția Soarelui la solstițiu
 contest: OJAA
 year: 2012
 round: Juniori, Seniori
-topics: [Spherical Astronomy, Sun's apparent motion]
+topics: [Spherical astronomy]
 difficulty: 1
 answer: A
 ---

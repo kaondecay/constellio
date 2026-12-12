@@ -4,7 +4,7 @@ title: Caracteristicile unui telescop cu detector CCD
 contest: OJAA
 year: 2020
 round: Seniori 2
-topics: [Optics, Telescopes, Photometry, Astrometry]
+topics: [Optics and Detectors, Instruments, Photometry]
 difficulty: 3
 answer: a) 0,51 arcsec/pixel, b) 2,37 \cdot 10^{12} fotoni, c) Da (d_{pixeli} < 16384)
 ---

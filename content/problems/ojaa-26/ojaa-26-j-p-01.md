@@ -4,7 +4,7 @@ title: Un Pământ înclinat altfel
 contest: OJAA
 year: 2026
 round: Juniori
-topics: [Spherical Astronomy, Seasons, Coordinate Systems]
+topics: [Spherical astronomy, Coordinates]
 difficulty: 3
 answer: 1) 6 luni pe ambele planete, 2) 37°50', 3) a-C, b-D, c-A, d-B, 4) 52°10' N, 5) 37°50' S, 6) \delta \approx 23^\circ 25', \alpha \approx 2h 15m
 ---

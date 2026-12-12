@@ -4,7 +4,7 @@ title: Temperatura dintr-o zonă a stelei
 contest: OJAA
 year: 2020
 round: Seniori 1
-topics: [Astrophysics, Thermodynamics]
+topics: [Stellar physics, Radiation]
 difficulty: 2
 answer: c
 ---

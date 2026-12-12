@@ -4,7 +4,7 @@ title: Densitatea unei planete
 contest: OJAA
 year: 2026
 round: Juniori
-topics: [Astrophysics, Planetary Mechanics]
+topics: [Stellar physics, Celestial mechanics]
 difficulty: 3
 answer: a
 ---

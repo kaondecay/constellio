@@ -4,7 +4,7 @@ title: Temperatura unei nave cosmice
 contest: OJAA
 year: 2023
 round: Seniori 1
-topics: [Thermodynamics, Blackbody Radiation, Space Exploration]
+topics: [Radiation, Celestial mechanics]
 difficulty: 3
 answer: T_n \approx 270\text{ K}
 ---

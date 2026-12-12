@@ -4,7 +4,7 @@ title: Sonda spațială spre Mercur
 contest: OJAA
 year: 2015
 round: Juniori, Seniori
-topics: [Space Exploration]
+topics: [Celestial mechanics]
 difficulty: 1
 answer: d
 ---

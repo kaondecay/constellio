@@ -4,7 +4,7 @@ title: Scăderea luminozității stelei Betelgeuse
 contest: OJAA
 year: 2020
 round: Seniori 1
-topics: [Photometry, Stellar Evolution, Blackbody Radiation]
+topics: [Photometry, Stellar physics, Radiation]
 difficulty: 3
 answer: a) 56,8%, b) 18%, c) 6,37 ani, d) 4,4 km
 ---

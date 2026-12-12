@@ -4,7 +4,7 @@ title: Răsărit de Soare la Kikorongo
 contest: OJAA
 year: 2025
 round: Seniori
-topics: [Spherical Astronomy, Timekeeping, Coordinate Systems]
+topics: [Spherical astronomy, Time, Coordinates]
 difficulty: 3
 answer: a. L=30^\circ\text{E}, \phi=0^\circ; b. 90^\circ; c. TL = 6^h 15^m
 ---

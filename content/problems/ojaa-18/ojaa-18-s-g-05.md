@@ -4,7 +4,7 @@ title: Stea care evadează dintr-un roi globular
 contest: OJAA
 year: 2018
 round: Seniori
-topics: [Stellar Dynamics, Gravity, Escape Velocity]
+topics: [Galaxies, Celestial mechanics]
 difficulty: 3
 answer: d
 ---

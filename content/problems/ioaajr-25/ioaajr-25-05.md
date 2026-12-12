@@ -4,7 +4,7 @@ title: Ceahlău Mountain
 contest: IOAA-jr
 year: 2025
 round: Theory
-topics: [Coordinates, Stellar Magnitudes, Instrumentation]
+topics: [Coordinates, Magnitudes, Instruments]
 difficulty: 2
 answer: Circumpolar; $D \approx 14 \text{ mm}$; $m = 2.17$; $M = -3.04$
 ---

@@ -4,7 +4,7 @@ title: Centura exterioară Van Allen
 contest: OJAA
 year: 2018
 round: Juniori
-topics: [Earth's Magnetic Field, Space Environment]
+topics: [Planetary science]
 difficulty: 1
 answer: d
 ---

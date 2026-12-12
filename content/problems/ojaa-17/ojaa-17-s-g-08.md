@@ -4,7 +4,7 @@ title: Centrul de masă Pământ-Lună
 contest: OJAA
 year: 2017
 round: Seniori
-topics: [Center of Mass, Celestial Mechanics]
+topics: [Celestial mechanics]
 difficulty: 2
 answer: b
 ---

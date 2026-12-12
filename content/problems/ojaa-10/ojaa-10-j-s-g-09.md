@@ -4,7 +4,7 @@ title: Timpul de zbor al unui semnal radar spre Lună
 contest: OJAA
 year: 2010
 round: Juniori, Seniori
-topics: [Distance, Solar System]
+topics: [Distance Ladder, Planetary science]
 difficulty: 1
 answer: A
 ---

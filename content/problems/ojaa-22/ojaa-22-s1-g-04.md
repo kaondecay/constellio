@@ -4,7 +4,7 @@ title: Traversarea liniei de schimbare a datei
 contest: OJAA
 year: 2022
 round: Seniori 1
-topics: [Timekeeping, Coordinate Systems]
+topics: [Time, Coordinates]
 difficulty: 2
 answer: b
 ---

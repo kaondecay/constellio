@@ -4,7 +4,7 @@ title: Accelerația gravitațională a unei găuri negre solare
 contest: OJAA
 year: 2018
 round: Seniori
-topics: [Gravity, Black Holes]
+topics: [Celestial mechanics, Black Holes]
 difficulty: 2
 answer: b
 ---

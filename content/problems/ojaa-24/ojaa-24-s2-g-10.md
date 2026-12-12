@@ -4,7 +4,7 @@ title: Parametrii Cefeidelor
 contest: OJAA
 year: 2024
 round: Seniori 2
-topics: [Stellar Astrophysics, Photometry]
+topics: [Stellar physics, Photometry]
 difficulty: 2
 answer: c
 ---

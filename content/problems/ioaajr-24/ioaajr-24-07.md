@@ -10,7 +10,7 @@ year: 2024
 
 round: Theory
 
-topics: [Extragalactic Astronomy, Gravitational Lensing, Cosmology]
+topics: [Galaxies, Cosmology]
 
 difficulty: 4
 

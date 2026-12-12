@@ -4,7 +4,7 @@ title: Raportul maselor a doi planetoizi
 contest: OJAA
 year: 2020
 round: Seniori 2
-topics: [Celestial Mechanics, Gravity]
+topics: [Celestial mechanics]
 difficulty: 1
 answer: d
 ---

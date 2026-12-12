@@ -4,7 +4,7 @@ title: Secvența principală
 contest: OJAA
 year: 2012
 round: Juniori, Seniori
-topics: [Stellar Evolution]
+topics: [Stellar physics]
 difficulty: 1
 answer: A
 ---

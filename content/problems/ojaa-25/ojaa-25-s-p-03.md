@@ -4,7 +4,7 @@ title: Sistemul binar OJAA25 și Telescopul ELT
 contest: OJAA
 year: 2025
 round: Seniori
-topics: [Stellar Astrophysics, Binary Systems, Optics, Photometry, Instrumentation]
+topics: [Stellar physics, Binaries and Variables, Optics and Detectors]
 difficulty: 5
 answer: a) 53,01 \text{ UA}, b) M_1=1,74\cdot 10^{30}\text{ kg}, M_2=5,28\cdot 10^{31}\text{ kg}, c) \alpha=3,56, d) FOV = 11,54\text{ arcsec}, e) \approx 17\text{ pixeli}, f) 21\text{ kpc}, g) 1,47 \cdot 10^{14}\text{ fotoni}
 ---

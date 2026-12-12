@@ -4,7 +4,7 @@ title: Misiune pe un asteroid
 contest: OJAA
 year: 2022
 round: Juniori
-topics: [Celestial Mechanics, Orbital Velocity]
+topics: [Celestial mechanics]
 difficulty: 3
 answer: Răspuns negativ (v > v_1), roverul va evada pe o orbită eliptică.
 ---

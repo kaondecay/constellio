@@ -4,7 +4,7 @@ title: Masa unui sistem binar
 contest: OJAA
 year: 2026
 round: Seniori
-topics: [Celestial Mechanics, Binary Systems, Kepler's Laws]
+topics: [Celestial mechanics, Binaries and Variables]
 difficulty: 2
 answer: a
 ---

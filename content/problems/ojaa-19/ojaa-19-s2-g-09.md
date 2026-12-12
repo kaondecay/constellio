@@ -4,7 +4,7 @@ title: Viteza de evadare de pe un asteroid
 contest: OJAA
 year: 2019
 round: Seniori 2
-topics: [Gravity, Celestial Mechanics]
+topics: [Celestial mechanics]
 difficulty: 2
 answer: b
 ---

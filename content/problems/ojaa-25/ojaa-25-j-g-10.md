@@ -4,7 +4,7 @@ title: Altitudinea stelei Polaris
 contest: OJAA
 year: 2025
 round: Juniori
-topics: [Spherical Astronomy, Observational Astronomy]
+topics: [Spherical astronomy, Instruments]
 difficulty: 1
 answer: c
 ---

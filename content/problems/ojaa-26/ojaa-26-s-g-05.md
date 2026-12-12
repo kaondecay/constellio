@@ -4,7 +4,7 @@ title: Luminozitatea unei supernove
 contest: OJAA
 year: 2026
 round: Seniori
-topics: [Photometry, Luminosity]
+topics: [Photometry, Radiation]
 difficulty: 2
 answer: b
 ---

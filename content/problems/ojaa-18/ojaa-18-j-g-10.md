@@ -4,7 +4,7 @@ title: Faza finală a Soarelui
 contest: OJAA
 year: 2018
 round: Juniori
-topics: [Stellar Evolution]
+topics: [Stellar physics]
 difficulty: 1
 answer: a
 ---

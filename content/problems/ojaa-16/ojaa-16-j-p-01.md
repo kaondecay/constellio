@@ -4,7 +4,7 @@ title: Sateliți geostaționari
 contest: OJAA
 year: 2016
 round: Juniori
-topics: [Orbital Mechanics, Spherical Trigonometry]
+topics: [Celestial mechanics, Spherical astronomy]
 difficulty: 3
 answer: a) orbită fixă deasupra ecuatorului, b) 37676 km, c) 2647 sateliți, d) lat 81^\circ
 ---

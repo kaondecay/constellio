@@ -4,7 +4,7 @@ title: Unitatea astronomică
 contest: OJAA
 year: 2024
 round: Juniori 1
-topics: [General Astronomy, Distances]
+topics: [Distance Ladder]
 difficulty: 1
 answer: c
 ---

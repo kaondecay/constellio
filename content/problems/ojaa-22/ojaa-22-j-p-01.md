@@ -4,7 +4,7 @@ title: Parametrii unui sistem binar
 contest: OJAA
 year: 2022
 round: Juniori
-topics: [Binary Systems, Photometry, Stellar Astrophysics]
+topics: [Binaries and Variables, Photometry, Stellar physics]
 difficulty: 3
 answer: A.1) a, A.2) c, A.3) b, A.4) a, A.5) d, A.6) a
 ---

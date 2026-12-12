@@ -4,7 +4,7 @@ title: Sursa de energie a Soarelui
 contest: OJAA
 year: 2012
 round: Juniori, Seniori
-topics: [Solar Physics]
+topics: [Stellar physics]
 difficulty: 1
 answer: C
 ---

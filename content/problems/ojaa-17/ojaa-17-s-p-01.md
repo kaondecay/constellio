@@ -4,7 +4,7 @@ title: Masa și rotația Galaxiei
 contest: OJAA
 year: 2017
 round: Seniori
-topics: [Galactic Astronomy, Kinematics, Gravity]
+topics: [Galaxies, Celestial mechanics]
 difficulty: 3
 answer: a) 1,91 \cdot 10^{41} kg, b) 2,37 \cdot 10^8 ani, c) 19 ori
 ---

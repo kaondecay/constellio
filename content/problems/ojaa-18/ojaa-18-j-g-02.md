@@ -4,7 +4,7 @@ title: Asteroizii troieni
 contest: OJAA
 year: 2018
 round: Juniori
-topics: [Celestial Mechanics, Lagrange Points]
+topics: [Celestial mechanics]
 difficulty: 1
 answer: d
 ---

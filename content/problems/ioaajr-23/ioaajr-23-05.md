@@ -10,7 +10,7 @@ year: 2023
 
 round: Theory
 
-topics: [Moon Phases, Lunar Motion, Time Calculations]
+topics: [Celestial mechanics, Time]
 
 difficulty: 2
 

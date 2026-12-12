@@ -4,7 +4,7 @@ title: Lightcurves
 contest: IOAA-jr
 year: 2025
 round: Theory
-topics: [Exoplanets, Eclipsing Binaries, Photometry, Lightcurves]
+topics: [Exoplanets, Binaries and Variables, Photometry]
 difficulty: 4
 answer: (A) $P = 4.81 \text{ days}$, $\frac{r}{R} \approx 0.09$; (B) $P = 2.42 \text{ days}$, $\frac{r}{R} \approx 0.49$
 ---

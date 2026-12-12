@@ -4,7 +4,7 @@ title: Viteza de eliberare
 contest: OJAA
 year: 2016
 round: Juniori
-topics: [Gravity, Orbital Mechanics]
+topics: [Celestial mechanics]
 difficulty: 1
 answer: b
 ---

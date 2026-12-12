@@ -4,7 +4,7 @@ title: Ora crepusculului civil la o altă longitudine
 contest: OJAA
 year: 2020
 round: Juniori
-topics: [Timekeeping, Spherical Astronomy]
+topics: [Time, Spherical astronomy]
 difficulty: 2
 answer: a
 ---

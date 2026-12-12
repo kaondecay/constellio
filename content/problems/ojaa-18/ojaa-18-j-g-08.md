@@ -4,7 +4,7 @@ title: Undele gravitaționale din fenomenul Kilonova
 contest: OJAA
 year: 2018
 round: Juniori
-topics: [Astrophysics, Gravitational Waves]
+topics: [Stellar physics, Black Holes]
 difficulty: 1
 answer: b
 ---

@@ -4,7 +4,7 @@ title: Viteza maximă pe orbita terestră
 contest: OJAA
 year: 2024
 round: Seniori 1
-topics: [Celestial Mechanics]
+topics: [Celestial mechanics]
 difficulty: 2
 answer: c
 ---

@@ -4,7 +4,7 @@ title: Viteza liniară la ecuatorul terestru
 contest: OJAA
 year: 2017
 round: Seniori
-topics: [Kinematics, Earth's Rotation]
+topics: [Celestial mechanics, Spherical astronomy]
 difficulty: 1
 answer: b
 ---

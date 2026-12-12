@@ -4,7 +4,7 @@ title: Triunghiul de iarnă
 contest: OJAA
 year: 2025
 round: Juniori
-topics: [Observational Astronomy, Constellations]
+topics: [Instruments, Spherical astronomy]
 difficulty: 1
 answer: d
 ---

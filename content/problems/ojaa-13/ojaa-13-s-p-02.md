@@ -4,7 +4,7 @@ title: Parametrii conjuncției pentru Venus
 contest: OJAA
 year: 2013
 round: Seniori
-topics: [Celestial Mechanics, Planetary Astronomy]
+topics: [Celestial mechanics, Planetary science]
 difficulty: 4
 answer: a) 6 iulie; b) 107.387.262 km; c) 23"
 ---

@@ -4,7 +4,7 @@ title: Distanța între cuadraturi
 contest: OJAA
 year: 2025
 round: Seniori
-topics: [Celestial Mechanics, Geometry]
+topics: [Celestial mechanics, Spherical astronomy]
 difficulty: 3
 answer: c
 ---

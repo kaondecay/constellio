@@ -4,7 +4,7 @@ title: Distanța unui quasar
 contest: OJAA
 year: 2024
 round: Seniori 2
-topics: [Cosmology, Relativity]
+topics: [Cosmology]
 difficulty: 3
 answer: d
 ---

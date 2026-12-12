@@ -4,7 +4,7 @@ title: Utilizarea gnomonului
 contest: OJAA
 year: 2010
 round: Juniori, Seniori
-topics: [Spherical Astronomy, Timekeeping, Instruments]
+topics: [Spherical astronomy, Time, Instruments]
 difficulty: 1
 answer: A
 ---

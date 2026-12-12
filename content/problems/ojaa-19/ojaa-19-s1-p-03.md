@@ -4,7 +4,7 @@ title: Determinarea parametrilor orbitali din energie și moment cinetic
 contest: OJAA
 year: 2019
 round: Seniori 1
-topics: [Celestial Mechanics, Orbital Elements]
+topics: [Celestial mechanics]
 difficulty: 3
 answer: a = -\frac{kM_P M_S}{2E}
 ---

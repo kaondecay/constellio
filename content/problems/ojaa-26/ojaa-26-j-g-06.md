@@ -4,7 +4,7 @@ title: Afeliul
 contest: OJAA
 year: 2026
 round: Juniori
-topics: [Celestial Mechanics, Orbital Elements]
+topics: [Celestial mechanics]
 difficulty: 1
 answer: c
 ---

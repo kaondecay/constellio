@@ -4,7 +4,7 @@ title: Anul bisect
 contest: OJAA
 year: 2023
 round: Juniori 1
-topics: [Timekeeping, Calendars]
+topics: [Time]
 difficulty: 1
 answer: b
 ---

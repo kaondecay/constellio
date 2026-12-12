@@ -4,7 +4,7 @@ title: Timp de expunere pentru o dâră luminoasă
 contest: OJAA
 year: 2024
 round: Seniori 2
-topics: [Spherical Astronomy, Astrophotography]
+topics: [Spherical astronomy, Photometry]
 difficulty: 3
 answer: a
 ---

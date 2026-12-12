@@ -10,7 +10,7 @@ year: 2023
 
 round: Theory
 
-topics: [Binary Stars, Stellar Magnitudes, Luminosity, Stellar Radii, Orbital Mechanics]
+topics: [Binaries and Variables, Magnitudes, Radiation]
 
 difficulty: 4
 

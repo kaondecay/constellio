@@ -4,7 +4,7 @@ title: Frecvența eclipselor
 contest: OJAA
 year: 2014
 round: Juniori, Seniori
-topics: [Eclipses, Celestial Mechanics]
+topics: [Celestial mechanics]
 difficulty: 1
 answer: a
 ---

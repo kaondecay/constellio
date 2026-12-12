@@ -4,7 +4,7 @@ title: Albedo-ul unui corp
 contest: OJAA
 year: 2016
 round: Juniori
-topics: [Photometry, Solar System]
+topics: [Photometry, Planetary science]
 difficulty: 1
 answer: d
 ---

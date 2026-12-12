@@ -4,7 +4,7 @@ title: Tranzitul lui Mercur
 contest: OJAA
 year: 2016
 round: Juniori
-topics: [Observational Astronomy, Eclipses and Transits]
+topics: [Instruments, Celestial mechanics, Exoplanets]
 difficulty: 2
 answer: c
 ---

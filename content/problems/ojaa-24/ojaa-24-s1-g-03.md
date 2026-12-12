@@ -4,7 +4,7 @@ title: Magnitudinea aparentă a unui sistem ternar
 contest: OJAA
 year: 2024
 round: Seniori 1
-topics: [Photometry, Stars]
+topics: [Photometry, Stellar physics]
 difficulty: 3
 answer: a
 ---

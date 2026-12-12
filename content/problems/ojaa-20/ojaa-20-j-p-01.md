@@ -4,7 +4,7 @@ title: Măsurători la Burj Khalifa
 contest: OJAA
 year: 2020
 round: Juniori
-topics: [Geometry, Spherical Astronomy]
+topics: [Spherical astronomy]
 difficulty: 2
 answer: a) 316 m, b) 44^\circ 24'
 ---

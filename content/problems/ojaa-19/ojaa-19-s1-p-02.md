@@ -4,7 +4,7 @@ title: Observabilitatea muntelui Olimpus de pe Pământ
 contest: OJAA
 year: 2019
 round: Seniori 1
-topics: [Optics, Resolving Power]
+topics: [Optics and Detectors]
 difficulty: 2
 answer: Nu poate fi observat cu ochiul liber
 ---

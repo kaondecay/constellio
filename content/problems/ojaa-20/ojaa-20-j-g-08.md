@@ -4,7 +4,7 @@ title: Culoarea albastră a cerului
 contest: OJAA
 year: 2020
 round: Juniori
-topics: [Astrophysics, Optics]
+topics: [Stellar physics, Optics and Detectors]
 difficulty: 1
 answer: d
 ---

@@ -10,7 +10,7 @@ year: 2023
 
 round: Theory
 
-topics: [Telescopes, Magnification, Optical Instrumentation]
+topics: [Instruments, Optics and Detectors]
 
 difficulty: 2
 

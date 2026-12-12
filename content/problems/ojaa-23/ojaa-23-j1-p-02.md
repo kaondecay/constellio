@@ -4,7 +4,7 @@ title: Distanța Pământ - Sirius
 contest: OJAA
 year: 2023
 round: Juniori 1
-topics: [General Astronomy, Distances]
+topics: [Distance Ladder]
 difficulty: 2
 answer: 8,23 \cdot 10^{13} \text{ km}
 ---

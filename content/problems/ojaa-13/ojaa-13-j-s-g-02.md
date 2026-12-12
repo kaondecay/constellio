@@ -4,7 +4,7 @@ title: Planete cu rotație retrogradă
 contest: OJAA
 year: 2013
 round: Juniori, Seniori
-topics: [Solar System]
+topics: [Planetary science]
 difficulty: 1
 answer: C
 ---

@@ -4,7 +4,7 @@ title: Magnitudinea roiului de stele
 contest: OJAA
 year: 2010
 round: Seniori
-topics: [Photometry, Stellar Clusters, Mass-Luminosity Relation]
+topics: [Photometry, Stellar physics]
 difficulty: 4
 answer: m = 4,63
 ---

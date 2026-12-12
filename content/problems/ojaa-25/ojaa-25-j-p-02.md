@@ -4,7 +4,7 @@ title: Steaua Arcturus
 contest: OJAA
 year: 2025
 round: Juniori
-topics: [Spherical Astronomy, Coordinate Systems, Photometry]
+topics: [Spherical astronomy, Coordinates, Photometry]
 difficulty: 3
 answer: a) 45^\circ, b) 19^\circ, c) \ge 71^\circ, d) 11,26 \text{ pc}, e) -0,31^m, f) 2,45^m
 ---

@@ -4,7 +4,7 @@ title: Lungimea de undă a radiației pentru o gigantă roșie
 contest: OJAA
 year: 2019
 round: Seniori 1
-topics: [Blackbody Radiation]
+topics: [Radiation]
 difficulty: 2
 answer: c
 ---

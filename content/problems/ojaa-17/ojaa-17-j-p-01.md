@@ -4,7 +4,7 @@ title: A venit vacanța - Observații astronomice
 contest: OJAA
 year: 2017
 round: Juniori
-topics: [Spherical Astronomy, Celestial Mechanics, Meteors]
+topics: [Spherical astronomy, Celestial mechanics, Planetary science]
 difficulty: 3
 answer: a) da (20^\circ > 15^\circ), b) 111,2 km (Adrian), 83,7 km (Mircea), 78,7 km (altitudine), c) ora 12, 14^\circ 27' pe oră
 ---

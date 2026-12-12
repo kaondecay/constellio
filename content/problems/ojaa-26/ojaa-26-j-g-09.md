@@ -4,7 +4,7 @@ title: Stele circumpolare
 contest: OJAA
 year: 2026
 round: Juniori
-topics: [Spherical Astronomy, Circumpolar Stars]
+topics: [Spherical astronomy]
 difficulty: 2
 answer: d
 ---

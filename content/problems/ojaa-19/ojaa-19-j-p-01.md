@@ -4,7 +4,7 @@ title: Vârsta Lunii la o dată viitoare
 contest: OJAA
 year: 2019
 round: Juniori
-topics: [Phases of the Moon, Calendars, Timekeeping]
+topics: [Celestial mechanics, Time]
 difficulty: 3
 answer: 9,5 zile
 ---

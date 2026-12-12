@@ -4,7 +4,7 @@ title: Definiția albedoului
 contest: OJAA
 year: 2024
 round: Juniori 2
-topics: [Planetary Science]
+topics: [Planetary science]
 difficulty: 1
 answer: d
 ---

@@ -4,7 +4,7 @@ title: Relația vitezelor cosmice
 contest: OJAA
 year: 2024
 round: Seniori 2
-topics: [Celestial Mechanics, Escape Velocity]
+topics: [Celestial mechanics]
 difficulty: 1
 answer: d
 ---

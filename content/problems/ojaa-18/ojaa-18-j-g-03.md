@@ -4,7 +4,7 @@ title: Raza Schwarzschild a Soarelui
 contest: OJAA
 year: 2018
 round: Juniori
-topics: [Astrophysics, Black Holes]
+topics: [Stellar physics, Black Holes]
 difficulty: 2
 answer: d
 ---

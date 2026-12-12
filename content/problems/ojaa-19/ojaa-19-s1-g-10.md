@@ -4,7 +4,7 @@ title: Parametrii optici ai unui binoclu
 contest: OJAA
 year: 2019
 round: Seniori 1
-topics: [Optics]
+topics: [Optics and Detectors]
 difficulty: 1
 answer: d
 ---

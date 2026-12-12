@@ -4,7 +4,7 @@ title: Alinierea planetelor Venus, Pământ, Marte
 contest: OJAA
 year: 2018
 round: Seniori
-topics: [Orbital Mechanics, Synodic Period, Planetary Alignments]
+topics: [Celestial mechanics]
 difficulty: 4
 answer: a) T_V = 222,65 zile, T_M = 667,95 zile, b1) \Delta\alpha_V = 43,94^\circ, \Delta\alpha_M = 48,18^\circ, b2) t_P = 69,64 zile, t_M = 104,66 zile, c1) Săgetător (10-11 dec), c2) Rac
 ---

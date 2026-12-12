@@ -4,7 +4,7 @@ title: Grid 7. Balls Suspended inside a Terrestrial Satellite
 contest: IOAA-jr
 year: 2022
 round: Theory
-topics: [Gravitation, Orbital Mechanics]
+topics: [Celestial mechanics]
 difficulty: 3
 answer: $T_{(a)}=0$; $T_{(b)}=3K\frac{mMd}{r^{3}}>0$; $T_{(c)}=3K\frac{mMd}{r^{3}}>0$; $T_{(d)}=0$
 ---

@@ -11,7 +11,7 @@ year: 2023
 
 round: Theory
 
-topics: [Coordinates, Solar Motion, Angular Measurements]
+topics: [Coordinates, Spherical astronomy]
 
 difficulty: 2
 

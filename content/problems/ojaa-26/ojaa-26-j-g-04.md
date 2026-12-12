@@ -4,7 +4,7 @@ title: Echinocțiul de primăvară
 contest: OJAA
 year: 2026
 round: Juniori
-topics: [General Astronomy, Seasons]
+topics: [Spherical astronomy]
 difficulty: 1
 answer: a
 ---

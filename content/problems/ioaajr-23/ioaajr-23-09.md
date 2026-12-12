@@ -10,7 +10,7 @@ year: 2023
 
 round: Theory
 
-topics: [Cosmology, Big Bang, Stellar Evolution]
+topics: [Cosmology, Stellar physics]
 
 difficulty: 1
 

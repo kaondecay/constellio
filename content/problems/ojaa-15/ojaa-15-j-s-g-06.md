@@ -4,7 +4,7 @@ title: Materia întunecată (Dark Matter) din Univers
 contest: OJAA
 year: 2015
 round: Juniori, Seniori
-topics: [Cosmology, Extragalactic/Kinematics]
+topics: [Cosmology, Galaxies]
 difficulty: 1
 answer: d (Conform baremului)
 ---

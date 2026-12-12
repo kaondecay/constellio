@@ -4,7 +4,7 @@ title: Sistemul binar Sirius observat printr-un telescop
 contest: OJAA
 year: 2024
 round: Seniori 2
-topics: [Observational Astronomy, Optics, Photometry, Spherical Astronomy]
+topics: [Instruments, Optics and Detectors, Photometry]
 difficulty: 4
 answer: a) Se distinge (\Delta \approx 16,44'' > \theta_{min} \approx 0,22''), b) m_s \approx -1,46^\text{m}, vizibilă cu ochiul liber, c) 16,03^\text{m}, d) h_{max} = 28^\circ 20' 34''
 ---

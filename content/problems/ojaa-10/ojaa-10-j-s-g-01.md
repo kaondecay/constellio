@@ -4,7 +4,7 @@ title: Vârsta Lunii
 contest: OJAA
 year: 2010
 round: Juniori, Seniori
-topics: [Observational Astronomy, Lunar Phases]
+topics: [Instruments, Celestial mechanics]
 difficulty: 1
 answer: D
 ---

@@ -4,7 +4,7 @@ title: Deplasarea la oprirea rotației Pământului
 contest: OJAA
 year: 2015
 round: Juniori, Seniori
-topics: [Kinematics]
+topics: [Celestial mechanics]
 difficulty: 1
 answer: b
 ---

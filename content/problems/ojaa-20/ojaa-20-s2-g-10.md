@@ -4,7 +4,7 @@ title: Limita Roche Pământ-Lună
 contest: OJAA
 year: 2020
 round: Seniori 2
-topics: [Celestial Mechanics, Tidal Forces]
+topics: [Celestial mechanics]
 difficulty: 2
 answer: a
 ---

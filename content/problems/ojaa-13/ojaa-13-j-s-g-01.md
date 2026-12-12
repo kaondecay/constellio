@@ -4,7 +4,7 @@ title: Timpul de propagare al luminii de la Ross 128
 contest: OJAA
 year: 2013
 round: Juniori, Seniori
-topics: [Astrometry, Distance]
+topics: [Spherical astronomy, Distance Ladder]
 difficulty: 2
 answer: C
 ---

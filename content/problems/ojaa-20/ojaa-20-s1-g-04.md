@@ -4,7 +4,7 @@ title: Sistem binar cu eclipsă centrală
 contest: OJAA
 year: 2020
 round: Seniori 1
-topics: [Binary Systems, Stellar Eclipses]
+topics: [Binaries and Variables]
 difficulty: 2
 answer: a
 ---

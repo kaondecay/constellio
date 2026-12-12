@@ -4,7 +4,7 @@ title: Paralaxa anuală
 contest: OJAA
 year: 2024
 round: Juniori 2
-topics: [General Astronomy, Distances, Parallax]
+topics: [Distance Ladder]
 difficulty: 1
 answer: b
 ---

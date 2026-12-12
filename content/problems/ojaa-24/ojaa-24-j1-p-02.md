@@ -4,7 +4,7 @@ title: Accelerația gravitațională pe Marte
 contest: OJAA
 year: 2024
 round: Juniori 1
-topics: [Astrophysics, Gravity]
+topics: [Stellar physics, Celestial mechanics]
 difficulty: 1
 answer: \approx 3,27 \text{ m/s}^2
 ---

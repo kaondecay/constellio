@@ -4,7 +4,7 @@ title: Planeta Venus cercetată de un satelit
 contest: OJAA
 year: 2024
 round: Juniori 2
-topics: [Celestial Mechanics, Orbital Elements]
+topics: [Celestial mechanics]
 difficulty: 3
 answer: a) 11250 \text{ km}, b) 0,33, c) 3h 36m 23s, d) 1,99 \cdot 10^{30} \text{ kg}
 ---

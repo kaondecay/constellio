@@ -4,7 +4,7 @@ title: Sateliții lui Saturn
 contest: OJAA
 year: 2026
 round: Seniori
-topics: [Planetary Science, Solar System]
+topics: [Planetary science]
 difficulty: 1
 answer: a
 ---

@@ -4,7 +4,7 @@ title: Observarea sistemului binar
 contest: OJAA
 year: 2022
 round: Seniori 2
-topics: [Spherical Astronomy, Coordinate Systems, Photometry]
+topics: [Spherical astronomy, Coordinates, Photometry]
 difficulty: 4
 answer: B.1) a, B.2) b, B.3) a
 ---

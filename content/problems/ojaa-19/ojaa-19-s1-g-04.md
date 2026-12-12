@@ -4,7 +4,7 @@ title: Deschiderea unghiulară a discului solar
 contest: OJAA
 year: 2019
 round: Seniori 1
-topics: [Celestial Mechanics, Spherical Astronomy]
+topics: [Celestial mechanics, Spherical astronomy]
 difficulty: 3
 answer: A-c, B-c
 ---

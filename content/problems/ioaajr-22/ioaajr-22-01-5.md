@@ -4,7 +4,7 @@ title: Grid 5. Andromeda Constellation Rotation
 contest: IOAA-jr
 year: 2022
 round: Theory
-topics: [Instrumentation, Orbital Mechanics, Galaxies]
+topics: [Instruments, Celestial mechanics, Galaxies]
 difficulty: 2
 answer: $10^3$ years
 ---

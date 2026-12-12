@@ -4,7 +4,7 @@ title: Evoluția a doi sateliți pe orbită eliptică
 contest: OJAA
 year: 2019
 round: Seniori 1
-topics: [Celestial Mechanics, Kepler's Laws]
+topics: [Celestial mechanics]
 difficulty: 4
 answer: a) r_{min} = \frac{d_1}{d_1+d_2} \sqrt[3]{\frac{2T^2 kM}{\pi^2}}, r_{max} = \frac{d_2}{d_1+d_2} \sqrt[3]{\frac{2T^2 kM}{\pi^2}}, b) b = \frac{\sqrt{d_1 d_2}}{d_1+d_2} \sqrt[3]{\frac{2T^2 kM}{\pi^2}}
 ---

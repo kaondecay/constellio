@@ -4,7 +4,7 @@ title: Viteza galaxiei Andromeda
 contest: OJAA
 year: 2015
 round: Juniori, Seniori
-topics: [Extragalactic/Kinematics, Hubble's Law]
+topics: [Galaxies, Cosmology]
 difficulty: 1
 answer: b
 ---

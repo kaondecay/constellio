@@ -4,7 +4,7 @@ title: Constelația stelei Schela V-1
 contest: OJAA
 year: 2017
 round: Juniori
-topics: [Stellar Variability, Observational Astronomy]
+topics: [Binaries and Variables, Instruments]
 difficulty: 1
 answer: a
 ---

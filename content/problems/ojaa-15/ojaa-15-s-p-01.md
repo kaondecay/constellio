@@ -4,7 +4,7 @@ title: Vântul solar și stația spațială
 contest: OJAA
 year: 2015
 round: Seniori
-topics: [Solar Physics, Gravity, Spacecraft Dynamics]
+topics: [Stellar physics, Celestial mechanics]
 difficulty: 4
 answer: a) 1,3 \cdot 10^9 Kg/s, b) ecuație distanță de echilibru
 ---

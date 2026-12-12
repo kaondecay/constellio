@@ -4,7 +4,7 @@ title: Momentul culminației superioare la Brașov
 contest: OJAA
 year: 2019
 round: Juniori
-topics: [Timekeeping, Spherical Astronomy]
+topics: [Time, Spherical astronomy]
 difficulty: 3
 answer: 13^h 13^m 55,8^s
 ---

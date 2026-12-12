@@ -4,7 +4,7 @@ title: Triunghi de corpuri care se rotesc în spațiul cosmic
 contest: OJAA
 year: 2026
 round: Juniori
-topics: [Celestial Mechanics, Orbital Dynamics, Law of Gravitation]
+topics: [Celestial mechanics]
 difficulty: 4
 answer: M \approx 1.79 \cdot 10^4 \text{ kg}
 ---

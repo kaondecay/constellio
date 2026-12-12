@@ -4,7 +4,7 @@ title: Triunghiul de vară
 contest: OJAA
 year: 2014
 round: Juniori, Seniori
-topics: [Constellations]
+topics: [Spherical astronomy]
 difficulty: 1
 answer: d
 ---

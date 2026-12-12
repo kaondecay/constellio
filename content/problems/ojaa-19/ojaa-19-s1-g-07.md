@@ -4,7 +4,7 @@ title: Parametrii orbitei satelitului Copernic
 contest: OJAA
 year: 2019
 round: Seniori 1
-topics: [Celestial Mechanics, Orbital Elements]
+topics: [Celestial mechanics]
 difficulty: 2
 answer: A-c, B-a
 ---

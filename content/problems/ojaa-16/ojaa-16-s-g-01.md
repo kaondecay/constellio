@@ -4,7 +4,7 @@ title: Declinația stelei la zenit
 contest: OJAA
 year: 2016
 round: Seniori
-topics: [Spherical Astronomy, Coordinates]
+topics: [Spherical astronomy, Coordinates]
 difficulty: 1
 answer: b
 ---

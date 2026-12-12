@@ -4,7 +4,7 @@ title: Cygnus
 contest: OJAA
 year: 2026
 round: Juniori
-topics: [Observational Astronomy, Telescopes and Optics, Timekeeping, Magnitudes]
+topics: [Instruments, Optics and Detectors, Time]
 difficulty: 4
 answer: a) \approx 0.00163'', b) 45°16'49'' N, c) \approx 22h 40m, d) 3.07, e) Nu
 ---

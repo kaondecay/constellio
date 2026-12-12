@@ -4,7 +4,7 @@ title: Problem 1. Zodiac IOAA - J-2022
 contest: IOAA-jr
 year: 2022
 round: Theory
-topics: [Orbital Mechanics, Coordinates, Solar System]
+topics: [Celestial mechanics, Coordinates, Planetary science]
 difficulty: 3
 answer: a) 1. Leo, 2. Aries, 3. Scorpio; b) 1. $\Delta t_{H-R,1} = 223\text{ days}$, $\Delta t_{R,1-R,2} = 886\text{ days}$, $\Delta t_{H-R,2} = 1109\text{ days}$, 2. $\alpha_H \approx 30^{\circ}$, $\alpha_{R,1} \approx 90^{\circ}$, $\alpha_{R,2} \approx 60^{\circ}$; c) 1. $4.2897 \cdot 10^{16}\text{ km}^2$, 2. $1.704 \cdot 10^{17}\text{ km}^2$, 3. $2.133 \cdot 10^{17}\text{ km}^2$; d) 1. $149\,563\,841.9\text{ km}$, 2. $a_{E,1} = g_{S,1} \approx 0.006\text{ m/s}^2$, 3. $v_{\parallel} = 29.7829\text{ km/s}$, $v_{\perp} = 0.4433\text{ km/s}$
 ---

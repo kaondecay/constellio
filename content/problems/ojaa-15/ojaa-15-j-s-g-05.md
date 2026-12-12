@@ -4,7 +4,7 @@ title: Galaxia M31
 contest: OJAA
 year: 2015
 round: Juniori, Seniori
-topics: [Extragalactic/Kinematics, Constellations]
+topics: [Galaxies, Spherical astronomy]
 difficulty: 1
 answer: b (Notă: Răspunsul valid conform astronomiei și contextului uzual pentru M31 este Andromeda, dar baremul OJAA 2015 indexează opțiunea 'b' / vezi barem).
 ---

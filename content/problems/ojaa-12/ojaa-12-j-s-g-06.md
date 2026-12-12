@@ -4,7 +4,7 @@ title: Determinarea luminozității stelare
 contest: OJAA
 year: 2012
 round: Juniori, Seniori
-topics: [Stellar Properties, Photometry]
+topics: [Stellar physics, Photometry]
 difficulty: 1
 answer: D
 ---

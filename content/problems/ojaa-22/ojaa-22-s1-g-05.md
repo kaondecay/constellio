@@ -4,7 +4,7 @@ title: Distanța până la steaua Vega
 contest: OJAA
 year: 2022
 round: Seniori 1
-topics: [Photometry, Distances]
+topics: [Photometry, Distance Ladder]
 difficulty: 3
 answer: d
 ---

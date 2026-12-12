@@ -4,7 +4,7 @@ title: Dispută telefonică (Eclipse)
 contest: OJAA
 year: 2018
 round: Juniori
-topics: [Eclipses, Celestial Mechanics, Umbra/Penumbra]
+topics: [Celestial mechanics]
 difficulty: 3
 answer: a) deplasare de la V spre E, uneori invers, b) max 7 eclipse pe an, c) r = 0,726 R_P, d) A = 15386 km^2
 ---

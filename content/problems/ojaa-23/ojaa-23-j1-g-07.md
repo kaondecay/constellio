@@ -4,7 +4,7 @@ title: Planete fără sateliți
 contest: OJAA
 year: 2023
 round: Juniori 1
-topics: [Solar System, Planetary Science]
+topics: [Planetary science]
 difficulty: 1
 answer: d
 ---

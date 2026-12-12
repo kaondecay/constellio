@@ -4,7 +4,7 @@ title: Stea dublă de duble
 contest: OJAA
 year: 2014
 round: Juniori, Seniori
-topics: [Binary Stars, Deep Sky Objects]
+topics: [Binaries and Variables, Galaxies]
 difficulty: 1
 answer: b
 ---

@@ -4,7 +4,7 @@ title: Sora geamănă a Pământului
 contest: OJAA
 year: 2023
 round: Juniori 2
-topics: [Solar System, Planetary Science]
+topics: [Planetary science]
 difficulty: 1
 answer: A
 ---

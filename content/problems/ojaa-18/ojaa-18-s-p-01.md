@@ -4,7 +4,7 @@ title: Steaua neutronică și pulsarul
 contest: OJAA
 year: 2018
 round: Seniori
-topics: [Stellar Evolution, Magnetism, Rotational Dynamics]
+topics: [Stellar physics, Celestial mechanics]
 difficulty: 4
 answer: a) T_1 = 2 \cdot 10^{12} s, b) \rho > 1,1083 \cdot 10^{11} kg/m^3, c) (formulă trigonometrică de detectare)
 ---

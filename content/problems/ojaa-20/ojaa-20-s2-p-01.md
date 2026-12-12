@@ -4,7 +4,7 @@ title: Călătorie interplanetară în sistemul PSR B1257+12 (adaptare teoretic�
 contest: OJAA
 year: 2020
 round: Seniori 2
-topics: [Celestial Mechanics, Planetary Atmospheres, Thermal Physics, Kepler's Laws]
+topics: [Celestial mechanics, Planetary science, Radiation]
 difficulty: 4
 answer: a) a = \sqrt{1-\alpha} \frac{R_{stea} T_{stea}^2}{2(273,15+t)^2}, b) a_1 = 12,5 UA, a_2 = 23,5 UA, c) y = 28^\circ, d) a_{nava} = 18 UA, e_{nava} = 0,31, T_{nava} = 31,2 ani, e) (formule în rezolvare), f) 132^\circ, g) \lambda_{Stea} = 213 nm (ultraviolet)
 ---

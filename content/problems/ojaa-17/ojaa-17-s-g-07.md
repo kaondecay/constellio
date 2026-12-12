@@ -4,7 +4,7 @@ title: Raza inițială a stelei colapsate
 contest: OJAA
 year: 2017
 round: Seniori
-topics: [Rotational Dynamics, Stellar Evolution]
+topics: [Celestial mechanics, Stellar physics]
 difficulty: 3
 answer: a
 ---

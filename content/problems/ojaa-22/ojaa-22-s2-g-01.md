@@ -4,7 +4,7 @@ title: Mișcarea aparentă a planetei Venus
 contest: OJAA
 year: 2022
 round: Seniori 2
-topics: [Celestial Mechanics, Planetary Science]
+topics: [Celestial mechanics, Planetary science]
 difficulty: 1
 answer: b
 ---

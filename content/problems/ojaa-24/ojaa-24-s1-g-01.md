@@ -4,7 +4,7 @@ title: Crepusculul nautic
 contest: OJAA
 year: 2024
 round: Seniori 1
-topics: [Spherical Astronomy, Sun]
+topics: [Spherical astronomy, Stellar physics]
 difficulty: 2
 answer: c
 ---

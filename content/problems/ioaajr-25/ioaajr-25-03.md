@@ -4,7 +4,7 @@ title: Where is Theodor?
 contest: IOAA-jr
 year: 2025
 round: Theory
-topics: [Coordinates, Time, Spherical Astronomy]
+topics: [Coordinates, Time, Spherical astronomy]
 difficulty: 2
 answer: City 1 (Kutaisi); $\varphi = -10^\circ 38^\prime$, $L = 37^\circ 47^\prime \text{W}$
 ---

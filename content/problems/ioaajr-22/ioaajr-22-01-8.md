@@ -4,7 +4,7 @@ title: Grid 8. Spaceship to the Sun
 contest: IOAA-jr
 year: 2022
 round: Theory
-topics: [Orbital Mechanics]
+topics: [Celestial mechanics]
 difficulty: 2
 answer: $t \approx 5.6 \cdot 10^6 \text{ s}$
 ---

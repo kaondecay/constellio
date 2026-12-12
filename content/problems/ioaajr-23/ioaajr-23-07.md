@@ -10,7 +10,7 @@ year: 2023
 
 round: Theory
 
-topics: [Stellar Parallax, Proper Motion, Doppler Effect]
+topics: [Distance Ladder, Spherical astronomy, Spectroscopy]
 
 difficulty: 3
 

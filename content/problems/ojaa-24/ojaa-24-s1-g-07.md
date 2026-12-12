@@ -4,7 +4,7 @@ title: Perioada unui sistem binar
 contest: OJAA
 year: 2024
 round: Seniori 1
-topics: [Stellar Astrophysics, Binary Systems]
+topics: [Stellar physics, Binaries and Variables]
 difficulty: 2
 answer: b
 ---

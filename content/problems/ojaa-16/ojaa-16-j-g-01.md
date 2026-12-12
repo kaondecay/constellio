@@ -4,7 +4,7 @@ title: Vizibilitatea constelației Lira
 contest: OJAA
 year: 2016
 round: Juniori
-topics: [Observational Astronomy, Constellations]
+topics: [Instruments, Spherical astronomy]
 difficulty: 1
 answer: a
 ---

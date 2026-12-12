@@ -4,7 +4,7 @@ title: Definiția Zenitului
 contest: OJAA
 year: 2023
 round: Juniori 1
-topics: [Spherical Astronomy, Coordinate Systems]
+topics: [Spherical astronomy, Coordinates]
 difficulty: 1
 answer: c
 ---

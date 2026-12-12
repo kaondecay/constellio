@@ -4,7 +4,7 @@ title: Parametrii orbitali ai satelitului lunar
 contest: OJAA
 year: 2013
 round: Juniori
-topics: [Celestial Mechanics]
+topics: [Celestial mechanics]
 difficulty: 3
 answer: a) 2078 km; b) 0,125; c) 81
 ---

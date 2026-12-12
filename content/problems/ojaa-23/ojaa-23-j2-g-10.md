@@ -4,7 +4,7 @@ title: Viteza liniară a unui satelit
 contest: OJAA
 year: 2023
 round: Juniori 2
-topics: [Celestial Mechanics, Orbital Elements]
+topics: [Celestial mechanics]
 difficulty: 2
 answer: B
 ---

@@ -10,7 +10,7 @@ year: 2024
 
 round: Theory
 
-topics: [Astrophysics, Blackbody Radiation, Telescopes, Resolution]
+topics: [Stellar physics, Radiation, Instruments]
 
 difficulty: 4
 

@@ -4,7 +4,7 @@ title: Raportul densităților Pământ/Soare
 contest: OJAA
 year: 2022
 round: Seniori 1
-topics: [Celestial Mechanics, Solar System]
+topics: [Celestial mechanics, Planetary science]
 difficulty: 3
 answer: b
 ---

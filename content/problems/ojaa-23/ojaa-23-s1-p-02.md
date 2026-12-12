@@ -4,7 +4,7 @@ title: Planetele Pământ, Marte și Venus
 contest: OJAA
 year: 2023
 round: Seniori 1
-topics: [Celestial Mechanics, Planetary Science, Spherical Astronomy]
+topics: [Celestial mechanics, Planetary science, Spherical astronomy]
 difficulty: 4
 answer: a) Venus în Taur, Marte în Scorpion; b) Venus în Capricorn, Pământ în Leu, Marte în Berbec; c) Soarele (de pe Venus) în Rac, (de pe Pământ) în Vărsător, (de pe Marte) în Balanță. \Delta l_V = 5,54 \text{ UA}, \Delta l_M = 3,77 \text{ UA}
 ---

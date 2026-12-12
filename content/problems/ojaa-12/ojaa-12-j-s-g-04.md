@@ -4,7 +4,7 @@ title: Frecvența eclipselor și planul orbital
 contest: OJAA
 year: 2012
 round: Juniori, Seniori
-topics: [Eclipses, Celestial Mechanics]
+topics: [Celestial mechanics]
 difficulty: 2
 answer: A
 ---

@@ -4,7 +4,7 @@ title: Vizibilitatea stelei Barnard
 contest: OJAA
 year: 2013
 round: Seniori
-topics: [Astrometry, Photometry]
+topics: [Spherical astronomy, Photometry]
 difficulty: 4
 answer: 12400 ani
 ---

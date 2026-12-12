@@ -4,7 +4,7 @@ title: Planete telurice
 contest: OJAA
 year: 2025
 round: Juniori
-topics: [Planetary Science, Solar System]
+topics: [Planetary science]
 difficulty: 1
 answer: c
 ---

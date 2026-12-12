@@ -10,7 +10,7 @@ year: 2024
 
 round: Theory
 
-topics: [Celestial Mechanics, Orbital Mechanics, Energy Conservation]
+topics: [Celestial mechanics]
 
 difficulty: 3
 

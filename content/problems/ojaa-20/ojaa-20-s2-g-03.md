@@ -4,7 +4,7 @@ title: Perioada de rotație siderală din deplasarea Doppler
 contest: OJAA
 year: 2020
 round: Seniori 2
-topics: [Astrophysics, Doppler Effect]
+topics: [Stellar physics, Spectroscopy]
 difficulty: 3
 answer: c
 ---

@@ -4,7 +4,7 @@ title: Cel mai strălucitor obiect nocturn
 contest: OJAA
 year: 2025
 round: Juniori
-topics: [Observational Astronomy, Solar System]
+topics: [Instruments, Planetary science]
 difficulty: 1
 answer: a
 ---

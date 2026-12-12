@@ -4,7 +4,7 @@ title: Norul de hidrogen
 contest: OJAA
 year: 2026
 round: Seniori
-topics: [Galactic Astronomy, Kinematics, Radio Astronomy]
+topics: [Galaxies, Celestial mechanics, Instruments]
 difficulty: 4
 answer: a) R = 4.25 \text{ kpc}, V = 235 \text{ km/s}, b) \nu \in [1419.813, 1420.405] \text{ MHz}
 ---

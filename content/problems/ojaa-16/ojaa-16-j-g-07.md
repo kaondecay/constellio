@@ -4,7 +4,7 @@ title: Ochiul hipermetrop
 contest: OJAA
 year: 2016
 round: Juniori
-topics: [Optics]
+topics: [Optics and Detectors]
 difficulty: 1
 answer: c
 ---

@@ -4,7 +4,7 @@ title: Durata zilei solare pe Mercur
 contest: OJAA
 year: 2022
 round: Seniori 2
-topics: [Celestial Mechanics, Timekeeping]
+topics: [Celestial mechanics, Time]
 difficulty: 2
 answer: a
 ---

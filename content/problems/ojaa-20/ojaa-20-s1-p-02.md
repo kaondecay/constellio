@@ -4,7 +4,7 @@ title: Studiul unui sistem stelar binar
 contest: OJAA
 year: 2020
 round: Seniori 1
-topics: [Binary Systems, Celestial Mechanics, Photometry]
+topics: [Binaries and Variables, Celestial mechanics, Photometry]
 difficulty: 4
 answer: a) L = mM v_{12}^2 \sqrt{\frac{a^3}{k(m+M)^3}}, E = mM \left[ \frac{v_{12}^2}{2(m+M)} - \frac{k}{a} \right], b) m = \frac{4\pi^2 a^3}{k T^2 (n+1)}, M = \frac{4\pi^2 a^3 n}{k T^2 (n+1)}, c) \frac{T_{max}}{T_{min}} = 1,153
 ---

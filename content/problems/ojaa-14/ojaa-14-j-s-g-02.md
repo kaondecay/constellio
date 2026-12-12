@@ -4,7 +4,7 @@ title: Perioada anomalistică a Lunii
 contest: OJAA
 year: 2014
 round: Juniori, Seniori
-topics: [Celestial Mechanics, Lunar Motion]
+topics: [Celestial mechanics]
 difficulty: 1
 answer: c (notă: opțiunea corectă corespunde valorii cunoscute pentru perioada anomalistică, deși enunțul o definește eronat ca trecerea la același nod)
 ---

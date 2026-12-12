@@ -4,7 +4,7 @@ title: Viteza de evadare galactică
 contest: OJAA
 year: 2025
 round: Seniori
-topics: [Galactic Astronomy, Kinematics]
+topics: [Galaxies, Celestial mechanics]
 difficulty: 2
 answer: b
 ---

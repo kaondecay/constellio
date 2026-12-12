@@ -4,7 +4,7 @@ title: Grid 9. The Moon, seen on the way to the Moon
 contest: IOAA-jr
 year: 2022
 round: Theory
-topics: [Stellar Magnitudes, Photometry]
+topics: [Magnitudes, Photometry]
 difficulty: 2
 answer: $r \approx 568.88 \text{ km}$
 ---

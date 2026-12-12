@@ -4,7 +4,7 @@ title: Problem 2. The rocket that destroys the threatening asteroid
 contest: IOAA-jr
 year: 2022
 round: Theory
-topics: [Kinematics, Celestial Mechanics]
+topics: [Celestial mechanics]
 difficulty: 3
 answer: $\sin\beta = \frac{\sin\alpha \cdot \cos\alpha}{\sqrt{1 - 2\cdot\frac{v_N}{v_A}\cdot\sin^2\alpha\cdot\cos\alpha}}$
 ---

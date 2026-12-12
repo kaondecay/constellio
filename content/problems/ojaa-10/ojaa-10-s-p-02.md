@@ -4,7 +4,7 @@ title: Studiul curbei de viteză radială pentru un sistem binar
 contest: OJAA
 year: 2010
 round: Seniori
-topics: [Binary Stars, Orbital Mechanics, Astrometry]
+topics: [Binaries and Variables, Celestial mechanics, Spherical astronomy]
 difficulty: 4
 answer: a) 14 km/s, sens de îndepărtare; b) a=39,75 \cdot 10^6 km, e=0,267, T=100 zile, M=0,25 M_{\odot}; c) Axa mică
 ---

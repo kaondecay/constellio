@@ -4,7 +4,7 @@ title: The Flying Aquila
 contest: IOAA-jr
 year: 2025
 round: Theory
-topics: [Spherical Astronomy, Time]
+topics: [Spherical astronomy, Time]
 difficulty: 3
 
 ---

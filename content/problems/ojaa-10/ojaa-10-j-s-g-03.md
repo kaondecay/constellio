@@ -4,7 +4,7 @@ title: Poluarea luminoasă
 contest: OJAA
 year: 2010
 round: Juniori, Seniori
-topics: [Observational Astronomy, Light Pollution]
+topics: [Instruments, Photometry]
 difficulty: 1
 answer: B
 ---

@@ -4,7 +4,7 @@ title: Accelerația gravitațională pe un asteroid
 contest: OJAA
 year: 2025
 round: Juniori
-topics: [Celestial Mechanics, Gravity]
+topics: [Celestial mechanics]
 difficulty: 2
 answer: a
 ---

@@ -4,7 +4,7 @@ title: Magnitudinea stelei neutronice
 contest: OJAA
 year: 2024
 round: Seniori 2
-topics: [Stellar Astrophysics, High-Energy Astrophysics]
+topics: [Stellar physics, Radiation]
 difficulty: 3
 answer: a
 ---

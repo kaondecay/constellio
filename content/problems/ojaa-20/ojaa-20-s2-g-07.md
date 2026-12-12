@@ -4,7 +4,7 @@ title: Variația temperaturii la o stea pulsantă
 contest: OJAA
 year: 2020
 round: Seniori 2
-topics: [Stellar Astrophysics, Photometry, Blackbody Radiation]
+topics: [Stellar physics, Photometry, Radiation]
 difficulty: 3
 answer: c
 ---

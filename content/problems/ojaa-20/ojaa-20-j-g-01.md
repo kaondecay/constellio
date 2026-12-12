@@ -4,7 +4,7 @@ title: Planete cu inele
 contest: OJAA
 year: 2020
 round: Juniori
-topics: [Solar System, Planetary Science]
+topics: [Planetary science]
 difficulty: 1
 answer: c
 ---

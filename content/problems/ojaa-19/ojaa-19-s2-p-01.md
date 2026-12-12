@@ -4,7 +4,7 @@ title: Separarea satelitului și mișcarea navetei spațiale
 contest: OJAA
 year: 2019
 round: Seniori 2
-topics: [Celestial Mechanics, Energy Conservation]
+topics: [Celestial mechanics]
 difficulty: 4
 answer: v = \sqrt{\frac{kM_P}{3R_P}}, v_1 = \sqrt{\frac{2kM_P}{3R_P}}, v_2 = 2\sqrt{\frac{kM_P}{15R_P}}
 ---

@@ -4,7 +4,7 @@ title: Distanța focală a unui obiectiv
 contest: OJAA
 year: 2020
 round: Seniori 1
-topics: [Optics, Telescopes]
+topics: [Optics and Detectors, Instruments]
 difficulty: 1
 answer: c
 ---

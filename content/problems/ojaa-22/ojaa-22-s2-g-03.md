@@ -4,7 +4,7 @@ title: Perioadele de revoluție a două planete
 contest: OJAA
 year: 2022
 round: Seniori 2
-topics: [Celestial Mechanics, Kepler's Laws]
+topics: [Celestial mechanics]
 difficulty: 2
 answer: c
 ---

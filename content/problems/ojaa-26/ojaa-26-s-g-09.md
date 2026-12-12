@@ -4,7 +4,7 @@ title: Unghiul dintre planul eclipticii și raza terestră
 contest: OJAA
 year: 2026
 round: Seniori
-topics: [Spherical Astronomy, Coordinate Systems]
+topics: [Spherical astronomy, Coordinates]
 difficulty: 4
 answer: d
 ---

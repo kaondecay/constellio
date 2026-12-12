@@ -4,7 +4,7 @@ title: Alt fel de cosmologie
 contest: OJAA
 year: 2023
 round: Seniori 2
-topics: [Cosmology, Extragalactic Astronomy]
+topics: [Cosmology, Galaxies]
 difficulty: 4
 answer: \approx 10^{10} \text{ ani}
 ---

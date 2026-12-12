@@ -4,7 +4,7 @@ title: Ciocnirea galaxiilor
 contest: OJAA
 year: 2024
 round: Juniori 1
-topics: [General Astronomy, Distances, Kinematics]
+topics: [Distance Ladder, Celestial mechanics]
 difficulty: 2
 answer: 2,5 \cdot 10^9 \text{ ani}
 ---

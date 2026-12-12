@@ -4,7 +4,7 @@ title: Masa minimă pentru secvența principală
 contest: OJAA
 year: 2017
 round: Seniori
-topics: [Stellar Evolution, Astrophysics]
+topics: [Stellar physics]
 difficulty: 1
 answer: d
 ---

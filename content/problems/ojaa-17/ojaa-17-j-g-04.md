@@ -4,7 +4,7 @@ title: Raze solare la echinocțiul de primăvară
 contest: OJAA
 year: 2017
 round: Juniori
-topics: [Spherical Astronomy, Seasons]
+topics: [Spherical astronomy]
 difficulty: 1
 answer: a
 ---

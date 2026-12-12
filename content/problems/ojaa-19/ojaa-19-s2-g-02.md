@@ -4,7 +4,7 @@ title: Variația intensității luminoase
 contest: OJAA
 year: 2019
 round: Seniori 2
-topics: [Photometry, Stellar Variability]
+topics: [Photometry, Binaries and Variables]
 difficulty: 2
 answer: d
 ---

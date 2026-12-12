@@ -4,7 +4,7 @@ title: Literatură și astronomie
 contest: OJAA
 year: 2017
 round: Juniori
-topics: [Distance, Photometry, Extragalactic/Kinematics]
+topics: [Distance Ladder, Photometry, Galaxies]
 difficulty: 2
 answer: a) d = (c+v)\Delta t, b) magnitudinea va depăși +6
 ---

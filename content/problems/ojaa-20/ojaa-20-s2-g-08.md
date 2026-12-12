@@ -4,7 +4,7 @@ title: Durata căderii unei comete din Norul lui Oort
 contest: OJAA
 year: 2020
 round: Seniori 2
-topics: [Celestial Mechanics, Kepler's Laws]
+topics: [Celestial mechanics]
 difficulty: 3
 answer: b
 ---

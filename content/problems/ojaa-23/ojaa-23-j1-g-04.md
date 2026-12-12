@@ -4,7 +4,7 @@ title: Straturile Soarelui
 contest: OJAA
 year: 2023
 round: Juniori 1
-topics: [Stellar Astrophysics, Sun]
+topics: [Stellar physics]
 difficulty: 1
 answer: c
 ---

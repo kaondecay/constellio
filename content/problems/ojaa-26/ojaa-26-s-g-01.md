@@ -4,7 +4,7 @@ title: Afirmație falsă despre Soare
 contest: OJAA
 year: 2026
 round: Seniori
-topics: [Stellar Astrophysics, Sun]
+topics: [Stellar physics]
 difficulty: 1
 answer: c
 ---

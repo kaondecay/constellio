@@ -4,7 +4,7 @@ title: Perioada de revoluție a planetei X
 contest: OJAA
 year: 2022
 round: Seniori 2
-topics: [Photometry, Celestial Mechanics, Kepler's Laws]
+topics: [Photometry, Celestial mechanics]
 difficulty: 3
 answer: c
 ---

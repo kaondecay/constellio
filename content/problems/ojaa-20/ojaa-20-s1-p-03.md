@@ -4,7 +4,7 @@ title: Distanța dintre stele într-o galaxie
 contest: OJAA
 year: 2020
 round: Seniori 1
-topics: [Galactic Astronomy, Star Distribution]
+topics: [Galaxies]
 difficulty: 2
 answer: 15,625 \cdot 10^{16}\text{ m}
 ---

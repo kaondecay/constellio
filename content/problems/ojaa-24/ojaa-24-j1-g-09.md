@@ -4,7 +4,7 @@ title: Nadirul
 contest: OJAA
 year: 2024
 round: Juniori 1
-topics: [Spherical Astronomy, Coordinate Systems]
+topics: [Spherical astronomy, Coordinates]
 difficulty: 1
 answer: b
 ---

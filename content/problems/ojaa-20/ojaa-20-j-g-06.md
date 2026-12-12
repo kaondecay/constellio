@@ -4,7 +4,7 @@ title: Steaua Polaris
 contest: OJAA
 year: 2020
 round: Juniori
-topics: [Observational Astronomy, Spherical Astronomy]
+topics: [Instruments, Spherical astronomy]
 difficulty: 2
 answer: d
 ---

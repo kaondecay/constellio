@@ -4,7 +4,7 @@ title: Studierea Soarelui
 contest: OJAA
 year: 2023
 round: Seniori 1
-topics: [Space Exploration, Solar Physics]
+topics: [Celestial mechanics, Stellar physics]
 difficulty: 1
 answer: d
 ---

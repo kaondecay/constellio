@@ -4,7 +4,7 @@ title: Astronaut pe Lună
 contest: OJAA
 year: 2025
 round: Juniori
-topics: [General Astronomy, Space Exploration, Light Travel Time]
+topics: [Celestial mechanics, Time]
 difficulty: 2
 answer: a) 150384400 \text{ km}, b) 501,28 \text{ s}, c) 150768800 \text{ km}, 502,56 \text{ s}
 ---

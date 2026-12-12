@@ -4,7 +4,7 @@ title: Eclipse de Lună în 2017
 contest: OJAA
 year: 2017
 round: Juniori
-topics: [Eclipses]
+topics: [Celestial mechanics]
 difficulty: 1
 answer: c
 ---

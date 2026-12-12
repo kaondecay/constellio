@@ -4,7 +4,7 @@ title: Răsăritul Lunii și constelația
 contest: OJAA
 year: 2015
 round: Juniori, Seniori
-topics: [Observational Astronomy, Coordinates]
+topics: [Instruments, Coordinates]
 difficulty: 2
 answer: d
 ---

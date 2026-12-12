@@ -4,7 +4,7 @@ title: Magnitudinea lui Venus la elongație
 contest: OJAA
 year: 2014
 round: Juniori, Seniori
-topics: [Planetary Astronomy, Photometry]
+topics: [Planetary science, Photometry]
 difficulty: 1
 answer: b
 ---

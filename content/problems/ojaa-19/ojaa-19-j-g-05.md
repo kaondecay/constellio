@@ -4,7 +4,7 @@ title: Propagarea sunetului în spațiu
 contest: OJAA
 year: 2019
 round: Juniori
-topics: [Astrophysics, Acoustics]
+topics: [Stellar physics]
 difficulty: 1
 answer: b
 ---

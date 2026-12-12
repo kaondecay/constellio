@@ -10,7 +10,7 @@ year: 2023
 
 round: Theory
 
-topics: [Geostationary Satellites, Orbital Mechanics, Gravitation, Geometry]
+topics: [Celestial mechanics, Spherical astronomy]
 
 difficulty: 4
 

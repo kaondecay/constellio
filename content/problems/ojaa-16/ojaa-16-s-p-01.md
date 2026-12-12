@@ -4,7 +4,7 @@ title: Meteoritul explodat
 contest: OJAA
 year: 2016
 round: Seniori
-topics: [Parallax, Spherical Trigonometry]
+topics: [Distance Ladder, Spherical astronomy]
 difficulty: 2
 answer: 96 km
 ---

@@ -4,7 +4,7 @@ title: Polul Ecliptic Nord
 contest: OJAA
 year: 2024
 round: Seniori 1
-topics: [Spherical Astronomy, Coordinates]
+topics: [Spherical astronomy, Coordinates]
 difficulty: 1
 answer: c
 ---

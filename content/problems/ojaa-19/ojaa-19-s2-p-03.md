@@ -4,7 +4,7 @@ title: Analiza mișcării unei stații orbitale în jurul lui Marte
 contest: OJAA
 year: 2019
 round: Seniori 2
-topics: [Celestial Mechanics, Orbital Dynamics, Planetary Rotation]
+topics: [Celestial mechanics, Planetary science]
 difficulty: 4
 answer: b) a = 13300 km, c) D_{MIN} = 8 km, D_{MAX} = 18,6 km
 ---

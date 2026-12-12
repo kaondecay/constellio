@@ -4,7 +4,7 @@ title: Analiza hărților cerești
 contest: OJAA
 year: 2012
 round: Juniori, Seniori
-topics: [Observational Astronomy]
+topics: [Instruments]
 difficulty: 2
 answer: Evaluare practică pe hartă
 ---

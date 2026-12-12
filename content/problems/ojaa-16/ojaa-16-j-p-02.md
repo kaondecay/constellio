@@ -4,7 +4,7 @@ title: Eclipsa de superlună
 contest: OJAA
 year: 2016
 round: Juniori
-topics: [Eclipses, Celestial Mechanics]
+topics: [Celestial mechanics]
 difficulty: 3
 answer: a) 1386036 km, b) refracția atmosferei, c) 12227,76 km, d) sensul de mișcare Vest-Est al Lunii
 ---

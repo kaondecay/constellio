@@ -4,7 +4,7 @@ title: Greutatea unui corp pe suprafața Soarelui
 contest: OJAA
 year: 2023
 round: Juniori 1
-topics: [Astrophysics, Gravity]
+topics: [Stellar physics, Celestial mechanics]
 difficulty: 2
 answer: 1512 \text{ kg}
 ---

@@ -4,7 +4,7 @@ title: Grid 3. The third cosmic speed
 contest: IOAA-jr
 year: 2022
 round: Theory
-topics: [Orbital Mechanics, Gravitation]
+topics: [Celestial mechanics]
 difficulty: 2
 answer: $v_B \approx 42.42 \frac{\text{km}}{\text{s}}$
 ---

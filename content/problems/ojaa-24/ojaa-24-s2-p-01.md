@@ -4,7 +4,7 @@ title: Pulsar în domeniul razelor X
 contest: OJAA
 year: 2024
 round: Seniori 2
-topics: [Celestial Mechanics, Binary Systems]
+topics: [Celestial mechanics, Binaries and Variables]
 difficulty: 3
 answer: M_c = 0,02 M_S
 ---

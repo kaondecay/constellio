@@ -10,7 +10,7 @@ year: 2023
 
 round: Theory
 
-topics: [Stellar Magnitudes, Binary Stars, Photometry]
+topics: [Magnitudes, Binaries and Variables, Photometry]
 
 difficulty: 2
 

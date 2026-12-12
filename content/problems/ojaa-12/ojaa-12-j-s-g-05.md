@@ -4,7 +4,7 @@ title: Periheliul și Afeliul
 contest: OJAA
 year: 2012
 round: Juniori, Seniori
-topics: [Solar System, Orbital Mechanics]
+topics: [Planetary science, Celestial mechanics]
 difficulty: 1
 answer: A
 ---

@@ -4,7 +4,7 @@ title: Grid 1. The stars observed with the telescope
 contest: 
 year: 
 round: 
-topics: [Instrumentation]
+topics: [Instruments]
 difficulty: 1
 answer: $g_c = 2500$
 ---

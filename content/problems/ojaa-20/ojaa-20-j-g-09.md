@@ -4,7 +4,7 @@ title: Timpul de propagare a luminii până la Pluto
 contest: OJAA
 year: 2020
 round: Juniori
-topics: [Distances, Solar System]
+topics: [Distance Ladder, Planetary science]
 difficulty: 2
 answer: c
 ---

@@ -4,7 +4,7 @@ title: Războiul din antichitate și astronomia (Adamclisi)
 contest: OJAA
 year: 2015
 round: Juniori
-topics: [Timekeeping, Spherical Trigonometry, Extragalactic/Kinematics]
+topics: [Time, Spherical astronomy, Galaxies]
 difficulty: 4
 answer: a) 26^\circ 35', b) 491 km, c) 33 minute
 ---

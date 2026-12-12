@@ -4,7 +4,7 @@ title: Vizibilitatea planetei Venus
 contest: OJAA
 year: 2020
 round: Juniori
-topics: [Observational Astronomy, Planetary Science]
+topics: [Instruments, Planetary science]
 difficulty: 1
 answer: b
 ---

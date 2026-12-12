@@ -4,7 +4,7 @@ title: Constelația zodiacală de toamnă
 contest: OJAA
 year: 2023
 round: Juniori 1
-topics: [Observational Astronomy, Constellations]
+topics: [Instruments, Spherical astronomy]
 difficulty: 1
 answer: d
 ---

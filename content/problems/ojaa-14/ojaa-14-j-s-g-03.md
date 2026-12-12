@@ -4,7 +4,7 @@ title: Forța gravitațională a lui Jupiter
 contest: OJAA
 year: 2014
 round: Juniori, Seniori
-topics: [Gravity]
+topics: [Celestial mechanics]
 difficulty: 2
 answer: d
 ---

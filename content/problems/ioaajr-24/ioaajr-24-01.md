@@ -10,7 +10,7 @@ year: 2024
 
 round: Theory
 
-topics: [Instrumentation, Stellar Magnitudes, Interstellar Medium]
+topics: [Instruments, Magnitudes, Galaxies]
 
 difficulty: 3
 

@@ -4,7 +4,7 @@ title: Luceafărul de seară
 contest: OJAA
 year: 2023
 round: Juniori 1
-topics: [Observational Astronomy, Solar System]
+topics: [Instruments, Planetary science]
 difficulty: 1
 answer: b
 ---

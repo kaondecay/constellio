@@ -4,7 +4,7 @@ title: Eclipsele vizibile în 2015 din România
 contest: OJAA
 year: 2015
 round: Juniori, Seniori
-topics: [Eclipses]
+topics: [Celestial mechanics]
 difficulty: 1
 answer: a
 ---

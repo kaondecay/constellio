@@ -4,7 +4,7 @@ title: Triunghiul de vară
 contest: OJAA
 year: 2026
 round: Juniori
-topics: [Observational Astronomy, Constellations]
+topics: [Instruments, Spherical astronomy]
 difficulty: 1
 answer: d
 ---

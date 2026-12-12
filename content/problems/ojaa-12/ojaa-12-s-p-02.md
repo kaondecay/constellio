@@ -4,7 +4,7 @@ title: Opoziția planetei Jupiter
 contest: OJAA
 year: 2012
 round: Seniori
-topics: [Celestial Mechanics, Planetary Astronomy]
+topics: [Celestial mechanics, Planetary science]
 difficulty: 4
 answer: 19 august, constelația Aquarius
 ---

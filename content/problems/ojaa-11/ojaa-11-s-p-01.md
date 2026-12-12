@@ -4,7 +4,7 @@ title: Cinematica stelei epsilon Cygni
 contest: OJAA
 year: 2011
 round: Seniori
-topics: [Astrometry, Stellar Kinematics, Photometry]
+topics: [Spherical astronomy, Galaxies, Photometry]
 difficulty: 4
 answer: a) 21,356 pc; b) 108553 ani; c) 1,01; d) 145,88
 ---

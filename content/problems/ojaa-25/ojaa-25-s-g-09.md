@@ -4,7 +4,7 @@ title: Timp de expunere
 contest: OJAA
 year: 2025
 round: Seniori
-topics: [Observational Astronomy, Photometry]
+topics: [Instruments, Photometry]
 difficulty: 2
 answer: c
 ---

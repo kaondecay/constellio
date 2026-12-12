@@ -4,7 +4,7 @@ title: Variația magnitudinii stelei Altair
 contest: OJAA
 year: 2013
 round: Juniori
-topics: [Astrometry, Photometry]
+topics: [Spherical astronomy, Photometry]
 difficulty: 3
 answer: 9057 ani
 ---

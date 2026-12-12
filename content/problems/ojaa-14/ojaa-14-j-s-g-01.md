@@ -4,7 +4,7 @@ title: Azimutul astronomic
 contest: OJAA
 year: 2014
 round: Juniori, Seniori
-topics: [Spherical Astronomy, Coordinate Systems]
+topics: [Spherical astronomy, Coordinates]
 difficulty: 1
 answer: a
 ---

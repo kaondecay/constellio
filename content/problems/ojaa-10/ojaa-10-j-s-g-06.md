@@ -4,7 +4,7 @@ title: Limita magnitudinii ochiului liber
 contest: OJAA
 year: 2010
 round: Juniori, Seniori
-topics: [Observational Astronomy, Photometry]
+topics: [Instruments, Photometry]
 difficulty: 1
 answer: C
 ---

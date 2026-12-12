@@ -4,7 +4,7 @@ title: Deplasarea spectrală
 contest: OJAA
 year: 2024
 round: Seniori 2
-topics: [Kinematics, Spectroscopy]
+topics: [Celestial mechanics, Spectroscopy]
 difficulty: 2
 answer: c
 ---

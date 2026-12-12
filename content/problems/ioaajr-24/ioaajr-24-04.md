@@ -10,7 +10,7 @@ year: 2024
 
 round: Theory
 
-topics: [Stellar Magnitudes, Cepheids, Distance Indicator]
+topics: [Magnitudes, Distance Ladder, Binaries and Variables]
 
 difficulty: 3
 

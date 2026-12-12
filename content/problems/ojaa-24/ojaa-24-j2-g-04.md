@@ -4,7 +4,7 @@ title: Perioada sinodică a Pământului văzut de pe Marte
 contest: OJAA
 year: 2024
 round: Juniori 2
-topics: [Celestial Mechanics, Orbital Elements]
+topics: [Celestial mechanics]
 difficulty: 3
 answer: a
 ---

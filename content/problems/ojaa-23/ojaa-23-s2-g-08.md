@@ -4,7 +4,7 @@ title: Lansarea unei rachete pe o planetă
 contest: OJAA
 year: 2023
 round: Seniori 2
-topics: [Astrophysics, Gravity, Conservation of Energy]
+topics: [Stellar physics, Celestial mechanics]
 difficulty: 3
 answer: A. d; B. d
 ---

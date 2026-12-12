@@ -4,7 +4,7 @@ title: Distanța minimă dintre satelit și planetă
 contest: OJAA
 year: 2016
 round: Juniori
-topics: [Orbital Mechanics]
+topics: [Celestial mechanics]
 difficulty: 1
 answer: d
 ---

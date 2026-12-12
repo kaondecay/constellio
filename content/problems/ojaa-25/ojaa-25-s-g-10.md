@@ -4,7 +4,7 @@ title: Punctele Lagrange
 contest: OJAA
 year: 2025
 round: Seniori
-topics: [Celestial Mechanics, Orbital Elements]
+topics: [Celestial mechanics]
 difficulty: 2
 answer: c
 ---

@@ -4,7 +4,7 @@ title: Răsăritul stelei Betelgeuse
 contest: OJAA
 year: 2020
 round: Seniori 2
-topics: [Spherical Astronomy, Timekeeping]
+topics: [Spherical astronomy, Time]
 difficulty: 4
 answer: b
 ---

@@ -4,7 +4,7 @@ title: Forma orbitelor planetare
 contest: OJAA
 year: 2025
 round: Juniori
-topics: [Planetary Science, Orbital Mechanics]
+topics: [Planetary science, Celestial mechanics]
 difficulty: 1
 answer: d
 ---

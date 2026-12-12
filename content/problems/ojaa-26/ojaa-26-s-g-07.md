@@ -4,7 +4,7 @@ title: Masa minimă pentru fuziune
 contest: OJAA
 year: 2026
 round: Seniori
-topics: [Stellar Astrophysics, Brown Dwarfs]
+topics: [Stellar physics]
 difficulty: 1
 answer: d
 ---

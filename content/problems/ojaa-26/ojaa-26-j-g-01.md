@@ -4,7 +4,7 @@ title: Polul Nord Ecliptic
 contest: OJAA
 year: 2026
 round: Juniori
-topics: [General Astronomy, Coordinate Systems]
+topics: [Coordinates]
 difficulty: 1
 answer: a
 ---

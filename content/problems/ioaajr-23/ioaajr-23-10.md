@@ -10,7 +10,7 @@ year: 2023
 
 round: Theory
 
-topics: [H-R Diagrams, Stellar Evolution, Stellar Properties]
+topics: [Stellar physics]
 
 difficulty: 2
 

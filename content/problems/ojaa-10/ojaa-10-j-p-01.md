@@ -4,7 +4,7 @@ title: Deplasarea pe paralelă pentru schimbarea fusului orar
 contest: OJAA
 year: 2010
 round: Juniori
-topics: [Timekeeping, Geodesy]
+topics: [Time, Spherical astronomy]
 difficulty: 2
 answer: 1180 km
 ---

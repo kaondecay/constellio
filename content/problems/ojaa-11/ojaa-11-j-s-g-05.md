@@ -4,7 +4,7 @@ title: Radiația găurilor negre
 contest: OJAA
 year: 2011
 round: Juniori, Seniori
-topics: [Compact Objects, Black Holes]
+topics: [Black Holes]
 difficulty: 1
 answer: b
 ---

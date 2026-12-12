@@ -4,7 +4,7 @@ title: Faza Lunii la 45°
 contest: OJAA
 year: 2022
 round: Seniori 1
-topics: [Observational Astronomy, Phases of the Moon]
+topics: [Instruments, Celestial mechanics]
 difficulty: 2
 answer: a
 ---

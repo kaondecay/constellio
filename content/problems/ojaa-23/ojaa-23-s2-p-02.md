@@ -4,7 +4,7 @@ title: Satelit geostaționar
 contest: OJAA
 year: 2023
 round: Seniori 2
-topics: [Celestial Mechanics, Astronautics, Geometry]
+topics: [Celestial mechanics, Spherical astronomy]
 difficulty: 3
 answer: a) 36067,5\text{ km}, b) 42,49\%, c) 3 sateliți la 120^\circ, d) 1,87\%
 ---

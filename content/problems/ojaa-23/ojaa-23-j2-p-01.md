@@ -4,7 +4,7 @@ title: Sistemul Lună-Pământ-Soare și un satelit de cercetare
 contest: OJAA
 year: 2023
 round: Juniori 2
-topics: [Celestial Mechanics, Orbital Elements]
+topics: [Celestial mechanics]
 difficulty: 3
 answer: A) Conjuncție: 149116000 km, Opoziție: 149884000 km, Pătrar: 149500330 km, Octante: 149228550 km și 149771610 km. B) a: 2519,5 km, b: 2490,44 km, e: 0,151, T: 3,148 h.
 ---

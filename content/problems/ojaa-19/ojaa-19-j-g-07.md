@@ -4,7 +4,7 @@ title: Eclipsă de Soare la Polul Nord
 contest: OJAA
 year: 2019
 round: Juniori
-topics: [Eclipses, Spherical Astronomy]
+topics: [Celestial mechanics, Spherical astronomy]
 difficulty: 2
 answer: c
 ---

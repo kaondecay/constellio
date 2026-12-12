@@ -4,7 +4,7 @@ title: Eclipsele anului 2014 din România
 contest: OJAA
 year: 2014
 round: Juniori, Seniori
-topics: [Eclipses]
+topics: [Celestial mechanics]
 difficulty: 1
 answer: d
 ---

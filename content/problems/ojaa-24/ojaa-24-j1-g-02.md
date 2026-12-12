@@ -4,7 +4,7 @@ title: Temperatura suprafeței solare
 contest: OJAA
 year: 2024
 round: Juniori 1
-topics: [Stellar Astrophysics, Sun]
+topics: [Stellar physics]
 difficulty: 1
 answer: b
 ---

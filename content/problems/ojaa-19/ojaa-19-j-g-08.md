@@ -4,7 +4,7 @@ title: Anotimpuri pe Marte
 contest: OJAA
 year: 2019
 round: Juniori
-topics: [Planetary Science, Spherical Astronomy]
+topics: [Planetary science, Spherical astronomy]
 difficulty: 1
 answer: a
 ---

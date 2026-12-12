@@ -4,7 +4,7 @@ title: Magnitudinile a două stele identice termic
 contest: OJAA
 year: 2010
 round: Juniori, Seniori
-topics: [Photometry, Stellar Properties]
+topics: [Photometry, Stellar physics]
 difficulty: 2
 answer: m_1 - m_2 = 3
 ---

@@ -4,7 +4,7 @@ title: Cel mai fierbinte tip de stea
 contest: OJAA
 year: 2025
 round: Seniori
-topics: [Stellar Astrophysics]
+topics: [Stellar physics]
 difficulty: 1
 answer: a
 ---

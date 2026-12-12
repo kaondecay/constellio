@@ -4,7 +4,7 @@ title: Stele circumpolare
 contest: OJAA
 year: 2019
 round: Juniori
-topics: [Spherical Astronomy]
+topics: [Spherical astronomy]
 difficulty: 2
 answer: c
 ---

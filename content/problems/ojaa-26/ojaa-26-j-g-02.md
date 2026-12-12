@@ -4,7 +4,7 @@ title: Parsec
 contest: OJAA
 year: 2026
 round: Juniori
-topics: [General Astronomy, Distances]
+topics: [Distance Ladder]
 difficulty: 1
 answer: c
 ---

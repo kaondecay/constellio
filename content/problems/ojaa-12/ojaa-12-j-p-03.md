@@ -4,7 +4,7 @@ title: Vizibilitatea planetei Venus
 contest: OJAA
 year: 2012
 round: Juniori
-topics: [Observational Astronomy, Planetary Astronomy]
+topics: [Instruments, Planetary science]
 difficulty: 2
 answer: Venus nu poate fi văzută la miezul nopții.
 ---

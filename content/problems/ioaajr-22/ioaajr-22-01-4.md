@@ -4,7 +4,7 @@ title: Grid 4. The Terrestrial Satellite
 contest: IOAA-jr
 year: 2022
 round: Theory
-topics: [Orbital Mechanics, Instrumentation]
+topics: [Celestial mechanics, Instruments]
 difficulty: 2
 answer: $l = \frac{f}{h-f} \cdot \sqrt{K\frac{M}{R+h}} \cdot \Delta t$
 ---

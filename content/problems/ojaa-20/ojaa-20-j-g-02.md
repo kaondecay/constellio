@@ -4,7 +4,7 @@ title: Fusul orar pentru longitudinea 170° E
 contest: OJAA
 year: 2020
 round: Juniori
-topics: [Timekeeping, Coordinate Systems]
+topics: [Time, Coordinates]
 difficulty: 2
 answer: c
 ---

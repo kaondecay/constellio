@@ -4,7 +4,7 @@ title: Transportul astronauților
 contest: OJAA
 year: 2023
 round: Seniori 1
-topics: [Space Exploration]
+topics: [Celestial mechanics]
 difficulty: 1
 answer: a
 ---

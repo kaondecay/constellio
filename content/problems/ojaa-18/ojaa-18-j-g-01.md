@@ -4,7 +4,7 @@ title: Eclipse vizibile din România în 2018
 contest: OJAA
 year: 2018
 round: Juniori
-topics: [Eclipses, Observational Astronomy]
+topics: [Celestial mechanics, Instruments]
 difficulty: 1
 answer: d
 ---

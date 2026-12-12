@@ -4,7 +4,7 @@ title: Analiza hărților cerești
 contest: OJAA
 year: 2013
 round: Juniori, Seniori
-topics: [Observational Astronomy]
+topics: [Instruments]
 difficulty: 2
 answer: a) ecliptica, c) Luna pe harta 1
 ---

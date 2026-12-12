@@ -10,7 +10,7 @@ year: 2023
 
 round: Theory
 
-topics: [Neutron Stars, Gravitation, Circular Motion]
+topics: [Black Holes, Celestial mechanics]
 
 difficulty: 3
 

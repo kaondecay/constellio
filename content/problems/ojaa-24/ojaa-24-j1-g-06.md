@@ -4,7 +4,7 @@ title: Eclipse de Lună la Polul Nord
 contest: OJAA
 year: 2024
 round: Juniori 1
-topics: [Spherical Astronomy, Eclipses]
+topics: [Spherical astronomy, Celestial mechanics]
 difficulty: 3
 answer: b
 ---

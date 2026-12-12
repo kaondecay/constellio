@@ -4,7 +4,7 @@ title: Durata unei zile pe diferite planete
 contest: OJAA
 year: 2019
 round: Juniori
-topics: [Planetary Science]
+topics: [Planetary science]
 difficulty: 2
 answer: a
 ---

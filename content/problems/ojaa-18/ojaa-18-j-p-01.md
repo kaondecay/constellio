@@ -4,7 +4,7 @@ title: Pe drumuri de munte...
 contest: OJAA
 year: 2018
 round: Juniori
-topics: [Spherical Astronomy, Coordinates, Timekeeping, Meteor Showers]
+topics: [Spherical astronomy, Coordinates, Time]
 difficulty: 3
 answer: a) 231 km, b) Lună în creștere (drum luminat), c) ora 12
 ---

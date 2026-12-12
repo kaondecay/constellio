@@ -4,7 +4,7 @@ title: Originea stelelor neutronice
 contest: OJAA
 year: 2011
 round: Juniori, Seniori
-topics: [Stellar Evolution, Compact Objects]
+topics: [Stellar physics, Black Holes]
 difficulty: 1
 answer: c
 ---

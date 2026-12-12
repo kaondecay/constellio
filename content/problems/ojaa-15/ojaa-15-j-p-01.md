@@ -4,7 +4,7 @@ title: Culminații și determinarea latitudinii/declinației
 contest: OJAA
 year: 2015
 round: Juniori
-topics: [Spherical Astronomy, Coordinates]
+topics: [Spherical astronomy, Coordinates]
 difficulty: 3
 answer: 1. \delta=45^\circ, \varphi=75^\circ (Sud); 2. \delta=75^\circ, \varphi=45^\circ (Nord)
 ---

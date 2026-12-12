@@ -4,7 +4,7 @@ title: Viteza unghiulară a Lunii
 contest: OJAA
 year: 2019
 round: Juniori
-topics: [Celestial Mechanics, Orbital Motion]
+topics: [Celestial mechanics]
 difficulty: 1
 answer: b
 ---

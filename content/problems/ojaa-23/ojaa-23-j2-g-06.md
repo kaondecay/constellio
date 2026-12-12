@@ -4,7 +4,7 @@ title: Ocultarea discului solar de către Pământ
 contest: OJAA
 year: 2023
 round: Juniori 2
-topics: [Geometry, Eclipses]
+topics: [Spherical astronomy, Celestial mechanics]
 difficulty: 3
 answer: B
 ---

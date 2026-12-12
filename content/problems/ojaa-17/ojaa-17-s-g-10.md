@@ -4,7 +4,7 @@ title: Limita Roche pentru Phobos
 contest: OJAA
 year: 2017
 round: Seniori
-topics: [Celestial Mechanics, Roche Limit]
+topics: [Celestial mechanics]
 difficulty: 2
 answer: a
 ---

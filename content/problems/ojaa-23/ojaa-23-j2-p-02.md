@@ -4,7 +4,7 @@ title: Un stâlp și umbra lui
 contest: OJAA
 year: 2023
 round: Juniori 2
-topics: [Spherical Astronomy, Sun]
+topics: [Spherical astronomy, Stellar physics]
 difficulty: 4
 answer: b) \phi = 80^\circ, \delta_\odot = 20^\circ
 ---

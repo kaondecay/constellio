@@ -4,7 +4,7 @@ title: Anul de 365 zile 6 ore 9 minute și 9 secunde
 contest: OJAA
 year: 2016
 round: Juniori
-topics: [Timekeeping]
+topics: [Time]
 difficulty: 1
 answer: d
 ---

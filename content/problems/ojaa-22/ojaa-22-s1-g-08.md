@@ -4,7 +4,7 @@ title: Gaura neagră solară
 contest: OJAA
 year: 2022
 round: Seniori 1
-topics: [Relativity, Black Holes]
+topics: [Black Holes]
 difficulty: 2
 answer: b
 ---

@@ -4,7 +4,7 @@ title: Paralaxa
 contest: OJAA
 year: 2023
 round: Juniori 2
-topics: [Distances, Parallax]
+topics: [Distance Ladder]
 difficulty: 2
 answer: D
 ---

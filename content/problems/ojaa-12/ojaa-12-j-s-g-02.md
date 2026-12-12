@@ -4,7 +4,7 @@ title: Metode de estimare a distanțelor în Univers
 contest: OJAA
 year: 2012
 round: Juniori, Seniori
-topics: [Distance, Cosmology, Parallax]
+topics: [Distance Ladder, Cosmology]
 difficulty: 1
 answer: A
 ---

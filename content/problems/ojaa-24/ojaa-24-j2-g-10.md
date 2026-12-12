@@ -4,7 +4,7 @@ title: Distanța unui planetoid
 contest: OJAA
 year: 2024
 round: Juniori 2
-topics: [Celestial Mechanics, Kepler's Laws]
+topics: [Celestial mechanics]
 difficulty: 2
 answer: c
 ---

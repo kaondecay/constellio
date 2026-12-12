@@ -4,7 +4,7 @@ title: Speed of Asteroid
 contest: IOAA-jr
 year: 2025
 round: Theory
-topics: [Orbital Mechanics, Celestial Mechanics]
+topics: [Celestial mechanics]
 difficulty: 2
 answer: $e \approx 0.15$; $v(a) \approx 16.31 \text{ km/s}$; $D = 4.06 \text{ au}$
 ---

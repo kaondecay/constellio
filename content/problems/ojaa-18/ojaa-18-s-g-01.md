@@ -4,7 +4,7 @@ title: Perioada unui asteroid
 contest: OJAA
 year: 2018
 round: Seniori
-topics: [Kepler's Laws]
+topics: [Celestial mechanics]
 difficulty: 1
 answer: b
 ---

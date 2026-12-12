@@ -4,7 +4,7 @@ title: Tranzitul și conjuncția planetei Mercur
 contest: OJAA
 year: 2020
 round: Juniori
-topics: [Celestial Mechanics, Planetary Science, Optics]
+topics: [Celestial mechanics, Planetary science, Optics and Detectors]
 difficulty: 3
 answer: a) 8 ianuarie 2020, b) 731 850 km
 ---

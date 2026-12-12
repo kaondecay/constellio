@@ -4,7 +4,7 @@ title: Cinematica stelei Merak
 contest: OJAA
 year: 2014
 round: Seniori
-topics: [Astrometry, Stellar Kinematics, Photometry]
+topics: [Spherical astronomy, Galaxies, Photometry]
 difficulty: 4
 answer: a) \mu=0,056"/an, v_r=-12 km/s, v_t=6,5 km/s; b) d_{min}=11,6 pc peste 1,5 milioane ani; c) 0,7^{m}
 ---

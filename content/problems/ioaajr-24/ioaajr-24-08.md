@@ -10,7 +10,7 @@ year: 2024
 
 round: Theory
 
-topics: [Spherical Astronomy, Celestial Coordinates, Time]
+topics: [Spherical astronomy, Coordinates, Time]
 
 difficulty: 3
 

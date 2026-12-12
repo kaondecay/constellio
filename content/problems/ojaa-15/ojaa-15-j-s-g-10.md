@@ -4,7 +4,7 @@ title: Sezonul eclipselor
 contest: OJAA
 year: 2015
 round: Juniori, Seniori
-topics: [Eclipses, Celestial Mechanics]
+topics: [Celestial mechanics]
 difficulty: 1
 answer: a (Conform baremului - marcat A mare)
 ---

@@ -4,7 +4,7 @@ title: Paralaxa unui astru
 contest: OJAA
 year: 2026
 round: Juniori
-topics: [Observational Astronomy, Parallax]
+topics: [Instruments, Distance Ladder]
 difficulty: 3
 answer: c/d (Notă explicativă)
 ---

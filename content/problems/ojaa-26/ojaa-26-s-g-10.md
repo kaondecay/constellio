@@ -4,7 +4,7 @@ title: Distanța focală a lunetei
 contest: OJAA
 year: 2026
 round: Seniori
-topics: [Observational Astronomy, Telescopes and Optics]
+topics: [Instruments, Optics and Detectors]
 difficulty: 2
 answer: c
 ---

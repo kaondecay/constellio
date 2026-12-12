@@ -10,7 +10,7 @@ year: 2023
 
 round: Theory
 
-topics: [Kepler's Laws, Orbital Mechanics, Transits]
+topics: [Celestial mechanics, Exoplanets]
 
 difficulty: 3
 

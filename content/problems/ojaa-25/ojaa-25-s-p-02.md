@@ -4,7 +4,7 @@ title: Forța mareică
 contest: OJAA
 year: 2025
 round: Seniori
-topics: [Celestial Mechanics, Tides]
+topics: [Celestial mechanics]
 difficulty: 4
 answer: F \approx 0,824 \cdot 10^{-6} \text{ N}
 ---

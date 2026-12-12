@@ -4,7 +4,7 @@ title: Evoluția stelară către gigantă și telescoape
 contest: OJAA
 year: 2011
 round: Juniori, Seniori
-topics: [Telescopes, Stellar Properties, Stellar Evolution, Photometry]
+topics: [Instruments, Stellar physics, Photometry]
 difficulty: 4
 answer: a) -1,26; b) 3,158 \cdot 10^4 L_{\odot}; c) 8,90; d) 15,27 M_{\odot}
 ---

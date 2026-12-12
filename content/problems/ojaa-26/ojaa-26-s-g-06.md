@@ -4,7 +4,7 @@ title: Energia unei nave spațiale
 contest: OJAA
 year: 2026
 round: Seniori
-topics: [Celestial Mechanics, Orbital Energy]
+topics: [Celestial mechanics]
 difficulty: 3
 answer: b
 ---

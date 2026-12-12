@@ -4,7 +4,7 @@ title: Vizualizarea stelei Barnard cu ochiul liber
 contest: OJAA
 year: 2024
 round: Juniori 2
-topics: [Photometry, Kinematics, Parallax]
+topics: [Photometry, Celestial mechanics, Distance Ladder]
 difficulty: 4
 answer: \ge 125 \text{ ani}
 ---
