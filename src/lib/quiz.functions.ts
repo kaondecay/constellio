@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { ratingChanges, START_RATING, type QuizCategory } from "./quizRating";
+import { matchesFilters, validateSettings, type PoolEntry, type PracticeSettings } from "./quizPractice";
 
 export type QuizMode = QuizCategory | "all";
 
@@ -23,6 +24,11 @@ export const getNextQuestion = createServerFn({ method: "POST" })
     return input;
   })
   .handler(async ({ data, context }) => {
+    // Local dev usually has no service role key (Lovable Cloud keeps it), and
+    // ratings can't be read or saved without it: say so instead of throwing.
+    if (import.meta.env.DEV && !process.env["SUPABASE_SERVICE_ROLE_KEY"]) {
+      return { unavailable: "no-service-key" as const, question: null, userRating: null };
+    }
     const { QUIZ_QUESTIONS } = await import("./quizContent.server");
     const db = await admin();
     const userId = context.userId;
@@ -167,5 +173,137 @@ export const submitAnswer = createServerFn({ method: "POST" })
       questionDelta,
       userRating: Math.min(5000, Math.max(0, uRating + userDelta)),
       questionRating: Math.min(5000, Math.max(0, qRating + questionDelta)),
+    };
+  });
+
+// ---------------------------------------------------------------------------
+// Practice tests: unrated, a filtered set of OJAA/ONAA grile answered in one
+// go. Answers and solutions are sent only by gradePracticeTest, and only for
+// the questions a signed token says were served to this user.
+
+async function practicePool() {
+  const { QUIZ_QUESTIONS } = await import("./quizContent.server");
+  return QUIZ_QUESTIONS.filter((q) => q.category === "short-problems" && q.problem);
+}
+
+const b64url = (bytes: Uint8Array) =>
+  btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+
+// Local dev usually has no service role key (Lovable Cloud keeps it). One dev
+// server is one process, so a random per-process secret is enough there.
+const DEV_SECRET = import.meta.env.DEV ? crypto.randomUUID() : undefined;
+
+async function sign(payload: string) {
+  const secret = process.env["SUPABASE_SERVICE_ROLE_KEY"] ?? DEV_SECRET;
+  if (!secret) throw new Error("Server is missing its signing key.");
+  const enc = new TextEncoder();
+  const key = await crypto.subtle.importKey("raw", enc.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, [
+    "sign",
+  ]);
+  return b64url(new Uint8Array(await crypto.subtle.sign("HMAC", key, enc.encode(payload))));
+}
+
+type TestToken = { u: string; q: string[]; t: number; m: number };
+
+export const getPracticePool = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async (): Promise<PoolEntry[]> => {
+    const pool = await practicePool();
+    return pool.map((q) => ({
+      contest: q.problem!.contest,
+      topics: q.problem!.topics,
+      difficulty: q.problem!.difficulty,
+    }));
+  });
+
+export const startPracticeTest = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: PracticeSettings) => validateSettings(input))
+  .handler(async ({ data, context }) => {
+    // Keep the player's open rated question out, so a practice test can't
+    // be used to look up its answer. Without a service role key (local dev)
+    // there is no rated quiz to protect, so skip the lookup there.
+    let session: { question_id: string } | null = null;
+    if (process.env["SUPABASE_SERVICE_ROLE_KEY"] || !import.meta.env.DEV) {
+      const db = await admin();
+      ({ data: session } = await db
+        .from("quiz_sessions")
+        .select("question_id")
+        .eq("user_id", context.userId)
+        .maybeSingle());
+    }
+    const matching = (await practicePool()).filter(
+      (q) =>
+        q.id !== session?.question_id &&
+        matchesFilters(
+          { contest: q.problem!.contest, topics: q.problem!.topics, difficulty: q.problem!.difficulty },
+          data,
+        ),
+    );
+    // Fisher–Yates shuffle, then take the first `count`.
+    for (let i = matching.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [matching[i], matching[j]] = [matching[j], matching[i]];
+    }
+    const picked = matching.slice(0, data.count);
+    if (!picked.length) throw new Error("No questions match these filters.");
+
+    const startedAt = Date.now();
+    const payload = btoa(
+      JSON.stringify({ u: context.userId, q: picked.map((q) => q.id), t: startedAt, m: data.minutes } satisfies TestToken),
+    );
+    return {
+      token: `${payload}.${await sign(payload)}`,
+      minutes: data.minutes,
+      questions: picked.map((q) => ({
+        id: q.id,
+        text: q.text,
+        choices: q.choices,
+        problemId: q.problem!.id,
+        title: q.problem!.title,
+        contest: q.problem!.contest,
+        year: q.problem!.year,
+        round: q.problem!.round,
+        topics: q.problem!.topics,
+        difficulty: q.problem!.difficulty,
+      })),
+    };
+  });
+
+export const gradePracticeTest = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: { token: string; choices: (number | null)[] }) => {
+    if (typeof input?.token !== "string" || !Array.isArray(input.choices)) throw new Error("Bad input");
+    return input;
+  })
+  .handler(async ({ data, context }) => {
+    const [payload, sig] = data.token.split(".");
+    if (!payload || !sig || (await sign(payload)) !== sig) throw new Error("This test is not valid.");
+    const token = JSON.parse(atob(payload)) as TestToken;
+    if (token.u !== context.userId) throw new Error("This test is not valid.");
+    if (data.choices.length !== token.q.length) throw new Error("Bad input");
+
+    const pool = await practicePool();
+    const elapsed = (Date.now() - token.t) / 1000;
+    // With a timer, time taken stops at the limit (auto-submit lands a moment late).
+    const seconds = token.m ? Math.min(elapsed, token.m * 60) : elapsed;
+
+    const results = token.q.map((id, i) => {
+      const q = pool.find((x) => x.id === id);
+      const raw = data.choices[i];
+      const choice = q && Number.isInteger(raw) && raw! >= 0 && raw! < q.choices.length ? raw : null;
+      return {
+        id,
+        choice,
+        answer: q?.answer ?? null,
+        correct: !!q && choice === q.answer,
+        solution: q?.problem?.solution ?? null,
+      };
+    });
+    return {
+      seconds,
+      timedOut: !!token.m && elapsed >= token.m * 60,
+      score: results.filter((r) => r.correct).length,
+      results,
     };
   });

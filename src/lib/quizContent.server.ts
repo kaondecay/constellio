@@ -1,5 +1,18 @@
-import { splitFrontMatter } from "./problemParse";
+import { isProblemFile, parseProblem, splitFrontMatter, type ParsedProblem } from "./problemParse";
+import { parseAnswerLetter, splitChoices } from "./quizChoices";
 import type { QuizCategory } from "./quizRating";
+
+/** Problem-bank details of a question that comes from a contest paper. */
+export type QuizProblemInfo = {
+  id: string;
+  title: string;
+  contest: string;
+  year: number;
+  round: string | null;
+  topics: string[];
+  difficulty: number;
+  solution: string | null;
+};
 
 export type QuizQuestion = {
   id: string;
@@ -8,10 +21,19 @@ export type QuizQuestion = {
   choices: string[];
   answer: number; // 0-based
   initialRating: number;
+  /** Set when the question is (or copies) an OJAA/ONAA problem-bank file. */
+  problem?: QuizProblemInfo;
 };
 
 // Server-only: answers never reach the browser bundle.
 const files = import.meta.glob("../../content/quiz/**/*.md", {
+  query: "?raw",
+  import: "default",
+  eager: true,
+}) as Record<string, string>;
+
+// Multiple-choice ("grilă") problems of the Romanian olympiads.
+const problemFiles = import.meta.glob("../../content/problems/{ojaa,onaa}-*/*-g-*.md", {
   query: "?raw",
   import: "default",
   eager: true,
@@ -62,6 +84,83 @@ function parse(path: string, raw: string): QuizQuestion | null {
   };
 }
 
-export const QUIZ_QUESTIONS: QuizQuestion[] = Object.entries(files)
+function info(p: ParsedProblem): QuizProblemInfo {
+  return {
+    id: p.id,
+    title: p.title,
+    contest: p.contest,
+    year: p.year,
+    round: p.round,
+    topics: p.topics,
+    difficulty: p.difficulty,
+    solution: p.solution,
+  };
+}
+
+/** Difficulty 1–5 → starting rating 600–1400 (3 = the usual 1000). */
+export function ratingForDifficulty(difficulty: number) {
+  return 1000 + (difficulty - 3) * 200;
+}
+
+/** A problem-bank grilă as a quiz question, or null if it isn't usable. */
+export function problemToQuestion(p: ParsedProblem): QuizQuestion | null {
+  const answer = parseAnswerLetter(p.answer);
+  const split = splitChoices(p.statement);
+  if (answer === null || !split) return null;
+  return {
+    id: `short-problems/${p.id}`,
+    category: "short-problems",
+    text: split.text,
+    choices: split.choices,
+    answer,
+    initialRating: ratingForDifficulty(p.difficulty),
+    problem: info(p),
+  };
+}
+
+const PROBLEMS: ParsedProblem[] = Object.entries(problemFiles)
+  .filter(([path]) => isProblemFile(path))
+  .map(([path, raw]) => {
+    const id = (path.split("/").pop() ?? path).replace(/\.md$/i, "");
+    return parseProblem(raw, id, path);
+  })
+  .filter((p) => p.contest === "OJAA" || p.contest === "ONAA");
+const PROBLEM_BY_ID = new Map(PROBLEMS.map((p) => [p.id, p]));
+
+/** Problem-bank id behind a hand-written quiz file (`…-g-04-a` → `…-g-04`). */
+function problemIdOf(q: QuizQuestion) {
+  const name = q.id.replace(/^short-problems\//, "");
+  if (PROBLEM_BY_ID.has(name)) return name;
+  const base = name.replace(/-[ab]$/, "");
+  return PROBLEM_BY_ID.has(base) ? base : null;
+}
+
+const HANDWRITTEN = Object.entries(files)
   .map(([p, raw]) => parse(p, raw))
-  .filter((q): q is QuizQuestion => q !== null);
+  .filter((q): q is QuizQuestion => q !== null)
+  .map((q) => {
+    const pid = q.category === "short-problems" ? problemIdOf(q) : null;
+    const p = pid ? PROBLEM_BY_ID.get(pid) : undefined;
+    return p ? { ...q, problem: info(p) } : q;
+  });
+
+// Hand-written quiz files win: their problems are not imported a second time.
+const COVERED = new Set(HANDWRITTEN.map((q) => q.problem?.id).filter(Boolean));
+
+const AUTO: QuizQuestion[] = [];
+/** Grilă problems left out because their choices or answer don't parse. */
+export const SKIPPED_PROBLEM_IDS: string[] = [];
+for (const p of PROBLEMS) {
+  if (COVERED.has(p.id)) continue;
+  const q = problemToQuestion(p);
+  if (q) AUTO.push(q);
+  else SKIPPED_PROBLEM_IDS.push(p.id);
+}
+SKIPPED_PROBLEM_IDS.sort();
+if (SKIPPED_PROBLEM_IDS.length) {
+  console.warn(
+    `[quiz] ${SKIPPED_PROBLEM_IDS.length} grilă problems left out (need a)–d) choices and a one-letter answer): ${SKIPPED_PROBLEM_IDS.join(", ")}`,
+  );
+}
+
+export const QUIZ_QUESTIONS: QuizQuestion[] = [...HANDWRITTEN, ...AUTO];

@@ -216,6 +216,20 @@ section with one `- item` per line instead.
 A file with fewer than 2 choices or an invalid `answer` is **skipped with a
 console warning**, not an error. Check the dev-server log after adding questions.
 
+### Grile imported from the problem bank
+
+Every OJAA/ONAA `-g-` problem becomes the quiz question
+`short-problems/<problem id>` automatically (`src/lib/quizChoices.ts`), unless
+a hand-written file in `content/quiz/short-problems/` already covers it
+(`<id>.md`, `<id>-a.md`, `<id>-b.md`). Don't copy grile into `content/quiz/`.
+It is imported only when the statement ends with exactly four choices
+`a)`–`d)` (also `a.`, `(a)`, or all uppercase; one per line or inline, separated by `;`)
+and `answer` is a single letter `a`–`d`. Anything else (notes in `answer`,
+`c/d`, five options, choices only in a picture) is left out and listed in one
+`[quiz] … grilă problems left out` log line. Topics, difficulty and
+`## Solution` feed the practice-test filters and the results page; difficulty
+1–5 sets the starting rating 600–1400.
+
 ---
 
 ## 3. Contests: `content/contests/<slug>.md`
