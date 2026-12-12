@@ -1,0 +1,237 @@
+@AGENTS.md
+
+# Content rulebook
+
+Rules for every Markdown file under `content/`. They come from the parsers in
+`src/lib/` (cited below); when a README and the code disagree, the code wins.
+
+Shared rules for all content files:
+
+- Frontmatter goes between two `---` lines at the very top. It is parsed
+  line by line as `key: value`, **not** by a YAML library: no multi-line values,
+  no nested keys, no block lists (`- item`). Lists are written inline: `[A, B]`.
+- A value wrapped in matching `"…"` or `'…'` has the quotes removed. Lines
+  starting with `#` inside the frontmatter are ignored.
+- Math: `$…$` inline, `$$…$$` on its own lines for display.
+- Images: files go in `public/<area>/`, referenced as `/<area>/file.png`
+  (leading slash, no `public/`).
+- File names: lowercase, digits and dashes only, `.md` extension.
+
+---
+
+## 1. Problem bank: `content/problems/<contest>-<yy>/<id>.md`
+
+Parser: `src/lib/problemParse.ts`. Lists and filters: `src/lib/problems.ts`.
+`README.md` and `TEMPLATE.md` are skipped.
+
+### Folder decides contest and year
+
+The folder `<prefix>-<yy>` (or `<prefix>-<yyyy>`) **overrides** the `contest`
+and `year` fields. Two-digit years below 70 mean 20xx.
+
+| Folder prefix | Contest shown | Example folder |
+| ------------- | ------------- | -------------- |
+| `ioaa-`       | IOAA          | `ioaa-19`      |
+| `ioaajr-`     | IOAA Jr.      | `ioaajr-25`    |
+| `ojaa-`       | OJAA          | `ojaa-15`      |
+| `onaa-`       | ONAA          | `onaa-24`      |
+| `usaaao-`     | USAAAO        | `usaaao-23`    |
+
+Keep `contest`/`year` in the file correct anyway; they are the fallback when
+a file sits outside a contest-year folder. In new files, write the contest
+exactly as in the table (`IOAA Jr.`, not `IOAA-jr`).
+
+### Filename = id = URL
+
+The file name without `.md` is the problem id and its URL:
+`/problem-bank/<id>`. Ids must be unique across **all** folders. The `id`
+field must equal the file name. Never rename a published file: that breaks
+its links.
+
+**IOAA / IOAA Jr.:** `<prefix>-<yy>-<nn>.md`, two-digit problem number.
+
+```
+ioaa-19/ioaa-19-05.md
+ioaajr-25/ioaajr-25-03.md
+ioaajr-22/ioaajr-22-01-4.md   # sub-part 4 of problem 01 (used in ioaajr-22 only)
+```
+
+**OJAA:** `ojaa-<yy>-<division>-<type>-<nn>.md`
+
+| Division | `round` field must be |
+| -------- | --------------------- |
+| `j`      | `Juniori`             |
+| `s`      | `Seniori`             |
+| `j-s`    | `Juniori, Seniori`    |
+| `j1`     | `Juniori 1`           |
+| `j2`     | `Juniori 2`           |
+| `s1`     | `Seniori 1`           |
+| `s2`     | `Seniori 2`           |
+
+| Type | Meaning                     | `answer` field                 |
+| ---- | --------------------------- | ------------------------------ |
+| `g`  | grilă (multiple choice)     | one lowercase letter `a`–`d`   |
+| `p`  | problemă (written problem)  | short final result(s)          |
+
+Example: `ojaa-22/ojaa-22-s1-g-07.md` is Seniori 1, multiple choice, question 7.
+Every existing OJAA file follows this mapping; keep it that way.
+
+### Frontmatter
+
+```yaml
+---
+id: ioaa-19-05
+title: Transit depth of a hot Jupiter
+contest: IOAA
+year: 2019
+round: Theory
+topics: [Exoplanets, Photometry]
+difficulty: 3
+answer: $R_p / R_\star \approx 0.10$
+sourceUrl: https://example.org/paper.pdf
+---
+```
+
+| Field       | Required | Format |
+| ----------- | -------- | ------ |
+| `id`        | yes      | Same as the file name without `.md` |
+| `title`     | yes      | Plain text. OJAA titles are in Romanian; IOAA titles in English |
+| `contest`   | yes      | See the folder table above |
+| `year`      | yes      | Four digits, e.g. `2019` |
+| `round`     | yes      | IOAA / IOAA Jr.: `Theory`, `Data analysis` or `Observation`. OJAA: from the division table |
+| `topics`    | yes      | Inline list of 1–3 names from the **allowed topics** below |
+| `difficulty`| yes      | Integer `1`–`5` (scale below) |
+| `answer`    | no       | One line. Raw LaTeX without `$` is auto-wrapped in math; multiple parts as `a) …, b) …` |
+| `sourceUrl` | no       | Link to the original paper |
+
+Leave out optional fields rather than writing them empty.
+
+### Allowed topics (chapter names)
+
+The topic filter on `/problem-bank` uses an **exact, case-sensitive** match
+against `TOPICS` in `src/lib/problems.ts`. A topic not on this list is still
+shown on the problem page, but the filter cannot find it. Use only these
+names, spelled exactly like this:
+
+```
+Spherical astronomy      Celestial mechanics      Time
+Coordinates              Distance Ladder          Magnitudes
+Radiation                Stellar physics          Binaries and Variables
+Black Holes              Exoplanets               Planetary science
+Photometry               Spectroscopy             Instruments
+Optics and Detectors     Galaxies                 Cosmology
+Data analysis
+```
+
+Watch the capitals: `Celestial mechanics` (not `Celestial Mechanics`),
+`Spherical astronomy`, `Stellar physics`, `Planetary science`, but
+`Distance Ladder`, `Black Holes`, `Binaries and Variables`.
+
+To add a new chapter, add it to `TOPICS` in `src/lib/problems.ts` in the same
+commit; never invent one in a file alone.
+
+> Legacy note (Dec 2026): most existing files use free-form topics
+> (`Celestial Mechanics`, `Orbital Mechanics`, `Stellar Astrophysics`, …).
+> Only 217 of 726 problem files have at least one topic the filter
+> recognises. Don't copy topics from old files; take them from the list above.
+
+### Difficulty scale
+
+From `difficultyLabel` in `src/lib/problems.ts`. A missing, non-numeric or
+out-of-range value is silently shown as 3.
+
+| Value | Label     |
+| ----- | --------- |
+| 1     | Very easy |
+| 2     | Easy      |
+| 3     | Medium    |
+| 4     | Hard      |
+| 5     | Very hard |
+
+### Body sections
+
+Headings are `##` and case-insensitive. Text before the first heading counts
+as the statement.
+
+- `## Problem` (or `## Statement`): required.
+- `## Hint`: repeatable, one block per hint. Empty hint blocks are dropped.
+- `## Answer` (or `## Final answer`): used only when the `answer` field is absent.
+- `## Solution`: the full worked solution.
+
+Images: `public/problems/`, named after the problem id, e.g.
+`![Sky sphere](/problems/ioaa-07-01-sphere.png)`.
+
+---
+
+## 2. Quiz: `content/quiz/<category>/<name>.md`
+
+Parser: `src/lib/quizContent.server.ts` (server-only; see AGENTS.md).
+
+- `<category>` is exactly `general-knowledge` or `short-problems`. Any other
+  folder is ignored.
+- Id = `<category>/<file name without .md>`. **Never rename a played file**:
+  the id carries its live rating.
+- Short-problem questions taken from a contest reuse the problem-bank id
+  (`ojaa-10-j-s-g-01.md`). General-knowledge files use a descriptive slug
+  (`brightest-star.md`).
+
+```yaml
+---
+rating: 1800
+choices: [Sirius, Canopus, Arcturus, Vega]
+answer: 1
+---
+Which is the brightest star in the night sky after the Sun?
+```
+
+| Field     | Required | Format |
+| --------- | -------- | ------ |
+| `rating`  | no       | Integer 0–5000, clamped; default `1000`. Starting value only; editing it later does not reset the live rating |
+| `choices` | yes*     | Inline list, at least 2 |
+| `answer`  | yes      | **1-based** number of the correct choice (1 = first) |
+
+\* If any choice contains a comma, omit `choices:` and add a `## Choices`
+section with one `- item` per line instead.
+
+A file with fewer than 2 choices or an invalid `answer` is **skipped with a
+console warning**, not an error. Check the dev-server log after adding questions.
+
+---
+
+## 3. Contests: `content/contests/<slug>.md`
+
+One file = one section on the "Our contests" page.
+
+| Field        | Format |
+| ------------ | ------ |
+| `name`       | Display name |
+| `logo`       | `/contests/<file>.png`, wide banner (~16:5), stored in `public/contests/` |
+| `short`      | One line |
+| `dates`      | Separated by `;`, one line each |
+| `categories` | Separated by `,`, one tag each |
+
+The body is the long description.
+
+## 4. Daily puzzles: `content/daily-puzzles/`
+
+Fixed files: `constellio.md` (left half), `messier-of-the-day.md` (right half).
+Fields: `title`, `short`, `background` (`/daily-puzzles/<file>` or another
+`public/` path). The selection page shows only `title` and `short`.
+
+## 5. Team: `content/team/member_<n>.md`
+
+Fields: `name` (required), `role`, `photo` (`/team/<file>.jpg` in
+`public/team/`). The body is the bio. Cards are ordered by file name. Existing
+files use an underscore (`member_1.md`) even though `team/README.md` shows
+a dash; follow the existing files.
+
+---
+
+## Before committing content
+
+- Run `bun run dev` and open the new page; for quiz files, watch the log
+  for `[quiz] Skipping …`.
+- `bunx vitest run` covers the parsers (`problemParse.test.ts`,
+  `quizContent.test.ts`).
+- The branch syncs to Lovable: commit working content only and never rewrite
+  pushed history (see AGENTS.md).
