@@ -76,6 +76,24 @@ ioaajr-22/ioaajr-22-01-4.md   # sub-part 4 of problem 01 (used in ioaajr-22 only
 Example: `ojaa-22/ojaa-22-s1-g-07.md` is Seniori 1, multiple choice, question 7.
 Every existing OJAA file follows this mapping; keep it that way.
 
+**ONAA:** folder `onaa-<yy>/`; the prefix sets contest `ONAA`, `<yy>` the year.
+Never use `t` or `Teorie` in an id, `round` or title.
+
+| Paper | File name | `round` field |
+| ----- | --------- | ------------- |
+| Juniori | `onaa-<yy>-j-<g\|p>-<nn>.md` | `Juniori` |
+| Seniori | `onaa-<yy>-s-<g\|p>-<nn>.md` | `Seniori` |
+| Combined (one paper for all) | `onaa-<yy>-<g\|p>-<nn>.md` | **omit the field** |
+
+`g` = grilă (multiple choice, `answer` is one letter `a`–`d`), `p` = problemă
+(written; `answer` is the short final result). `<nn>` is two digits, counted
+separately for `g` and `p` within a paper. Examples: `onaa-25/onaa-25-j-g-03.md`,
+`onaa-25/onaa-25-s-p-01.md`, `onaa-18/onaa-18-g-05.md`. Titles are in Romanian.
+
+> The parser never reads division or type from the id. Only the folder
+> (contest, year) is derived; `round` comes from the frontmatter alone, so it
+> must be written by hand and match the id. Combined papers have no `round`.
+
 ### Frontmatter
 
 ```yaml
