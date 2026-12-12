@@ -24,6 +24,9 @@ Longer description goes here. Blank lines start new paragraphs.
 - `dates` — separate several dates with semicolons (`;`); each one gets its
   own line on the page.
 - `categories` — separate with commas (`,`); each one becomes a small tag.
-- The text below the second `---` is the longer description. You can use
+- Romanian: add `name_ro`, `short_ro`, `dates_ro` or `categories_ro` (same
+  format as the English field). A missing one falls back to English.
+- The text below the second `---` is the longer description. A line with only
+  `<!-- ro -->` starts its Romanian version. You can use
   `$math$` and `![caption](/contests/your-image.png)` just like in the
   problem bank.

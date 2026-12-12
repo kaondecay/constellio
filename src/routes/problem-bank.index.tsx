@@ -2,7 +2,9 @@ import { useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 
 import { PageShell } from "@/components/PageShell";
+import { ContestBadge } from "@/components/problems/ContestBadge";
 import { DifficultyStars } from "@/components/problems/Stars";
+import { contestStyle } from "@/lib/contestStyle";
 import { getProblemIndex } from "@/lib/problems.functions";
 import { CONTESTS, PAGE_SIZE, TOPICS, YEARS } from "@/lib/problems";
 
@@ -19,8 +21,7 @@ export const Route = createFileRoute("/problem-bank/")({
       { property: "og:title", content: "Problem bank · Constellio" },
       {
         property: "og:description",
-        content:
-          "Astronomy olympiad problems with hints, answers and full solutions.",
+        content: "Astronomy olympiad problems with hints, answers and full solutions.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -30,7 +31,14 @@ export const Route = createFileRoute("/problem-bank/")({
 });
 
 const selectClass =
-  "rounded-full border border-border/60 bg-card/60 px-3 py-1.5 text-xs uppercase tracking-widest text-muted-foreground outline-none transition hover:border-primary/50 hover:text-primary focus:border-primary/60";
+  "rounded-full border border-white/[0.08] bg-white/[0.03] px-3 py-1.5 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-widest text-muted-foreground outline-none transition hover:border-primary/40 hover:text-primary focus-visible:border-primary/60";
+
+const optionClass = (on: boolean) =>
+  `flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm transition ${
+    on
+      ? "border-primary/50 bg-primary/10 text-foreground"
+      : "border-white/[0.06] bg-white/[0.02] text-muted-foreground hover:border-primary/30 hover:bg-white/[0.04] hover:text-foreground"
+  }`;
 
 function ProblemBank() {
   const problemIndex = Route.useLoaderData();
@@ -57,10 +65,8 @@ function ProblemBank() {
     return problemIndex.filter((p) => {
       if (contests.length > 0 && !contests.includes(p.contest)) return false;
       if (years.length > 0 && !years.includes(p.year)) return false;
-      if (topics.length && !p.topics.some((t) => topics.includes(t)))
-        return false;
-      if (difficulties.length && !difficulties.includes(p.difficulty))
-        return false;
+      if (topics.length && !p.topics.some((t) => topics.includes(t))) return false;
+      if (difficulties.length && !difficulties.includes(p.difficulty)) return false;
       if (q && !p.title.toLowerCase().includes(q)) return false;
       return true;
     });
@@ -87,36 +93,24 @@ function ProblemBank() {
       title="Problem bank"
       intro="Problems from past astronomy olympiads — IOAA, IAO, USAAAO, ONAA, BAAO and more. Filter by contest, year, topic and difficulty, then open a problem for hints, the final answer and a full solution."
     >
-      {/* Filters */}
-      <div className="rounded-2xl border border-border/50 bg-card/40 p-4 backdrop-blur-sm">
+      {/* Filters: an open toolbar between hairlines */}
+      <div className="border-y border-white/[0.06] py-4">
         <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setContestsOpen((v) => !v)}
-            className={selectClass}
-          >
+          <button type="button" onClick={() => setContestsOpen((v) => !v)} className={selectClass}>
             {contests.length
               ? `${contests.length} contest${contests.length > 1 ? "s" : ""}`
               : "Contests"}
           </button>
 
-          <button
-            type="button"
-            onClick={() => setYearsOpen((v) => !v)}
-            className={selectClass}
-          >
+          <button type="button" onClick={() => setYearsOpen((v) => !v)} className={selectClass}>
             {years.length ? `${years.length} years` : "Years"}
           </button>
 
-          <button
-            type="button"
-            onClick={() => setTopicsOpen((v) => !v)}
-            className={selectClass}
-          >
+          <button type="button" onClick={() => setTopicsOpen((v) => !v)} className={selectClass}>
             {topics.length ? `${topics.length} topics` : "Topics"}
           </button>
 
-          <div className="flex items-center gap-1 rounded-full border border-border/60 bg-card/60 px-3 py-1">
+          <div className="flex items-center gap-1 rounded-full border border-white/[0.08] bg-white/[0.03] px-3 py-1 font-[family-name:var(--font-mono)]">
             {[1, 2, 3, 4, 5].map((n) => {
               const on = difficulties.includes(n);
               return (
@@ -127,9 +121,7 @@ function ProblemBank() {
                   onClick={() => {
                     reset(
                       setDifficulties,
-                      on
-                        ? difficulties.filter((d) => d !== n)
-                        : [...difficulties, n],
+                      on ? difficulties.filter((d) => d !== n) : [...difficulties, n],
                     );
                   }}
                   className={`rounded-full px-1.5 text-xs transition ${
@@ -146,7 +138,7 @@ function ProblemBank() {
             value={search}
             onChange={(e) => reset(setSearch, e.target.value)}
             placeholder="Search titles…"
-            className="min-w-[12rem] flex-1 rounded-full border border-border/60 bg-card/60 px-4 py-1.5 text-sm text-foreground outline-none placeholder:text-muted-foreground/60 focus:border-primary/60"
+            className="min-w-[12rem] flex-1 rounded-full border border-white/[0.08] bg-white/[0.03] px-4 py-1.5 text-sm text-foreground outline-none placeholder:text-muted-foreground/60 focus:border-primary/60"
           />
 
           {hasFilters && (
@@ -160,7 +152,7 @@ function ProblemBank() {
                 setSearch("");
                 setPage(0);
               }}
-              className="text-xs uppercase tracking-widest text-muted-foreground underline-offset-4 hover:text-primary hover:underline"
+              className="font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-widest text-muted-foreground underline-offset-4 hover:text-primary hover:underline"
             >
               Clear
             </button>
@@ -168,23 +160,21 @@ function ProblemBank() {
         </div>
 
         {(contestsOpen || yearsOpen || topicsOpen) && (
-          <div className="mt-3 space-y-4 border-t border-border/40 pt-3">
+          <div className="mt-4 space-y-5 border-t border-white/[0.06] pt-4">
             {contestsOpen && (
               <div>
-                <p className="mb-2 text-[11px] uppercase tracking-widest text-muted-foreground">
-                  Contests
-                </p>
+                <p className="eyebrow mb-2 text-muted-foreground">Contests</p>
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                   {CONTESTS.map((c) => {
                     const on = contests.includes(c);
                     return (
                       <label
                         key={c}
-                        className={`flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm transition ${
+                        className={
                           on
-                            ? "border-primary/50 bg-primary/10 text-foreground"
-                            : "border-border/40 bg-card/30 text-muted-foreground hover:border-primary/40 hover:bg-card/50 hover:text-foreground"
-                        }`}
+                            ? `flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm transition ${contestStyle(c).badge}`
+                            : optionClass(false)
+                        }
                       >
                         <input
                           type="checkbox"
@@ -192,12 +182,14 @@ function ProblemBank() {
                           onChange={() =>
                             reset(
                               setContests,
-                              on
-                                ? contests.filter((x) => x !== c)
-                                : [...contests, c],
+                              on ? contests.filter((x) => x !== c) : [...contests, c],
                             )
                           }
                           className="h-4 w-4 rounded border-border bg-card text-primary accent-primary"
+                        />
+                        <span
+                          aria-hidden="true"
+                          className={`h-2 w-2 shrink-0 rounded-full ${contestStyle(c).dot}`}
                         />
                         <span>{c}</span>
                       </label>
@@ -209,29 +201,20 @@ function ProblemBank() {
 
             {yearsOpen && (
               <div>
-                <p className="mb-2 text-[11px] uppercase tracking-widest text-muted-foreground">
-                  Years
-                </p>
+                <p className="eyebrow mb-2 text-muted-foreground">Years</p>
                 <div className="grid grid-cols-4 gap-2 sm:grid-cols-6 md:grid-cols-8">
                   {availableYears.map((y) => {
                     const on = years.includes(y);
                     return (
                       <label
                         key={y}
-                        className={`flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm transition ${
-                          on
-                            ? "border-primary/50 bg-primary/10 text-foreground"
-                            : "border-border/40 bg-card/30 text-muted-foreground hover:border-primary/40 hover:bg-card/50 hover:text-foreground"
-                        }`}
+                        className={`${optionClass(on)} font-[family-name:var(--font-mono)]`}
                       >
                         <input
                           type="checkbox"
                           checked={on}
                           onChange={() =>
-                            reset(
-                              setYears,
-                              on ? years.filter((x) => x !== y) : [...years, y],
-                            )
+                            reset(setYears, on ? years.filter((x) => x !== y) : [...years, y])
                           }
                           className="h-4 w-4 rounded border-border bg-card text-primary accent-primary"
                         />
@@ -245,9 +228,7 @@ function ProblemBank() {
 
             {topicsOpen && (
               <div>
-                <p className="mb-2 text-[11px] uppercase tracking-widest text-muted-foreground">
-                  Topics
-                </p>
+                <p className="eyebrow mb-2 text-muted-foreground">Topics</p>
                 <div className="flex flex-wrap gap-1.5">
                   {TOPICS.map((t) => {
                     const on = topics.includes(t);
@@ -256,15 +237,12 @@ function ProblemBank() {
                         key={t}
                         type="button"
                         onClick={() =>
-                          reset(
-                            setTopics,
-                            on ? topics.filter((x) => x !== t) : [...topics, t],
-                          )
+                          reset(setTopics, on ? topics.filter((x) => x !== t) : [...topics, t])
                         }
                         className={`rounded-full border px-3 py-1 text-xs transition ${
                           on
                             ? "border-primary/60 bg-primary/15 text-primary"
-                            : "border-border/60 text-muted-foreground hover:border-primary/40 hover:text-primary"
+                            : "border-white/[0.08] text-muted-foreground hover:border-primary/40 hover:text-primary"
                         }`}
                       >
                         {t}
@@ -278,17 +256,19 @@ function ProblemBank() {
         )}
       </div>
 
-      {/* Results */}
-      <div className="rounded-2xl border border-border/50 bg-card/30 backdrop-blur-sm">
-        <div className="flex items-center justify-between border-b border-border/40 px-4 py-2 text-[11px] uppercase tracking-[0.2em] text-muted-foreground">
-          <span>{total} problems</span>
+      {/* Results: an open editorial list, rows separated by hairlines */}
+      <section aria-label="Problems">
+        <div className="eyebrow flex items-end justify-between border-b border-white/[0.06] pb-3 tracking-[0.2em] text-muted-foreground">
+          <span>
+            <span className="text-baby-blue">{total}</span> problems
+          </span>
           <span>
             Page {page + 1} / {pages}
           </span>
         </div>
 
         {problemIndex.length === 0 ? (
-          <p className="px-4 py-10 text-center text-sm text-muted-foreground">
+          <p className="py-12 text-center text-sm text-muted-foreground">
             No problems yet. Add a Markdown file in{" "}
             <span className="font-[family-name:var(--font-mono)] text-foreground">
               content/problems/
@@ -297,58 +277,67 @@ function ProblemBank() {
           </p>
         ) : (
           rows.length === 0 && (
-            <p className="px-4 py-10 text-center text-sm text-muted-foreground">
+            <p className="py-12 text-center text-sm text-muted-foreground">
               No problems match these filters yet.
             </p>
           )
         )}
 
-        <ul className="space-y-2 py-2">
-          {rows.map((p) => (
-            <li key={p.id}>
+        <ol>
+          {rows.map((p, i) => (
+            <li key={p.id} className="border-b border-white/[0.06]">
               <Link
                 to="/problem-bank/$id"
                 params={{ id: p.id }}
-                className="flex flex-col gap-2 rounded-xl border border-baby-blue/40 bg-card/40 px-4 py-3.5 transition hover:border-baby-blue/70 hover:bg-card/60 md:flex-row md:items-center md:gap-4"
+                className="group -mx-3 grid grid-cols-[2.75rem_1fr] items-baseline gap-x-3 rounded-lg px-3 py-5 transition-colors duration-200 hover:bg-white/[0.025] sm:grid-cols-[3.25rem_1fr_auto] sm:gap-x-5"
               >
-                <span className="flex-1 text-sm font-medium text-foreground">
-                  {p.title}
+                {/* Catalogue number, like an atlas entry */}
+                <span className="font-[family-name:var(--font-mono)] text-[11px] tracking-wider text-muted-foreground/45 tabular-nums transition-colors group-hover:text-primary/70">
+                  {String(page * PAGE_SIZE + i + 1).padStart(3, "0")}
                 </span>
-                <span className="shrink-0 text-xs text-muted-foreground">
-                  {p.contest} · {p.year}
-                </span>
-                <span className="hidden max-w-[16rem] shrink-0 truncate text-xs text-muted-foreground md:block">
-                  {p.topics.join(", ")}
-                </span>
-                <span className="shrink-0">
-                  <DifficultyStars value={p.difficulty} />
+                <div className="min-w-0">
+                  <h3 className="font-[family-name:var(--font-display)] text-[17px] leading-snug font-medium tracking-[-0.01em] text-foreground transition-colors group-hover:text-primary">
+                    {p.title}
+                  </h3>
+                  <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-muted-foreground">
+                    <ContestBadge contest={p.contest} year={p.year} />
+                    {p.topics.length ? (
+                      <span className="truncate">{p.topics.join(" · ")}</span>
+                    ) : null}
+                    <span className="sm:hidden">
+                      <DifficultyStars value={p.difficulty} size={11} />
+                    </span>
+                  </div>
+                </div>
+                <span className="hidden self-center sm:block">
+                  <DifficultyStars value={p.difficulty} size={12} />
                 </span>
               </Link>
             </li>
           ))}
-        </ul>
+        </ol>
 
         {pages > 1 && (
-          <div className="flex items-center justify-between border-t border-border/40 px-4 py-3">
+          <div className="flex items-center justify-between pt-6">
             <button
               type="button"
               disabled={page === 0}
               onClick={() => setPage((p) => Math.max(0, p - 1))}
-              className="rounded-full border border-border/60 px-4 py-1.5 text-xs uppercase tracking-widest text-muted-foreground transition enabled:hover:border-primary/60 enabled:hover:text-primary disabled:opacity-40"
+              className="inline-flex items-center gap-1.5 font-[family-name:var(--font-mono)] text-[11px] tracking-widest text-muted-foreground uppercase transition enabled:hover:text-primary disabled:opacity-35"
             >
-              Previous
+              ← Previous
             </button>
             <button
               type="button"
               disabled={page + 1 >= pages}
               onClick={() => setPage((p) => p + 1)}
-              className="rounded-full border border-border/60 px-4 py-1.5 text-xs uppercase tracking-widest text-muted-foreground transition enabled:hover:border-primary/60 enabled:hover:text-primary disabled:opacity-40"
+              className="inline-flex items-center gap-1.5 font-[family-name:var(--font-mono)] text-[11px] tracking-widest text-muted-foreground uppercase transition enabled:hover:text-primary disabled:opacity-35"
             >
-              Next
+              Next →
             </button>
           </div>
         )}
-      </div>
+      </section>
     </PageShell>
   );
 }

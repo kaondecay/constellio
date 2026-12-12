@@ -1,10 +1,6 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
-import {
-  CONSTELLIO,
-  eqToVec,
-  nearestConstellation,
-} from "@/lib/constellio";
+import { CONSTELLIO, eqToVec, nearestConstellation } from "@/lib/constellio";
 import linesData from "@/data/constellationLines.json";
 import starsData from "@/data/starsD3.json";
 
@@ -29,13 +25,8 @@ function raDegDecToVec(raDeg: number, decDeg: number): [number, number, number] 
 // line endpoints to the exact center of the nearest star. d3-celestial's line
 // endpoints are *supposed* to be catalog stars, but rounding drift means a
 // naive draw skims past the star instead of through it.
-const STAR_VECS: Array<[number, number, number]> = STARS.map((s) =>
-  raDegDecToVec(s[0], s[1]),
-);
-function snapToStar(
-  raDeg: number,
-  decDeg: number,
-): [number, number, number] {
+const STAR_VECS: Array<[number, number, number]> = STARS.map((s) => raDegDecToVec(s[0], s[1]));
+function snapToStar(raDeg: number, decDeg: number): [number, number, number] {
   const target = raDegDecToVec(raDeg, decDeg);
   let best = target;
   let bestDot = Math.cos((2 * Math.PI) / 180); // 2° search radius
@@ -71,11 +62,7 @@ function slerpPoints(
     const t = i / segments;
     const s1 = Math.sin((1 - t) * omega) / sinO;
     const s2 = Math.sin(t * omega) / sinO;
-    out.push(
-      va.x * s1 + vb.x * s2,
-      va.y * s1 + vb.y * s2,
-      va.z * s1 + vb.z * s2,
-    );
+    out.push(va.x * s1 + vb.x * s2, va.y * s1 + vb.y * s2, va.z * s1 + vb.z * s2);
   }
   return out;
 }
@@ -177,7 +164,6 @@ export function ConstellioGlobe(props: GlobeProps) {
       });
       world.add(new THREE.Mesh(atmGeo, atmMat));
     }
-
 
     // Stars sourced from d3-celestial (stars.6.json). Positions are in RA/Dec
     // degrees, magnitude is standard visual magnitude. Solar-system objects
@@ -326,10 +312,7 @@ export function ConstellioGlobe(props: GlobeProps) {
         const verts: number[] = [];
         for (let i = 0; i < ring.length; i++) {
           const a = raDegDecToVec(ring[i][0], ring[i][1]);
-          const b = raDegDecToVec(
-            ring[(i + 1) % ring.length][0],
-            ring[(i + 1) % ring.length][1],
-          );
+          const b = raDegDecToVec(ring[(i + 1) % ring.length][0], ring[(i + 1) % ring.length][1]);
           const seg = slerpPoints(a, b, 8);
           // Emit as pairs for LineSegments so segments don't wrap around.
           for (let k = 0; k < seg.length - 3; k += 3) {
@@ -357,7 +340,7 @@ export function ConstellioGlobe(props: GlobeProps) {
       canvas.width = 512;
       canvas.height = 128;
       const ctx = canvas.getContext("2d")!;
-      ctx.font = "500 44px 'Fraunces', Georgia, serif";
+      ctx.font = "500 44px 'Sora Variable', 'Manrope Variable', sans-serif";
       ctx.fillStyle = color;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
@@ -461,7 +444,12 @@ export function ConstellioGlobe(props: GlobeProps) {
         markerGroup.add(dot);
         const halo = new THREE.Mesh(
           new THREE.SphereGeometry(0.32, 16, 12),
-          new THREE.MeshBasicMaterial({ color: pt.color, transparent: true, opacity: 0.25, depthWrite: false }),
+          new THREE.MeshBasicMaterial({
+            color: pt.color,
+            transparent: true,
+            opacity: 0.25,
+            depthWrite: false,
+          }),
         );
         halo.position.copy(dot.position);
         markerGroup.add(halo);
@@ -469,7 +457,7 @@ export function ConstellioGlobe(props: GlobeProps) {
         canvas.width = 256;
         canvas.height = 96;
         const ctx = canvas.getContext("2d")!;
-        ctx.font = "600 44px 'Fraunces', Georgia, serif";
+        ctx.font = "600 44px 'Sora Variable', 'Manrope Variable', sans-serif";
         ctx.fillStyle = "#" + pt.color.toString(16).padStart(6, "0");
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
@@ -477,7 +465,9 @@ export function ConstellioGlobe(props: GlobeProps) {
         ctx.shadowBlur = 12;
         ctx.fillText(pt.label, 128, 48);
         const tex = new THREE.CanvasTexture(canvas);
-        const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }));
+        const sp = new THREE.Sprite(
+          new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }),
+        );
         sp.position.copy(dir.multiplyScalar(RADIUS * 1.06));
         sp.position.y += 0.45;
         sp.scale.set(1.2, 0.45, 1);
@@ -554,8 +544,7 @@ export function ConstellioGlobe(props: GlobeProps) {
       // Horizontal drag → yaw (RA), vertical drag → pitch (Dec).
       // Scale by the sphere's on-screen radius so the sky tracks the finger.
       const rPx =
-        (mount.clientHeight / 2 / Math.tan((camera.fov * Math.PI) / 360)) *
-        (RADIUS / camDist);
+        (mount.clientHeight / 2 / Math.tan((camera.fov * Math.PI) / 360)) * (RADIUS / camDist);
       const k = 1 / Math.max(rPx, 1);
       yaw += dx * k;
       pitch += dy * k;

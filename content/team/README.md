@@ -29,5 +29,28 @@ Rules:
 - Everything below the second `---` is the person's description, shown in
   the card. Plain text is fine; math like `$E = mc^2$` also renders.
 
+## Romanian version
+
+The language toggle (en / ro) switches the card text. Add Romanian like this:
+
+```text
+---
+name: Ana Popescu
+role: Puzzle designer
+role_ro: Concepția puzzle-urilor
+photo: /team/ana.jpg
+---
+
+Ana writes the daily puzzles.
+
+<!-- ro -->
+
+Ana scrie puzzle-urile zilnice.
+```
+
+- `role_ro` — the role in Romanian. Without it, Romanian readers see `role`.
+- A line with only `<!-- ro -->` splits the description: English above,
+  Romanian below. Without it, both languages show the same text.
+
 To add a fourth person, add a new file (for example `member-4.md`) following
 the same shape. To remove someone, delete their file.

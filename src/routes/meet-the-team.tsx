@@ -1,7 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
+import type React from "react";
 
 import { PageShell } from "@/components/PageShell";
 import { MathText } from "@/components/problems/MathText";
+import { useI18n } from "@/lib/i18n";
 import { TEAM_MEMBERS, type TeamMember } from "@/lib/team";
 
 export const Route = createFileRoute("/meet-the-team")({
@@ -26,65 +28,70 @@ export const Route = createFileRoute("/meet-the-team")({
 });
 
 function MeetTheTeam() {
+  const { t } = useI18n();
   return (
-    <PageShell title="Meet the team" intro="The people behind Constellio.">
-      <div className="grid gap-4 md:grid-cols-2 md:items-stretch">
-        {TEAM_MEMBERS.map((member, index) => (
-          <div
-            key={member.id}
-            className={
-              index === 0
-                ? "md:col-span-2 md:justify-self-center md:w-1/2"
-                : ""
-            }
-          >
-            <TeamCard member={member} />
-          </div>
+    <PageShell title={t("team.title")} intro={t("team.intro")} wide>
+      {/* One row on desktop, open portraits rather than boxed cards. */}
+      <ol className="grid grid-cols-1 gap-x-10 gap-y-16 pt-4 md:grid-cols-3">
+        {TEAM_MEMBERS.map((member) => (
+          <li key={member.id}>
+            <Portrait member={member} />
+          </li>
         ))}
-      </div>
+      </ol>
     </PageShell>
   );
 }
 
-function TeamCard({ member }: { member: TeamMember }) {
-  // The first paragraph of the bio sits next to the photo as a short
-  // introduction; everything after it becomes the longer description below.
-  const paragraphs = member.bio.split(/\n{2,}/);
+function Portrait({ member }: { member: TeamMember }) {
+  const { lang } = useI18n();
+  // The first paragraph of the bio is a short introduction under the name;
+  // everything after it reads as the longer description.
+  const paragraphs = member.bio[lang].split(/\n{2,}/);
   const lead = paragraphs[0] ?? "";
   const longer = paragraphs.slice(1).join("\n\n");
 
   return (
-    <div className="flex h-full flex-col rounded-2xl border border-border/50 bg-card/40 p-5 backdrop-blur-sm sm:p-6">
-      <h2 className="text-xl font-semibold text-foreground">{member.name}</h2>
+    <article className="flex h-full flex-col">
+      <Reticle>
+        <PhotoSlot member={member} />
+      </Reticle>
+      <h2 className="mt-7 text-2xl font-semibold tracking-[-0.02em] text-foreground">
+        {member.name}
+      </h2>
       {member.role ? (
-        <p className="mt-0.5 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.24em] text-primary/80">
-          {member.role}
+        <p className="mt-2 font-[family-name:var(--font-mono)] text-[10px] leading-relaxed tracking-[0.2em] text-primary/80 uppercase">
+          {member.role[lang]}
         </p>
       ) : null}
 
-      <div className="mt-4 flex flex-1 flex-col gap-5 sm:flex-row sm:items-start sm:gap-6">
-        <PhotoSlot member={member} />
-        <MathText
-          text={lead}
-          className="min-w-0 flex-1 text-sm leading-relaxed text-muted-foreground"
-        />
-      </div>
-
+      <MathText text={lead} className="mt-5 text-sm leading-relaxed text-foreground/75" />
       {longer ? (
-        <div className="mt-5 border-t border-border/40 pt-4">
-          <MathText
-            text={longer}
-            className="text-sm leading-relaxed text-muted-foreground"
-          />
-        </div>
+        <MathText text={longer} className="mt-3 text-sm leading-relaxed text-muted-foreground" />
       ) : null}
+    </article>
+  );
+}
+
+/** Telescope-reticle framing: thin "+" ticks just outside each corner. */
+function Reticle({ children }: { children: React.ReactNode }) {
+  const corners = ["-top-2 -left-2", "-top-2 -right-2", "-bottom-2 -left-2", "-bottom-2 -right-2"];
+  return (
+    <div className="relative">
+      {children}
+      {corners.map((pos) => (
+        <span key={pos} aria-hidden="true" className={`absolute h-4 w-4 ${pos}`}>
+          <span className="absolute top-1/2 left-0 h-px w-full -translate-y-1/2 bg-baby-blue/45" />
+          <span className="absolute top-0 left-1/2 h-full w-px -translate-x-1/2 bg-baby-blue/45" />
+        </span>
+      ))}
     </div>
   );
 }
 
 function PhotoSlot({ member }: { member: TeamMember }) {
   return (
-    <div className="relative size-40 shrink-0 self-center overflow-hidden rounded-xl border border-border/50 bg-secondary/40 sm:size-56">
+    <div className="relative aspect-[4/5] w-full overflow-hidden bg-white/[0.02] ring-1 ring-white/[0.06]">
       {member.photo ? (
         <img
           src={member.photo}
@@ -102,13 +109,20 @@ function PhotoSlot({ member }: { member: TeamMember }) {
   );
 }
 
+/** Empty frame: a faint eyepiece crosshair with a centred star. */
 function PhotoPlaceholder() {
   return (
-    <div className="flex size-full items-center justify-center bg-[radial-gradient(circle_at_50%_35%,var(--muted),transparent_75%)] text-baby-blue/50">
+    <div className="relative flex size-full items-center justify-center bg-[radial-gradient(circle_at_50%_40%,oklch(0.25_0.06_262/0.6),transparent_70%)]">
+      <span aria-hidden="true" className="absolute inset-x-[18%] top-1/2 h-px bg-white/[0.06]" />
+      <span aria-hidden="true" className="absolute inset-y-[18%] left-1/2 w-px bg-white/[0.06]" />
+      <span
+        aria-hidden="true"
+        className="absolute top-1/2 left-1/2 size-[46%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/[0.06]"
+      />
       <svg
         viewBox="0 0 24 24"
         fill="currentColor"
-        className="size-10 opacity-60"
+        className="size-6 text-baby-blue/40"
         aria-hidden="true"
       >
         <path d="M12 2.5l2.4 6.1 6.6.4-5.1 4.2 1.6 6.4L12 16.1l-5.5 3.5 1.6-6.4L3 9l6.6-.4L12 2.5z" />

@@ -1,13 +1,15 @@
+import { field, parseFrontMatter, splitBody, type Localized } from "./localizedMarkdown";
+
 export type TeamMember = {
   /** File name without .md, used as the sort key and fallback name. */
   id: string;
   name: string;
-  /** Optional line under the name (e.g. "Puzzle designer"). */
-  role?: string;
+  /** Optional line under the name (e.g. "Puzzle designer"); `role_ro` for Romanian. */
+  role?: Localized;
   /** Web path of the photo, e.g. /team/ana.jpg — empty when not set. */
   photo: string;
-  /** Body text of the markdown file. */
-  bio: string;
+  /** Body text; a `<!-- ro -->` line starts the Romanian version. */
+  bio: Localized;
 };
 
 const files = import.meta.glob("../../content/team/*.md", {
@@ -20,24 +22,6 @@ function idOf(filePath: string) {
   return (filePath.split("/").pop() ?? filePath).replace(/\.md$/i, "");
 }
 
-/** Very small front-matter reader: `key: value` lines before the closing ---. */
-function parseFrontMatter(raw: string) {
-  const meta: Record<string, string> = {};
-  let body = raw;
-  const match = raw.match(/^---\n([\s\S]*?)\n---\n?/);
-  if (match) {
-    for (const line of match[1].split("\n")) {
-      const index = line.indexOf(":");
-      if (index === -1) continue;
-      const key = line.slice(0, index).trim();
-      const value = line.slice(index + 1).trim();
-      if (key) meta[key] = value;
-    }
-    body = raw.slice(match[0].length);
-  }
-  return { meta, body: body.trim() };
-}
-
 export const TEAM_MEMBERS: TeamMember[] = Object.entries(files)
   .filter(([filePath]) => idOf(filePath).toLowerCase() !== "readme")
   .map(([filePath, raw]) => {
@@ -46,9 +30,9 @@ export const TEAM_MEMBERS: TeamMember[] = Object.entries(files)
     return {
       id,
       name: meta.name || id,
-      role: meta.role || undefined,
+      role: meta.role ? field(meta, "role") : undefined,
       photo: meta.photo || "",
-      bio: body,
+      bio: splitBody(body),
     };
   })
   .sort((a, b) => a.id.localeCompare(b.id));

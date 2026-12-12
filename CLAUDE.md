@@ -246,18 +246,27 @@ One file = one section on the "Our contests" page.
 
 The body is the long description.
 
+Romanian (shown when the en / ro toggle is on ro): `name_ro`, `short_ro`,
+`dates_ro`, `categories_ro`, same format as the English field; a missing one
+falls back to English. In the body, a line with only `<!-- ro -->` starts the
+Romanian description. Parser: `src/lib/contests.ts` via
+`src/lib/localizedMarkdown.ts`.
+
 ## 4. Daily puzzles: `content/daily-puzzles/`
 
 Fixed files: `constellio.md` (left half), `messier-of-the-day.md` (right half).
 Fields: `title`, `short`, `background` (`/daily-puzzles/<file>` or another
-`public/` path). The selection page shows only `title` and `short`.
+`public/` path). The selection page shows `title`, and `short` in English
+(Romanian text comes from `daily.*` keys in `src/lib/i18n.tsx`). `background`
+is still parsed but no longer drawn: the plates are SVG line-art.
 
 ## 5. Team: `content/team/member_<n>.md`
 
-Fields: `name` (required), `role`, `photo` (`/team/<file>.jpg` in
-`public/team/`). The body is the bio. Cards are ordered by file name. Existing
-files use an underscore (`member_1.md`) even though `team/README.md` shows
-a dash; follow the existing files.
+Fields: `name` (required), `role`, `role_ro` (Romanian role; falls back to
+`role`), `photo` (`/team/<file>.jpg` in `public/team/`). The body is the bio;
+a line with only `<!-- ro -->` starts its Romanian version. Cards are ordered
+by file name. Existing files use an underscore (`member_1.md`) even though
+`team/README.md` shows a dash; follow the existing files.
 
 ---
 

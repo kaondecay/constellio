@@ -1,0 +1,206 @@
+import { Link } from "@tanstack/react-router";
+import { ArrowRight } from "lucide-react";
+import { useState, type CSSProperties } from "react";
+
+import { useI18n, type TKey } from "@/lib/i18n";
+
+/**
+ * "What is Constellio?" as a small constellation: each idea is a star with its
+ * text hanging below-right of it, joined by faint filaments.
+ *
+ * Edit the words in src/lib/i18n.tsx (`home.web.*`). To move a node, change x/y
+ * (in % of the web's box, desktop only). Keep the rule that makes filaments
+ * miss the text: every edge runs from a lower-left star UP and to the right
+ * (or nearly level), because each node's text sits below-right of its star.
+ */
+type IdeaNode = {
+  /** Bayer-style letter shown above the title. */
+  star: string;
+  title: TKey;
+  body: TKey;
+  link?: { to: string; label: TKey };
+  x: number;
+  y: number;
+};
+
+const NODES: IdeaNode[] = [
+  { star: "α", title: "home.web.n1.title", body: "home.web.n1.body", x: 1, y: 54 },
+  {
+    star: "β",
+    title: "home.web.n2.title",
+    body: "home.web.n2.body",
+    link: { to: "/problem-bank", label: "home.web.n2.link" },
+    x: 20,
+    y: 6,
+  },
+  {
+    star: "γ",
+    title: "home.web.n3.title",
+    body: "home.web.n3.body",
+    link: { to: "/daily-puzzles", label: "home.web.n3.link" },
+    x: 39,
+    y: 48,
+  },
+  {
+    star: "δ",
+    title: "home.web.n4.title",
+    body: "home.web.n4.body",
+    link: { to: "/resources", label: "home.web.n4.link" },
+    x: 61,
+    y: 2,
+  },
+  {
+    star: "ε",
+    title: "home.web.n5.title",
+    body: "home.web.n5.body",
+    link: { to: "/our-contests", label: "home.web.n5.link" },
+    x: 77,
+    y: 44,
+  },
+];
+
+/** Filaments between nodes (indices into NODES). */
+const EDGES: [number, number][] = [
+  [0, 1],
+  [0, 2],
+  [1, 3],
+  [2, 3],
+  [2, 4],
+];
+
+/** Faint background stars with a filament to one node, for depth. */
+const STRAYS: { x: number; y: number; to: number }[] = [
+  { x: 97, y: 12, to: 4 },
+  { x: 7, y: 1, to: 1 },
+];
+
+export function IdeaWeb() {
+  const { t } = useI18n();
+  const [active, setActive] = useState<number | null>(null);
+
+  const touches = (edge: [number, number]) =>
+    active !== null && (edge[0] === active || edge[1] === active);
+  const linked = (i: number) =>
+    active === i || EDGES.some((e) => touches(e) && (e[0] === i || e[1] === i));
+
+  return (
+    <div className="relative lg:h-[600px]">
+      {/* Filaments (desktop): drawn in % so they follow the node positions. */}
+      <svg
+        aria-hidden="true"
+        className="absolute inset-0 hidden h-full w-full overflow-visible lg:block"
+      >
+        {STRAYS.map((s) => (
+          <g key={`${s.x}-${s.y}`}>
+            <line
+              x1={`${s.x}%`}
+              y1={`${s.y}%`}
+              x2={`${NODES[s.to].x}%`}
+              y2={`${NODES[s.to].y}%`}
+              stroke="white"
+              strokeOpacity={0.06}
+              strokeDasharray="2 6"
+            />
+            <circle cx={`${s.x}%`} cy={`${s.y}%`} r={1.5} fill="white" fillOpacity={0.45} />
+          </g>
+        ))}
+        {EDGES.map((edge) => {
+          const [a, b] = [NODES[edge[0]], NODES[edge[1]]];
+          const on = touches(edge);
+          return (
+            <line
+              key={edge.join("-")}
+              x1={`${a.x}%`}
+              y1={`${a.y}%`}
+              x2={`${b.x}%`}
+              y2={`${b.y}%`}
+              className="transition-[stroke,stroke-opacity] duration-500"
+              stroke={on ? "oklch(0.84 0.15 76)" : "oklch(0.86 0.07 227)"}
+              strokeOpacity={on ? 0.55 : active === null ? 0.16 : 0.07}
+              strokeWidth={1}
+            />
+          );
+        })}
+      </svg>
+
+      {/* Nodes: a vertical chart on mobile, free-floating stars on desktop. */}
+      <ol className="relative space-y-12 before:absolute before:top-2 before:bottom-2 before:left-3 before:w-px before:bg-gradient-to-b before:from-baby-blue/25 before:to-transparent lg:h-full lg:space-y-0 lg:before:hidden">
+        {NODES.map((node, i) => {
+          const lit = linked(i);
+          const dim = active !== null && !lit;
+          return (
+            <li
+              key={node.title}
+              onMouseEnter={() => setActive(i)}
+              onMouseLeave={() => setActive(null)}
+              onFocus={() => setActive(i)}
+              onBlur={() => setActive(null)}
+              style={{ "--x": `${node.x}%`, "--y": `${node.y}%` } as CSSProperties}
+              className={`relative pl-10 transition-opacity duration-500 lg:absolute lg:top-[var(--y)] lg:left-[var(--x)] lg:w-[22%] lg:pt-6 lg:pl-1 ${
+                dim ? "opacity-50" : "opacity-100"
+              }`}
+            >
+              <AnchorStar lit={lit} delay={i * 0.9} />
+              <p
+                className={`font-[family-name:var(--font-mono)] text-xs transition-colors duration-300 ${
+                  lit ? "text-primary" : "text-baby-blue/60"
+                }`}
+              >
+                {node.star}
+              </p>
+              <h3
+                className={`mt-1.5 text-lg font-semibold tracking-[-0.02em] transition-colors duration-300 ${
+                  active === i ? "text-primary" : "text-foreground"
+                }`}
+              >
+                {t(node.title)}
+              </h3>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{t(node.body)}</p>
+              {node.link ? (
+                <Link
+                  to={node.link.to}
+                  className="group mt-3 inline-flex items-center gap-1.5 rounded-sm text-sm font-medium text-baby-blue/85 transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-baby-blue focus-visible:outline-none"
+                >
+                  {t(node.link.label)}
+                  <ArrowRight
+                    size={14}
+                    className="transition-transform group-hover:translate-x-0.5"
+                  />
+                </Link>
+              ) : null}
+            </li>
+          );
+        })}
+      </ol>
+    </div>
+  );
+}
+
+/** The star a node hangs from: a bright core, a soft halo, a ring when lit. */
+function AnchorStar({ lit, delay }: { lit: boolean; delay: number }) {
+  return (
+    <span
+      aria-hidden="true"
+      className="absolute top-2.5 left-3 -translate-x-1/2 -translate-y-1/2 lg:top-0 lg:left-0"
+    >
+      <span
+        className={`absolute top-1/2 left-1/2 size-6 -translate-x-1/2 -translate-y-1/2 rounded-full border transition-all duration-500 ${
+          lit ? "scale-100 border-primary/50 opacity-100" : "scale-50 border-transparent opacity-0"
+        }`}
+      />
+      <span
+        className="twinkle block size-2 rounded-full bg-white"
+        style={
+          {
+            "--o": 1,
+            "--d": "6s",
+            "--delay": `${delay}s`,
+            boxShadow: lit
+              ? "0 0 10px 2px var(--gold-glow), 0 0 24px 4px var(--gold-glow-soft)"
+              : "0 0 8px 1px oklch(0.86 0.07 227 / 0.55)",
+          } as CSSProperties
+        }
+      />
+    </span>
+  );
+}

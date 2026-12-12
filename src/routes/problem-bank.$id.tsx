@@ -3,6 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, ChevronLeft, ChevronRight } from "lucide-react";
 
 import { PageShell } from "@/components/PageShell";
+import { ContestBadge } from "@/components/problems/ContestBadge";
 import { MathText } from "@/components/problems/MathText";
 import { DifficultyStars } from "@/components/problems/Stars";
 import { getProblemById } from "@/lib/problems.functions";
@@ -21,8 +22,7 @@ export const Route = createFileRoute("/problem-bank/$id")({
       { property: "og:title", content: "Problem · Constellio problem bank" },
       {
         property: "og:description",
-        content:
-          "An astronomy olympiad problem with hints, answer and full solution.",
+        content: "An astronomy olympiad problem with hints, answer and full solution.",
       },
       { property: "og:type", content: "article" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -59,10 +59,7 @@ function ProblemDetail() {
 
   const position = siblings.findIndex((p) => p.id === data.id);
   const prev = position > 0 ? siblings[position - 1] : null;
-  const next =
-    position >= 0 && position < siblings.length - 1
-      ? siblings[position + 1]
-      : null;
+  const next = position >= 0 && position < siblings.length - 1 ? siblings[position + 1] : null;
 
   const problemNumber = (data.id.split("-").pop() ?? "").toUpperCase();
 
@@ -73,7 +70,7 @@ function ProblemDetail() {
     >
       <Link
         to="/problem-bank"
-        className="inline-flex items-center gap-2 text-xs uppercase tracking-widest text-muted-foreground transition hover:text-primary"
+        className="inline-flex items-center gap-2 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-widest text-muted-foreground transition hover:text-primary"
       >
         <ArrowLeft size={14} /> Back to the list
       </Link>
@@ -84,7 +81,7 @@ function ProblemDetail() {
             <Link
               to="/problem-bank/$id"
               params={{ id: prev.id }}
-              className="inline-flex max-w-[45%] items-center gap-2 rounded-full border border-baby-blue/40 px-4 py-2 text-xs uppercase tracking-widest text-baby-blue transition hover:bg-baby-blue/10"
+              className="inline-flex max-w-[45%] items-center gap-2 rounded-full border border-white/[0.1] bg-white/[0.02] px-4 py-2 text-xs font-medium text-baby-blue transition hover:border-baby-blue/40 hover:bg-baby-blue/10"
             >
               <ChevronLeft size={14} className="shrink-0" />
               <span className="truncate">{prev.title}</span>
@@ -96,7 +93,7 @@ function ProblemDetail() {
             <Link
               to="/problem-bank/$id"
               params={{ id: next.id }}
-              className="inline-flex max-w-[45%] items-center gap-2 rounded-full border border-baby-blue/40 px-4 py-2 text-xs uppercase tracking-widest text-baby-blue transition hover:bg-baby-blue/10"
+              className="inline-flex max-w-[45%] items-center gap-2 rounded-full border border-white/[0.1] bg-white/[0.02] px-4 py-2 text-xs font-medium text-baby-blue transition hover:border-baby-blue/40 hover:bg-baby-blue/10"
             >
               <span className="truncate">{next.title}</span>
               <ChevronRight size={14} className="shrink-0" />
@@ -108,11 +105,12 @@ function ProblemDetail() {
       )}
 
       <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
+        <ContestBadge contest={data.contest} year={data.year} />
         {data.round && <span>{data.round}</span>}
         {data.topics.map((t) => (
           <span
             key={t}
-            className="rounded-full border border-border/60 px-3 py-1"
+            className="rounded-full border border-white/[0.08] bg-white/[0.02] px-3 py-1"
           >
             {t}
           </span>
@@ -123,30 +121,23 @@ function ProblemDetail() {
         </span>
       </div>
 
-      <div className="rounded-2xl border border-border/50 bg-card/40 p-6 backdrop-blur-sm">
-        <h2 className="text-[11px] uppercase tracking-[0.28em] text-primary/80">
-          Problem
-        </h2>
-        <MathText
-          text={data.statement}
-          className="mt-4 text-sm text-foreground"
-        />
+      <div className="surface p-6">
+        <h2 className="eyebrow text-primary/80">Problem</h2>
+        <MathText text={data.statement} className="mt-4 text-sm text-foreground" />
         {data.images.map((src) => (
           <img
             key={src}
             src={src}
             alt={`Figure for ${data.title}`}
             loading="lazy"
-            className="mt-4 max-w-full rounded-xl border border-border/50"
+            className="mt-4 max-w-full rounded-xl border border-white/[0.08]"
           />
         ))}
       </div>
 
       {data.hints.length > 0 && (
-        <div className="rounded-2xl border border-border/50 bg-card/30 p-6 backdrop-blur-sm">
-          <h2 className="text-[11px] uppercase tracking-[0.28em] text-primary/80">
-            Hints
-          </h2>
+        <div className="surface p-6">
+          <h2 className="eyebrow text-primary/80">Hints</h2>
           <div className="mt-4 space-y-4">
             {data.hints.slice(0, hintsShown).map((hint, i) => (
               <div key={i} className="text-sm text-muted-foreground">
@@ -170,15 +161,10 @@ function ProblemDetail() {
       )}
 
       {data.answer && (
-        <div className="rounded-2xl border border-border/50 bg-card/30 p-6 backdrop-blur-sm">
-          <h2 className="text-[11px] uppercase tracking-[0.28em] text-primary/80">
-            Final answer
-          </h2>
+        <div className="surface p-6">
+          <h2 className="eyebrow text-primary/80">Final answer</h2>
           {showAnswer ? (
-            <MathText
-              text={data.answer}
-              className="mt-4 text-sm text-foreground"
-            />
+            <MathText text={data.answer} className="mt-4 text-sm text-foreground" />
           ) : (
             <button
               type="button"
@@ -192,15 +178,10 @@ function ProblemDetail() {
       )}
 
       {data.solution && (
-        <div className="rounded-2xl border border-border/50 bg-card/30 p-6 backdrop-blur-sm">
-          <h2 className="text-[11px] uppercase tracking-[0.28em] text-primary/80">
-            Solution
-          </h2>
+        <div className="surface p-6">
+          <h2 className="eyebrow text-primary/80">Solution</h2>
           {showSolution ? (
-            <MathText
-              text={data.solution}
-              className="mt-4 text-sm text-muted-foreground"
-            />
+            <MathText text={data.solution} className="mt-4 text-sm text-muted-foreground" />
           ) : (
             <button
               type="button"

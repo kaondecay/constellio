@@ -1,26 +1,18 @@
 @import "tailwindcss" source(none);
 @source "../src";
 @import "tw-animate-css";
-@import "@fontsource/fraunces/400.css";
-@import "@fontsource/fraunces/500.css";
-@import "@fontsource/fraunces/600.css";
-@import "@fontsource/inter/400.css";
-@import "@fontsource/inter/500.css";
-@import "@fontsource/inter/600.css";
+/* Observatory type system: geometric sans for headings (Sora) and body
+ * (Manrope), monospace (JetBrains Mono) for stats, dates and ratings. */
+@import "@fontsource-variable/sora";
+@import "@fontsource-variable/manrope";
 @import "@fontsource/jetbrains-mono/400.css";
 @import "@fontsource/jetbrains-mono/500.css";
-@import "@fontsource/alice/400.css";
 
+/* The Constellio wordmark: the original Madelyn script, restored from before
+ * the redesign. Used only for the brand name (nav, hero, sun emblem). */
 @font-face {
   font-family: "Madelyn";
   src: url("./assets/fonts/madelyn.ttf") format("truetype");
-  font-weight: 400;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "The Seasons";
-  src: url("./assets/fonts/seasons.ttf") format("truetype");
   font-weight: 400;
   font-display: swap;
 }
@@ -43,12 +35,10 @@
  */
 
 @theme inline {
-  --font-display: "Fraunces", ui-serif, Georgia, serif;
-  --font-script: "Madelyn", "Fraunces", cursive;
-  --font-seasons: "The Seasons", "Fraunces", ui-serif, Georgia, serif;
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Sora Variable", "Manrope Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Manrope Variable", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
-  --font-alice: "Alice", "Fraunces", ui-serif, Georgia, serif;
+  --font-script: "Madelyn", cursive;
 
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -114,8 +104,9 @@
   --accent-foreground: oklch(0.14 0.03 265);
   --destructive: oklch(0.62 0.22 25);
   --destructive-foreground: oklch(0.98 0.01 80);
-  --border: oklch(0.23 0.028 265);
-  --input: oklch(0.19 0.032 265);
+  /* Hairlines are translucent white so they read the same on every surface. */
+  --border: oklch(1 0 0 / 0.08);
+  --input: oklch(1 0 0 / 0.1);
   --ring: oklch(0.82 0.155 76);
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
@@ -187,18 +178,116 @@
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
   }
 }
 
-@keyframes star-shine {
-  0%, 100% {
-    filter: drop-shadow(0 0 4px var(--star-warm)) drop-shadow(0 0 10px oklch(0.9 0.16 90 / 0.6)) brightness(1);
+/*
+ * Observatory surfaces: one glass card and one eyebrow label, shared by every
+ * page so cards, borders and section labels look the same site-wide.
+ */
+@utility surface {
+  border-radius: var(--radius-2xl);
+  border: 1px solid oklch(1 0 0 / 0.08);
+  background-color: oklch(1 0 0 / 0.02);
+  backdrop-filter: blur(6px);
+}
+
+/* A clickable row or tile on a surface. */
+@utility surface-hover {
+  transition:
+    border-color 150ms,
+    background-color 150ms;
+  &:hover {
+    border-color: oklch(0.86 0.07 227 / 0.35);
+    background-color: oklch(1 0 0 / 0.04);
+  }
+}
+
+@utility eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.4;
+  text-transform: uppercase;
+  letter-spacing: 0.28em;
+}
+
+@keyframes mark-glow {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 3px var(--gold-glow-soft));
   }
   50% {
-    filter: drop-shadow(0 0 8px var(--star-warm)) drop-shadow(0 0 20px oklch(0.92 0.17 90 / 0.9)) brightness(1.18);
+    filter: drop-shadow(0 0 7px var(--gold-glow));
   }
 }
 
-.star-shine {
-  animation: star-shine 2.6s ease-in-out infinite;
+.mark-glow {
+  animation: mark-glow 3.2s ease-in-out infinite;
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.fade-up {
+  animation: fade-up 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+/* Sky: crisp stars twinkle, soft out-of-focus stars breathe slowly. */
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: var(--o, 0.8);
+    transform: scale(1);
+  }
+  50% {
+    opacity: calc(var(--o, 0.8) * 0.25);
+    transform: scale(0.7);
+  }
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    opacity: var(--o, 0.3);
+  }
+  50% {
+    opacity: calc(var(--o, 0.3) * 0.55);
+  }
+}
+
+.twinkle {
+  animation: twinkle var(--d, 5s) ease-in-out infinite;
+  animation-delay: var(--delay, 0s);
+}
+
+.breathe {
+  animation: breathe var(--d, 11s) ease-in-out infinite;
+  animation-delay: var(--delay, 0s);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mark-glow,
+  .fade-up,
+  .twinkle,
+  .breathe {
+    animation: none;
+  }
 }

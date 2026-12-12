@@ -2,13 +2,25 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useCallback, useEffect, useState } from "react";
 import type { User } from "@supabase/supabase-js";
-import { Info } from "lucide-react";
+import { ArrowRight, Info } from "lucide-react";
 
 import { PageShell } from "@/components/PageShell";
 import { PracticeTest } from "@/components/quiz/PracticeTest";
+import {
+  btnGhost,
+  btnPrimary,
+  choiceRow,
+  inputLine,
+  linkBtn,
+  monoLabel,
+  textBtn,
+  type ChoiceState,
+} from "@/components/quiz/styles";
+import { CatalogMark, OrbitMark, Readout, Reticle, WithCode } from "@/components/quiz/ui";
 import { MathText } from "@/components/problems/MathText";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
+import { useI18n, type TKey } from "@/lib/i18n";
 import { getNextQuestion, submitAnswer, type QuizMode } from "@/lib/quiz.functions";
 
 export const Route = createFileRoute("/quiz")({
@@ -21,7 +33,10 @@ export const Route = createFileRoute("/quiz")({
           "Astronomy quiz: timed practice tests from OJAA and ONAA papers, and a rated quiz where your rating rises with harder questions and faster answers.",
       },
       { property: "og:title", content: "Quiz · Constellio" },
-      { property: "og:description", content: "A rated astronomy quiz with general knowledge and short problems." },
+      {
+        property: "og:description",
+        content: "A rated astronomy quiz with general knowledge and short problems.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -39,13 +54,16 @@ type Question = {
 };
 type Result = Awaited<ReturnType<typeof submitAnswer>>;
 
-const MODES: { id: QuizMode; label: string }[] = [
-  { id: "all", label: "Both" },
-  { id: "general-knowledge", label: "General knowledge" },
-  { id: "short-problems", label: "Short problems" },
+const MODES: { id: QuizMode; label: TKey }[] = [
+  { id: "all", label: "rated.mode.all" },
+  { id: "general-knowledge", label: "rated.mode.gk" },
+  { id: "short-problems", label: "rated.mode.sp" },
 ];
 
+const LETTERS = ["a", "b", "c", "d", "e", "f"];
+
 function QuizPage() {
+  const { t } = useI18n();
   const [user, setUser] = useState<User | null>(null);
   const [ready, setReady] = useState(false);
   const [recovering, setRecovering] = useState(false);
@@ -58,14 +76,19 @@ function QuizPage() {
     const { data } = supabase.auth.onAuthStateChange((event, session) => {
       // Arrived from a "Forgot password?" email: ask for the new password first.
       if (event === "PASSWORD_RECOVERY") setRecovering(true);
-      if (event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "USER_UPDATED" || event === "PASSWORD_RECOVERY")
+      if (
+        event === "SIGNED_IN" ||
+        event === "SIGNED_OUT" ||
+        event === "USER_UPDATED" ||
+        event === "PASSWORD_RECOVERY"
+      )
         setUser(session?.user ?? null);
     });
     return () => data.subscription.unsubscribe();
   }, []);
 
   return (
-    <PageShell title="Quiz">
+    <PageShell eyebrow={t("quiz.eyebrow")} title={t("quiz.title")} intro={t("quiz.intro")}>
       {!ready ? null : recovering && user ? (
         <SetPassword onDone={() => setRecovering(false)} />
       ) : user ? (
@@ -77,7 +100,32 @@ function QuizPage() {
   );
 }
 
+/** Auth screens: a heading column and an open form, divided by hairlines. */
+function AuthLayout({
+  title,
+  lead,
+  children,
+}: {
+  title: string;
+  lead: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section className="grid gap-x-12 gap-y-8 border-t border-white/[0.08] pt-10 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
+      <div className="flex items-start gap-3">
+        <OrbitMark className="mt-1" />
+        <div>
+          <h2 className="text-2xl font-semibold tracking-[-0.02em] text-foreground">{title}</h2>
+          <p className="mt-3 max-w-xs text-sm leading-relaxed text-muted-foreground">{lead}</p>
+        </div>
+      </div>
+      <Reticle className="px-1 py-1 md:px-6 md:py-4">{children}</Reticle>
+    </section>
+  );
+}
+
 function SetPassword({ onDone }: { onDone: () => void }) {
+  const { t } = useI18n();
   const [password, setPassword] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -92,26 +140,26 @@ function SetPassword({ onDone }: { onDone: () => void }) {
   }
 
   return (
-    <form onSubmit={submit} className="mt-8 max-w-sm space-y-3 rounded-2xl border border-baby-blue/40 bg-card/40 p-6">
-      <p className="text-sm text-muted-foreground">Choose a new password for your account.</p>
-      <input
-        type="password"
-        required
-        minLength={6}
-        autoComplete="new-password"
-        placeholder="New password"
-        value={password}
-        onChange={(e) => setPassword(e.target.value)}
-        className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm"
-      />
-      <button
-        disabled={busy}
-        className="w-full rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-50"
-      >
-        Save password
-      </button>
-      {msg ? <p className="text-xs text-destructive">{msg}</p> : null}
-    </form>
+    <AuthLayout title={t("auth.title.set")} lead={t("auth.setLead")}>
+      <form onSubmit={submit} className="space-y-6">
+        <label className="block">
+          <span className={monoLabel}>{t("auth.newPassword")}</span>
+          <input
+            type="password"
+            required
+            minLength={6}
+            autoComplete="new-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            className={inputLine}
+          />
+        </label>
+        <button disabled={busy} className={`${btnPrimary} w-full`}>
+          {t("auth.save")}
+        </button>
+        {msg ? <p className="text-xs text-red-300/90">{msg}</p> : null}
+      </form>
+    </AuthLayout>
   );
 }
 
@@ -120,11 +168,15 @@ function isLocalhost() {
   return ["localhost", "127.0.0.1", "[::1]"].includes(window.location.hostname);
 }
 
+/** Messages are stored as keys (or raw server text) so they follow the language toggle. */
+type Message = { key: TKey } | { text: string };
+
 function SignIn() {
+  const { t } = useI18n();
   const [mode, setMode] = useState<"in" | "up" | "reset">("in");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [msg, setMsg] = useState<string | null>(null);
+  const [msg, setMsg] = useState<Message | null>(null);
   const [busy, setBusy] = useState(false);
 
   async function submit(e: React.FormEvent) {
@@ -135,7 +187,7 @@ function SignIn() {
     if (mode === "reset") {
       const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo });
       setBusy(false);
-      setMsg(error ? error.message : "If that email has an account, a link to set a new password is on its way.");
+      setMsg(error ? { text: error.message } : { key: "auth.resetSent" });
       return;
     }
     const res =
@@ -146,128 +198,161 @@ function SignIn() {
     if (res.error) {
       setMsg(
         res.error.message === "Invalid login credentials"
-          ? "Wrong email or password. If you first signed up with Google, or never confirmed your email, use “Forgot password?” to set one."
-          : res.error.message,
+          ? { key: "auth.wrong" }
+          : { text: res.error.message },
       );
     } else if (mode === "up" && res.data.user && res.data.user.identities?.length === 0) {
       // Supabase answers a sign-up for an existing email with an empty user and sends nothing.
-      setMsg("This email already has an account (perhaps through Google). Sign in, or use “Forgot password?” to set a password.");
+      setMsg({ key: "auth.exists" });
     } else if (mode === "up" && !res.data.session) {
-      setMsg("Check your email and click the confirmation link, then sign in here.");
+      setMsg({ key: "auth.confirm" });
     }
   }
 
   async function google() {
     if (isLocalhost()) {
-      setMsg("Google sign-in only works on the published or Lovable preview site. On localhost, use email and password.");
+      setMsg({ key: "auth.googleLocal" });
       return;
     }
-    const r = await lovable.auth.signInWithOAuth("google", { redirect_uri: `${window.location.origin}/quiz` });
-    if (r.error) setMsg(String(r.error.message ?? r.error));
+    const r = await lovable.auth.signInWithOAuth("google", {
+      redirect_uri: `${window.location.origin}/quiz`,
+    });
+    if (r.error) setMsg({ text: String(r.error.message ?? r.error) });
   }
 
+  const title =
+    mode === "in" ? t("auth.title.in") : mode === "up" ? t("auth.title.up") : t("auth.title.reset");
+
   return (
-    <div className="mt-8 max-w-sm rounded-2xl border border-baby-blue/40 bg-card/40 p-6">
-      <p className="text-sm text-muted-foreground">
-        Sign in to play. Everyone starts at a rating of 1000.
-      </p>
-      <form onSubmit={submit} className="mt-4 space-y-3">
-        <input
-          type="email"
-          required
-          placeholder="Email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm"
-        />
-        {mode !== "reset" ? (
+    <AuthLayout title={title} lead={mode === "reset" ? t("auth.resetLead") : t("auth.lead")}>
+      <form onSubmit={submit} className="space-y-5">
+        <label className="block">
+          <span className={monoLabel}>{t("auth.email")}</span>
           <input
-            type="password"
+            type="email"
             required
-            minLength={6}
-            placeholder="Password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm"
+            autoComplete="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            className={inputLine}
           />
+        </label>
+        {mode !== "reset" ? (
+          <label className="block">
+            <span className={monoLabel}>{t("auth.password")}</span>
+            <input
+              type="password"
+              required
+              minLength={6}
+              autoComplete={mode === "in" ? "current-password" : "new-password"}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className={inputLine}
+            />
+          </label>
         ) : null}
-        <button
-          disabled={busy}
-          className="w-full rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-50"
-        >
-          {mode === "in" ? "Sign in" : mode === "up" ? "Create account" : "Send reset link"}
+        <button disabled={busy} className={`${btnPrimary} mt-2 w-full`}>
+          {mode === "in"
+            ? t("auth.signIn")
+            : mode === "up"
+              ? t("auth.signUp")
+              : t("auth.sendReset")}
         </button>
       </form>
+
       {mode !== "reset" ? (
-        <button
-          onClick={google}
-          className="mt-3 w-full rounded-lg border border-border px-3 py-2 text-sm hover:bg-accent"
-        >
-          Continue with Google
-        </button>
+        <>
+          <div className="my-5 flex items-center gap-3" aria-hidden="true">
+            <span className="h-px flex-1 bg-white/[0.08]" />
+            <span className={monoLabel}>{t("auth.or")}</span>
+            <span className="h-px flex-1 bg-white/[0.08]" />
+          </div>
+          <button type="button" onClick={google} className={`${btnGhost} w-full`}>
+            {t("auth.google")}
+          </button>
+        </>
       ) : null}
-      <div className="mt-3 flex flex-wrap justify-between gap-2">
+
+      <div className="mt-6 flex flex-wrap justify-between gap-3">
         <button
+          type="button"
           onClick={() => {
             setMode(mode === "in" ? "up" : "in");
             setMsg(null);
           }}
-          className="text-xs text-baby-blue hover:underline"
+          className={linkBtn}
         >
-          {mode === "in" ? "No account? Create one" : "Have an account? Sign in"}
+          {mode === "in" ? t("auth.toUp") : t("auth.toIn")}
         </button>
         {mode === "in" ? (
           <button
+            type="button"
             onClick={() => {
               setMode("reset");
               setMsg(null);
             }}
-            className="text-xs text-muted-foreground hover:text-foreground"
+            className={textBtn}
           >
-            Forgot password?
+            {t("auth.forgot")}
           </button>
         ) : null}
       </div>
-      {msg ? <p className="mt-3 text-xs text-muted-foreground">{msg}</p> : null}
-    </div>
+      {msg ? (
+        <p
+          role="status"
+          className="mt-5 border-l border-baby-blue/40 pl-3 text-xs leading-relaxed text-muted-foreground"
+        >
+          {"key" in msg ? t(msg.key) : msg.text}
+        </p>
+      ) : null}
+    </AuthLayout>
   );
 }
 
 type Tab = "practice" | "rated";
-const TABS: { id: Tab; label: string }[] = [
-  { id: "practice", label: "Practice test" },
-  { id: "rated", label: "Rated quiz" },
+const TABS: { id: Tab; label: TKey; mark: string }[] = [
+  { id: "practice", label: "quiz.tab.practice", mark: "I" },
+  { id: "rated", label: "quiz.tab.rated", mark: "II" },
 ];
 
 function Quiz({ email }: { email: string }) {
+  const { t } = useI18n();
   const [tab, setTab] = useState<Tab>("practice");
   return (
-    <div className="mt-6 space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/60">
-        <div role="tablist" className="flex gap-1">
-          {TABS.map((t) => (
+    <div className="space-y-10">
+      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 border-b border-white/[0.08]">
+        <div role="tablist" className="flex gap-6">
+          {TABS.map((item) => (
             <button
-              key={t.id}
+              key={item.id}
               role="tab"
-              aria-selected={tab === t.id}
-              onClick={() => setTab(t.id)}
-              className={`-mb-px border-b-2 px-3 py-2 text-sm transition ${
-                tab === t.id
-                  ? "border-baby-blue text-baby-blue"
+              aria-selected={tab === item.id}
+              onClick={() => setTab(item.id)}
+              className={`-mb-px flex items-baseline gap-2 border-b py-3 text-sm transition duration-300 focus-visible:ring-2 focus-visible:ring-baby-blue focus-visible:outline-none ${
+                tab === item.id
+                  ? "border-amber-100/70 text-foreground"
                   : "border-transparent text-muted-foreground hover:text-foreground"
               }`}
             >
-              {t.label}
+              <span
+                className={`font-[family-name:var(--font-mono)] text-[10px] tracking-[0.2em] ${
+                  tab === item.id ? "text-amber-100/80" : "text-muted-foreground/60"
+                }`}
+              >
+                {item.mark}
+              </span>
+              {t(item.label)}
             </button>
           ))}
         </div>
-        <button
-          onClick={() => supabase.auth.signOut()}
-          className="text-xs text-muted-foreground hover:text-foreground"
-          title={email}
-        >
-          Sign out
-        </button>
+        <div className="flex items-center gap-3 pb-3">
+          <span className="hidden max-w-[14rem] truncate font-[family-name:var(--font-mono)] text-[11px] text-muted-foreground/70 sm:inline">
+            {email}
+          </span>
+          <button onClick={() => supabase.auth.signOut()} className={textBtn} title={email}>
+            {t("auth.signOut")}
+          </button>
+        </div>
       </div>
       {/* Kept mounted so switching tabs doesn't lose a test in progress. */}
       <div hidden={tab !== "practice"}>
@@ -280,6 +365,7 @@ function Quiz({ email }: { email: string }) {
 }
 
 function RatedQuiz() {
+  const { t } = useI18n();
   const next = useServerFn(getNextQuestion);
   const submit = useServerFn(submitAnswer);
   const [mode, setMode] = useState<QuizMode>("all");
@@ -311,7 +397,7 @@ function RatedQuiz() {
         if (r.question) setStarted(Date.now() - r.question.elapsed * 1000);
       } catch (e) {
         setLoadFailed(true);
-        setError(e instanceof Error ? e.message : "Something went wrong.");
+        setError(e instanceof Error ? e.message : "");
       }
     },
     [next],
@@ -323,8 +409,8 @@ function RatedQuiz() {
 
   useEffect(() => {
     if (!question || result) return;
-    const t = setInterval(() => setNow(Date.now()), 250);
-    return () => clearInterval(t);
+    const timer = setInterval(() => setNow(Date.now()), 250);
+    return () => clearInterval(timer);
   }, [question, result]);
 
   async function answer(i: number) {
@@ -336,7 +422,7 @@ function RatedQuiz() {
       setRating(r.userRating);
     } catch (e) {
       setPicked(null);
-      setError(e instanceof Error ? e.message : "Something went wrong.");
+      setError(e instanceof Error ? e.message : "");
     }
   }
 
@@ -344,14 +430,12 @@ function RatedQuiz() {
 
   if (unavailable) {
     return (
-      <div className="flex gap-3 rounded-2xl border border-baby-blue/40 bg-card/40 p-5 text-sm" role="status">
+      <div role="status" className="flex gap-4 border-y border-white/[0.08] py-6 text-sm">
         <Info size={18} className="mt-0.5 shrink-0 text-baby-blue" />
-        <div className="space-y-1">
-          <p className="font-semibold">The rated quiz isn't available in local development.</p>
-          <p className="text-muted-foreground">
-            Ratings are read and saved with the backend's service role key, which isn't in your local{" "}
-            <code>.env</code>. Practice tests work locally; play the rated quiz on the published site,
-            or add <code>SUPABASE_SERVICE_ROLE_KEY</code> to <code>.env.local</code> if you have it.
+        <div className="space-y-2">
+          <p className="font-semibold text-foreground">{t("rated.unavailable.title")}</p>
+          <p className="max-w-2xl leading-relaxed text-muted-foreground">
+            <WithCode text={t("rated.unavailable.body")} />
           </p>
         </div>
       </div>
@@ -359,88 +443,102 @@ function RatedQuiz() {
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap gap-2">
-          {MODES.map((m) => (
-            <button
-              key={m.id}
-              onClick={() => setMode(m.id)}
-              className={`rounded-full border px-3 py-1 text-sm transition ${
-                mode === m.id
-                  ? "border-baby-blue/70 text-baby-blue"
-                  : "border-border text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              {m.label}
-            </button>
-          ))}
+    <div className="space-y-8">
+      <div className="flex flex-wrap items-end justify-between gap-6 border-b border-white/[0.08] pb-6">
+        <div>
+          <p className={monoLabel}>{t("rated.category")}</p>
+          <div className="mt-3 flex flex-wrap items-center gap-x-1 text-sm">
+            {MODES.map((m, i) => (
+              <span key={m.id} className="flex items-center">
+                {i > 0 ? (
+                  <span aria-hidden="true" className="px-2 text-white/15">
+                    /
+                  </span>
+                ) : null}
+                <button
+                  onClick={() => setMode(m.id)}
+                  aria-pressed={mode === m.id}
+                  className={`rounded-sm underline-offset-[6px] transition focus-visible:ring-2 focus-visible:ring-baby-blue focus-visible:outline-none ${
+                    mode === m.id
+                      ? "text-amber-50 underline decoration-amber-100/60"
+                      : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {t(m.label)}
+                </button>
+              </span>
+            ))}
+          </div>
         </div>
-        <span className="text-sm">
-          Your rating: <span className="font-semibold text-baby-blue">{rating ?? "…"}</span>
-        </span>
+        <Readout label={t("rated.yourRating")} value={rating ?? "…"} tone="blue" />
       </div>
 
-      {error ? <p className="text-sm text-destructive">{error}</p> : null}
+      {error !== null ? (
+        <p className="text-sm text-red-300/90">{error || t("quiz.error")}</p>
+      ) : null}
 
       {loadFailed ? (
-        <button
-          onClick={() => load(mode)}
-          className="rounded-lg border border-border px-4 py-2 text-sm hover:bg-accent"
-        >
-          Try again
+        <button onClick={() => load(mode)} className={btnGhost}>
+          {t("rated.tryAgain")}
         </button>
       ) : question === undefined ? (
-        <p className="text-sm text-muted-foreground">Loading…</p>
+        <p className="text-sm text-muted-foreground">{t("rated.loading")}</p>
       ) : question === null ? (
-        <p className="text-sm text-muted-foreground">No questions in this category yet.</p>
+        <p className="text-sm text-muted-foreground">{t("rated.empty")}</p>
       ) : (
-        <div className="rounded-2xl border border-baby-blue/40 bg-card/40 p-6">
-          <div className="flex items-center justify-between font-[family-name:var(--font-mono)] text-xs tracking-widest text-muted-foreground">
-            <span>
-              {question.category === "short-problems" ? "SHORT PROBLEM" : "GENERAL KNOWLEDGE"} · RATING{" "}
-              {result ? result.questionRating : question.rating}
+        <Reticle className="px-1 py-2 sm:px-6 sm:py-5">
+          <div className="flex items-center justify-between gap-4">
+            <span className={monoLabel}>
+              {question.category === "short-problems" ? t("rated.cat.sp") : t("rated.mode.gk")} ·{" "}
+              {t("rated.rating", { n: result ? result.questionRating : question.rating })}
             </span>
-            <span>{formatTime(seconds)}</span>
+            <span className="font-[family-name:var(--font-mono)] text-sm text-baby-blue tabular-nums">
+              {formatTime(seconds)}
+            </span>
           </div>
-          <MathText text={question.text} className="mt-4 text-base" />
-          <div className="mt-6 grid gap-2">
+          <MathText text={question.text} className="mt-5 text-base text-foreground/95" />
+          <div className="mt-6 border-t border-white/[0.06]">
             {question.choices.map((c, i) => {
-              const isAnswer = result && i === result.answer;
-              const isWrongPick = result && i === picked && !result.correct;
+              const state: ChoiceState =
+                result && i === result.answer
+                  ? "answer"
+                  : result && i === picked && !result.correct
+                    ? "wrong"
+                    : picked === i
+                      ? "picked"
+                      : "idle";
               return (
                 <button
                   key={i}
                   disabled={picked !== null}
                   onClick={() => answer(i)}
-                  className={`rounded-xl border px-4 py-3 text-left text-sm transition ${
-                    isAnswer
-                      ? "border-primary bg-primary/15"
-                      : isWrongPick
-                        ? "border-destructive bg-destructive/15"
-                        : "border-border hover:border-baby-blue/70"
-                  }`}
+                  className={choiceRow(state, picked === null)}
                 >
-                  <MathText text={c} />
+                  <CatalogMark active={state === "answer" || state === "picked"}>
+                    {LETTERS[i]}
+                  </CatalogMark>
+                  <MathText text={c} className="min-w-0 flex-1" />
                 </button>
               );
             })}
           </div>
           {result ? (
-            <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
               <p className="text-sm">
-                {result.correct ? "Correct!" : "Not quite."} You {fmt(result.userDelta)} · question{" "}
-                {fmt(result.questionDelta)}
+                <span className={result.correct ? "text-amber-100" : "text-red-200"}>
+                  {result.correct ? t("rated.correct") : t("rated.wrong")}
+                </span>{" "}
+                <span className="font-[family-name:var(--font-mono)] text-xs text-muted-foreground">
+                  {t("rated.delta", { you: fmt(result.userDelta), q: fmt(result.questionDelta) })}
+                </span>
               </p>
-              <button
-                onClick={() => load(mode)}
-                className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground"
-              >
-                Next question
+              <button onClick={() => load(mode)} className={btnPrimary}>
+                {t("rated.next")}
+                <ArrowRight size={15} />
               </button>
             </div>
           ) : null}
-        </div>
+        </Reticle>
       )}
     </div>
   );
