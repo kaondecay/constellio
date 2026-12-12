@@ -29,7 +29,9 @@ c) (1 punct) Care este diferența dintre ziua siderală și ziua solară adevăr
 
 Datorită faptului că excentricitatea orbitei Pământului este aproximativ $e = 0{,}017$, de acum, în modelul nostru vom considera că $e = 0$, considerând deci că pământul va avea o mișcare uniformă pe orbita sa circulară în jurul Soarelui.
 
-2) (6 puncte) Definim două sisteme carteziene de axe $OXYZ$ și $OX'Y'Z'$, ale căror origine $O$ este Pământul. Vom spune că planul $XOY$ este cel în care se află soarele mediu, iar $X'O'Y'$ cel în care se află soarele adevărat. *(Figura din enunț: două plane înclinate, cu axa comună $X = X'$, vectorii $\vec r_m$ — soarele mediu — și $\vec r_a$ — soarele adevărat — și versorii $\vec i, \vec j, \vec k$.)*
+2) (6 puncte) Definim două sisteme carteziene de axe $OXYZ$ și $OX'Y'Z'$, ale căror origine $O$ este Pământul. Vom spune că planul $XOY$ este cel în care se află soarele mediu, iar $X'O'Y'$ cel în care se află soarele adevărat.
+
+![Sistemele de axe OXYZ (planul soarelui mediu) și OX'Y'Z' (planul soarelui adevărat), cu axa comună X = X', vectorii de poziție r_m și r_a și versorii i, j, k](/problems/onaa-24-s1-p-05-sisteme-axe.png)
 
 a) (1 punct) Presupunând că traiectoria rezultantă a fiecărui soare, în planul său, pe parcursul unui an, este un cerc în jurul lui $O$, găsește raza acestuia.
 

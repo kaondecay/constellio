@@ -15,11 +15,15 @@ answer: a) curbura Pământului; b) $v \approx 33$ km/h; c) $R \approx 6400$ km
 
 Una dintre cele mai cunoscute dovezi în favoarea sfericității Pământului este observarea unei nave care se îndepărtează de coastă: corpul navei dispare în timp ce catargul este încă vizibil, chiar dacă distanța ar fi de așa natură încât să vă permită să vedeți în continuare întreaga navă. Fenomenul este observat de către un locuitor al insulei Pianosa de pe arhipelagul Toscan, care privește o navă la orizont. Acesta estimează că după ce nava a dispărut, catargul a mai putut fi văzut aproximativ 45 de minute.
 
+![Gravură veche: nava care se îndepărtează pe suprafața curbată a Pământului, cu catargul vizibil deasupra orizontului](/problems/onaa-24-s2-p-01-gravura.png)
+
 a) (2 puncte) De ce dispare doar corpul navei, iar catargul rămâne încă vizibil?
 
 b) (3 puncte) Considerând lungimea catargului de $L = 50$ m și raza Pământului $R = 6400$ km, estimați viteza cu care nava se îndepărtează de insula Pianosa.
 
 De pe insula Elba a arhipelagului Toscan se poate vedea lumina farului insulei Pianosa, la $d = 28$ km depărtare. Observatorii aflați pe malul plajii Madonna delle Grazie au remarcat că doar persoanele mai înalte, cu înălțimea $h > X = 1{,}8$ m, mai pot vedea lumina farului, care se află la $h = 42$ m altitudine față de nivelul mării.
+
+![Harta insulelor Elba și Pianosa, cu distanța de 28 km între Pianosa și plaja Madonna delle Grazie (Capoliveri)](/problems/onaa-24-s2-p-01-harta.png)
 
 c) (3 puncte) Estimați raza Pământului.
 
