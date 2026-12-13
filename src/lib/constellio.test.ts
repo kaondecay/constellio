@@ -20,6 +20,33 @@ function sep([ra1, de1]: RaDec, [ra2, de2]: RaDec): number {
   return Math.acos(Math.max(-1, Math.min(1, c))) / r;
 }
 
+/**
+ * Step just outside every densified boundary edge of a constellation and
+ * collect which other constellations own those points.
+ */
+function touchedByBoundary(code: string): string[] {
+  const touched = new Set<string>();
+  for (const raw of CONSTELLATION_SHAPES.bounds[code]) {
+    const ring = densifyBoundary(raw, 0.5);
+    for (let i = 0; i < ring.length - 1; i++) {
+      const [ra0, de0] = ring[i];
+      const [ra1, de1] = ring[i + 1];
+      const mid: RaDec = [(ra0 + ra1) / 2, (de0 + de1) / 2];
+      const cos = Math.cos((mid[1] * Math.PI) / 180);
+      const len = Math.hypot((ra1 - ra0) * cos, de1 - de0);
+      if (len < 1e-6) continue;
+      // Unit normal in (RA·cosδ, Dec) space; probe on both sides.
+      const nx = -(de1 - de0) / len;
+      const ny = ((ra1 - ra0) * cos) / len;
+      for (const s of [0.05, -0.05]) {
+        const owner = constellationAt(mid[0] + (s * nx) / cos, mid[1] + s * ny);
+        if (owner && owner !== code) touched.add(owner);
+      }
+    }
+  }
+  return [...touched].sort();
+}
+
 const CARINA_NEIGHBOURS = ["Cen", "Cha", "Mus", "Pic", "Pup", "Vel", "Vol"];
 
 describe("Carina (Car)", () => {
@@ -39,26 +66,7 @@ describe("Carina (Car)", () => {
   });
 
   it("boundary geometry touches exactly the listed neighbours", () => {
-    // Step just outside every densified boundary edge and ask which
-    // constellation owns that point.
-    const ring = densifyBoundary(CONSTELLATION_SHAPES.bounds.Car[0], 0.5);
-    const touched = new Set<string>();
-    for (let i = 0; i < ring.length - 1; i++) {
-      const [ra0, de0] = ring[i];
-      const [ra1, de1] = ring[i + 1];
-      const mid: RaDec = [(ra0 + ra1) / 2, (de0 + de1) / 2];
-      const len = Math.hypot((ra1 - ra0) * Math.cos((mid[1] * Math.PI) / 180), de1 - de0);
-      if (len < 1e-6) continue;
-      // Unit normal in (RA·cosδ, Dec) space; probe on both sides.
-      const nx = -(de1 - de0) / len;
-      const ny = ((ra1 - ra0) * Math.cos((mid[1] * Math.PI) / 180)) / len;
-      for (const s of [0.05, -0.05]) {
-        const p: RaDec = [mid[0] + (s * nx) / Math.cos((mid[1] * Math.PI) / 180), mid[1] + s * ny];
-        const code = constellationAt(p[0], p[1]);
-        if (code && code !== "Car") touched.add(code);
-      }
-    }
-    expect([...touched].sort()).toEqual(CARINA_NEIGHBOURS);
+    expect(touchedByBoundary("Car")).toEqual(CARINA_NEIGHBOURS);
   });
 
   it("boundary edges follow parallels, not great circles", () => {
@@ -102,18 +110,63 @@ describe("Carina (Car)", () => {
   });
 });
 
+describe("Serpens (split into Caput and Cauda)", () => {
+  const CAPUT_NEIGHBOURS = ["Boo", "CrB", "Her", "Lib", "Oph", "Vir"];
+  const CAUDA_NEIGHBOURS = ["Aql", "Oph", "Sct", "Sgr"];
+
+  it("keeps both halves as separate, correctly named game nodes", () => {
+    expect(CONSTELLIO.names.SerCap).toBe("Serpens Caput");
+    expect(CONSTELLIO.names.Ser).toBe("Serpens Cauda");
+    expect([...CONSTELLIO.adjacency.SerCap].sort()).toEqual(CAPUT_NEIGHBOURS);
+    expect([...CONSTELLIO.adjacency.Ser].sort()).toEqual(CAUDA_NEIGHBOURS);
+    for (const n of CAPUT_NEIGHBOURS) expect(CONSTELLIO.adjacency[n]).toContain("SerCap");
+  });
+
+  it("Caput has its IAU polygon, not a placeholder box", () => {
+    const ring = CONSTELLATION_SHAPES.bounds.SerCap[0];
+    expect(ring.length).toBeGreaterThan(4);
+    const ras = ring.map(([ra]) => (ra + 360) % 360);
+    const decs = ring.map(([, dec]) => dec);
+    // RA 15h10m–16h23m, Dec −3.7° to +25.7°.
+    expect(Math.min(...ras)).toBeCloseTo(227.6, 1);
+    expect(Math.max(...ras)).toBeCloseTo(245.6, 1);
+    expect(Math.min(...decs)).toBeCloseTo(-3.72, 1);
+    expect(Math.max(...decs)).toBeCloseTo(25.66, 1);
+    const c = CONSTELLIO.centers.SerCap;
+    expect(constellationAt(c.ra * 15, c.dec)).toBe("SerCap");
+    expect(constellationAt(236.07, 6.43)).toBe("SerCap"); // Unukalhai, α Ser
+  });
+
+  it("each half's border touches exactly its game neighbours", () => {
+    expect(touchedByBoundary("SerCap")).toEqual(CAPUT_NEIGHBOURS);
+    expect(touchedByBoundary("Ser")).toEqual(CAUDA_NEIGHBOURS);
+  });
+});
+
+describe("Camelopardalis / Ursa Minor near the pole", () => {
+  it("gives the RA 13–14h notch to Camelopardalis and the cap to Ursa Minor", () => {
+    expect(constellationAt(205, 80)).toBe("Cam");
+    expect(constellationAt(212, 84)).toBe("Cam");
+    expect(constellationAt(205, 87)).toBe("UMi");
+    expect(constellationAt(200, 72)).toBe("UMi");
+    expect(constellationAt(0, 89.9)).toBe("UMi"); // Polaris' neighbourhood
+    expect(constellationAt(0, -89.9)).toBe("Oct");
+  });
+});
+
 describe("IAU boundary coverage", () => {
-  // Southern sky only: the northern data still has known faults (a placeholder
-  // SerCap box, and Cam/UMi overlapping near the pole).
-  it("assigns every southern sky point (Dec ≤ −30°) to exactly one constellation", () => {
+  it("assigns every point of the celestial sphere to exactly one constellation", () => {
     const codes = Object.keys(CONSTELLATION_SHAPES.bounds);
-    const bad: string[] = [];
-    for (let dec = -89.3; dec <= -30; dec += 1.7) {
-      for (let ra = 0.37; ra < 360; ra += 1.9) {
+    // Grid spacing that never lands exactly on an IAU vertex or border.
+    const owners = new Map<string, number>();
+    for (let dec = -89.7; dec < 90; dec += 0.9) {
+      for (let ra = 0.13; ra < 360; ra += 1.1) {
         const hits = codes.filter((c) => insideConstellation(c, ra, dec));
-        if (hits.length !== 1) bad.push(`${ra.toFixed(2)},${dec.toFixed(2)}:${hits.join("/")}`);
+        if (hits.length === 1) continue;
+        const key = hits.length ? hits.join("/") : "(none)";
+        owners.set(key, (owners.get(key) ?? 0) + 1);
       }
     }
-    expect(bad).toEqual([]);
-  });
+    expect(Object.fromEntries(owners)).toEqual({});
+  }, 30_000);
 });

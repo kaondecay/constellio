@@ -42,75 +42,84 @@ export function densifyBoundary(ring: RaDec[], stepDeg = 1): RaDec[] {
 }
 
 interface PreparedRing {
-  pts: RaDec[]; // RA unwrapped to be continuous
-  lo: number;
-  hi: number;
+  ring: RaDec[];
+  /** The ring winds once round the north celestial pole (Ursa Minor). */
+  northPole: boolean;
+  /** The ring winds once round the south celestial pole (Octans). */
+  southPole: boolean;
+  /** Declination range of the vertices (edges are linear, so of the ring too). */
+  minDec: number;
+  maxDec: number;
 }
 
 function prepareRing(ring: RaDec[]): PreparedRing {
-  const pts: RaDec[] = [];
-  let ra = ring[0][0];
-  pts.push([ra, ring[0][1]]);
-  for (let i = 1; i < ring.length; i++) {
-    ra += dRa(ring[i - 1][0], ring[i][0]);
-    pts.push([ra, ring[i][1]]);
-  }
-  // Closing edge back to the first vertex.
-  const closeRa = ra + dRa(ring[ring.length - 1][0], ring[0][0]);
-  const wind = closeRa - ring[0][0];
-  if (Math.abs(wind) > 180) {
-    // The ring winds once around a celestial pole (Octans, Ursa Minor):
-    // close it through that pole so the planar test works.
-    const meanDec = ring.reduce((s, p) => s + p[1], 0) / ring.length;
-    const pole = meanDec >= 0 ? 90 : -90;
-    pts.push([closeRa, pole], [ring[0][0], pole]);
-  }
-  let lo = Infinity;
-  let hi = -Infinity;
-  for (const [r] of pts) {
-    lo = Math.min(lo, r);
-    hi = Math.max(hi, r);
-  }
-  return { pts, lo, hi };
+  let wind = 0;
+  for (let i = 0; i < ring.length; i++) wind += dRa(ring[i][0], ring[(i + 1) % ring.length][0]);
+  const meanDec = ring.reduce((s, p) => s + p[1], 0) / ring.length;
+  const decs = ring.map((p) => p[1]);
+  return {
+    ring,
+    northPole: Math.abs(wind) > 180 && meanDec > 0,
+    southPole: Math.abs(wind) > 180 && meanDec < 0,
+    minDec: Math.min(...decs),
+    maxDec: Math.max(...decs),
+  };
 }
 
-function inPlanar(pts: RaDec[], x: number, y: number): boolean {
-  let inside = false;
-  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
-    const [xi, yi] = pts[i];
-    const [xj, yj] = pts[j];
-    if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) {
-      inside = !inside;
+/**
+ * Point-in-polygon on the sphere: follow the meridian from the point up to
+ * the north celestial pole and count boundary crossings (edges interpolated
+ * linearly in RA/Dec, as drawn). Odd means inside, unless the polygon itself
+ * holds the north pole, which flips the parity. Unlike a planar test on
+ * unwrapped RA, this stays correct for rings that circle a pole.
+ */
+function ringContains(
+  { ring, northPole, southPole, minDec, maxDec }: PreparedRing,
+  raDeg: number,
+  decDeg: number,
+): boolean {
+  // Quick answers above or below the ring: inside only for a polar cap.
+  if (decDeg < minDec) return southPole;
+  if (decDeg > maxDec) return northPole;
+  let inside = northPole;
+  for (let i = 0; i < ring.length; i++) {
+    const [ra0, dec0] = ring[i];
+    const [ra1, dec1] = ring[(i + 1) % ring.length];
+    const d = dRa(ra0, ra1);
+    if (d === 0) continue; // a meridian edge runs alongside the ray
+    // Half-open RA interval so a shared vertex is counted exactly once.
+    let f: number;
+    if (d > 0) {
+      const u = (((raDeg - ra0) % 360) + 360) % 360;
+      if (u >= d) continue;
+      f = u / d;
+    } else {
+      const v = (((ra0 - raDeg) % 360) + 360) % 360;
+      if (v === 0 || v > -d) continue;
+      f = v / -d;
     }
+    if (dec0 + (dec1 - dec0) * f > decDeg) inside = !inside;
   }
   return inside;
 }
 
-let PREPARED: Array<[string, PreparedRing[]]> | null = null;
+let PREPARED: Map<string, PreparedRing[]> | null = null;
 function prepared() {
   if (!PREPARED) {
-    PREPARED = Object.entries(CONSTELLATION_SHAPES.bounds).map(([code, rings]) => [
-      code,
-      rings.map(prepareRing),
-    ]);
+    PREPARED = new Map(
+      Object.entries(CONSTELLATION_SHAPES.bounds).map(([code, rings]) => [
+        code,
+        rings.map(prepareRing),
+      ]),
+    );
   }
   return PREPARED;
 }
 
 /** True when (raDeg, decDeg) lies inside the constellation's IAU boundary. */
 export function insideConstellation(code: string, raDeg: number, decDeg: number): boolean {
-  const entry = prepared().find(([c]) => c === code);
-  if (!entry) return false;
-  return entry[1].some((r) => ringContains(r, raDeg, decDeg));
-}
-
-function ringContains(r: PreparedRing, raDeg: number, decDeg: number): boolean {
-  for (let k = -2; k <= 2; k++) {
-    const x = raDeg + 360 * k;
-    if (x < r.lo || x > r.hi) continue;
-    if (inPlanar(r.pts, x, decDeg)) return true;
-  }
-  return false;
+  const rings = prepared().get(code);
+  return !!rings?.some((r) => ringContains(r, raDeg, decDeg));
 }
 
 /** The constellation whose IAU boundary contains the point, or null. */
