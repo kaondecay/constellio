@@ -75,8 +75,6 @@ function ProblemDetail() {
   const next = position >= 0 && position < siblings.length - 1 ? siblings[position + 1] : null;
 
   const problemNumber = (data.id.split("-").pop() ?? "").toUpperCase();
-  // Hints are unnumbered; the solution is § III, or § II when there is no answer.
-  const solutionNumeral = data.answer ? "III" : "II";
 
   return (
     <PageShell
@@ -128,9 +126,9 @@ function ProblemDetail() {
       </div>
 
       <div className="space-y-14 pt-6 md:space-y-16">
-        {/* § I · Problem statement, framed by reticle ticks */}
+        {/* Problem statement, framed by reticle ticks */}
         <section aria-labelledby="pb-statement">
-          <SectionMark id="pb-statement" numeral="I" label={t("pb.statement")} />
+          <SectionMark id="pb-statement" label={t("pb.statement")} />
           <Reticle className="mt-5">
             <div className="border-y border-white/[0.08] px-1 py-8 sm:px-6 md:py-10">
               <MathText
@@ -188,7 +186,7 @@ function ProblemDetail() {
           </section>
         ) : null}
 
-        {/* § II · Final answer: a gold readout strip */}
+        {/* Final answer: a gold readout strip */}
         {data.answer ? (
           <section aria-labelledby="pb-answer" className="border-y border-white/[0.08]">
             <div className="grid gap-x-8 gap-y-3 border-l-2 border-[#ffc547]/70 py-5 pl-5 sm:grid-cols-[14rem_1fr] sm:items-baseline sm:pl-6">
@@ -200,7 +198,7 @@ function ProblemDetail() {
                   aria-hidden="true"
                   className="size-1.5 shrink-0 rounded-full bg-[#ffc547] shadow-[0_0_8px_rgba(255,197,71,0.6)]"
                 />
-                § II · {t("pb.answer")}
+                {t("pb.answer")}
               </h2>
               <div className="min-w-0">
                 {showAnswer ? (
@@ -227,14 +225,14 @@ function ProblemDetail() {
           </section>
         ) : null}
 
-        {/* § III · Worked solution: open derivation log */}
+        {/* Worked solution: open derivation log */}
         {data.solution ? (
           <section
             aria-labelledby="pb-solution"
             // The answer strip's bottom hairline already divides; add one only without it.
             className={data.answer ? "" : "border-t border-white/[0.08] pt-8"}
           >
-            <SectionMark id="pb-solution" numeral={solutionNumeral} label={t("pb.solution")} />
+            <SectionMark id="pb-solution" label={t("pb.solution")} />
             <div className="mt-6">
               {showSolution ? (
                 <MathText
@@ -276,8 +274,8 @@ function ProblemDetail() {
   );
 }
 
-/** "§ I · PROBLEM STATEMENT" with a small gold orbit dot. */
-function SectionMark({ id, numeral, label }: { id: string; numeral: string; label: ReactNode }) {
+/** "PROBLEM STATEMENT" with a small gold orbit dot. */
+function SectionMark({ id, label }: { id: string; label: ReactNode }) {
   return (
     <h2
       id={id}
@@ -287,7 +285,7 @@ function SectionMark({ id, numeral, label }: { id: string; numeral: string; labe
         <circle cx={8} cy={8} r={6.5} fill="none" stroke="white" strokeOpacity={0.15} />
         <circle cx={8} cy={8} r={1.6} fill={GOLD} />
       </svg>
-      § {numeral} · {label}
+      {label}
     </h2>
   );
 }

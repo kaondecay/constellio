@@ -117,8 +117,6 @@ const SECTIONS: { title: TKey; intro: TKey; items: Resource[] }[] = [
   },
 ];
 
-const ROMAN = ["I", "II", "III", "IV", "V"];
-
 /** Catalogue numbers run on across sections: where each section starts. */
 const OFFSETS = SECTIONS.map((_, s) =>
   SECTIONS.slice(0, s).reduce((sum, sec) => sum + sec.items.length, 0),
@@ -133,19 +131,16 @@ function Resources() {
         {SECTIONS.map((section, s) => (
           <section key={section.title} aria-labelledby={`res-${s}`}>
             <header className="grid gap-x-10 gap-y-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
-              <div className="flex items-start gap-4">
+              <div className="flex items-center gap-4">
                 <SectionMarker />
-                <div>
-                  <p className="eyebrow text-primary/80">§ {ROMAN[s] ?? s + 1}</p>
-                  <h2
-                    id={`res-${s}`}
-                    className="mt-2 text-2xl font-semibold tracking-[-0.02em] text-foreground"
-                  >
-                    {t(section.title)}
-                  </h2>
-                </div>
+                <h2
+                  id={`res-${s}`}
+                  className="text-2xl font-semibold tracking-[-0.02em] text-foreground"
+                >
+                  {t(section.title)}
+                </h2>
               </div>
-              <div className="md:pt-6">
+              <div className="md:pt-1">
                 <p className="text-[15px] leading-relaxed text-muted-foreground">
                   {t(section.intro)}
                 </p>
@@ -258,7 +253,7 @@ function Tags({ item }: { item: Resource }) {
 /** A small orbit with a body on it, marking each catalogue section. */
 function SectionMarker() {
   return (
-    <svg aria-hidden="true" viewBox="0 0 32 32" className="mt-0.5 size-8 shrink-0">
+    <svg aria-hidden="true" viewBox="0 0 32 32" className="size-8 shrink-0">
       <circle cx={16} cy={16} r={13} fill="none" stroke="white" strokeOpacity={0.12} />
       <circle cx={16} cy={16} r={2} fill="oklch(0.84 0.15 76)" />
       <circle cx={25.2} cy={6.8} r={1.6} fill="oklch(0.86 0.07 227)" />

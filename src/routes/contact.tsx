@@ -70,19 +70,16 @@ function Contact() {
       <div className="space-y-20">
         <section aria-labelledby="contact-channels">
           <header className="grid gap-x-10 gap-y-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
-            <div className="flex items-start gap-4">
+            <div className="flex items-center gap-4">
               <SectionMarker />
-              <div>
-                <p className="eyebrow text-primary/80">§ I</p>
-                <h2
-                  id="contact-channels"
-                  className="mt-2 text-2xl font-semibold tracking-[-0.02em] text-foreground"
-                >
-                  {t("contact.channels.title")}
-                </h2>
-              </div>
+              <h2
+                id="contact-channels"
+                className="text-2xl font-semibold tracking-[-0.02em] text-foreground"
+              >
+                {t("contact.channels.title")}
+              </h2>
             </div>
-            <div className="md:pt-6">
+            <div className="md:pt-1">
               <p className="text-[15px] leading-relaxed text-muted-foreground">
                 {t("contact.channels.intro")}
               </p>
@@ -160,7 +157,7 @@ function Row({ channel, number }: { channel: Channel; number: number }) {
 /** A small orbit with a body on it, as on the Resources page. */
 function SectionMarker() {
   return (
-    <svg aria-hidden="true" viewBox="0 0 32 32" className="mt-0.5 size-8 shrink-0">
+    <svg aria-hidden="true" viewBox="0 0 32 32" className="size-8 shrink-0">
       <circle cx={16} cy={16} r={13} fill="none" stroke="white" strokeOpacity={0.12} />
       <circle cx={16} cy={16} r={2} fill="oklch(0.84 0.15 76)" />
       <circle cx={25.2} cy={6.8} r={1.6} fill="oklch(0.86 0.07 227)" />

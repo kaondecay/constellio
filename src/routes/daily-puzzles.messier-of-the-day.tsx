@@ -1,8 +1,10 @@
 import { createFileRoute, ClientOnly } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { ConstellioGlobe } from "@/components/constellio/Globe";
+import { ResultPlate, Trail } from "@/components/daily/ResultPlate";
 import { Starfield } from "@/components/Starfield";
 import { stringSeed } from "@/lib/constellio";
+import { useI18n } from "@/lib/i18n";
 import messierData from "@/data/messier.json";
 
 export const Route = createFileRoute("/daily-puzzles/messier-of-the-day")({
@@ -19,10 +21,20 @@ export const Route = createFileRoute("/daily-puzzles/messier-of-the-day")({
   component: MessierOfTheDay,
 });
 
-type M = { n: number; ra: number; dec: number };
+/** `pos` is the catalogue position as printed: "RA 00h 42m 44s · Dec +41° 16′". */
+type M = { n: number; ra: number; dec: number; pos: string };
 const MESSIER: M[] = (
-  messierData as Array<{ target: { name: string }; ra: { decimal: number }; dec: { decimal: number } }>
-).map((m) => ({ n: Number(m.target.name.slice(1)), ra: m.ra.decimal, dec: m.dec.decimal }));
+  messierData as Array<{
+    target: { name: string };
+    ra: { decimal: number; h: string; m: string; s: string };
+    dec: { decimal: number; d: string; m: string };
+  }>
+).map((m) => ({
+  n: Number(m.target.name.slice(1)),
+  ra: m.ra.decimal,
+  dec: m.dec.decimal,
+  pos: `RA ${m.ra.h}h ${m.ra.m}m ${String(Math.floor(Number(m.ra.s))).padStart(2, "0")}s · Dec ${m.dec.d}° ${m.dec.m}′`,
+}));
 
 const rad = Math.PI / 180;
 function separation(a: M, b: M) {
@@ -39,6 +51,8 @@ function band(sep: number) {
   if (sep <= 60) return { color: 0xfb923c, css: "#fb923c" };
   return { color: 0xef4444, css: "#ef4444" };
 }
+
+const deg = (sep: number) => `${sep.toFixed(1)}°`;
 
 function todayKey() {
   const d = new Date();
@@ -101,6 +115,7 @@ export const EASY_MESSIERS = [
 };*/
 
 function MessierOfTheDay() {
+  const { t } = useI18n();
   const key = useMemo(todayKey, []);
   const [difficulty, setDifficulty] = useState<Difficulty>("easy");
   useEffect(() => {
@@ -152,25 +167,39 @@ function MessierOfTheDay() {
       : []),
   ];
 
+  const misses = guesses.filter((g) => g.m.n !== answer.n);
+  const closestMiss = misses.length ? Math.min(...misses.map((g) => g.sep)) : null;
+  const share = `Messier of the Day ${key} · ${difficulty.toUpperCase()} · ${
+    status === "won"
+      ? `M${answer.n} in ${guesses.length}`
+      : status === "failed"
+        ? `X/${HARD_GUESS_LIMIT}`
+        : "DNF"
+  }${guesses.length ? `\n${guesses.map((g) => deg(g.sep)).join(" → ")}` : ""}`;
+
   return (
-    <div className="relative flex min-h-screen flex-col bg-background pt-20">
+    <div className="relative flex min-h-screen w-full flex-col overflow-hidden bg-background text-foreground font-[family-name:var(--font-sans)]">
       <Starfield />
-      <div className="relative z-10 flex justify-end px-6 md:px-10">
-        <select
-          value={difficulty}
-          onChange={(e) => changeDifficulty(e.target.value as Difficulty)}
-          title="Difficulty"
-          className="rounded-full border border-border/60 bg-card/70 px-3 py-1 text-xs uppercase tracking-widest text-muted-foreground outline-none transition hover:border-primary/60 hover:text-primary focus:border-primary/60"
-        >
-          <option value="easy">Easy</option>
-          <option value="hard">Hard</option>
-        </select>
-      </div>
-      <div className="relative z-10 px-6 text-center">
-        <p className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.32em] text-primary/80">
+      <header className="relative z-10 flex items-center justify-end px-6 pt-20 md:px-10">
+        <div className="flex items-center gap-2">
+          <select
+            value={difficulty}
+            onChange={(e) => changeDifficulty(e.target.value as Difficulty)}
+            title="Difficulty"
+            className="rounded-full border border-border/60 bg-card/70 px-3 py-1 text-xs uppercase tracking-widest text-muted-foreground outline-none transition hover:border-primary/60 hover:text-primary focus:border-primary/60"
+          >
+            <option value="easy">Easy</option>
+            <option value="hard">Hard</option>
+          </select>
+        </div>
+      </header>
+
+      {/* Task line: same spacing and type as Constellio's Start → Target header. */}
+      <div className="relative z-10 mx-auto mt-4 max-w-3xl px-6 text-center md:mt-6 md:px-10">
+        <p className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.32em] text-muted-foreground">
           {key} · UTC · {difficulty.toUpperCase()}
         </p>
-        <h1 className="mt-2 font-[family-name:var(--font-display)] text-3xl text-baby-blue md:text-4xl">
+        <h1 className="mt-2 font-serif text-2xl leading-tight tracking-normal text-baby-blue md:text-4xl">
           Messier of the Day
         </h1>
         <p className="mt-1 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-widest text-muted-foreground">
@@ -192,16 +221,23 @@ function MessierOfTheDay() {
               points={points}
             />
           </ClientOnly>
+          {/* Soft vignette at the bottom to blend into the play panel. */}
+          <div
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-16"
+            style={{
+              background: "linear-gradient(to bottom, transparent, oklch(0.14 0.03 265) 90%)",
+            }}
+          />
         </div>
       </div>
 
-      <div className="relative z-10 mx-auto mt-2 flex max-w-4xl flex-wrap justify-center gap-2 px-6">
+      <div className="relative z-10 mx-auto mt-2 flex max-w-4xl flex-wrap items-center justify-center gap-2 px-6 md:px-10">
         {[...guesses].reverse().map((g) => (
           <span
             key={g.m.n}
-            className="inline-flex items-center gap-2 rounded-full border border-border/60 bg-card/60 px-3 py-1 text-sm backdrop-blur-sm"
+            className="inline-flex items-center gap-2 rounded-full border border-border/60 bg-card/60 px-3 py-1 font-serif text-sm backdrop-blur-sm"
           >
-            <span className="h-2 w-2 rounded-full" style={{ background: band(g.sep).css }} />
+            <span className="h-1.5 w-1.5 rounded-full" style={{ background: band(g.sep).css }} />
             M{g.m.n}
             <span className="font-[family-name:var(--font-mono)] text-xs text-muted-foreground">
               {g.sep.toFixed(1)}°
@@ -210,13 +246,14 @@ function MessierOfTheDay() {
         ))}
       </div>
 
-      <div className="relative z-10 mx-auto mt-3 w-full max-w-2xl px-6 pb-6">
+      <div className="relative z-10 mx-auto mt-3 flex w-full max-w-2xl flex-col gap-3 px-6 pb-6 md:px-10">
         {status === "playing" ? (
           <form
             onSubmit={(e) => {
               e.preventDefault();
               submit();
             }}
+            className="w-full"
           >
             <input
               value={input}
@@ -227,7 +264,8 @@ function MessierOfTheDay() {
               placeholder="Guess a Messier object, e.g. M31"
               inputMode="numeric"
               autoComplete="off"
-              className="w-full rounded-xl border border-border/60 bg-card/70 px-4 py-3 font-[family-name:var(--font-display)] text-lg text-foreground placeholder:text-muted-foreground/60 outline-none backdrop-blur-md focus:border-primary/60 focus:ring-2 focus:ring-primary/30"
+              spellCheck={false}
+              className="w-full rounded-xl border border-border/60 bg-card/70 px-4 py-3 font-serif text-lg text-foreground placeholder:text-muted-foreground/60 outline-none backdrop-blur-md transition focus:border-primary/60 focus:ring-2 focus:ring-primary/30"
             />
             {error && (
               <p className="mt-2 font-[family-name:var(--font-mono)] text-xs uppercase tracking-widest text-destructive">
@@ -238,13 +276,13 @@ function MessierOfTheDay() {
               <button
                 type="button"
                 onClick={() => setStatus("forfeited")}
-                className="rounded-full border border-primary/60 px-4 py-2 text-xs font-medium uppercase tracking-[0.2em] text-primary hover:bg-primary/10"
+                className="rounded-full border border-primary/60 px-4 py-2 text-xs font-medium uppercase tracking-[0.2em] text-primary transition hover:bg-primary/10"
               >
                 Forfeit
               </button>
               <button
                 type="submit"
-                className="rounded-full bg-primary px-5 py-2 text-xs font-medium uppercase tracking-[0.2em] text-primary-foreground hover:brightness-110"
+                className="rounded-full bg-primary px-5 py-2 text-xs font-medium uppercase tracking-[0.2em] text-primary-foreground transition hover:brightness-110"
               >
                 Guess
               </button>
@@ -256,21 +294,51 @@ function MessierOfTheDay() {
             </p>
           </form>
         ) : (
-          <div className="rounded-2xl border border-baby-blue/40 bg-card/60 p-6 text-center backdrop-blur-md">
-            <p className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.3em] text-muted-foreground">
-              {status === "won" ? "Found it" : status === "failed" ? "Out of guesses" : "DNF"}
-            </p>
-            <p className="mt-2 font-[family-name:var(--font-display)] text-2xl text-foreground">
-              Today's Messier was <span className="text-baby-blue">M{answer.n}</span>
-            </p>
-            <p className="mt-2 text-muted-foreground">
-              {status === "won"
-                ? `It took you ${guesses.length} ${guesses.length === 1 ? "guess" : "guesses"}.`
+          <ResultPlate
+            solved={status === "won"}
+            outcome={
+              status === "won"
+                ? t("result.solved")
                 : status === "failed"
-                  ? `You used all ${HARD_GUESS_LIMIT} guesses without finding it.`
-                  : `You made ${guesses.length} ${guesses.length === 1 ? "guess" : "guesses"} before forfeiting.`}
-            </p>
-          </div>
+                  ? t("result.failed")
+                  : t("result.forfeited")
+            }
+            meta={`${key} · ${difficulty.toUpperCase()}`}
+            title={`M${answer.n}`}
+            titleClassName="text-baby-blue"
+            caption={answer.pos}
+            stats={[
+              {
+                label: t("result.guesses"),
+                value: guesses.length,
+                note: difficulty === "hard" ? `/${HARD_GUESS_LIMIT}` : undefined,
+              },
+              { label: t("result.firstGuess"), value: guesses.length ? deg(guesses[0].sep) : "—" },
+              { label: t("result.closest"), value: closestMiss === null ? "—" : deg(closestMiss) },
+            ]}
+            rows={
+              guesses.length
+                ? [
+                    {
+                      label: t("result.trail"),
+                      value: (
+                        <Trail
+                          items={guesses.map((g) => (
+                            <span key={g.m.n} className="whitespace-nowrap">
+                              M{g.m.n}
+                              <span className="ml-1 font-[family-name:var(--font-mono)] text-xs text-muted-foreground">
+                                {deg(g.sep)}
+                              </span>
+                            </span>
+                          ))}
+                        />
+                      ),
+                    },
+                  ]
+                : []
+            }
+            share={share}
+          />
         )}
       </div>
     </div>

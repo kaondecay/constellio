@@ -1,10 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
-import { useEffect, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
+import { type CSSProperties, type MouseEvent, type ReactNode } from "react";
 
 import { PageShell } from "@/components/PageShell";
 import { DAILY_PUZZLES } from "@/lib/dailyPuzzles";
 import { useI18n, type TKey } from "@/lib/i18n";
+import { useSkyClock } from "@/lib/skyClock";
 
 export const Route = createFileRoute("/daily-puzzles/")({
   head: () => ({
@@ -32,24 +33,6 @@ const rand = (i: number, seed: number) => {
   return x - Math.floor(x);
 };
 const r1 = (n: number) => Math.round(n * 10) / 10;
-
-/** Today's UTC date and the time left until the next puzzle (UTC midnight). */
-function useSkyClock() {
-  const [now, setNow] = useState<Date | null>(null);
-  useEffect(() => {
-    setNow(new Date());
-    const id = window.setInterval(() => setNow(new Date()), 1000);
-    return () => window.clearInterval(id);
-  }, []);
-  if (!now) return { date: "", left: "--:--:--" };
-  const next = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1);
-  const s = Math.max(0, Math.floor((next - now.getTime()) / 1000));
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return {
-    date: now.toISOString().slice(0, 10),
-    left: `${pad(Math.floor(s / 3600))}:${pad(Math.floor((s % 3600) / 60))}:${pad(s % 60)}`,
-  };
-}
 
 function DailyPuzzlesHub() {
   const { t } = useI18n();

@@ -12,6 +12,7 @@ import {
   resolveGuess,
   suggestions,
 } from "@/lib/constellio";
+import { ResultPlate, Trail, type ResultRow } from "@/components/daily/ResultPlate";
 import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/daily-puzzles/constellio")({
@@ -253,7 +254,8 @@ function Constellio() {
         <p className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.32em] text-muted-foreground">
           {t("game.tagline")}
         </p>
-        <h1 className="mt-2 font-[family-name:var(--font-display)] text-2xl leading-tight md:text-4xl">
+        {/* Constellation names keep the pre-redesign serif display face. */}
+        <h1 className="mt-2 font-serif text-2xl leading-tight tracking-normal md:text-4xl">
           <span className="text-[color:var(--star-warm)]">
             {CONSTELLIO.names[puzzle.start]}
           </span>{" "}
@@ -300,7 +302,7 @@ function Constellio() {
         {chain.map((code, i) => (
           <span
             key={`${code}-${i}`}
-            className="inline-flex items-center gap-2 rounded-full border border-border/60 bg-card/60 px-3 py-1 text-sm backdrop-blur-sm"
+            className="inline-flex items-center gap-2 rounded-full border border-border/60 bg-card/60 px-3 py-1 font-serif text-sm backdrop-blur-sm"
           >
             <span
               className="h-1.5 w-1.5 rounded-full"
@@ -344,7 +346,7 @@ function Constellio() {
                 placeholder={t("game.placeholder")}
                 autoComplete="off"
                 spellCheck={false}
-                className="w-full rounded-xl border border-border/60 bg-card/70 px-4 py-3 font-[family-name:var(--font-display)] text-lg text-foreground placeholder:text-muted-foreground/60 outline-none backdrop-blur-md transition focus:border-primary/60 focus:ring-2 focus:ring-primary/30"
+                className="w-full rounded-xl border border-border/60 bg-card/70 px-4 py-3 font-serif text-lg text-foreground placeholder:text-muted-foreground/60 outline-none backdrop-blur-md transition focus:border-primary/60 focus:ring-2 focus:ring-primary/30"
               />
               {showSuggestions && sugg.length > 0 && (
                 <ul className="absolute z-20 mt-2 max-h-64 w-full overflow-auto rounded-xl border border-border/60 bg-popover/95 py-1 shadow-2xl backdrop-blur">
@@ -360,7 +362,7 @@ function Constellio() {
                           onMouseLeave={() => setHovered(null)}
                           className="flex w-full items-center justify-between px-4 py-2 text-left text-sm transition hover:bg-accent/10"
                         >
-                          <span>{CONSTELLIO.names[code]}</span>
+                          <span className="font-serif">{CONSTELLIO.names[code]}</span>
                           <span
                             className={`font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-widest ${
                               adj
@@ -454,75 +456,47 @@ function WinCard({
     : `Constellio ${puzzleKey} · ${steps}/${optimal} ${t("win.hopsShare")} · ${score}/10\n${chain
         .map((c) => CONSTELLIO.names[c])
         .join(" → ")}\n${t("win.optimalLabel")}: ${optimalChain.map((c) => CONSTELLIO.names[c]).join(" → ")}`;
+  const name = (c: string) => CONSTELLIO.names[c];
+  const start = optimalChain[0];
+  const target = optimalChain[optimalChain.length - 1];
+  const rows: ResultRow[] = [];
+  if (forfeited) {
+    rows.push({ label: t("win.solutionLabel"), value: <Trail items={optimalChain.map(name)} /> });
+  } else {
+    rows.push({ label: t("result.path"), value: <Trail items={chain.map(name)} /> });
+    if (!perfect) {
+      rows.push({ label: t("win.optimalLabel"), value: <Trail items={optimalChain.map(name)} /> });
+    }
+    if (unused.length > 0) {
+      rows.push({
+        label: t("result.offPath"),
+        value: <span className="font-serif text-base">{unused.map(name).join(", ")}</span>,
+      });
+    }
+  }
+
   return (
-    <div className="mt-8 rounded-2xl border border-primary/40 bg-card/80 p-6 backdrop-blur-md">
-      <p className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.32em] text-primary">
-        {forfeited
-          ? t("win.forfeited")
+    <ResultPlate
+      solved={!forfeited}
+      outcome={
+        forfeited
+          ? t("result.forfeited")
           : perfect
-            ? t("win.optimalPath")
-            : t("win.complete")}
-      </p>
-      <h2 className="mt-2 font-[family-name:var(--font-display)] text-3xl">
-        {forfeited ? (
-          <span className="text-destructive">DNF</span>
-        ) : (
-          <>
-            {steps} {steps === 1 ? t("win.hop") : t("win.hops")}
-            <span className="text-muted-foreground">
-              {t("win.ofOptimal", { n: optimal })}
-            </span>
-            <span className="text-primary"> · {score}/10</span>
-          </>
-        )}
-      </h2>
-      {!forfeited && unused.length > 0 && (
-        <p className="mt-3 text-sm text-muted-foreground">
-          {t("win.notInChain")}
-          {unused.map((c, i) => (
-            <span key={c}>
-              <span className="text-foreground">{CONSTELLIO.names[c]}</span>
-              {i < unused.length - 1 && ", "}
-            </span>
-          ))}
-          .
-        </p>
-      )}
-      {!forfeited && (
-        <p className="mt-3 text-sm text-muted-foreground">
-          {t("win.youCrossed")}
-          {chain.map((c, i) => (
-            <span key={i}>
-              <span className="text-foreground">{CONSTELLIO.names[c]}</span>
-              {i < chain.length - 1 && " → "}
-            </span>
-          ))}
-          .
-        </p>
-      )}
-      {(forfeited || !perfect) && (
-        <p className="mt-3 text-sm text-muted-foreground">
-          {forfeited
-            ? t("win.solutionIs")
-            : t("win.optimalWas", { n: optimal })}
-          {optimalChain.map((c, i) => (
-            <span key={c}>
-              <span className="text-foreground">{CONSTELLIO.names[c]}</span>
-              {i < optimalChain.length - 1 && " → "}
-            </span>
-          ))}
-          .
-        </p>
-      )}
-      <div className="mt-5 flex flex-wrap gap-2">
-        <button
-          onClick={() => navigator.clipboard?.writeText(share)}
-          className="rounded-full border border-border/60 bg-background/40 px-4 py-2 text-xs uppercase tracking-widest text-foreground transition hover:border-primary/60"
-        >
-          {t("win.copy")}
-        </button>
-      </div>
-    </div>
+            ? `${t("result.solved")} · ${t("win.optimalPath")}`
+            : t("result.solved")
+      }
+      meta={puzzleKey}
+      title={name(target)}
+      titleClassName="text-[color:var(--star-cool)]"
+      caption={t("result.from", { name: name(start) })}
+      stats={[
+        { label: t("result.hops"), value: forfeited ? "—" : steps },
+        { label: t("win.optimalLabel"), value: optimal },
+        { label: t("result.score"), value: forfeited ? "—" : score, note: forfeited ? undefined : "/10" },
+      ]}
+      rows={rows}
+      share={share}
+    />
   );
 }
 
