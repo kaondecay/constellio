@@ -9,13 +9,7 @@ import { normaliseImageSrc } from "@/lib/problemParse";
  * `$...$` (inline) or `$$...$$` (display), plus Markdown images written as
  * `![alt](/problems/figure.png)`. Blank lines start a new paragraph.
  */
-export function MathText({
-  text,
-  className = "",
-}: {
-  text: string;
-  className?: string;
-}) {
+export function MathText({ text, className = "" }: { text: string; className?: string }) {
   const html = useMemo(() => renderMathText(text), [text]);
   return (
     <div
@@ -26,10 +20,7 @@ export function MathText({
 }
 
 function escapeHtml(value: string) {
-  return value
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
+  return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
 function escapeAttr(value: string) {
@@ -63,38 +54,71 @@ function escapeProse(value: string) {
   return escapeHtml(value).replace(/\n/g, "<br>");
 }
 
-function renderMath(segment: string) {
-  let out = "";
+const BOLD_OPEN = '<strong class="font-semibold text-white">';
+const BOLD_CLOSE = "</strong>";
+
+type Piece = { prose: string } | { html: string };
+
+/** Splits a segment into prose and rendered `$…$` / `$$…$$` formulas. */
+function splitMath(segment: string): Piece[] {
+  const pieces: Piece[] = [];
   let index = 0;
   while (index < segment.length) {
     const start = segment.indexOf("$", index);
     if (start === -1) {
-      out += escapeProse(segment.slice(index));
+      pieces.push({ prose: segment.slice(index) });
       break;
     }
-    out += escapeProse(segment.slice(index, start));
+    pieces.push({ prose: segment.slice(index, start) });
     const display = segment.startsWith("$$", start);
     const delimiter = display ? "$$" : "$";
     const end = segment.indexOf(delimiter, start + delimiter.length);
     if (end === -1) {
-      out += escapeProse(segment.slice(start));
+      pieces.push({ prose: segment.slice(start) });
       break;
     }
     const formula = segment.slice(start + delimiter.length, end);
     try {
       // KaTeX output must be left untouched: tall radicals and fractions are
       // drawn with inline <svg> paths that break if newlines are rewritten.
-      out += katex.renderToString(formula, {
-        displayMode: display,
-        throwOnError: false,
-        output: "html",
+      pieces.push({
+        html: katex.renderToString(formula, {
+          displayMode: display,
+          throwOnError: false,
+          output: "html",
+        }),
       });
     } catch {
-      out += escapeProse(delimiter + formula + delimiter);
+      pieces.push({ prose: delimiter + formula + delimiter });
     }
     index = end + delimiter.length;
   }
-  return out;
+  return pieces;
+}
+
+/**
+ * Renders math, and Markdown `**bold**` in the prose around it. `**` pairs are
+ * matched across the whole segment, so bold may wrap a formula
+ * (`**Answer: $x$**`); an unpaired `**` stays literal. Asterisks inside
+ * formulas are never touched.
+ */
+function renderMath(segment: string) {
+  const pieces = splitMath(segment);
+  const markers = pieces.reduce(
+    (n, piece) => n + ("prose" in piece ? (piece.prose.match(/\*\*/g)?.length ?? 0) : 0),
+    0,
+  );
+  const usable = markers - (markers % 2);
+  let used = 0;
+  return pieces
+    .map((piece) => {
+      if ("html" in piece) return piece.html;
+      return escapeProse(piece.prose).replace(/\*\*/g, (marker) => {
+        if (used >= usable) return marker;
+        return used++ % 2 === 0 ? BOLD_OPEN : BOLD_CLOSE;
+      });
+    })
+    .join("");
 }
 
 function renderSegment(segment: string) {
@@ -107,4 +131,3 @@ export function renderMathText(text: string) {
     .map((paragraph) => `<p>${renderSegment(paragraph)}</p>`)
     .join("");
 }
-
