@@ -19,17 +19,50 @@ const deg = (d: number) => (d * Math.PI) / 180;
 const MIN_GAP = deg(38);
 
 /**
+ * Phones and tablets (< lg): planets scale with the stage, the system turns as
+ * one rigid body (so the spacing chosen at load never changes), and the start
+ * angles are tested over a full turn so no label ever touches another label,
+ * a planet or the sun.
+ */
+const COMPACT_QUERY = "(max-width: 1023.98px)";
+/** Stage width (px) the planet sizes above were drawn for. */
+const DESKTOP_STAGE = 550;
+const COMPACT_MIN_GAP = deg(48);
+const COMPACT_SPEED = BASE_SPEED * 1.4;
+/** Sun disc incl. its ring, as a share of the stage width (radius). */
+const SUN_R = 0.1 * 1.16;
+/** Horizontal room beside the stage: the nav's 7% padding, as a share of the stage. */
+const SIDE_ROOM = 0.07 / 0.86;
+
+/**
+ * Compact orbits are pushed 20% of the way out towards the outermost one, so
+ * the innermost planet's label clears the sun when it passes over the top.
+ */
+function orbitOf(p: Planet, compact: boolean): Orbit {
+  return compact ? { ...p.orbit, r: p.orbit.r + (OUTER_R - p.orbit.r) * 0.2 } : p.orbit;
+}
+
+/**
+ * Compact: the two innermost planets carry their label above them while in
+ * the upper half, so a label never hangs towards the sun (it glides across
+ * when the planet passes level with the sun).
+ */
+const FLIP_BELOW_R = 33;
+const labelAbove = (p: Planet, y: number) => orbitOf(p, true).r < FLIP_BELOW_R && y < 0;
+
+/**
  * Irregular starting angles: every gap is MIN_GAP plus a random share of the
  * rest of the circle; the set is rotated at random and dealt to the planets in
  * shuffled order. Near-even spacings (which read as a polygon) are redrawn.
  */
-function randomPhases(n: number): number[] {
-  const slack = 2 * Math.PI - n * MIN_GAP;
+function randomPhases(n: number, minGap = MIN_GAP): number[] {
+  const slack = 2 * Math.PI - n * minGap;
   for (let attempt = 0; ; attempt++) {
     const weights = Array.from({ length: n }, () => -Math.log(1 - Math.random()));
     const total = weights.reduce((a, b) => a + b, 0);
-    const gaps = weights.map((w) => MIN_GAP + (slack * w) / total);
-    if (Math.max(...gaps) - Math.min(...gaps) < deg(28) && attempt < 20) continue;
+    const gaps = weights.map((w) => minGap + (slack * w) / total);
+    if (Math.max(...gaps) - Math.min(...gaps) < Math.min(deg(28), slack / 2) && attempt < 20)
+      continue;
     let angle = Math.random() * 2 * Math.PI;
     const slots = gaps.map((g) => {
       const a = angle;
@@ -151,6 +184,99 @@ function transform(p: Planet, phase: number, t: number) {
   return `translate3d(${x.toFixed(3)}cqw, ${y.toFixed(3)}cqw, 0)`;
 }
 
+type Box = { l: number; t: number; r: number; b: number };
+const hit = (a: Box, b: Box) => a.l < b.r && b.l < a.r && a.t < b.b && b.t < a.b;
+
+/** Does a box touch a circle of radius r around the stage centre (the sun)? */
+function hitsCircle(b: Box, r: number) {
+  const x = Math.max(b.l, Math.min(0, b.r));
+  const y = Math.max(b.t, Math.min(0, b.b));
+  return x * x + y * y < r * r;
+}
+
+/** Label top relative to the planet centre (px): below it, or above it when flipped. */
+const labelTop = (size: number, h: number, above: boolean) =>
+  above ? -(size / 2 + 6 + h) : size / 2 + 6;
+
+/** Where a label sits (px, stage-centred), nudged sideways to stay inside the stage. */
+function labelBox(
+  x: number,
+  y: number,
+  size: number,
+  w: number,
+  h: number,
+  bound: number,
+  above = false,
+) {
+  const left = Math.max(-bound, Math.min(bound - w, x - w / 2));
+  const top = y + labelTop(size, h, above);
+  return {
+    box: { l: left - 4, t: top - 2, r: left + w + 4, b: top + h + 2 },
+    dx: left - (x - w / 2),
+  };
+}
+
+/**
+ * Compact layout: how many steps of one full rigid turn have a collision for
+ * these start angles (0 = labels stay clear all the way round).
+ */
+function collisions(
+  phases: number[],
+  W: number,
+  sizes: number[],
+  labels: { w: number; h: number }[],
+) {
+  const bound = W / 2 + W * SIDE_ROOM - 2;
+  const sun = SUN_R * W + 2;
+  let bad = 0;
+  for (let step = 0; step < 90; step++) {
+    const turn = (step / 90) * 2 * Math.PI;
+    const pos = PLANETS.map((p, i) => {
+      const o = orbitOf(p, true);
+      return {
+        x: ((o.cx + o.r * Math.cos(phases[i] + turn)) * W) / 100,
+        y: ((o.cy + o.r * Math.sin(phases[i] + turn)) * W) / 100,
+      };
+    });
+    const spheres = pos.map(({ x, y }, i) => {
+      const r = sizes[i] / 2 + 3;
+      return { l: x - r, t: y - r, r: x + r, b: y + r };
+    });
+    const boxes = pos.map(
+      ({ x, y }, i) =>
+        labelBox(x, y, sizes[i], labels[i].w, labels[i].h, bound, labelAbove(PLANETS[i], y)).box,
+    );
+    let clash = false;
+    for (let i = 0; i < PLANETS.length && !clash; i++) {
+      if (hitsCircle(boxes[i], sun)) clash = true;
+      for (let j = 0; j < PLANETS.length && !clash; j++) {
+        if (i === j) continue;
+        if (
+          hit(boxes[i], spheres[j]) ||
+          (j > i && (hit(boxes[i], boxes[j]) || hit(spheres[i], spheres[j])))
+        )
+          clash = true;
+      }
+    }
+    if (clash) bad++;
+  }
+  return bad;
+}
+
+/** Start angles whose labels never collide during a rigid turn (or the best found). */
+function compactPhases(W: number, sizes: number[], labels: { w: number; h: number }[]) {
+  let best = randomPhases(PLANETS.length, COMPACT_MIN_GAP);
+  let bestBad = collisions(best, W, sizes, labels);
+  for (let attempt = 0; attempt < 400 && bestBad > 0; attempt++) {
+    const phases = randomPhases(PLANETS.length, COMPACT_MIN_GAP);
+    const bad = collisions(phases, W, sizes, labels);
+    if (bad < bestBad) [best, bestBad] = [phases, bad];
+  }
+  return best;
+}
+
+type Layout = { compact: boolean; width: number; scale: number };
+
 /** Placeholder angles for the server render; planets stay hidden until placed. */
 const SSR_PHASES = PLANETS.map((_, i) => (i * 2 * Math.PI) / PLANETS.length);
 
@@ -158,20 +284,103 @@ export function PlanetarySystem() {
   const { t } = useI18n();
   const [hovered, setHovered] = useState<number | null>(null);
   const anchors = useRef<(HTMLAnchorElement | null)[]>([]);
+  const labelRefs = useRef<(HTMLSpanElement | null)[]>([]);
+  const stageRef = useRef<HTMLDivElement | null>(null);
   const hoveredRef = useRef<number | null>(null);
   hoveredRef.current = hovered;
   // Random angles are drawn on mount, not during render, so server and client
   // HTML match; the planets fade in once they have their places.
   const [placed, setPlaced] = useState(false);
+  // Measured on the client: compact (< lg) or not, and the stage width.
+  const [layout, setLayout] = useState<Layout | null>(null);
+  const scale = layout?.scale ?? 1;
+  const compact = layout?.compact ?? false;
+
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage) return;
+    const query = window.matchMedia(COMPACT_QUERY);
+    const measure = () => {
+      const width = Math.round(stage.clientWidth);
+      const isCompact = query.matches;
+      const next = isCompact ? Math.min(1, Math.max(0.55, width / DESKTOP_STAGE)) : 1;
+      setLayout((prev) =>
+        prev && prev.width === width && prev.compact === isCompact
+          ? prev
+          : { compact: isCompact, width, scale: next },
+      );
+    };
+    measure();
+    // Width only: a phone's URL bar changing the height must not re-deal planets.
+    const observer = new ResizeObserver(measure);
+    observer.observe(stage);
+    query.addEventListener("change", measure);
+    return () => {
+      observer.disconnect();
+      query.removeEventListener("change", measure);
+    };
+  }, []);
 
   // Move planets by writing styles directly (no React re-render per frame).
   // Speed eases to 0 on hover and back to 1, so the orbit pauses smoothly.
   useEffect(() => {
-    const phases = randomPhases(PLANETS.length);
+    if (!layout) return;
+    const sizes = PLANETS.map((p) => p.size * layout.scale);
+    const labels = labelRefs.current.map((el) => ({
+      w: el?.offsetWidth ?? 80,
+      h: el?.offsetHeight ?? 16,
+    }));
+    const bound = layout.width / 2 + layout.width * SIDE_ROOM - 2;
+    const phases = layout.compact
+      ? compactPhases(layout.width, sizes, labels)
+      : randomPhases(PLANETS.length);
+    // Leaving compact mode (e.g. rotating a tablet): drop the label nudges.
+    if (!layout.compact)
+      labelRefs.current.forEach((el) => el?.parentElement?.style.removeProperty("transform"));
+    // A new layout re-renders `top`; forget the last written value.
+    labelRefs.current.forEach((el) => {
+      if (el?.parentElement) delete el.parentElement.dataset.top;
+    });
     const place = (time: number) =>
       PLANETS.forEach((p, i) => {
         const el = anchors.current[i];
-        if (el) el.style.transform = transform(p, phases[i], time);
+        if (!el) return;
+        if (!layout.compact) {
+          el.style.transform = transform(p, phases[i], time);
+          return;
+        }
+        // Rigid turn: every planet shares one angular speed.
+        const a = phases[i] + time * COMPACT_SPEED;
+        const o = orbitOf(p, true);
+        const x = o.cx + o.r * Math.cos(a);
+        const y = o.cy + o.r * Math.sin(a);
+        el.style.transform = `translate3d(${x.toFixed(3)}cqw, ${y.toFixed(3)}cqw, 0)`;
+        const label = labelRefs.current[i]?.parentElement;
+        if (label) {
+          const px = (x * layout.width) / 100;
+          const { dx } = labelBox(px, 0, sizes[i], labels[i].w, labels[i].h, bound);
+          label.style.transform = `translateX(${dx.toFixed(1)}px)`;
+          // React keeps rendering the same `top`, so it never overwrites this.
+          // A flip fades the label out, moves it, and fades it back in.
+          const top = `${labelTop(sizes[i], labels[i].h, labelAbove(p, y)).toFixed(1)}px`;
+          if (label.dataset.top !== top && !label.dataset.flipping) {
+            // Compare with what was last written: the browser normalises
+            // "19.0px" to "19px", so reading style.top back would never match.
+            if (time === 0 || label.dataset.top === undefined) {
+              label.style.top = top;
+              label.dataset.top = top;
+            } else {
+              label.dataset.top = top;
+              label.dataset.flipping = "1";
+              label.style.opacity = "0";
+              window.setTimeout(() => {
+                label.style.top = top;
+                label.style.removeProperty("opacity");
+                delete label.dataset.flipping;
+              }, 220);
+            }
+          }
+        }
       });
     place(0);
     setPlaced(true);
@@ -192,29 +401,33 @@ export function PlanetarySystem() {
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, []);
+  }, [layout]);
 
   return (
     <nav
       aria-label={t("home.system.label")}
-      className="relative mx-auto w-full max-w-[640px] px-[7%]"
+      // Smaller below lg so the system sits under the headline, not over it.
+      className="relative mx-auto w-full max-w-[440px] px-[7%] sm:max-w-[520px] lg:max-w-[640px]"
     >
       {/* A size container, so planet transforms can use cqw (stage %) units. */}
-      <div className="@container relative aspect-square w-full">
+      <div ref={stageRef} className="@container relative aspect-square w-full">
         {/* Orbits: one per planet, uneven spacing, a few slightly off-centre */}
-        {PLANETS.map(({ to, orbit }) => (
-          <div
-            key={to}
-            aria-hidden="true"
-            className="absolute -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/[0.07]"
-            style={{
-              left: `${50 + orbit.cx}%`,
-              top: `${50 + orbit.cy}%`,
-              width: `${orbit.r * 2}%`,
-              height: `${orbit.r * 2}%`,
-            }}
-          />
-        ))}
+        {PLANETS.map((p) => {
+          const orbit = orbitOf(p, compact);
+          return (
+            <div
+              key={p.to}
+              aria-hidden="true"
+              className="absolute -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/[0.07]"
+              style={{
+                left: `${50 + orbit.cx}%`,
+                top: `${50 + orbit.cy}%`,
+                width: `${orbit.r * 2}%`,
+                height: `${orbit.r * 2}%`,
+              }}
+            />
+          );
+        })}
 
         {/* Sun with the Constellio signature */}
         <div
@@ -238,6 +451,7 @@ export function PlanetarySystem() {
 
         {/* Planets: each link is a zero-size anchor at the planet's centre. */}
         {PLANETS.map((p, i) => {
+          const size = p.size * scale;
           const active = hovered === i;
           const dimmed = hovered !== null && !active;
           return (
@@ -268,7 +482,7 @@ export function PlanetarySystem() {
                   className={`absolute top-0 left-0 block -translate-x-1/2 -translate-y-1/2 rounded-full transition-transform duration-300 group-focus-visible:ring-2 group-focus-visible:ring-primary group-focus-visible:ring-offset-2 group-focus-visible:ring-offset-background ${
                     active ? "scale-[1.14]" : "scale-100"
                   }`}
-                  style={{ width: p.size, height: p.size, ...p.sphere }}
+                  style={{ width: size, height: size, ...p.sphere }}
                 >
                   {p.ringed ? (
                     <span
@@ -284,13 +498,18 @@ export function PlanetarySystem() {
                   ) : null}
                 </span>
                 <span
-                  className="absolute left-0 flex -translate-x-1/2 flex-col items-center gap-1.5"
-                  style={{ top: p.size / 2 + 10 }}
+                  className={`absolute left-0 flex -translate-x-1/2 flex-col items-center gap-1.5 ${
+                    compact ? "transition-opacity duration-200" : ""
+                  }`}
+                  style={{ top: size / 2 + (compact ? 6 : 10) }}
                 >
                   <span
-                    className={`text-[13px] font-semibold tracking-tight whitespace-nowrap transition-colors duration-300 ${
-                      active ? "text-primary" : "text-foreground/90"
-                    }`}
+                    ref={(el) => {
+                      labelRefs.current[i] = el;
+                    }}
+                    className={`font-semibold tracking-tight whitespace-nowrap transition-colors duration-300 ${
+                      compact && scale < 0.8 ? "text-[11.5px]" : "text-[13px]"
+                    } ${active ? "text-primary" : "text-foreground/90"}`}
                   >
                     {t(p.label)}
                   </span>

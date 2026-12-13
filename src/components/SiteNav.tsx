@@ -36,7 +36,7 @@ export function LanguageToggle() {
           type="button"
           onClick={() => setLang(l)}
           aria-pressed={lang === l}
-          className={`rounded-full px-2.5 py-1 transition ${
+          className={`inline-flex min-h-11 min-w-11 items-center justify-center rounded-full px-3 transition lg:min-h-0 lg:min-w-0 lg:px-2.5 lg:py-1 ${
             lang === l
               ? "bg-white/[0.07] text-primary"
               : "text-muted-foreground hover:text-foreground"
@@ -64,7 +64,7 @@ function MobileMenu() {
   return (
     <Sheet>
       <SheetTrigger
-        className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/[0.1] text-muted-foreground transition hover:text-foreground"
+        className="inline-flex size-11 items-center justify-center rounded-full border border-white/[0.1] text-muted-foreground transition hover:text-foreground focus-visible:ring-2 focus-visible:ring-baby-blue focus-visible:outline-none"
         aria-label="Open menu"
       >
         <Menu size={18} />
@@ -77,24 +77,24 @@ function MobileMenu() {
         <div className="mt-2">
           <Brand />
         </div>
-        <nav className="mt-8 flex flex-col">
-          {[{ to: "/", key: "nav.home" as TKey }, ...LINKS].map((l) => (
+        <nav className="mt-8 flex flex-col border-t border-white/[0.06]" aria-label="Main">
+          {[{ to: "/", key: "nav.home" as TKey }, ...LINKS].map((l, i) => (
             <SheetClose asChild key={l.to}>
               <Link
                 to={l.to}
                 activeOptions={{ exact: l.to === "/" }}
                 activeProps={{ className: "text-primary" }}
                 inactiveProps={{ className: "text-muted-foreground" }}
-                className="border-b border-white/[0.06] py-3 text-[15px] font-medium transition hover:text-foreground"
+                className="group flex min-h-12 items-center gap-4 border-b border-white/[0.06] text-[15px] font-medium transition hover:text-foreground focus-visible:bg-white/[0.04] focus-visible:outline-none"
               >
+                <span className="w-6 font-[family-name:var(--font-mono)] text-[10.5px] text-muted-foreground/50 tabular-nums">
+                  {String(i).padStart(2, "0")}
+                </span>
                 {t(l.key)}
               </Link>
             </SheetClose>
           ))}
         </nav>
-        <div className="mt-8">
-          <LanguageToggle />
-        </div>
       </SheetContent>
     </Sheet>
   );
@@ -104,32 +104,17 @@ export function SiteNav() {
   const { t } = useI18n();
   const isHome = useRouterState({ select: (s) => s.location.pathname === "/" });
 
-  if (isHome) {
-    // Home: the planetary system already links everywhere, so keep the bar
-    // minimal and let it float over the starry backdrop.
-    return (
-      <header className="absolute inset-x-0 top-0 z-40 h-16">
-        <div className="mx-auto flex h-full max-w-7xl items-center justify-between px-5 md:px-8">
-          <Brand />
-          <div className="hidden items-center gap-5 md:flex">
-            <Link
-              to="/meet-the-team"
-              className="text-[13px] font-medium text-muted-foreground transition hover:text-foreground"
-            >
-              {t("nav.team")}
-            </Link>
-            <LanguageToggle />
-          </div>
-          <div className="md:hidden">
-            <MobileMenu />
-          </div>
-        </div>
-      </header>
-    );
-  }
-
   return (
-    <header className="sticky top-0 z-40 h-16 border-b border-white/[0.06] bg-background/75 backdrop-blur-md">
+    // One bar everywhere. On home it floats over the starry hero below lg (logo,
+    // en | ro, menu) and becomes a fixed glass bar with the full nav from lg up;
+    // being out of flow, it leaves the hero's pt-16 to clear it.
+    <header
+      className={`z-40 h-16 ${
+        isHome
+          ? "absolute inset-x-0 top-0 lg:fixed lg:border-b lg:border-white/[0.06] lg:bg-background/75 lg:backdrop-blur-md"
+          : "sticky top-0 border-b border-white/[0.06] bg-background/75 backdrop-blur-md"
+      }`}
+    >
       <div className="mx-auto flex h-full max-w-7xl items-center justify-between gap-6 px-5 md:px-8">
         <Brand />
         <nav className="hidden items-center gap-1 lg:flex" aria-label="Main">
@@ -148,10 +133,8 @@ export function SiteNav() {
             </Link>
           ))}
         </nav>
-        <div className="flex items-center gap-3">
-          <div className="hidden lg:block">
-            <LanguageToggle />
-          </div>
+        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+          <LanguageToggle />
           <div className="lg:hidden">
             <MobileMenu />
           </div>

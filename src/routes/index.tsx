@@ -39,7 +39,8 @@ function Home() {
   const [lead, echo] = t("home.hero.headline").split(" — ");
 
   return (
-    // The home nav floats over this backdrop (see SiteNav), hence pt-16.
+    // The home nav is out of flow (floating below lg, fixed from lg; see
+    // SiteNav), so pt-16 keeps the headline and solar system clear of it.
     <main className="relative overflow-x-hidden pt-16">
       <Starfield variant="home" />
 

@@ -13,7 +13,9 @@ export function MathText({ text, className = "" }: { text: string; className?: s
   const html = useMemo(() => renderMathText(text), [text]);
   return (
     <div
-      className={`space-y-3 leading-relaxed [&_.katex-display]:my-4 [&_.katex-display]:overflow-x-auto [&_img]:mt-3 [&_img]:max-w-full [&_img]:rounded-xl [&_img]:border [&_img]:border-border/50 ${className}`}
+      // `math-text` (src/styles.css) makes wide display equations scroll inside
+      // their own strip with a thin dark scrollbar, never widening the page.
+      className={`math-text max-w-full min-w-0 space-y-3 leading-relaxed [&_.katex-display]:my-4 [&_img]:mt-3 [&_img]:max-w-full [&_img]:rounded-xl [&_img]:border [&_img]:border-border/50 ${className}`}
       dangerouslySetInnerHTML={{ __html: html }}
     />
   );

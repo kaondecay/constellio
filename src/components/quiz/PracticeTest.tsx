@@ -154,7 +154,7 @@ function Setup({
           <select
             value={settings.topic}
             onChange={(e) => set("topic", e.target.value as PracticeSettings["topic"])}
-            className="w-full max-w-sm border-0 border-b border-white/[0.12] bg-transparent px-0 py-1.5 text-sm text-foreground focus:border-baby-blue/70 focus:ring-0 focus:outline-none [&>option]:bg-background"
+            className="min-h-11 w-full max-w-sm border-0 border-b border-white/[0.12] bg-transparent px-0 py-1.5 text-sm lg:min-h-0 text-foreground focus:border-baby-blue/70 focus:ring-0 focus:outline-none [&>option]:bg-background"
           >
             <option value="all">
               {t("pt.allChapters")}
@@ -254,7 +254,7 @@ function Setup({
                 }}
                 aria-invalid={!customValid}
                 aria-label={t("pt.customLabel")}
-                className={`w-16 border-0 border-b bg-transparent px-0 py-1 text-center font-[family-name:var(--font-mono)] text-sm text-foreground focus:ring-0 focus:outline-none ${
+                className={`min-h-11 w-16 border-0 border-b bg-transparent px-0 py-1 text-center lg:min-h-0 font-[family-name:var(--font-mono)] text-sm text-foreground focus:ring-0 focus:outline-none ${
                   customValid
                     ? "border-white/[0.15] focus:border-baby-blue/70"
                     : "border-red-300/70"
@@ -401,7 +401,7 @@ function Running({
             key={i}
             onClick={() => setIndex(i)}
             aria-current={i === index}
-            className={`relative h-9 w-9 border-b font-[family-name:var(--font-mono)] text-xs tabular-nums transition duration-300 focus-visible:ring-2 focus-visible:ring-baby-blue focus-visible:outline-none ${
+            className={`relative h-11 w-11 border-b font-[family-name:var(--font-mono)] lg:h-9 lg:w-9 text-xs tabular-nums transition duration-300 focus-visible:ring-2 focus-visible:ring-baby-blue focus-visible:outline-none ${
               i === index
                 ? "border-baby-blue text-baby-blue"
                 : "border-white/[0.1] text-muted-foreground hover:border-white/30 hover:text-foreground"

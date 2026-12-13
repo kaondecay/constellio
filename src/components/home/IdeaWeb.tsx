@@ -12,6 +12,9 @@ import { useI18n, type TKey } from "@/lib/i18n";
  * (in % of the web's box, desktop only). Keep the rule that makes filaments
  * miss the text: every edge runs from a lower-left star UP and to the right
  * (or nearly level), because each node's text sits below-right of its star.
+ *
+ * Below lg the nodes stack, and the stars zigzag left / right inside a gutter
+ * (--g) beside the text column, so the angled filaments never cross any text.
  */
 type IdeaNode = {
   /** Bayer-style letter shown above the title. */
@@ -124,10 +127,13 @@ export function IdeaWeb() {
       </svg>
 
       {/* Nodes: a vertical chart on mobile, free-floating stars on desktop. */}
-      <ol className="relative space-y-12 before:absolute before:top-2 before:bottom-2 before:left-3 before:w-px before:bg-gradient-to-b before:from-baby-blue/25 before:to-transparent lg:h-full lg:space-y-0 lg:before:hidden">
+      <ol className="relative space-y-12 [--g:64px] sm:[--g:144px] lg:h-full lg:space-y-0">
         {NODES.map((node, i) => {
           const lit = linked(i);
           const dim = active !== null && !lit;
+          // Stacked layout: even stars on the gutter's left, odd on its right.
+          const left = i % 2 === 0;
+          const next = i < NODES.length - 1 ? ([i, i + 1] as [number, number]) : null;
           return (
             <li
               key={node.title}
@@ -135,11 +141,39 @@ export function IdeaWeb() {
               onMouseLeave={() => setActive(null)}
               onFocus={() => setActive(i)}
               onBlur={() => setActive(null)}
-              style={{ "--x": `${node.x}%`, "--y": `${node.y}%` } as CSSProperties}
-              className={`relative pl-10 transition-opacity duration-500 lg:absolute lg:top-[var(--y)] lg:left-[var(--x)] lg:w-[22%] lg:pt-6 lg:pl-1 ${
+              style={
+                {
+                  "--x": `${node.x}%`,
+                  "--y": `${node.y}%`,
+                  "--sx": left ? "12px" : "calc(var(--g) - 12px)",
+                } as CSSProperties
+              }
+              className={`relative pl-[calc(var(--g)+12px)] transition-opacity duration-500 lg:absolute lg:top-[var(--y)] lg:left-[var(--x)] lg:w-[22%] lg:pt-6 lg:pl-1 ${
                 dim ? "opacity-50" : "opacity-100"
               }`}
             >
+              {/* Stacked layout only: a filament to the next star, and a leader to the text. */}
+              {next ? (
+                <svg
+                  aria-hidden="true"
+                  className="absolute top-2.5 left-3 h-[calc(100%+3rem)] w-[calc(var(--g)-24px)] overflow-visible lg:hidden"
+                >
+                  <line
+                    x1={left ? "0%" : "100%"}
+                    y1="0%"
+                    x2={left ? "100%" : "0%"}
+                    y2="100%"
+                    className="transition-[stroke,stroke-opacity] duration-500"
+                    stroke={touches(next) ? "oklch(0.84 0.15 76)" : "oklch(0.86 0.07 227)"}
+                    strokeOpacity={touches(next) ? 0.55 : active === null ? 0.22 : 0.08}
+                    strokeWidth={1}
+                  />
+                </svg>
+              ) : null}
+              <span
+                aria-hidden="true"
+                className="absolute top-2.5 left-[calc(var(--sx)+9px)] w-[calc(var(--g)-var(--sx)-3px)] border-t border-dashed border-white/[0.12] lg:hidden"
+              />
               <AnchorStar lit={lit} delay={i * 0.9} />
               <p
                 className={`font-[family-name:var(--font-mono)] text-xs transition-colors duration-300 ${
@@ -181,7 +215,7 @@ function AnchorStar({ lit, delay }: { lit: boolean; delay: number }) {
   return (
     <span
       aria-hidden="true"
-      className="absolute top-2.5 left-3 -translate-x-1/2 -translate-y-1/2 lg:top-0 lg:left-0"
+      className="absolute top-2.5 left-[var(--sx)] -translate-x-1/2 -translate-y-1/2 lg:top-0 lg:left-0"
     >
       <span
         className={`absolute top-1/2 left-1/2 size-6 -translate-x-1/2 -translate-y-1/2 rounded-full border transition-all duration-500 ${
