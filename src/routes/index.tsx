@@ -51,7 +51,7 @@ function Home() {
             {echo ? (
               <>
                 {" "}
-                <span className="text-amber-200 [text-shadow:0_0_22px_rgba(251,191,36,0.28)]">
+                <span className="text-[#ffc547] [text-shadow:0_0_22px_rgba(255,197,71,0.3)]">
                   — {echo}
                 </span>
               </>
@@ -68,7 +68,7 @@ function Home() {
           <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-3">
             <Link
               to="/problem-bank"
-              className="group inline-flex items-center gap-2 rounded-full border border-amber-300/45 bg-amber-400/[0.10] px-6 py-3 text-sm font-semibold text-amber-200 shadow-[0_0_24px_rgba(251,191,36,0.14)] backdrop-blur-sm transition duration-300 hover:border-amber-300/75 hover:bg-amber-400/[0.17] focus-visible:ring-2 focus-visible:ring-amber-300/60 focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
+              className="group inline-flex items-center gap-2 rounded-full border border-[#ffc547]/50 bg-[#ffc547]/[0.10] px-6 py-3 text-sm font-semibold text-[#ffc547] shadow-[0_0_24px_rgba(255,197,71,0.16)] backdrop-blur-sm transition duration-300 hover:border-[#ffc547]/80 hover:bg-[#ffc547]/[0.18] focus-visible:ring-2 focus-visible:ring-[#ffc547]/60 focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
             >
               {t("home.hero.ctaProblems")}
               <ArrowRight size={16} className="transition-transform group-hover:translate-x-0.5" />

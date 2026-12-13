@@ -7,6 +7,7 @@ import { DifficultyStars } from "@/components/problems/Stars";
 import { contestStyle } from "@/lib/contestStyle";
 import { getProblemIndex } from "@/lib/problems.functions";
 import { CONTESTS, PAGE_SIZE, TOPICS, YEARS } from "@/lib/problems";
+import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/problem-bank/")({
   loader: () => getProblemIndex(),
@@ -16,7 +17,7 @@ export const Route = createFileRoute("/problem-bank/")({
       {
         name: "description",
         content:
-          "Hundreds of astronomy olympiad problems from IOAA, IAO, USAAAO, ONAA and more, filterable by contest, year, topic and difficulty, with hints and full solutions.",
+          "Hundreds of astronomy olympiad problems from IOAA, IAO, USAAAO, ONAA and more, filterable by contest, year, topic and difficulty, with final answers and worked solutions.",
       },
       { property: "og:title", content: "Problem bank · Constellio" },
       {
@@ -41,6 +42,7 @@ const optionClass = (on: boolean) =>
   }`;
 
 function ProblemBank() {
+  const { t } = useI18n();
   const problemIndex = Route.useLoaderData();
   const [contests, setContests] = useState<string[]>([]);
   const [years, setYears] = useState<number[]>([]);
@@ -89,10 +91,7 @@ function ProblemBank() {
     search;
 
   return (
-    <PageShell
-      title="Problem bank"
-      intro="Problems from past astronomy olympiads — IOAA, IAO, USAAAO, ONAA, BAAO and more. Filter by contest, year, topic and difficulty, then open a problem for hints, the final answer and a full solution."
-    >
+    <PageShell title={t("pb.title")} intro={t("pb.intro")}>
       {/* Filters: an open toolbar between hairlines */}
       <div className="border-y border-white/[0.06] py-4">
         <div className="flex flex-wrap items-center gap-2">

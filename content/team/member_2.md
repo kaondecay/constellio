@@ -1,7 +1,7 @@
 ---
 name: Tiana Lițcanu
-role: Lead of ONAA Archive & Grile thing
-role_ro: Coordonarea arhivei ONAA și a grilelor
+role: Lead of ONAA Archive & Quiz Bank
+role_ro: Coordonarea arhivei ONAA și a băncii de grile
 photo:
 ---
 
