@@ -31,6 +31,7 @@ export type Database = {
           topics: string[]
           year: number
         }
+        ComputedFields: never
         Insert: {
           answer?: string | null
           contest: string
@@ -71,6 +72,7 @@ export type Database = {
           id: string
           rating: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id: string
@@ -96,6 +98,7 @@ export type Database = {
           user_delta: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           category: string
           correct: boolean
@@ -128,6 +131,7 @@ export type Database = {
           question_id: string
           rating: number
         }
+        ComputedFields: never
         Insert: {
           category: string
           question_id: string
@@ -143,15 +147,14 @@ export type Database = {
       quiz_sessions: {
         Row: {
           category: string
-          mode: string
           question_id: string
           round: number
           served_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           category: string
-          mode: string
           question_id: string
           round: number
           served_at?: string
@@ -159,7 +162,6 @@ export type Database = {
         }
         Update: {
           category?: string
-          mode?: string
           question_id?: string
           round?: number
           served_at?: string
