@@ -147,6 +147,7 @@ export type Database = {
       quiz_sessions: {
         Row: {
           category: string
+          mode: string
           question_id: string
           round: number
           served_at: string
@@ -155,6 +156,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           category: string
+          mode: string
           question_id: string
           round: number
           served_at?: string
@@ -162,6 +164,7 @@ export type Database = {
         }
         Update: {
           category?: string
+          mode?: string
           question_id?: string
           round?: number
           served_at?: string
