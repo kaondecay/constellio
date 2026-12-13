@@ -31,6 +31,7 @@ const en = {
   "home.hero.only": "only on",
   "home.hero.ctaProblems": "Explore Problem Bank",
   "home.hero.ctaQuiz": "Start a Quiz",
+  "home.hero.badge": "1000+ problems",
   "home.hero.ctaGames": "Play Daily Games",
   "home.system.label": "Site map: sections of Constellio orbiting its emblem",
   "home.mission.title": "What is Constellio?",
@@ -40,19 +41,19 @@ const en = {
     "Past olympiad problems sit in rigid PDFs spread across dozens of sites. Students deserve one place to learn from them.",
   "home.web.n2.title": "A living archive",
   "home.web.n2.body":
-    "The first dynamic archive of the world's biggest astronomy olympiads, sorted by chapter and difficulty, with worked solutions.",
+    "The first dynamic archive of the world's biggest astronomy olympiads, sorted by chapter and difficulty, with solutions.",
   "home.web.n2.link": "Browse problems",
   "home.web.n3.title": "Daily observing",
   "home.web.n3.body":
     "Train for the observational rounds the way you'd play Wordle: a new constellation and Messier puzzle every day.",
   "home.web.n3.link": "Play today's puzzles",
-  "home.web.n4.title": "Hand-picked reading",
+  "home.web.n4.title": "Quiz on the clock",
   "home.web.n4.body":
-    "Books and online resources for every required topic, chosen so your time goes to the ones worth it.",
-  "home.web.n4.link": "See resources",
+    "Timed practice tests built from OJAA and ONAA papers, plus a rated quiz that rewards harder questions and faster answers.",
+  "home.web.n4.link": "Start a quiz",
   "home.web.n5.title": "Practice contests",
   "home.web.n5.body":
-    "OJAA-Sim. and ONAA-Sim.: online rounds 1–2 weeks before the olympiad, in the real format, graded by our team if you wish.",
+    "OJAA-Sim. and ONAA-Sim.: timed online rounds 1–2 weeks before the olympiad, in the real format and under exam conditions.",
   "home.web.n5.link": "Meet the contests",
 
   "daily.log": "Sky log",
@@ -102,7 +103,9 @@ const en = {
   "team.intro": "The people behind Constellio.",
   "contests.title": "Our contests",
   "contests.intro": "Two simulated astronomy olympiads, hosted by Constellio.",
-  "contests.plate": "Plate {n}",
+  "contests.stop.1": "First stop",
+  "contests.stop.2": "Second stop",
+  "contests.stop.n": "Stop {n}",
   "contests.when": "When",
   "contests.rounds": "Rounds",
   "contests.tbd": "TBD",
@@ -136,18 +139,9 @@ const en = {
   "contact.intro":
     "Questions, problem submissions, contest enquiries or corrections: write to us, we read everything.",
   "contact.channels.title": "Channels",
-  "contact.channels.intro":
-    "Pick whichever suits you. Email is best for anything long or with attachments.",
-  "contact.channels.count": "{n} channels",
   "contact.email.label": "Email",
-  "contact.email.note": "Submissions, corrections and contest enquiries.",
   "contact.instagram.label": "Instagram",
-  "contact.instagram.note": "News, announcements and quick messages.",
   "contact.phone.label": "Phone",
-  "contact.phone.note": "For anything urgent.",
-  "contact.topics.title": "What to write about",
-  "contact.topics.body":
-    "A mistake in a problem or solution, a problem you would like to see in the bank, a question about OJAA-Sim. or ONAA-Sim., or an idea for the site: all welcome.",
   "quiz.eyebrow": "Training deck",
   "quiz.title": "Quiz",
   "quiz.intro":
@@ -339,6 +333,7 @@ const ro: Record<TKey, string> = {
   "home.hero.only": "doar pe",
   "home.hero.ctaProblems": "Explorează culegerea",
   "home.hero.ctaQuiz": "Începe un quiz",
+  "home.hero.badge": "1000+ probleme",
   "home.hero.ctaGames": "Jocuri zilnice",
   "home.system.label": "Harta site-ului: secțiunile Constellio pe orbită în jurul emblemei",
   "home.mission.title": "Ce este Constellio?",
@@ -354,13 +349,13 @@ const ro: Record<TKey, string> = {
   "home.web.n3.body":
     "Antrenează-te pentru probele observaționale cum ai juca Wordle: un nou puzzle cu constelații și obiecte Messier în fiecare zi.",
   "home.web.n3.link": "Joacă puzzle-urile de azi",
-  "home.web.n4.title": "Lecturi alese",
+  "home.web.n4.title": "Quiz contra cronometru",
   "home.web.n4.body":
-    "Cărți și resurse online pentru fiecare temă cerută, alese ca timpul tău să meargă spre cele care merită.",
-  "home.web.n4.link": "Vezi resursele",
+    "Teste cronometrate din subiectele OJAA și ONAA, plus un quiz cu rating care răsplătește întrebările grele și răspunsurile rapide.",
+  "home.web.n4.link": "Începe un quiz",
   "home.web.n5.title": "Concursuri de antrenament",
   "home.web.n5.body":
-    "OJAA-Sim. și ONAA-Sim.: runde online cu 1–2 săptămâni înainte de olimpiadă, în formatul real, corectate de echipa noastră dacă vrei.",
+    "OJAA-Sim. și ONAA-Sim.: runde online cronometrate, cu 1–2 săptămâni înainte de olimpiadă, în formatul și condițiile reale.",
   "home.web.n5.link": "Vezi concursurile",
 
   "daily.log": "Jurnal de observație",
@@ -411,7 +406,9 @@ const ro: Record<TKey, string> = {
   "team.intro": "Oamenii din spatele Constellio.",
   "contests.title": "Concursurile noastre",
   "contests.intro": "Două olimpiade de astronomie simulate, găzduite de Constellio.",
-  "contests.plate": "Planșa {n}",
+  "contests.stop.1": "Prima escală",
+  "contests.stop.2": "A doua escală",
+  "contests.stop.n": "Escala {n}",
   "contests.when": "Când",
   "contests.rounds": "Probe",
   "contests.tbd": "De stabilit",
@@ -445,18 +442,9 @@ const ro: Record<TKey, string> = {
   "contact.intro":
     "Întrebări, probleme propuse, informații despre concursuri sau corecturi: scrie-ne, citim tot.",
   "contact.channels.title": "Canale",
-  "contact.channels.intro":
-    "Alege ce ți se potrivește. Emailul e cel mai bun pentru mesaje lungi sau cu atașamente.",
-  "contact.channels.count": "{n} canale",
   "contact.email.label": "Email",
-  "contact.email.note": "Probleme propuse, corecturi și întrebări despre concursuri.",
   "contact.instagram.label": "Instagram",
-  "contact.instagram.note": "Noutăți, anunțuri și mesaje scurte.",
   "contact.phone.label": "Telefon",
-  "contact.phone.note": "Pentru orice e urgent.",
-  "contact.topics.title": "Despre ce să ne scrii",
-  "contact.topics.body":
-    "O greșeală într-o problemă sau soluție, o problemă pe care ai vrea s-o vezi în culegere, o întrebare despre OJAA-Sim. sau ONAA-Sim. ori o idee pentru site: toate sunt binevenite.",
   "quiz.eyebrow": "Puntea de antrenament",
   "quiz.title": "Quiz",
   "quiz.intro":

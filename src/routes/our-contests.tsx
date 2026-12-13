@@ -4,7 +4,7 @@ import type { CSSProperties } from "react";
 import { PageShell } from "@/components/PageShell";
 import { MathText } from "@/components/problems/MathText";
 import { CONTESTS_INFO, type ContestInfo } from "@/lib/contests";
-import { useI18n } from "@/lib/i18n";
+import { useI18n, type TKey } from "@/lib/i18n";
 
 export const Route = createFileRoute("/our-contests")({
   head: () => ({
@@ -27,7 +27,8 @@ export const Route = createFileRoute("/our-contests")({
   component: OurContest,
 });
 
-const ROMAN = ["I", "II", "III", "IV", "V", "VI"];
+/** Label above each contest, in page order. */
+const STOPS: TKey[] = ["contests.stop.1", "contests.stop.2"];
 
 function OurContest() {
   const { t } = useI18n();
@@ -63,8 +64,8 @@ function Plate({ contest, index }: { contest: ContestInfo; index: number }) {
     <li className="relative pl-10 md:pl-16" aria-label={name}>
       <OrbitNode />
       <p className="eyebrow text-primary/80">
-        {t("contests.plate", { n: ROMAN[index] ?? index + 1 })}
-        <span className="text-muted-foreground/50"> · Constellio</span>
+        {STOPS[index] ? t(STOPS[index]) : t("contests.stop.n", { n: index + 1 })}
+        <span className="text-muted-foreground/50"> · {contest.id}</span>
       </p>
 
       <div

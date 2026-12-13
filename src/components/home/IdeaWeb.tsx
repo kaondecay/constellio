@@ -48,7 +48,7 @@ const NODES: IdeaNode[] = [
     star: "δ",
     title: "home.web.n4.title",
     body: "home.web.n4.body",
-    link: { to: "/resources", label: "home.web.n4.link" },
+    link: { to: "/quiz", label: "home.web.n4.link" },
     x: 61,
     y: 2,
   },

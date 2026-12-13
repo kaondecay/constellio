@@ -66,13 +66,19 @@ function Home() {
             <Wordmark variant="hero" className="text-[4.2rem] sm:text-[5.4rem] xl:text-[6.2rem]" />
           </p>
 
-          <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-3">
+          <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-5">
             <Link
               to="/problem-bank"
-              className="group inline-flex items-center gap-2 rounded-full border border-[#ffc547]/50 bg-[#ffc547]/[0.10] px-6 py-3 text-sm font-semibold text-[#ffc547] shadow-[0_0_24px_rgba(255,197,71,0.16)] backdrop-blur-sm transition duration-300 hover:border-[#ffc547]/80 hover:bg-[#ffc547]/[0.18] focus-visible:ring-2 focus-visible:ring-[#ffc547]/60 focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
+              className="group relative inline-flex items-center gap-2 rounded-full border border-[#ffc547]/50 bg-[#ffc547]/[0.10] px-6 py-3 text-sm font-semibold text-[#ffc547] shadow-[0_0_24px_rgba(255,197,71,0.16)] backdrop-blur-sm transition duration-300 hover:border-[#ffc547]/80 hover:bg-[#ffc547]/[0.18] focus-visible:ring-2 focus-visible:ring-[#ffc547]/60 focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
             >
               {t("home.hero.ctaProblems")}
               <ArrowRight size={16} className="transition-transform group-hover:translate-x-0.5" />
+              {/* "NEW!"-style sticker hanging off the button's lower edge. It is
+                  out of flow, so the row's gap-y-5 leaves room for it when the
+                  links wrap on narrow screens. */}
+              <span className="pointer-events-none absolute right-4 -bottom-3 z-10 -rotate-3 rounded-full bg-[#ffe03a] px-2.5 py-0.5 text-[10px] leading-4 font-extrabold tracking-[0.08em] whitespace-nowrap text-[#1a1300] uppercase shadow-[0_0_0_1.5px_#0b0d17,0_0_16px_rgba(255,224,58,0.55)] transition-transform duration-300 group-hover:-rotate-6">
+                {t("home.hero.badge")}
+              </span>
             </Link>
             <Link to="/quiz" className={textLink}>
               {t("home.hero.ctaQuiz")}
