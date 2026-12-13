@@ -1,5 +1,4 @@
 import { createFileRoute } from "@tanstack/react-router";
-import type { CSSProperties } from "react";
 
 import { PageShell } from "@/components/PageShell";
 import { MathText } from "@/components/problems/MathText";
@@ -144,16 +143,6 @@ function OrbitNode() {
   );
 }
 
-/** Feathers the image edges so the logo's near-black backdrop has no visible rim. */
-const EDGE_FEATHER: CSSProperties = {
-  maskImage:
-    "linear-gradient(to right, transparent, black 7%, black 93%, transparent), linear-gradient(to bottom, transparent, black 9%, black 91%, transparent)",
-  maskComposite: "intersect",
-  WebkitMaskImage:
-    "linear-gradient(to right, transparent, black 7%, black 93%, transparent), linear-gradient(to bottom, transparent, black 9%, black 91%, transparent)",
-  WebkitMaskComposite: "source-in",
-};
-
 /** The contest logo floating in a pair of tilted orbits. */
 function LogoPlate({ logo, name, alt }: { logo: string; name: string; alt: string }) {
   return (
@@ -179,12 +168,12 @@ function LogoPlate({ logo, name, alt }: { logo: string; name: string; alt: strin
         </g>
       </svg>
       {logo ? (
-        // Logos are neon artwork on black: `screen` drops the black into the sky.
+        // Logos are glowing artwork on pure #000000: `screen` drops the black
+        // into the sky, so the edges stay crisp with no mask or box.
         <img
           src={logo}
           alt={alt}
           className="relative max-h-full w-[82%] object-contain mix-blend-screen"
-          style={EDGE_FEATHER}
           onError={(event) => {
             event.currentTarget.style.display = "none";
           }}
