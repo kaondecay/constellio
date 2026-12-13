@@ -12,6 +12,9 @@ answer: Evaluare practică pe hartă
 ## Problem
 
 Studiază cele două hărți ale cerului ridicate în același loc, oră, dată. Pe una din hărți apar și planetele vizibile din Sistemul Solar. Răspunde la următoarele întrebări pe foaia separată pe care sunt hărțile.
+
+![Cele două hărți ale cerului, București, 24.03.2012, ora 23:00](/problems/ojaa-12-j-s-p-01-harti.png)
+
 a. Scrie pe foaie punctele cardinale, în exteriorul unuia dintre cele două hărți;
 b. Identifică și marchează pe hartă conturul Căii Lactee;
 c. Încercuiește planetele sistemului solar care apar în una din cele două hărți conform modelului de mai jos. Scrie numele planetei;

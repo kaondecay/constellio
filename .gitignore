@@ -30,3 +30,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Raw contest PDFs (never tracked)
+_raw_onaa/
+_raw_ojaa/

@@ -11,6 +11,8 @@ answer: a
 
 ## Problem
 
+![Obiectele A, B, C și D lansate în spațiu](/problems/ojaa-23-s1-g-01-obiecte.png)
+
 Pentru transportul astronauților și al sateliților în spațiu a fost construit obiectul:
 a) A
 b) B

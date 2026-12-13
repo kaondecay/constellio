@@ -12,6 +12,9 @@ answer: c
 ## Problem
 
 Estimați lungimea aparentă (în minute de arc) a avionului din imagine:
+
+![Avion care traversează discul Lunii pline](/problems/ojaa-24-s1-g-10-avion.png)
+
 a) 0,5'
 b) 8'
 c) 16'

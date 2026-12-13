@@ -12,11 +12,12 @@ answer: a) 14 km/s, sens de îndepărtare; b) a=39,75 \cdot 10^6 km, e=0,267, T=
 ## Problem
 
 În figură este reprezentat graficul vitezei radiale a componentei secundare a unui sistem binar.
+
+![Viteza radială a componentei secundare (km/s) în funcție de timp (zile)](/problems/ojaa-10-s-p-02-viteza-radiala.png)
+
 a. Determină viteza sistemului în raport cu observatorul și sensul acesteia;
 b. Determinați elementele orbitei (perioada, excentricitatea, semiaxa mare, semiaxa mică) și masa totală a sistemului.
 c. Se presupune că raza vizuală este situată în planul orbitei și este paralelă cu una din axele elipsei. Determinați cu care axă este paralelă raza vizuală.
-
-*(Notă: Valorile limită de viteză din graficul original sunt vizual $v_{max} \approx 52$ km/s și $v_{min} \approx -8$ km/s, cu o perioadă de 100 de zile).*
 
 ## Solution
 

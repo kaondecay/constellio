@@ -11,6 +11,8 @@ answer: b
 
 ## Problem
 
+![Obiectele A, B, C și D lansate în spațiu](/problems/ojaa-23-s1-g-01-obiecte.png)
+
 Pentru observarea celor mai îndepărtate galaxii respectiv a începutului formării Universului a fost lansat obiectul:
 a) A
 b) B

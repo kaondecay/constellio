@@ -12,10 +12,13 @@ answer: B
 ## Problem
 
 Care dintre constelațiile următoare este zodiacală (din punct de vedere astronomic)?
-A. (imagine lipsă)
-B. (imagine lipsă)
-C. (imagine lipsă)
-D. (imagine lipsă)
+
+![Patru constelații, notate A, B, C și D](/problems/ojaa-10-j-s-g-02-constelatii.png)
+
+A. Constelația A
+B. Constelația B
+C. Constelația C
+D. Constelația D
 
 ## Solution
 

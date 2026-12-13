@@ -11,9 +11,11 @@ answer: a) 56,8%, b) 18%, c) 6,37 ani, d) 4,4 km
 
 ## Problem
 
-Măsurători recente arată faptul că steaua Betelgeuse a început să își piardă din strălucire. Ecuația care descrie cel mai bine creșterea magnitudinii în timp conform graficului este:
+Măsurători recente arată faptul că steaua Betelgeuse a început să își piardă din strălucire. Ecuația care descrie cel mai bine creșterea magnitudinii în timp conform graficului (curba de lumină în intervalul 24 oct. 2019 – 20 ian. 2020) este:
 $$ m = 0,01035\text{ t/zile} - 607.69 $$
 unde $t \in [58780\text{ MJD}, 58868\text{ MJD}]$.
+
+![Curba de lumină a stelei Betelgeuse: magnitudinea aparentă în funcție de ziua iuliană modificată](/problems/ojaa-20-s1-p-01-betelgeuse.png)
 
 a) Cu câte procente a scăzut luminozitatea lui Betelgeuse?
 b) Presupunând că raza lui Betelgeuse a crescut cu 10% în acest interval, cu câte procente a scăzut temperatura?

@@ -11,6 +11,8 @@ answer: d
 
 ## Problem
 
+![Obiectele A, B, C și D lansate în spațiu](/problems/ojaa-23-s1-g-01-obiecte.png)
+
 Pentru a observa și studia Soarele a fost construit și lansat în spațiu obiectul:
 a) A
 b) B

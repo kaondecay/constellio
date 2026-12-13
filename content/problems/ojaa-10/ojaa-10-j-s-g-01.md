@@ -12,10 +12,13 @@ answer: D
 ## Problem
 
 În care din următoarele imagini Luna prezintă o etate de aproximativ 25 de zile?
-A. (imagine lipsă)
-B. (imagine lipsă)
-C. (imagine lipsă)
-D. (imagine lipsă)
+
+![Patru faze ale Lunii, notate A, B, C și D](/problems/ojaa-10-j-s-g-01-faze.png)
+
+A. Imaginea A
+B. Imaginea B
+C. Imaginea C
+D. Imaginea D
 
 ## Solution
 

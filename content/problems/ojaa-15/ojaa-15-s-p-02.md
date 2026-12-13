@@ -12,7 +12,16 @@ answer: a) n_1/n = 0,85, n_2/n = 0,15, n_3/n = 2 \cdot 10^{-4}; b) 8,9 \cdot 10^
 ## Problem
 
 B. Reacția termonucleară care are loc în interiorul Soarelui are la bază două cicluri de reacții: ciclul proton - proton (pp) și ciclul carbon - azot. (...) 
-(Se dă o hartă de reacții cu 3 ramuri ppI, ppII, ppIII).
+
+![Harta reacțiilor ciclului proton-proton: ramurile ppI, ppII și ppIII](/problems/ojaa-15-s-p-02-ciclul-pp.png)
+
+**Proprietățile neutrinilor solari** (flux de neutrini interceptați pe Pământ; energie; energie medie):
+pp I: $6 \cdot 10^{14}\ \text{m}^{-2}\,\text{s}^{-1}$; $\le 0{,}42$ MeV; $0{,}263$ MeV
+pp II: $4{,}9 \cdot 10^{13}\ \text{m}^{-2}\,\text{s}^{-1}$; $0{,}86$ MeV (90%), $0{,}38$ MeV (10%); $0{,}80$ MeV
+pp III: $5{,}7 \cdot 10^{10}\ \text{m}^{-2}\,\text{s}^{-1}$; $\le 15$ MeV; $7{,}2$ MeV
+
+$1\ \text{eV} = 1{,}6 \cdot 10^{-19}$ J, $1\ \text{MeV} = 10^6$ eV.
+
 Folosind datele din tabel (fluxurile specifice de neutrini emiși din fiecare ciclu interceptate pe Pământ), calculați:
 a. Dacă se consideră că în unitatea de timp sunt produși $n_{total}$ nuclee de heliu, determinați proporția de neutrini produși în fiecare din cele trei canale de reacție $n_i/n_{total}$ ($i=1-3$), $n_i$ – nr de neutrini emiși în unitatea de timp în fiecare tip de ciclu.
 b. Luminozitatea Soarelui determinată de emisia de neutrini prin ciclul proton-proton.

@@ -10,7 +10,12 @@ answer: a) ecliptica, c) Luna pe harta 1
 ---
 
 ## Problem
-Studiază cele două hărți ale cerului ridicate în același loc, în data de 01.03.2013 la ore diferite, așa cum se poate observa în caseta din colțul din stânga sus al fiecărei hărți (harta 1 la ora 00:00 și harta 2 la ora 10:00). (Imaginile nu sunt afișate, rezolvați teoretic)
+Studiază cele două hărți ale cerului ridicate în același loc, în data de 01.03.2013 la ore diferite, așa cum se poate observa în caseta din colțul din stânga sus al fiecărei hărți (harta 1 la ora 00:00 și harta 2 la ora 10:00).
+
+![Harta 1: cerul la București, 01.03.2013, ora 00:00](/problems/ojaa-13-j-s-p-01-harta1.png)
+
+![Harta 2: cerul la București, 01.03.2013, ora 10:00](/problems/ojaa-13-j-s-p-01-harta2.png)
+
 a. Ce reprezintă curba ce apare trasată pe cele două hărți;
 b. Identifică cel puțin 5 constelații, încercuiește-le și scrie pe foi numele lor;
 c. Identifică pe cele două hărți Luna; marchează cu X poziția ei, justifică răspunsul;

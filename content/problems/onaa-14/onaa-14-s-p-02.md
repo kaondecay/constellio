@@ -19,6 +19,8 @@ Utilizând un grafic care redă frecvența semnalului înregistrat în funcție 
 
 ## Solution
 
+![Pozițiile 1–4 ale satelitului pe orbită și direcția spre observator](/problems/onaa-14-s-p-02-orbita.png)
+
 Din grafic se citesc lungimile de undă extreme ale semnalului, $\lambda_{min}$ (satelitul se apropie cu viteza maximă, poziția 3) și $\lambda_{max}$ (satelitul se depărtează cu viteza maximă, poziția 1). Efectul Doppler dă
 
 $$\lambda_{max,min} = \lambda_0\left(1 \pm \frac{v}{c}\right)\quad\Rightarrow\quad \frac{v}{c} = \frac{\lambda_{max}-\lambda_{min}}{\lambda_{max}+\lambda_{min}}.$$
