@@ -6,7 +6,7 @@ year: 2019
 round: Seniori 2
 topics: [Celestial mechanics, Planetary science]
 difficulty: 4
-answer: b) a = 13300 km, c) D_{MIN} = 8 km, D_{MAX} = 18,6 km
+answer: b) $a \approx 13300$ km, c) $e \approx 0{,}4$, $D_{MIN} \approx 8{,}0 \cdot 10^3$ km, $D_{MAX} \approx 18{,}6 \cdot 10^3$ km
 ---
 
 ## Problem
@@ -58,18 +58,33 @@ $$
 
 ## Solution
 
-**a)** Reprezentarea grafică corespunde curbei longitudinii în funcție de timp pe baza datelor din tabel (evidențiind zonele de variație lentă și rapidă în apropierea periastrului).
+**a)** Reprezentăm grafic longitudinea $\lambda$ a punctului fotografiat în funcție de timp, cu datele din tabel. Curba are porțiuni aproape orizontale, în care $\lambda$ variază lent (de exemplu între $8$ h și $14$ h longitudinea rămâne între $12^\circ$ și $16^\circ$), separate de creșteri rapide în jurul momentelor $4{,}75$ h și $17{,}75$ h. După $20$ h longitudinea trece de $180^\circ$ și continuă de la $-180^\circ$: saltul de la $175{,}50^\circ$ la $-179{,}18^\circ$ nu este o discontinuitate reală.
 
-**b)** Din analiza datelor tabelare, momentele de trecere la periheliu în care creșterea longitudinii este rapidă corespund momentelor $4,75\text{ h}$ și $17,75\text{ h}$, de unde rezultă perioada orbitală a stației:
-$$ T = 13,0\text{ ore} = 46800\text{ s} $$
-Folosind Legea a III-a a lui Kepler, semiaxa mare a orbitei este:
-$$ a = \left(\frac{k M T^2}{4\pi^2}\right)^{1/3} \approx 13300\text{ km} $$
+**b)** Intervalul de $30$ min dintre fotografii este mult mai mic decât perioada orbitală a stației. Chiar ignorând atmosfera lui Marte, perioada minimă de rotație în jurul planetei (orbită circulară cu raza $R$) este
+$$ T_M = \sqrt{\frac{4\pi^2 R^3}{KM}} \approx 1{,}7\text{ h}, $$
+deci datele din tabel pot fi analizate direct.
 
-**c)** Determinând vitezele unghiulare la periastru ($\omega_P$) și apoastru ($\omega_A$) din variațiile de longitudine corectate cu rotația lui Marte ($S = 24,623\text{ h}$):
-$$ \frac{\omega_P}{\omega_A} = \left(\frac{1+e}{1-e}\right)^2 \approx 2,3 \implies e \approx -0,4 $$
-Distanțele extreme față de centrul planetei Marte sunt:
-$$ D_{MIN} = a(1-e) \approx 8\text{ km} $$
-$$ D_{MAX} = a(1+e) \approx 18,6\text{ km} $$
-$$ r_{max} = \left[ \frac{k M_P^2 M_S}{L^2} - \sqrt{\frac{k^2 M_P^4 M_S^2}{L^4} + \frac{2 E M_P}{L^2}} \right]^{-1} $$
-Semiaxa mare $a$ se poate determina direct din $2a = r_{min} + r_{max}$, dar mai simplu din expresia energiei aplicată pentru elipsă (sau asimilând cu orbita circulară echivalentă energetic):
-$$ E = -\frac{k M_S M_P}{2a} \implies a = -\frac{k M_P M_S}{2E} $$
+De cele mai multe ori longitudinea punctului de sub stație se schimbă încet: viteza unghiulară a stației este comparabilă cu viteza unghiulară de rotație a lui Marte, iar stația ține pasul cu suprafața planetei. Concluzia este că stația se află pe o orbită eliptică, parcursă în același sens ca rotația lui Marte în jurul axei sale. Lângă periastru viteza unghiulară a stației crește mult, stația depășește rotația axială a planetei și longitudinea crește rapid.
+
+Momentele trecerii la periastru, în care longitudinea crește cel mai repede, sunt $4{,}75$ h și $17{,}75$ h, deci perioada orbitală este
+$$ T = 17{,}75\text{ h} - 4{,}75\text{ h} = 13{,}0\text{ h} = 46800\text{ s}. $$
+Din legea a III-a a lui Kepler:
+$$ a = \left(\frac{KMT^2}{4\pi^2}\right)^{1/3} \approx 13300\text{ km}. $$
+
+**c)** Excentricitatea și distanțele extreme se găsesc cel mai simplu din vitezele unghiulare ale stației la periastru și la apoastru.
+
+La periastru (intervalele $4{,}5$–$5{,}0$ h și $17{,}5$–$18{,}0$ h) longitudinea crește cu aproximativ $27{,}5^\circ$ în $0{,}5$ h ($-93{,}33^\circ \to -65{,}98^\circ$, respectiv $83{,}35^\circ \to 110{,}98^\circ$), deci $\Delta\lambda_P \approx 55{,}0\ ^\circ/\text{h}$.
+
+Apoastrul corespunde mijlocului intervalului dintre cele două treceri la periastru, adică $11{,}25$ h. În intervalul $11{,}0$–$11{,}5$ h longitudinea scade cu $0{,}75^\circ$ ($14{,}60^\circ \to 13{,}85^\circ$), deci $\Delta\lambda_A = -1{,}5\ ^\circ/\text{h}$.
+
+Longitudinea se măsoară pe suprafața planetei, care se rotește cu perioada $S = 24{,}623$ h ($360^\circ/S \approx 14{,}6\ ^\circ/\text{h}$). Vitezele unghiulare ale stației sunt:
+$$ \omega_P = \frac{360^\circ}{S} + \Delta\lambda_P \approx 69{,}6\ ^\circ/\text{h}, \qquad \omega_A = \frac{360^\circ}{S} + \Delta\lambda_A \approx 13{,}1\ ^\circ/\text{h}. $$
+Din legea a II-a a lui Kepler ($\omega r^2 = \text{const.}$, cu $r_P = a(1-e)$ și $r_A = a(1+e)$):
+$$ \frac{\omega_P}{\omega_A} = \left(\frac{1+e}{1-e}\right)^2 \implies \frac{1+e}{1-e} = \sqrt{\frac{69{,}6}{13{,}1}} \approx 2{,}3 \implies e = \frac{2{,}3 - 1}{2{,}3 + 1} \approx 0{,}4. $$
+Distanța minimă a stației față de centrul planetei Marte:
+$$ D_{MIN} = a(1-e) \approx 13300 \cdot 0{,}6 \approx 8{,}0 \cdot 10^3\text{ km}. $$
+Distanța maximă:
+$$ D_{MAX} = a(1+e) \approx 13300 \cdot 1{,}4 \approx 18{,}6 \cdot 10^3\text{ km}. $$
+Verificare: $D_{MIN} + D_{MAX} = 2a$, iar $D_{MIN} > R = 3389$ km, deci stația nu atinge suprafața (altitudinea minimă este de aproximativ $4600$ km).
+
+**Notă:** baremul oficial scrie $e = -0{,}4$, $D_{MIN} = 8$ km și $D_{MAX} = 18{,}6$ km. Excentricitatea unei elipse este pozitivă (din raportul $2{,}3$ rezultă $e \approx +0{,}4$), iar distanțele sunt în mii de kilometri. Baremul dă și $\omega_P = 69{,}9\ ^\circ/\text{h}$; din datele tabelului rezultă $14{,}6 + 55{,}0 \approx 69{,}6\ ^\circ/\text{h}$, ceea ce nu schimbă raportul $2{,}3$.
