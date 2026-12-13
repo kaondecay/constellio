@@ -15,7 +15,24 @@ Presupunem că toate stelele vizibile de pe Pământ au aceeași luminozitate. D
 a. Stelele sunt distribuite aleatoriu în spațiu;
 b. Toate stelele vizibile se găsesc într-un strat plan, de grosime $h$ în care se află și observatorul.
 
-În tabel este dat numărul total de stele cu magnitudinea mai mică sau egală cu o anumită valoare dată. (vezi tabelul din textul original pentru a justifica care model de distribuție a stelelor corespunde datelor experimentale și explicați rezultatele analizei făcute).
+În tabel este dat numărul total $N$ de stele cu magnitudinea mai mică sau egală cu o anumită valoare dată $m$. Analizați datele din tabel și justificați prin calcul care model de distribuție a stelelor, din cele analizate mai sus, corespunde datelor experimentale. Explicați rezultatele analizei făcute.
+
+$$
+\begin{array}{|c|r||c|r|}
+\hline
+m & N & m & N \\ \hline
+0 & 3 & 8 & 46240 \\ \hline
+1 & 11 & 9 & 139300 \\ \hline
+2 & 39 & 10 & 380200 \\ \hline
+3 & 133 & 11 & 1026000 \\ \hline
+4 & 446 & 12 & 2588000 \\ \hline
+5 & 1466 & 13 & 5894000 \\ \hline
+6 & 4732 & 14 & 13120000 \\ \hline
+7 & 15000 &  &  \\ \hline
+\end{array}
+$$
+
+Notă: în subiectul original valoarea pentru $m = 14$ este tipărită $1312000$ (lipsește un zero); baremul folosește $13120000$.
 
 ## Solution
 

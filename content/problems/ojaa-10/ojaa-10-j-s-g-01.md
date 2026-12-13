@@ -22,4 +22,6 @@ D. Imaginea D
 
 ## Solution
 
-Conform baremului oficial, răspunsul corect este **D**. (Notă: Etatea Lunii de 25 de zile corespunde unei faze de corn subțire descrescător, vizibil dimineața devreme, înainte de răsăritul Soarelui).
+Conform baremului oficial, răspunsul corect este **D**.
+
+**Notă:** Luna cu etatea de 25 de zile este un corn subțire descrescător, vizibil dimineața, înainte de răsăritul Soarelui. Imaginea D din subiectul original arată însă Luna la primul pătrar (jumătatea dreaptă luminată), adică o etate de aproximativ 7 zile. Niciuna dintre imagini nu arată un corn descrescător; cea mai apropiată este A (ultimul pătrar, circa 22 de zile). Răspunsul D este păstrat pentru a respecta baremul.
