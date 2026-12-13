@@ -1,15 +1,12 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { CONSTELLIO, eqToVec, nearestConstellation } from "@/lib/constellio";
-import linesData from "@/data/constellationLines.json";
+import { CONSTELLATION_SHAPES, constellationAt, densifyBoundary } from "@/lib/constellioGeometry";
 import starsData from "@/data/starsD3.json";
 
 // Asterism (star-figure) lines and IAU boundary polygons, keyed by 3-letter
 // constellation code. Loaded from d3-celestial's data files at build time.
-const LINES = linesData as unknown as {
-  lines: Record<string, number[][][]>;
-  bounds: Record<string, number[][][]>;
-};
+const LINES = CONSTELLATION_SHAPES;
 
 // Star catalog sourced from d3-celestial's stars.6.json.
 // Format: [ra_deg, dec_deg, magnitude].
@@ -302,7 +299,9 @@ export function ConstellioGlobe(props: GlobeProps) {
       return new THREE.LineSegments(g, m);
     }
 
-    // Draw the IAU boundary polygon as a great-circle-smoothed closed loop.
+    // Draw the IAU boundary polygon as a closed loop. Edges follow parallels
+    // and meridians (densifyBoundary), not great circles, so long southern
+    // edges such as Carina's line up with the real border.
     function boundaryFor(code: string, color: number, opacity = 0.9) {
       const rings = LINES.bounds[code];
       if (!rings) return null;
@@ -310,15 +309,12 @@ export function ConstellioGlobe(props: GlobeProps) {
       const R = RADIUS * 1.015;
       for (const ring of rings) {
         const verts: number[] = [];
-        for (let i = 0; i < ring.length; i++) {
-          const a = raDegDecToVec(ring[i][0], ring[i][1]);
-          const b = raDegDecToVec(ring[(i + 1) % ring.length][0], ring[(i + 1) % ring.length][1]);
-          const seg = slerpPoints(a, b, 8);
-          // Emit as pairs for LineSegments so segments don't wrap around.
-          for (let k = 0; k < seg.length - 3; k += 3) {
-            verts.push(seg[k] * R, seg[k + 1] * R, seg[k + 2] * R);
-            verts.push(seg[k + 3] * R, seg[k + 4] * R, seg[k + 5] * R);
-          }
+        const pts = densifyBoundary(ring, 1).map(([ra, dec]) => raDegDecToVec(ra, dec));
+        // Emit as pairs for LineSegments so segments don't wrap around.
+        for (let k = 0; k < pts.length - 1; k++) {
+          const a = pts[k];
+          const b = pts[k + 1];
+          verts.push(a[0] * R, a[1] * R, a[2] * R, b[0] * R, b[1] * R, b[2] * R);
         }
         const g = new THREE.BufferGeometry();
         g.setAttribute("position", new THREE.Float32BufferAttribute(verts, 3));
@@ -576,7 +572,12 @@ export function ConstellioGlobe(props: GlobeProps) {
       // hits are in world space; convert to the world-group's local space so
       // celestial coords line up regardless of drag rotation.
       const local = world.worldToLocal(hits[0].point.clone()).normalize();
-      return nearestConstellation([local.x, local.y, local.z]);
+      // Invert eqToVec (x = cosδ·cosα, y = sinδ, z = −cosδ·sinα) and look the
+      // point up in the IAU boundaries; nearest-centre is only a fallback, as
+      // it misassigns the edges of large constellations such as Carina.
+      const decDeg = (Math.asin(Math.max(-1, Math.min(1, local.y))) * 180) / Math.PI;
+      const raDeg = ((Math.atan2(-local.z, local.x) * 180) / Math.PI + 360) % 360;
+      return constellationAt(raDeg, decDeg) ?? nearestConstellation([local.x, local.y, local.z]);
     }
     function updateHover(e: PointerEvent) {
       const code = pickCode(e);

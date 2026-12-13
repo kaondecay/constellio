@@ -1,5 +1,12 @@
 import { Link } from "@tanstack/react-router";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type MouseEvent as ReactMouseEvent,
+  type PointerEvent as ReactPointerEvent,
+} from "react";
 
 import { Wordmark } from "@/components/Wordmark";
 import { useI18n, type TKey } from "@/lib/i18n";
@@ -277,6 +284,20 @@ function compactPhases(W: number, sizes: number[], labels: { w: number; h: numbe
 
 type Layout = { compact: boolean; width: number; scale: number };
 
+/** Pointer travel (px) before a press on a planet becomes a drag, not a click. */
+const DRAG_THRESHOLD = 5;
+
+type Drag = {
+  i: number;
+  pointerId: number;
+  x0: number;
+  y0: number;
+  /** Past the threshold: the planet follows the pointer, the click is dropped. */
+  moved: boolean;
+  /** Pointer angle around the planet's orbit centre (rad, screen y down). */
+  theta: number | null;
+};
+
 /** Placeholder angles for the server render; planets stay hidden until placed. */
 const SSR_PHASES = PLANETS.map((_, i) => (i * 2 * Math.PI) / PLANETS.length);
 
@@ -295,6 +316,14 @@ export function PlanetarySystem() {
   const [layout, setLayout] = useState<Layout | null>(null);
   const scale = layout?.scale ?? 1;
   const compact = layout?.compact ?? false;
+  // Dragging: each planet's angle offset (rad) on top of its orbital motion,
+  // kept after release so it carries on orbiting from where it was dropped.
+  const offsets = useRef<number[]>(PLANETS.map(() => 0));
+  const dragRef = useRef<Drag | null>(null);
+  const suppressClick = useRef(false);
+  const [dragging, setDragging] = useState<number | null>(null);
+  /** Re-places the planets at the current orbit time (set by the layout effect). */
+  const placeNow = useRef<(() => void) | null>(null);
 
   useEffect(() => {
     const stage = stageRef.current;
@@ -334,6 +363,12 @@ export function PlanetarySystem() {
     const phases = layout.compact
       ? compactPhases(layout.width, sizes, labels)
       : randomPhases(PLANETS.length);
+    // New start angles: earlier drag offsets no longer mean anything.
+    offsets.current = PLANETS.map(() => 0);
+    let now = 0;
+    /** Orbit angle without the drag offset: start angle plus motion so far. */
+    const baseAngle = (i: number, time: number) =>
+      phases[i] + time * (layout.compact ? COMPACT_SPEED : speedOf(PLANETS[i].orbit.r));
     // Leaving compact mode (e.g. rotating a tablet): drop the label nudges.
     if (!layout.compact)
       labelRefs.current.forEach((el) => el?.parentElement?.style.removeProperty("transform"));
@@ -341,16 +376,22 @@ export function PlanetarySystem() {
     labelRefs.current.forEach((el) => {
       if (el?.parentElement) delete el.parentElement.dataset.top;
     });
-    const place = (time: number) =>
+    const place = (time: number) => {
+      now = time;
+      const drag = dragRef.current;
+      // A dragged planet sits exactly at the pointer's angle: solve for the
+      // offset that puts it there at this moment of its orbit.
+      if (drag?.moved && drag.theta !== null)
+        offsets.current[drag.i] = drag.theta - baseAngle(drag.i, time);
       PLANETS.forEach((p, i) => {
         const el = anchors.current[i];
         if (!el) return;
         if (!layout.compact) {
-          el.style.transform = transform(p, phases[i], time);
+          el.style.transform = transform(p, phases[i] + offsets.current[i], time);
           return;
         }
-        // Rigid turn: every planet shares one angular speed.
-        const a = phases[i] + time * COMPACT_SPEED;
+        // Rigid turn: every planet shares one angular speed (plus its drag offset).
+        const a = baseAngle(i, time) + offsets.current[i];
         const o = orbitOf(p, true);
         const x = o.cx + o.r * Math.cos(a);
         const y = o.cy + o.r * Math.sin(a);
@@ -382,6 +423,8 @@ export function PlanetarySystem() {
           }
         }
       });
+    };
+    placeNow.current = () => place(now);
     place(0);
     setPlaced(true);
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -402,6 +445,63 @@ export function PlanetarySystem() {
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
   }, [layout]);
+
+  /** Pointer angle around planet i's orbit centre, in the stage's cqw space. */
+  function pointerAngle(i: number, clientX: number, clientY: number) {
+    const stage = stageRef.current;
+    if (!stage) return null;
+    const rect = stage.getBoundingClientRect();
+    if (!rect.width) return null;
+    // The stage is square; both axes are in % of its width, like the orbits.
+    const x = ((clientX - rect.left) / rect.width) * 100 - 50;
+    const y = ((clientY - rect.top) / rect.width) * 100 - 50;
+    const o = orbitOf(PLANETS[i], compact);
+    return Math.atan2(y - o.cy, x - o.cx);
+  }
+
+  function onPointerDown(i: number, e: ReactPointerEvent<HTMLAnchorElement>) {
+    if (!e.isPrimary || e.button !== 0 || !layout) return;
+    suppressClick.current = false;
+    dragRef.current = {
+      i,
+      pointerId: e.pointerId,
+      x0: e.clientX,
+      y0: e.clientY,
+      moved: false,
+      theta: null,
+    };
+    e.currentTarget.setPointerCapture(e.pointerId);
+  }
+
+  function onPointerMove(e: ReactPointerEvent<HTMLAnchorElement>) {
+    const drag = dragRef.current;
+    if (!drag || drag.pointerId !== e.pointerId) return;
+    if (!drag.moved) {
+      if (Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < DRAG_THRESHOLD) return;
+      drag.moved = true;
+      setDragging(drag.i);
+    }
+    drag.theta = pointerAngle(drag.i, e.clientX, e.clientY);
+    // Follow the pointer at once, also when reduced motion stops the loop.
+    placeNow.current?.();
+  }
+
+  function endDrag(e: ReactPointerEvent<HTMLAnchorElement>) {
+    const drag = dragRef.current;
+    if (!drag || drag.pointerId !== e.pointerId) return;
+    if (e.currentTarget.hasPointerCapture(e.pointerId))
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    // A drag never navigates: swallow the click that follows the release.
+    if (drag.moved) suppressClick.current = true;
+    dragRef.current = null;
+    setDragging(null);
+  }
+
+  function onClick(e: ReactMouseEvent<HTMLAnchorElement>) {
+    if (!suppressClick.current) return;
+    suppressClick.current = false;
+    e.preventDefault();
+  }
 
   return (
     <nav
@@ -452,8 +552,9 @@ export function PlanetarySystem() {
         {/* Planets: each link is a zero-size anchor at the planet's centre. */}
         {PLANETS.map((p, i) => {
           const size = p.size * scale;
-          const active = hovered === i;
-          const dimmed = hovered !== null && !active;
+          const grabbed = dragging === i;
+          const active = hovered === i || grabbed;
+          const dimmed = (hovered !== null || dragging !== null) && !active;
           return (
             <Link
               key={p.to}
@@ -465,11 +566,20 @@ export function PlanetarySystem() {
               onMouseLeave={() => setHovered(null)}
               onFocus={() => setHovered(i)}
               onBlur={() => setHovered(null)}
+              // Drag along the orbit (mouse, pen, touch); a press that moves
+              // less than DRAG_THRESHOLD stays a normal click.
+              onPointerDown={(e) => onPointerDown(i, e)}
+              onPointerMove={onPointerMove}
+              onPointerUp={endDrag}
+              onPointerCancel={endDrag}
+              onClick={onClick}
+              draggable={false}
               aria-label={`${t(p.label)}: ${t(p.desc)}`}
               // Only the transform changes per frame: no transition on this
-              // element, promoted to its own GPU layer.
-              className={`group absolute top-1/2 left-1/2 h-0 w-0 outline-none will-change-transform [backface-visibility:hidden] ${
-                active ? "z-20" : "z-10"
+              // element, promoted to its own GPU layer. touch-none keeps the
+              // browser from scrolling the page while a planet is dragged.
+              className={`group absolute top-1/2 left-1/2 h-0 w-0 touch-none outline-none select-none will-change-transform [backface-visibility:hidden] [-webkit-touch-callout:none] ${
+                grabbed ? "z-30 cursor-grabbing" : active ? "z-20 cursor-grab" : "z-10 cursor-grab"
               }`}
               style={{ transform: transform(p, SSR_PHASES[i], 0) }}
             >
