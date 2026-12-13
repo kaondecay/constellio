@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { User } from "@supabase/supabase-js";
 import { ArrowRight, Info } from "lucide-react";
 
@@ -22,6 +22,14 @@ import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
 import { useI18n, type TKey } from "@/lib/i18n";
 import { getNextQuestion, submitAnswer, type QuizMode } from "@/lib/quiz.functions";
+import {
+  getOrCreateSalt,
+  loadRatedState,
+  lockProblem,
+  recordAnswer,
+  saveRatedState,
+  type RatedState,
+} from "@/lib/ratedQuizStorage";
 
 export const Route = createFileRoute("/quiz")({
   head: () => ({
@@ -92,7 +100,7 @@ function QuizPage() {
       {!ready ? null : recovering && user ? (
         <SetPassword onDone={() => setRecovering(false)} />
       ) : user ? (
-        <Quiz email={user.email ?? ""} />
+        <Quiz email={user.email ?? ""} userId={user.id} />
       ) : (
         <SignIn />
       )}
@@ -315,7 +323,7 @@ const TABS: { id: Tab; label: TKey; mark: string }[] = [
   { id: "rated", label: "quiz.tab.rated", mark: "II" },
 ];
 
-function Quiz({ email }: { email: string }) {
+function Quiz({ email, userId }: { email: string; userId: string }) {
   const { t } = useI18n();
   const [tab, setTab] = useState<Tab>("practice");
   return (
@@ -359,17 +367,21 @@ function Quiz({ email }: { email: string }) {
         <PracticeTest />
       </div>
       {/* Mounted only when open: loading a rated question starts its timer. */}
-      {tab === "rated" ? <RatedQuiz /> : null}
+      {tab === "rated" ? <RatedQuiz userId={userId} /> : null}
     </div>
   );
 }
 
-function RatedQuiz() {
+function RatedQuiz({ userId }: { userId: string }) {
   const { t } = useI18n();
   const next = useServerFn(getNextQuestion);
   const submit = useServerFn(submitAnswer);
-  const [mode, setMode] = useState<QuizMode>("all");
-  const [rating, setRating] = useState<number | null>(null);
+  // Rendered only on the client (after sign-in), so localStorage is there.
+  const [saved] = useState(() => loadRatedState(window.localStorage, userId));
+  const [salt] = useState(() => getOrCreateSalt(window.localStorage));
+  const stateRef = useRef<RatedState>(saved);
+  const [mode, setMode] = useState<QuizMode>(saved.mode);
+  const [rating, setRating] = useState<number | null>(saved.rating);
   const [question, setQuestion] = useState<Question | null | undefined>(undefined);
   const [result, setResult] = useState<Result | null>(null);
   const [picked, setPicked] = useState<number | null>(null);
@@ -377,7 +389,15 @@ function RatedQuiz() {
   const [now, setNow] = useState(Date.now());
   const [error, setError] = useState<string | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
-  const [unavailable, setUnavailable] = useState(false);
+  const [local, setLocal] = useState(false);
+
+  const persist = useCallback(
+    (state: RatedState) => {
+      stateRef.current = state;
+      saveRatedState(window.localStorage, userId, state);
+    },
+    [userId],
+  );
 
   const load = useCallback(
     async (m: QuizMode) => {
@@ -387,20 +407,35 @@ function RatedQuiz() {
       setPicked(null);
       setQuestion(undefined);
       try {
-        const r = await next({ data: { mode: m } });
-        if ("unavailable" in r) {
-          setUnavailable(true);
-          return;
-        }
+        const s = stateRef.current;
+        // The server keeps the lock; the hint restores it in local dev after a restart.
+        const r = await next({
+          data: {
+            mode: m,
+            salt,
+            hint: { lockedId: s.activeProblemId, seen: s.seenIds, rating: s.rating },
+          },
+        });
+        setLocal(r.local);
         setRating(r.userRating);
         setQuestion(r.question);
-        if (r.question) setStarted(Date.now() - r.question.elapsed * 1000);
+        if (r.question) {
+          // Lock it here before anything else, so a reload shows it again.
+          persist({
+            ...lockProblem(stateRef.current, r.question.id, r.resetCategory),
+            mode: m,
+            rating: r.userRating,
+          });
+          setStarted(Date.now() - r.question.elapsed * 1000);
+        } else {
+          persist({ ...stateRef.current, mode: m, rating: r.userRating });
+        }
       } catch (e) {
         setLoadFailed(true);
         setError(e instanceof Error ? e.message : "");
       }
     },
-    [next],
+    [next, salt, persist],
   );
 
   useEffect(() => {
@@ -418,6 +453,8 @@ function RatedQuiz() {
     setPicked(i);
     try {
       const r = await submit({ data: { questionId: question.id, choice: i } });
+      // Only an answered question is unlocked.
+      persist(recordAnswer(stateRef.current, question.id, r.correct, r.userRating));
       setResult(r);
       setRating(r.userRating);
     } catch (e) {
@@ -426,21 +463,10 @@ function RatedQuiz() {
     }
   }
 
-  const seconds = result ? result.seconds : Math.max(0, (now - started) / 1000);
+  // Switching category can't skip an unanswered question.
+  const locked = !!question && !result;
 
-  if (unavailable) {
-    return (
-      <div role="status" className="flex gap-4 border-y border-white/[0.08] py-6 text-sm">
-        <Info size={18} className="mt-0.5 shrink-0 text-baby-blue" />
-        <div className="space-y-2">
-          <p className="font-semibold text-foreground">{t("rated.unavailable.title")}</p>
-          <p className="max-w-2xl leading-relaxed text-muted-foreground">
-            <WithCode text={t("rated.unavailable.body")} />
-          </p>
-        </div>
-      </div>
-    );
-  }
+  const seconds = result ? result.seconds : Math.max(0, (now - started) / 1000);
 
   return (
     <div className="space-y-8">
@@ -458,10 +484,12 @@ function RatedQuiz() {
                 <button
                   onClick={() => setMode(m.id)}
                   aria-pressed={mode === m.id}
-                  className={`rounded-sm underline-offset-[6px] transition focus-visible:ring-2 focus-visible:ring-baby-blue focus-visible:outline-none ${
+                  disabled={locked && mode !== m.id}
+                  title={locked && mode !== m.id ? t("rated.locked") : undefined}
+                  className={`rounded-sm underline-offset-[6px] transition focus-visible:ring-2 focus-visible:ring-baby-blue focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 ${
                     mode === m.id
                       ? "text-amber-50 underline decoration-amber-100/60"
-                      : "text-muted-foreground hover:text-foreground"
+                      : "text-muted-foreground enabled:hover:text-foreground"
                   }`}
                 >
                   {t(m.label)}
@@ -472,6 +500,15 @@ function RatedQuiz() {
         </div>
         <Readout label={t("rated.yourRating")} value={rating ?? "…"} tone="blue" />
       </div>
+
+      {local ? (
+        <p role="status" className="flex gap-3 text-xs leading-relaxed text-muted-foreground">
+          <Info size={14} className="mt-0.5 shrink-0 text-baby-blue" />
+          <span>
+            <WithCode text={t("rated.local")} />
+          </span>
+        </p>
+      ) : null}
 
       {error !== null ? (
         <p className="text-sm text-red-300/90">{error || t("quiz.error")}</p>

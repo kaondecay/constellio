@@ -192,9 +192,9 @@ const en = {
   "rated.wrong": "Not quite.",
   "rated.delta": "You {you} · question {q}",
   "rated.next": "Next question",
-  "rated.unavailable.title": "The rated quiz isn't available in local development.",
-  "rated.unavailable.body":
-    "Ratings are read and saved with the backend's service role key, which isn't in your local .env. Practice tests work locally; play the rated quiz on the published site, or add SUPABASE_SERVICE_ROLE_KEY to .env.local if you have it.",
+  "rated.locked": "Answer this question to change category.",
+  "rated.local":
+    "Local mode: there is no SUPABASE_SERVICE_ROLE_KEY in .env.local, so ratings are kept by this dev server and this browser only, not saved to the database.",
   "pt.lead":
     "An unrated test of multiple-choice questions from OJAA and ONAA papers. Answer at your own pace; you see your score and every solution at the end.",
   "pt.contest": "Contest",
@@ -496,9 +496,9 @@ const ro: Record<TKey, string> = {
   "rated.wrong": "Nu chiar.",
   "rated.delta": "Tu {you} · întrebarea {q}",
   "rated.next": "Următoarea întrebare",
-  "rated.unavailable.title": "Quizul cu rating nu este disponibil în dezvoltarea locală.",
-  "rated.unavailable.body":
-    "Ratingurile sunt citite și salvate cu cheia de serviciu a backendului, care nu se află în .env-ul tău local. Testele de antrenament merg local; joacă quizul cu rating pe site-ul publicat sau adaugă SUPABASE_SERVICE_ROLE_KEY în .env.local dacă o ai.",
+  "rated.locked": "Răspunde la această întrebare ca să schimbi categoria.",
+  "rated.local":
+    "Mod local: în .env.local nu există SUPABASE_SERVICE_ROLE_KEY, așa că ratingurile sunt păstrate doar de acest server de dezvoltare și de acest browser, nu în baza de date.",
   "pt.lead":
     "Un test fără rating cu întrebări grilă din subiectele OJAA și ONAA. Răspunde în ritmul tău; la final vezi scorul și toate soluțiile.",
   "pt.contest": "Concurs",
