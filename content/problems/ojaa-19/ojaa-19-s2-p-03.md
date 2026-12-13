@@ -60,6 +60,8 @@ $$
 
 **a)** Reprezentăm grafic longitudinea $\lambda$ a punctului fotografiat în funcție de timp, cu datele din tabel. Curba are porțiuni aproape orizontale, în care $\lambda$ variază lent (de exemplu între $8$ h și $14$ h longitudinea rămâne între $12^\circ$ și $16^\circ$), separate de creșteri rapide în jurul momentelor $4{,}75$ h și $17{,}75$ h. După $20$ h longitudinea trece de $180^\circ$ și continuă de la $-180^\circ$: saltul de la $175{,}50^\circ$ la $-179{,}18^\circ$ nu este o discontinuitate reală.
 
+![Longitudinea punctului fotografiat în funcție de timp (barem); liniile punctate marchează trecerile la periastru (4,75 h și 17,75 h) și apoastrul (11,25 h)](/problems/ojaa-19-s2-p-03-grafic.png)
+
 **b)** Intervalul de $30$ min dintre fotografii este mult mai mic decât perioada orbitală a stației. Chiar ignorând atmosfera lui Marte, perioada minimă de rotație în jurul planetei (orbită circulară cu raza $R$) este
 $$ T_M = \sqrt{\frac{4\pi^2 R^3}{KM}} \approx 1{,}7\text{ h}, $$
 deci datele din tabel pot fi analizate direct.
