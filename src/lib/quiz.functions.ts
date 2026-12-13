@@ -7,7 +7,16 @@ import {
   type PoolEntry,
   type PracticeSettings,
 } from "./quizPractice";
-import { chooseNext, dayKey, freshEntropy, pickIndex, type PickSeed } from "./quizPick";
+import { dayKey, freshEntropy, pickIndex, type PickSeed } from "./quizPick";
+import {
+  localAnswer,
+  localDeal,
+  localOpenIds,
+  localUser,
+  LOCAL_MODES,
+  type LocalHint,
+  type LocalStore,
+} from "./quizLocalStore";
 
 export type QuizMode = QuizCategory | "all";
 
@@ -30,19 +39,20 @@ async function userRating(db: Awaited<ReturnType<typeof admin>>, userId: string)
  * (`hint`) refills it after a restart. Never used in production.
  */
 const LOCAL_MODE = import.meta.env.DEV && !process.env["SUPABASE_SERVICE_ROLE_KEY"];
-type LocalUser = {
-  rating: number;
-  session: { questionId: string; servedAt: number } | null;
-  seen: Set<string>;
-};
-const localUsers = new Map<string, LocalUser>();
+const localUsers: LocalStore = new Map();
 const localQuestionRatings = new Map<string, number>();
 
 /** What the browser remembers, sent with each request (see ratedQuizStorage.ts). */
 type NextInput = {
   mode: QuizMode;
+  /**
+   * false: only restore a question that is already locked, never deal one
+   * (the page opening). Leaving it out deals, as before.
+   */
+  deal?: boolean;
   salt?: string;
-  hint?: { lockedId?: string | null; seen?: string[]; rating?: number | null };
+  /** The open question of each category, as this browser remembers it. */
+  hint?: { locks?: Partial<Record<QuizMode, string>>; seen?: string[]; rating?: number | null };
 };
 
 function validateNext(input: NextInput) {
@@ -50,11 +60,18 @@ function validateNext(input: NextInput) {
     throw new Error("Bad mode");
   const salt = typeof input.salt === "string" ? input.salt.slice(0, 100) : "";
   const h = input.hint ?? {};
+  const rawLocks: Record<string, unknown> = h.locks && typeof h.locks === "object" ? h.locks : {};
+  const locks: LocalHint["locks"] = {};
+  for (const m of LOCAL_MODES) {
+    const id = rawLocks[m];
+    if (typeof id === "string") locks[m] = id.slice(0, 300);
+  }
   return {
     mode: input.mode,
+    deal: input.deal !== false,
     salt,
     hint: {
-      lockedId: typeof h.lockedId === "string" ? h.lockedId : null,
+      locks,
       seen: Array.isArray(h.seen) ? h.seen.filter((s) => typeof s === "string").slice(-5000) : [],
       rating:
         typeof h.rating === "number" && Number.isFinite(h.rating)
@@ -86,6 +103,8 @@ type NextResult = {
   resetCategory: QuizCategory | null;
   /** Served by the in-memory local-dev store. */
   local: boolean;
+  /** Nothing was locked and nothing was dealt (`deal: false`): show the start screen. */
+  idle: boolean;
 };
 
 export const getNextQuestion = createServerFn({ method: "POST" })
@@ -100,26 +119,60 @@ export const getNextQuestion = createServerFn({ method: "POST" })
     const { cats, pool } = poolFor(QUIZ_QUESTIONS, data.mode);
     const rating = await userRating(db, userId);
 
-    // An unanswered question stays locked, whatever the category: reloading,
-    // leaving or switching category can't skip it or reset its timer.
-    const { data: session } = await db
+    // Each category has its own open question (quiz_sessions, one row per
+    // mode), locked until answered: reloading, leaving or switching category
+    // can't skip it or reset its timer. Same rules as quizLocalStore.ts.
+    const { data: sessions, error: sessionsError } = await db
       .from("quiz_sessions")
       .select("*")
-      .eq("user_id", userId)
-      .maybeSingle();
-    let chosen = session ? QUIZ_QUESTIONS.find((q) => q.id === session.question_id) : undefined;
-    let round = session?.round ?? 1;
-    let servedAt = session?.served_at ?? new Date().toISOString();
+      .eq("user_id", userId);
+    if (sessionsError) {
+      console.error(sessionsError);
+      throw new Error("Could not load your quiz.");
+    }
+    const mine = (sessions ?? []).find((s) => s.mode === data.mode);
+    let chosen = mine
+      ? pool.find((q) => q.id === mine.question_id && q.category === mine.category)
+      : undefined;
+    let round = mine?.round ?? 1;
+    let servedAt = mine?.served_at ?? new Date().toISOString();
     let resetCategory: QuizCategory | null = null;
 
+    if (mine && !chosen) {
+      // A lock on a question that no longer exists.
+      await db.from("quiz_sessions").delete().eq("user_id", userId).eq("mode", data.mode);
+    }
+
+    if (!chosen && !data.deal)
+      return { question: null, userRating: rating, resetCategory: null, local: false, idle: true };
+
     if (!chosen) {
-      if (pool.length === 0)
-        return { question: null, userRating: rating, resetCategory: null, local: false };
+      // A question open in another category is never dealt here.
+      const elsewhere = new Set(
+        (sessions ?? []).filter((s) => s.mode !== data.mode).map((s) => s.question_id),
+      );
+      const available = pool.filter((q) => !elsewhere.has(q.id));
+      if (available.length === 0)
+        return {
+          question: null,
+          userRating: rating,
+          resetCategory: null,
+          local: false,
+          idle: false,
+        };
+      // The question answered last is never dealt again straight away.
+      const { data: lastAttempt } = await db
+        .from("quiz_attempts")
+        .select("question_id")
+        .eq("user_id", userId)
+        .order("created_at", { ascending: false })
+        .limit(1);
+      const lastId = lastAttempt?.[0]?.question_id ?? null;
       type Cand = { q: (typeof pool)[number]; round: number };
       const fresh: Cand[] = [];
       const restart: Cand[] = [];
       for (const cat of cats) {
-        const catQs = pool.filter((q) => q.category === cat);
+        const catQs = available.filter((q) => q.category === cat);
         if (!catQs.length) continue;
         const { data: last } = await db
           .from("quiz_attempts")
@@ -141,19 +194,30 @@ export const getNextQuestion = createServerFn({ method: "POST" })
         if (unseen.length) unseen.forEach((q) => fresh.push({ q, round: r }));
         else catQs.forEach((q) => restart.push({ q, round: r + 1 }));
       }
-      const candidates = fresh.length ? fresh : restart;
+      const others = restart.filter((c) => c.q.id !== lastId);
+      const candidates = fresh.length ? fresh : others.length ? others : restart;
       const pick = candidates[pickIndex(candidates.length, seedFor(data.salt))];
       chosen = pick.q;
       round = pick.round;
       if (!fresh.length) resetCategory = chosen.category;
       servedAt = new Date().toISOString();
-      await db.from("quiz_sessions").upsert({
-        user_id: userId,
-        question_id: chosen.id,
-        category: chosen.category,
-        round,
-        served_at: servedAt,
-      });
+      const { error } = await db.from("quiz_sessions").upsert(
+        {
+          user_id: userId,
+          mode: data.mode,
+          question_id: chosen.id,
+          category: chosen.category,
+          round,
+          served_at: servedAt,
+        },
+        { onConflict: "user_id,mode" },
+      );
+      if (error) {
+        // Most likely another tab locked this question in another category
+        // at the same moment (quiz_sessions_user_question_key).
+        console.error(error);
+        throw new Error("Could not deal a question. Please try again.");
+      }
     }
 
     await db
@@ -172,6 +236,7 @@ export const getNextQuestion = createServerFn({ method: "POST" })
       userRating: rating,
       resetCategory,
       local: false,
+      idle: false,
       question: {
         id: chosen.id,
         category: chosen.category,
@@ -190,42 +255,30 @@ function localNext(
   userId: string,
   data: ReturnType<typeof validateNext>,
 ): NextResult {
-  let user = localUsers.get(userId);
-  if (!user) {
-    user = {
-      rating: data.hint.rating ?? START_RATING,
-      session: null,
-      seen: new Set(data.hint.seen),
+  const user = localUser(localUsers, userId, data.hint, questions, START_RATING);
+  const pool = poolFor(questions, data.mode).pool;
+  const r = localDeal(user, questions, data.mode, pool, data.deal, seedFor(data.salt));
+  if (r.kind !== "question")
+    return {
+      question: null,
+      userRating: user.rating,
+      resetCategory: null,
+      local: true,
+      idle: r.kind === "idle",
     };
-    localUsers.set(userId, user);
-  }
-  // After a dev-server restart the lock lives on in the browser.
-  if (!user.session && data.hint.lockedId && questions.some((q) => q.id === data.hint.lockedId)) {
-    user.session = { questionId: data.hint.lockedId, servedAt: Date.now() };
-  }
-  let chosen = user.session ? questions.find((q) => q.id === user.session!.questionId) : undefined;
-  let resetCategory: QuizCategory | null = null;
-  if (!chosen) {
-    const next = chooseNext(poolFor(questions, data.mode).pool, user.seen, seedFor(data.salt));
-    if (!next) return { question: null, userRating: user.rating, resetCategory: null, local: true };
-    chosen = next.question;
-    if (next.reset) {
-      resetCategory = chosen.category;
-      for (const id of user.seen) if (id.startsWith(`${resetCategory}/`)) user.seen.delete(id);
-    }
-    user.session = { questionId: chosen.id, servedAt: Date.now() };
-  }
+  const chosen = r.question;
   return {
     userRating: user.rating,
-    resetCategory,
+    resetCategory: r.resetCategory,
     local: true,
+    idle: false,
     question: {
       id: chosen.id,
       category: chosen.category,
       text: chosen.text,
       choices: chosen.choices,
       rating: localQuestionRatings.get(chosen.id) ?? chosen.initialRating,
-      elapsed: Math.max(0, (Date.now() - user.session!.servedAt) / 1000),
+      elapsed: Math.max(0, (Date.now() - r.servedAt) / 1000),
     },
   };
 }
@@ -243,35 +296,34 @@ export const submitAnswer = createServerFn({ method: "POST" })
 
     if (LOCAL_MODE) {
       const user = localUsers.get(userId);
-      if (!user?.session || user.session.questionId !== data.questionId)
-        throw new Error("This question is no longer active.");
       const q = QUIZ_QUESTIONS.find((x) => x.id === data.questionId);
       if (!q) throw new Error("Question not found.");
-      const seconds = (Date.now() - user.session.servedAt) / 1000;
+      // Unlocks it and records it as answered, so it can't be dealt again this round.
+      const { servedAt } = localAnswer(user, data.questionId);
+      const seconds = (Date.now() - servedAt) / 1000;
       const qRating = localQuestionRatings.get(q.id) ?? q.initialRating;
       const correct = data.choice === q.answer;
       const changes = applyRating({
-        userRating: user.rating,
+        userRating: user!.rating,
         questionRating: qRating,
         correct,
         category: q.category,
         seconds,
       });
-      user.rating = changes.userRating;
+      user!.rating = changes.userRating;
       localQuestionRatings.set(q.id, changes.questionRating);
-      user.seen.add(q.id);
-      user.session = null;
       return { correct, answer: q.answer, seconds, ...changes };
     }
 
     const db = await admin();
+    // The question is open in exactly one category; only that lock counts.
     const { data: session } = await db
       .from("quiz_sessions")
       .select("*")
       .eq("user_id", userId)
+      .eq("question_id", data.questionId)
       .maybeSingle();
-    if (!session || session.question_id !== data.questionId)
-      throw new Error("This question is no longer active.");
+    if (!session) throw new Error("This question is no longer active.");
     const q = QUIZ_QUESTIONS.find((x) => x.id === data.questionId);
     if (!q) throw new Error("Question not found.");
 
@@ -379,24 +431,23 @@ export const startPracticeTest = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: PracticeSettings) => validateSettings(input))
   .handler(async ({ data, context }) => {
-    // Keep the player's open rated question out, so a practice test can't
+    // Keep the player's open rated questions out, so a practice test can't
     // be used to look up its answer. Without a service role key (local dev)
     // the lock is in the in-memory store.
-    let session: { question_id: string } | null = null;
+    let open = new Set<string>();
     if (LOCAL_MODE) {
-      const local = localUsers.get(context.userId)?.session;
-      session = local ? { question_id: local.questionId } : null;
+      open = localOpenIds(localUsers.get(context.userId));
     } else {
       const db = await admin();
-      ({ data: session } = await db
+      const { data: sessions } = await db
         .from("quiz_sessions")
         .select("question_id")
-        .eq("user_id", context.userId)
-        .maybeSingle());
+        .eq("user_id", context.userId);
+      open = new Set((sessions ?? []).map((s) => s.question_id));
     }
     const matching = (await practicePool()).filter(
       (q) =>
-        q.id !== session?.question_id &&
+        !open.has(q.id) &&
         matchesFilters(
           {
             contest: q.problem!.contest,

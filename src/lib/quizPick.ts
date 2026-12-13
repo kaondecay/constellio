@@ -47,14 +47,20 @@ export function pickIndex(n: number, seed: PickSeed) {
  * The next question: a random unseen one, or, once every question in the pool
  * was seen, a random one from the whole pool (`reset` is then true, and the
  * caller starts a new round for that question's category).
+ *
+ * `avoid` (the question answered last) is never picked while anything else
+ * is left, so a new round can't open with the question just answered.
  */
 export function chooseNext<T extends { id: string }>(
-  pool: T[],
+  pool: readonly T[],
   seen: ReadonlySet<string>,
   seed: PickSeed,
+  avoid?: string | null,
 ) {
   if (!pool.length) return null;
-  const unseen = pool.filter((q) => !seen.has(q.id));
-  const from = unseen.length ? unseen : pool;
-  return { question: from[pickIndex(from.length, seed)], reset: !unseen.length };
+  const unseen = pool.filter((q) => !seen.has(q.id) && q.id !== avoid);
+  const reset = !unseen.length;
+  const whole = pool.filter((q) => q.id !== avoid);
+  const from = !reset ? unseen : whole.length ? whole : pool;
+  return { question: from[pickIndex(from.length, seed)], reset };
 }

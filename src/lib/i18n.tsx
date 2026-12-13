@@ -188,11 +188,13 @@ const en = {
   "rated.tryAgain": "Try again",
   "rated.loading": "Loading…",
   "rated.empty": "No questions in this category yet.",
+  "rated.start": "Start rated quiz",
+  "rated.startLead":
+    "Choose a category above, then start. The first question is dealt and its timer starts only when you press Start.",
   "rated.correct": "Correct!",
   "rated.wrong": "Not quite.",
   "rated.delta": "You {you} · question {q}",
   "rated.next": "Next question",
-  "rated.locked": "Answer this question to change category.",
   "rated.local":
     "Local mode: there is no SUPABASE_SERVICE_ROLE_KEY in .env.local, so ratings are kept by this dev server and this browser only, not saved to the database.",
   "pt.lead":
@@ -211,6 +213,9 @@ const en = {
   "pt.customLabel": "Custom time limit in minutes",
   "pt.minUnit": "min",
   "pt.customInvalid": "1–{max} whole minutes",
+  "pt.customCountLabel": "Custom number of questions",
+  "pt.questionUnit": "questions",
+  "pt.customCountRange": "1–{max} available · starts with {n}",
   "pt.matching": "Matching",
   "pt.counting": "Counting questions…",
   "pt.none": "No questions match these filters.",
@@ -492,11 +497,13 @@ const ro: Record<TKey, string> = {
   "rated.tryAgain": "Încearcă din nou",
   "rated.loading": "Se încarcă…",
   "rated.empty": "Încă nu există întrebări în această categorie.",
+  "rated.start": "Începe quiz-ul cu rating",
+  "rated.startLead":
+    "Alege o categorie mai sus, apoi începe. Prima întrebare apare și cronometrul pornește abia când apeși pe Începe.",
   "rated.correct": "Corect!",
   "rated.wrong": "Nu chiar.",
   "rated.delta": "Tu {you} · întrebarea {q}",
   "rated.next": "Următoarea întrebare",
-  "rated.locked": "Răspunde la această întrebare ca să schimbi categoria.",
   "rated.local":
     "Mod local: în .env.local nu există SUPABASE_SERVICE_ROLE_KEY, așa că ratingurile sunt păstrate doar de acest server de dezvoltare și de acest browser, nu în baza de date.",
   "pt.lead":
@@ -515,6 +522,9 @@ const ro: Record<TKey, string> = {
   "pt.customLabel": "Limită de timp personalizată, în minute",
   "pt.minUnit": "min",
   "pt.customInvalid": "1–{max} minute întregi",
+  "pt.customCountLabel": "Număr personalizat de întrebări",
+  "pt.questionUnit": "întrebări",
+  "pt.customCountRange": "1–{max} disponibile · începe cu {n}",
   "pt.matching": "Potrivite",
   "pt.counting": "Se numără întrebările…",
   "pt.none": "Nicio întrebare nu se potrivește filtrelor.",

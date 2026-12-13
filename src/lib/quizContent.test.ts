@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { QUIZ_QUESTIONS, SKIPPED_PROBLEM_IDS } from "./quizContent.server";
+import {
+  DUPLICATE_IDS,
+  DUPLICATE_PROBLEM_IDS,
+  QUIZ_QUESTIONS,
+  questionKey,
+  SKIPPED_PROBLEM_IDS,
+} from "./quizContent.server";
 
 const problemFiles = import.meta.glob("../../content/problems/{ojaa,onaa}-*/*.md", {
   query: "?raw",
@@ -21,7 +27,8 @@ describe("multiple-choice problem bank imports", () => {
   it("imports every grilă problem or lists it as skipped, never both", () => {
     expect(grileIds.length).toBeGreaterThan(0);
     for (const id of grileIds) {
-      const imported = importedProblemIds.has(id);
+      // A copy of a question already dealt (e.g. Seniori 2 = Seniori 1) counts as imported.
+      const imported = importedProblemIds.has(id) || DUPLICATE_PROBLEM_IDS.has(id);
       const skipped = SKIPPED_PROBLEM_IDS.includes(id);
       expect(imported !== skipped, id).toBe(true);
     }
@@ -67,8 +74,33 @@ describe("multiple-choice problem bank imports", () => {
   });
 
   it("links hand-written OJAA quiz files to their problem-bank metadata", () => {
-    const q = QUIZ_QUESTIONS.find((x) => x.id === "short-problems/ojaa-10-j-s-g-01");
+    const q = QUIZ_QUESTIONS.find((x) => x.id === "short-problems/ojaa-10-j-s-g-07");
+    expect(q?.problem?.id).toBe("ojaa-10-j-s-g-07");
+    expect(QUIZ_QUESTIONS.filter((x) => x.problem?.id === "ojaa-10-j-s-g-07")).toHaveLength(1);
+  });
+
+  it("does not re-import a grilă moved to general-knowledge", () => {
+    const q = QUIZ_QUESTIONS.find((x) => x.id === "general-knowledge/ojaa-10-j-s-g-01");
+    expect(q?.category).toBe("general-knowledge");
     expect(q?.problem?.id).toBe("ojaa-10-j-s-g-01");
     expect(QUIZ_QUESTIONS.filter((x) => x.problem?.id === "ojaa-10-j-s-g-01")).toHaveLength(1);
+  });
+
+  it("deals each question once, in one category only", () => {
+    const keys = QUIZ_QUESTIONS.map(questionKey);
+    expect(new Set(keys).size).toBe(keys.length);
+    const byCat = (c: string) =>
+      new Set(QUIZ_QUESTIONS.filter((q) => q.category === c).map(questionKey));
+    const gk = byCat("general-knowledge");
+    expect([...byCat("short-problems")].filter((k) => gk.has(k))).toEqual([]);
+  });
+
+  it("keeps the general-knowledge copy of a question also found in a contest import", () => {
+    const ids = QUIZ_QUESTIONS.map((q) => q.id);
+    expect(ids).toContain("general-knowledge/ojaa-14-j-s-g-08"); // Summer Triangle
+    expect(ids).not.toContain("short-problems/ojaa-26-j-g-05");
+    expect(ids).toContain("general-knowledge/ojaa-14-j-s-g-01"); // azimuth of South
+    expect(ids).not.toContain("short-problems/onaa-23-j2-g-06");
+    expect(DUPLICATE_IDS).toContain("short-problems/ojaa-26-j-g-05");
   });
 });

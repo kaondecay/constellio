@@ -20,11 +20,13 @@ import { useI18n } from "@/lib/i18n";
 import { TOPICS } from "@/lib/problems";
 import { getPracticePool, gradePracticeTest, startPracticeTest } from "@/lib/quiz.functions";
 import {
+  clampCount,
   matchesFilters,
   PRACTICE_CONTESTS,
   PRACTICE_COUNTS,
   PRACTICE_TIMERS,
   isValidMinutes,
+  MAX_PRACTICE_COUNT,
   MAX_PRACTICE_MINUTES,
   type PoolEntry,
   type PracticeSettings,
@@ -52,11 +54,13 @@ export function PracticeTest() {
   const [busy, setBusy] = useState(false);
   const start = useServerFn(startPracticeTest);
 
-  async function begin() {
+  // Setup passes its settings with the custom count already clamped.
+  async function begin(next: PracticeSettings = settings) {
+    setSettings(next);
     setBusy(true);
     setError(null);
     try {
-      setTest(await start({ data: settings }));
+      setTest(await start({ data: next }));
       setGraded(null);
     } catch (e) {
       setError(e instanceof Error ? e.message : "");
@@ -84,7 +88,7 @@ export function PracticeTest() {
           test={test}
           graded={graded}
           allChapters={settings.topic === "all"}
-          onRetry={begin}
+          onRetry={() => begin()}
           onSettings={reset}
           busy={busy}
         />
@@ -103,7 +107,7 @@ function Setup({
 }: {
   settings: PracticeSettings;
   onChange: (s: PracticeSettings) => void;
-  onStart: () => void;
+  onStart: (s: PracticeSettings) => void;
   busy: boolean;
 }) {
   const { t, lang } = useI18n();
@@ -130,6 +134,29 @@ function Setup({
   const [customText, setCustomText] = useState(isPreset ? "20" : String(settings.minutes));
   const customNumber = Number(customText);
   const customValid = isValidMinutes(customNumber) && customNumber >= 1;
+
+  // Custom question count: free typing, clamped to 1–available on blur and on start.
+  const isPresetCount = (PRACTICE_COUNTS as readonly number[]).includes(settings.count);
+  const [customCount, setCustomCount] = useState(!isPresetCount);
+  const [countText, setCountText] = useState(String(settings.count));
+  // Until the pool is counted, only the server's cap applies.
+  const maxCount = available === null ? MAX_PRACTICE_COUNT : Math.max(1, available);
+  const typedCount = Number(countText);
+  const countInRange =
+    countText.trim() !== "" &&
+    Number.isInteger(typedCount) &&
+    typedCount >= 1 &&
+    typedCount <= maxCount;
+  const clampedCount = () => clampCount(countText, maxCount, settings.count);
+  const commitCount = () => {
+    const n = clampedCount();
+    setCountText(String(n));
+    if (n !== settings.count) set("count", n);
+    return n;
+  };
+  function startTest() {
+    onStart(customCount ? { ...settings, count: commitCount() } : settings);
+  }
 
   return (
     <section>
@@ -202,13 +229,69 @@ function Setup({
             <button
               key={n}
               type="button"
-              aria-pressed={settings.count === n}
-              onClick={() => set("count", n)}
-              className={`${chip(settings.count === n)} tabular-nums`}
+              aria-pressed={!customCount && settings.count === n}
+              onClick={() => {
+                setCustomCount(false);
+                set("count", n);
+              }}
+              className={`${chip(!customCount && settings.count === n)} tabular-nums`}
             >
               {n}
             </button>
           ))}
+          <button
+            type="button"
+            aria-pressed={customCount}
+            onClick={() => {
+              setCustomCount(true);
+              setCountText(String(settings.count));
+            }}
+            className={chip(customCount)}
+          >
+            {t("pt.custom")}
+          </button>
+          {customCount ? (
+            <label className="inline-flex items-center gap-2 text-sm text-muted-foreground">
+              <input
+                type="number"
+                inputMode="numeric"
+                min={1}
+                max={maxCount}
+                step={1}
+                autoFocus
+                value={countText}
+                onChange={(e) => {
+                  // No clamping while typing: only a whole number in range is taken live.
+                  setCountText(e.target.value);
+                  const n = Number(e.target.value);
+                  if (
+                    e.target.value.trim() !== "" &&
+                    Number.isInteger(n) &&
+                    n >= 1 &&
+                    n <= maxCount
+                  )
+                    set("count", n);
+                }}
+                onBlur={commitCount}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") commitCount();
+                }}
+                aria-invalid={!countInRange}
+                aria-label={t("pt.customCountLabel")}
+                className={`min-h-11 w-16 border-0 border-b bg-transparent px-0 py-1 text-center lg:min-h-0 font-[family-name:var(--font-mono)] text-sm text-foreground focus:ring-0 focus:outline-none ${
+                  countInRange
+                    ? "border-white/[0.15] focus:border-baby-blue/70"
+                    : "border-amber-200/50"
+                }`}
+              />
+              {t("pt.questionUnit")}
+              {!countInRange && available !== null && available > 0 ? (
+                <span className="text-xs text-muted-foreground">
+                  {t("pt.customCountRange", { max: maxCount, n: clampedCount() })}
+                </span>
+              ) : null}
+            </label>
+          ) : null}
         </Field>
 
         <Field label={t("pt.timer")}>
@@ -287,11 +370,13 @@ function Setup({
           />
         )}
         <button
-          onClick={onStart}
+          onClick={startTest}
           disabled={busy || size === 0 || (custom && !customValid)}
           className={btnPrimary}
         >
-          {busy ? t("pt.preparing") : t("pt.start", { n: size })}
+          {busy
+            ? t("pt.preparing")
+            : t("pt.start", { n: customCount && available ? clampedCount() : size })}
           {!busy ? <ArrowRight size={15} /> : null}
         </button>
       </div>

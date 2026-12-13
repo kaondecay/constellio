@@ -129,7 +129,7 @@ const PROBLEM_BY_ID = new Map(PROBLEMS.map((p) => [p.id, p]));
 
 /** Problem-bank id behind a hand-written quiz file (`…-g-04-a` → `…-g-04`). */
 function problemIdOf(q: QuizQuestion) {
-  const name = q.id.replace(/^short-problems\//, "");
+  const name = q.id.slice(q.id.indexOf("/") + 1);
   if (PROBLEM_BY_ID.has(name)) return name;
   const base = name.replace(/-[ab]$/, "");
   return PROBLEM_BY_ID.has(base) ? base : null;
@@ -139,7 +139,9 @@ const HANDWRITTEN = Object.entries(files)
   .map(([p, raw]) => parse(p, raw))
   .filter((q): q is QuizQuestion => q !== null)
   .map((q) => {
-    const pid = q.category === "short-problems" ? problemIdOf(q) : null;
+    // Either folder: a conceptual grilă moved to general-knowledge must still
+    // block its auto-import, or it would come back under short-problems.
+    const pid = problemIdOf(q);
     const p = pid ? PROBLEM_BY_ID.get(pid) : undefined;
     return p ? { ...q, problem: info(p) } : q;
   });
@@ -163,4 +165,39 @@ if (SKIPPED_PROBLEM_IDS.length) {
   );
 }
 
-export const QUIZ_QUESTIONS: QuizQuestion[] = [...HANDWRITTEN, ...AUTO];
+/** Lowercase, no punctuation or quote marks, single spaces: for spotting copies. */
+function normalize(text: string) {
+  return text
+    .normalize("NFC")
+    .toLowerCase()
+    .replace(/[.,;:!?"'`„”“«»()]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/**
+ * The same question asked twice: equal statement and equal correct answer,
+ * whatever the wrong choices or their order. Papers often reuse a question
+ * (Seniori 1 and 2, OJAA and ONAA), and it must reach players only once, in
+ * one category. The first copy wins: hand-written files (so a grilă moved to
+ * general-knowledge) before auto-imported ones.
+ */
+export function questionKey(q: Pick<QuizQuestion, "text" | "choices" | "answer">) {
+  return `${normalize(q.text)}\n=> ${normalize(q.choices[q.answer] ?? "")}`;
+}
+
+/** Ids left out because an earlier question is the same one. */
+export const DUPLICATE_IDS: string[] = [];
+/** Problem-bank ids behind those left-out copies. */
+export const DUPLICATE_PROBLEM_IDS = new Set<string>();
+const seenKeys = new Set<string>();
+export const QUIZ_QUESTIONS: QuizQuestion[] = [...HANDWRITTEN, ...AUTO].filter((q) => {
+  const key = questionKey(q);
+  if (seenKeys.has(key)) {
+    DUPLICATE_IDS.push(q.id);
+    if (q.problem) DUPLICATE_PROBLEM_IDS.add(q.problem.id);
+    return false;
+  }
+  seenKeys.add(key);
+  return true;
+});

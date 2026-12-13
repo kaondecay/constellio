@@ -22,6 +22,13 @@
       "when": 1795383772525,
       "tag": "0002_restrict_problems_and_quiz_ratings_rls",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797182400000,
+      "tag": "0003_quiz_sessions_per_category",
+      "breakpoints": true
     }
   ]
 }

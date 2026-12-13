@@ -23,11 +23,13 @@ import { lovable } from "@/integrations/lovable/index";
 import { useI18n, type TKey } from "@/lib/i18n";
 import { getNextQuestion, submitAnswer, type QuizMode } from "@/lib/quiz.functions";
 import {
+  clearLock,
   getOrCreateSalt,
   loadRatedState,
   lockProblem,
   recordAnswer,
   saveRatedState,
+  selectMode,
   type RatedState,
 } from "@/lib/ratedQuizStorage";
 
@@ -390,6 +392,11 @@ function RatedQuiz({ userId }: { userId: string }) {
   const [error, setError] = useState<string | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
   const [local, setLocal] = useState(false);
+  /** The last deal found no question in the chosen category. */
+  const [empty, setEmpty] = useState(false);
+  const lastDealRef = useRef(false);
+  /** Bumped by every request: a reply to an older one (an earlier category) is dropped. */
+  const requestRef = useRef(0);
 
   const persist = useCallback(
     (state: RatedState) => {
@@ -399,48 +406,67 @@ function RatedQuiz({ userId }: { userId: string }) {
     [userId],
   );
 
+  /**
+   * The latest saved state, which another tab may have changed (answering
+   * there unlocks the question here too), keeping this tab's category.
+   */
+  const fresh = useCallback(() => {
+    stateRef.current = {
+      ...loadRatedState(window.localStorage, userId),
+      mode: stateRef.current.mode,
+    };
+    return stateRef.current;
+  }, [userId]);
+
+  // `deal: false` (page opening, category switch) only restores the chosen
+  // category's open question; its start screen shows otherwise. Each category
+  // has its own lock, so it never shows another category's question.
   const load = useCallback(
-    async (m: QuizMode) => {
+    async (deal: boolean) => {
+      const request = ++requestRef.current;
+      lastDealRef.current = deal;
+      setEmpty(false);
       setError(null);
       setLoadFailed(false);
       setResult(null);
       setPicked(null);
       setQuestion(undefined);
       try {
-        const s = stateRef.current;
-        // The server keeps the lock; the hint restores it in local dev after a restart.
+        const s = fresh();
+        const mode = s.mode;
+        // The server keeps the locks; the hint restores them in local dev after a restart.
         const r = await next({
-          data: {
-            mode: m,
-            salt,
-            hint: { lockedId: s.activeProblemId, seen: s.seenIds, rating: s.rating },
-          },
+          data: { mode, deal, salt, hint: { locks: s.locks, seen: s.seenIds, rating: s.rating } },
         });
+        if (request !== requestRef.current) return;
         setLocal(r.local);
         setRating(r.userRating);
         setQuestion(r.question);
         if (r.question) {
           // Lock it here before anything else, so a reload shows it again.
           persist({
-            ...lockProblem(stateRef.current, r.question.id, r.resetCategory),
-            mode: m,
+            ...lockProblem(stateRef.current, mode, r.question.id, r.resetCategory),
             rating: r.userRating,
           });
           setStarted(Date.now() - r.question.elapsed * 1000);
         } else {
-          persist({ ...stateRef.current, mode: m, rating: r.userRating });
+          // Nothing open there on the server: a lock this browser remembers is stale.
+          persist({ ...clearLock(stateRef.current, mode), rating: r.userRating });
+          setEmpty(!r.idle);
         }
       } catch (e) {
+        if (request !== requestRef.current) return;
         setLoadFailed(true);
         setError(e instanceof Error ? e.message : "");
       }
     },
-    [next, salt, persist],
+    [next, salt, persist, fresh],
   );
 
+  // Opening the tab never deals: it restores an open question or waits for Start.
   useEffect(() => {
-    load(mode);
-  }, [mode, load]);
+    load(false);
+  }, [load]);
 
   useEffect(() => {
     if (!question || result) return;
@@ -453,8 +479,8 @@ function RatedQuiz({ userId }: { userId: string }) {
     setPicked(i);
     try {
       const r = await submit({ data: { questionId: question.id, choice: i } });
-      // Only an answered question is unlocked.
-      persist(recordAnswer(stateRef.current, question.id, r.correct, r.userRating));
+      // Answered: unlocked and remembered as seen, so it is never dealt next.
+      persist(recordAnswer(fresh(), question.id, r.correct, r.userRating));
       setResult(r);
       setRating(r.userRating);
     } catch (e) {
@@ -463,8 +489,16 @@ function RatedQuiz({ userId }: { userId: string }) {
     }
   }
 
-  // Switching category can't skip an unanswered question.
-  const locked = !!question && !result;
+  // Each category keeps its own open question, locked until it is answered:
+  // switching shows that category's question (or its start screen), and
+  // switching back shows the one left there, timer still running.
+  function chooseMode(m: QuizMode) {
+    if (m === stateRef.current.mode) return;
+    if (picked !== null && !result) return; // an answer is being sent
+    setMode(m);
+    persist(selectMode(stateRef.current, m));
+    load(false);
+  }
 
   const seconds = result ? result.seconds : Math.max(0, (now - started) / 1000);
 
@@ -482,14 +516,12 @@ function RatedQuiz({ userId }: { userId: string }) {
                   </span>
                 ) : null}
                 <button
-                  onClick={() => setMode(m.id)}
+                  onClick={() => chooseMode(m.id)}
                   aria-pressed={mode === m.id}
-                  disabled={locked && mode !== m.id}
-                  title={locked && mode !== m.id ? t("rated.locked") : undefined}
-                  className={`rounded-sm underline-offset-[6px] transition focus-visible:ring-2 focus-visible:ring-baby-blue focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 ${
+                  className={`rounded-sm underline-offset-[6px] transition focus-visible:ring-2 focus-visible:ring-baby-blue focus-visible:outline-none ${
                     mode === m.id
                       ? "text-amber-50 underline decoration-amber-100/60"
-                      : "text-muted-foreground enabled:hover:text-foreground"
+                      : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
                   {t(m.label)}
@@ -515,13 +547,21 @@ function RatedQuiz({ userId }: { userId: string }) {
       ) : null}
 
       {loadFailed ? (
-        <button onClick={() => load(mode)} className={btnGhost}>
+        <button onClick={() => load(lastDealRef.current)} className={btnGhost}>
           {t("rated.tryAgain")}
         </button>
       ) : question === undefined ? (
         <p className="text-sm text-muted-foreground">{t("rated.loading")}</p>
       ) : question === null ? (
-        <p className="text-sm text-muted-foreground">{t("rated.empty")}</p>
+        <div className="flex flex-wrap items-center justify-between gap-6">
+          <p className="max-w-xl text-sm leading-relaxed text-muted-foreground">
+            {empty ? t("rated.empty") : t("rated.startLead")}
+          </p>
+          <button onClick={() => load(true)} className={btnPrimary}>
+            {t("rated.start")}
+            <ArrowRight size={15} />
+          </button>
+        </div>
       ) : (
         <Reticle className="px-1 py-2 sm:px-6 sm:py-5">
           <div className="flex items-center justify-between gap-4">
@@ -569,7 +609,7 @@ function RatedQuiz({ userId }: { userId: string }) {
                   {t("rated.delta", { you: fmt(result.userDelta), q: fmt(result.questionDelta) })}
                 </span>
               </p>
-              <button onClick={() => load(mode)} className={btnPrimary}>
+              <button onClick={() => load(true)} className={btnPrimary}>
                 {t("rated.next")}
                 <ArrowRight size={15} />
               </button>
