@@ -292,6 +292,54 @@
   animation-delay: var(--delay, 0s);
 }
 
+/*
+ * Starfield base sky (see Starfield.tsx). `--sky-focus` is the indigo glow,
+ * which differs between the home page and the rest.
+ */
+.sky-base {
+  background:
+    /* warm amber nebula, low left */
+    radial-gradient(60% 45% at 12% 78%, oklch(0.55 0.11 60 / 0.1), transparent 70%),
+    /* faint violet nebula, upper right */
+    radial-gradient(50% 40% at 85% 18%, oklch(0.45 0.12 300 / 0.1), transparent 70%),
+    var(--sky-focus, linear-gradient(transparent, transparent)),
+    /* midnight-indigo base */
+    linear-gradient(180deg, oklch(0.13 0.045 264) 0%, oklch(0.105 0.04 262) 55%, oklch(0.09 0.035 258) 100%);
+}
+
+/* Edge vignette. */
+.sky-vignette {
+  background: radial-gradient(ellipse at center, transparent 55%, oklch(0.06 0.03 262 / 0.55) 100%);
+}
+
+/*
+ * Phones: the sky layer is one screen tall and only ~390px wide, so the
+ * laptop nebulae (sized in % of the box, centred near the edges) shrink to
+ * slivers. Here they sit inside the screen, reach across most of its width
+ * and are brighter: gold glowing up the left side, starry blue down the
+ * right, each with a faint echo on the opposite side. Text stays on a dark
+ * centre, so contrast is unchanged.
+ */
+@media (max-width: 767.98px) {
+  .sky-base {
+    background:
+      /* gold, lower left */
+      radial-gradient(95% 42% at 14% 74%, oklch(0.6 0.12 68 / 0.24), transparent 72%),
+      /* starry blue, upper right */
+      radial-gradient(95% 42% at 86% 24%, oklch(0.5 0.12 250 / 0.32), transparent 72%),
+      /* echoes: blue upper left, gold lower right */
+      radial-gradient(70% 32% at 10% 22%, oklch(0.48 0.1 245 / 0.16), transparent 72%),
+      radial-gradient(70% 32% at 90% 82%, oklch(0.58 0.11 70 / 0.12), transparent 72%),
+      var(--sky-focus, linear-gradient(transparent, transparent)),
+      linear-gradient(180deg, oklch(0.13 0.045 264) 0%, oklch(0.105 0.04 262) 55%, oklch(0.09 0.035 258) 100%);
+  }
+
+  /* A lighter vignette, so it does not swallow the narrow side glows. */
+  .sky-vignette {
+    background: radial-gradient(ellipse at center, transparent 70%, oklch(0.06 0.03 262 / 0.35) 100%);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .mark-glow,
   .fade-up,

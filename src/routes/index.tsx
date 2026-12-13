@@ -29,8 +29,11 @@ export const Route = createFileRoute("/")({
   component: Home,
 });
 
-const textLink =
-  "group inline-flex items-center gap-1.5 rounded-full px-1 py-2 text-sm font-medium text-foreground/80 decoration-white/25 underline-offset-[6px] transition hover:text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-baby-blue focus-visible:outline-none";
+// Ghost pill for the secondary hero actions: same height and geometry as the
+// gold primary pill (border + py-3 + text-sm), but a hairline border and a
+// faint fill so it reads as a button without competing with the gold one.
+const ghostPill =
+  "group inline-flex items-center gap-2 rounded-full border border-sky-200/15 bg-white/[0.03] px-4 py-3 text-sm font-medium whitespace-nowrap text-slate-100/90 backdrop-blur-sm transition duration-300 hover:border-sky-200/40 hover:bg-white/[0.06] hover:text-slate-50 focus-visible:ring-2 focus-visible:ring-sky-200/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none";
 
 function Home() {
   const { t } = useI18n();
@@ -44,7 +47,7 @@ function Home() {
     <main className="relative overflow-x-hidden pt-16">
       <Starfield variant="home" />
 
-      <section className="relative mx-auto grid min-h-[calc(100vh-4rem)] w-full max-w-7xl grid-cols-1 items-center gap-10 px-5 py-14 md:px-8 lg:grid-cols-[45fr_55fr] lg:gap-6 lg:py-10">
+      <section className="relative mx-auto grid min-h-[calc(100vh-4rem)] w-full max-w-7xl grid-cols-1 items-center gap-10 px-5 py-14 md:px-8 lg:grid-cols-[45fr_55fr] lg:gap-6 xl:grid-cols-[47fr_53fr] lg:py-10">
         {/* Left: one focal statement, then the actions */}
         <div className="fade-up max-w-xl">
           <h1 className="text-[2.6rem] leading-[1.04] font-semibold tracking-[-0.035em] text-foreground sm:text-[3.4rem] xl:text-[3.9rem]">
@@ -66,7 +69,14 @@ function Home() {
             <Wordmark variant="hero" className="text-[4.2rem] sm:text-[5.4rem] xl:text-[6.2rem]" />
           </p>
 
-          <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-5">
+          {/* One line from md up (single-column md, and the xl half-column,
+              widened to 47fr for it); w-max lets it spill into the column gap
+              rather than wrap. Phones, and the narrow lg half-column
+              (1024-1279px, where one line would run into the planets), wrap
+              instead: the secondary pills share a group so they drop below
+              the primary together, and gap-y-6 clears the sticker hanging off
+              the primary's lower edge. */}
+          <div className="mt-10 flex flex-wrap items-center gap-x-2.5 gap-y-6 md:w-max md:flex-nowrap lg:w-auto lg:flex-wrap xl:w-max xl:flex-nowrap">
             <Link
               to="/problem-bank"
               className="group relative inline-flex items-center gap-2 rounded-full border border-[#ffc547]/50 bg-[#ffc547]/[0.10] px-6 py-3 text-sm font-semibold text-[#ffc547] shadow-[0_0_24px_rgba(255,197,71,0.16)] backdrop-blur-sm transition duration-300 hover:border-[#ffc547]/80 hover:bg-[#ffc547]/[0.18] focus-visible:ring-2 focus-visible:ring-[#ffc547]/60 focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
@@ -74,26 +84,28 @@ function Home() {
               {t("home.hero.ctaProblems")}
               <ArrowRight size={16} className="transition-transform group-hover:translate-x-0.5" />
               {/* "NEW!"-style sticker hanging off the button's lower edge. It is
-                  out of flow, so the row's gap-y-5 leaves room for it when the
+                  out of flow, so the row's gap-y-6 leaves room for it when the
                   links wrap on narrow screens. */}
               <span className="pointer-events-none absolute right-4 -bottom-3 z-10 -rotate-3 rounded-full bg-[#ffe03a] px-2.5 py-0.5 text-[10px] leading-4 font-extrabold tracking-[0.08em] whitespace-nowrap text-[#1a1300] uppercase shadow-[0_0_0_1.5px_#0b0d17,0_0_16px_rgba(255,224,58,0.55)] transition-transform duration-300 group-hover:-rotate-6">
                 {t("home.hero.badge")}
               </span>
             </Link>
-            <Link to="/quiz" className={textLink}>
-              {t("home.hero.ctaQuiz")}
-              <ArrowRight
-                size={14}
-                className="text-baby-blue/70 transition-transform group-hover:translate-x-0.5"
-              />
-            </Link>
-            <Link to="/daily-puzzles" className={textLink}>
-              {t("home.hero.ctaGames")}
-              <ArrowRight
-                size={14}
-                className="text-baby-blue/70 transition-transform group-hover:translate-x-0.5"
-              />
-            </Link>
+            <div className="flex flex-wrap items-center gap-2.5 md:flex-nowrap lg:flex-wrap xl:flex-nowrap">
+              <Link to="/quiz" className={ghostPill}>
+                {t("home.hero.ctaQuiz")}
+                <ArrowRight
+                  size={16}
+                  className="text-slate-100/60 transition duration-300 group-hover:translate-x-0.5 group-hover:text-slate-100/90"
+                />
+              </Link>
+              <Link to="/daily-puzzles" className={ghostPill}>
+                {t("home.hero.ctaGames")}
+                <ArrowRight
+                  size={16}
+                  className="text-slate-100/60 transition duration-300 group-hover:translate-x-0.5 group-hover:text-slate-100/90"
+                />
+              </Link>
+            </div>
           </div>
         </div>
 

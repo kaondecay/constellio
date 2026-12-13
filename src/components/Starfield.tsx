@@ -8,6 +8,12 @@ import { useMemo, type CSSProperties } from "react";
  *  3. soft out-of-focus stars that breathe slowly;
  *  4. crisp pinprick stars that twinkle (a few brighter ones with a halo).
  * Positions come from a seeded hash, so server and client render the same sky.
+ *
+ * Phones (< 768px): the sky is pinned to the screen (a fixed layer one large
+ * viewport tall, since mobile browsers ignore background-attachment: fixed),
+ * so gradients and stars are sized to what is visible rather than stretched
+ * down a long page. The side gradients there come from `.sky-base` in
+ * styles.css, and every other star is hidden to keep laptop-like density.
  */
 type StarfieldProps = {
   variant?: "home" | "uniform";
@@ -56,24 +62,21 @@ export function Starfield({ variant = "uniform" }: StarfieldProps) {
   }, [home]);
 
   return (
-    <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-      {/* 1. Base sky and nebulae */}
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 overflow-hidden max-md:fixed max-md:inset-x-0 max-md:top-0 max-md:bottom-auto max-md:h-lvh"
+    >
+      {/* 1. Base sky and nebulae (gradients in styles.css, `.sky-base`) */}
       <div
-        className="absolute inset-0"
-        style={{
-          background: [
-            // warm amber nebula, low left
-            "radial-gradient(60% 45% at 12% 78%, oklch(0.55 0.11 60 / 0.10), transparent 70%)",
-            // faint violet nebula, upper right
-            "radial-gradient(50% 40% at 85% 18%, oklch(0.45 0.12 300 / 0.10), transparent 70%)",
+        className="sky-base absolute inset-0"
+        style={
+          {
             // indigo glow behind the centre of interest
-            home
+            "--sky-focus": home
               ? "radial-gradient(55% 55% at 72% 50%, oklch(0.3 0.08 262 / 0.45), transparent 75%)"
               : "radial-gradient(70% 50% at 50% 0%, oklch(0.28 0.07 262 / 0.5), transparent 75%)",
-            // midnight-indigo base
-            "linear-gradient(180deg, oklch(0.13 0.045 264) 0%, oklch(0.105 0.04 262) 55%, oklch(0.09 0.035 258) 100%)",
-          ].join(", "),
-        }}
+          } as CSSProperties
+        }
       />
 
       {/* 2. Celestial coordinate grid, vignetted */}
@@ -122,13 +125,13 @@ export function Starfield({ variant = "uniform" }: StarfieldProps) {
 
       {/* Horizon glow and edge vignette */}
       <div className="absolute inset-x-0 bottom-0 h-1/3 bg-[radial-gradient(80%_100%_at_50%_100%,oklch(0.6_0.1_65/0.07),transparent_70%)]" />
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_55%,oklch(0.06_0.03_262/0.55)_100%)]" />
+      <div className="sky-vignette absolute inset-0" />
 
       {/* 3. Soft, out-of-focus stars */}
       {soft.map((s, i) => (
         <span
           key={`s${i}`}
-          className="breathe absolute rounded-full"
+          className={`breathe absolute rounded-full ${i % 2 ? "max-md:hidden" : ""}`}
           style={
             {
               left: `${s.left}%`,
@@ -152,7 +155,7 @@ export function Starfield({ variant = "uniform" }: StarfieldProps) {
       {crisp.map((s, i) => (
         <span
           key={`c${i}`}
-          className="twinkle absolute rounded-full"
+          className={`twinkle absolute rounded-full ${i % 2 ? "max-md:hidden" : ""}`}
           style={
             {
               left: `${s.left}%`,
