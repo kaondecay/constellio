@@ -7,6 +7,8 @@ export function PageShell({
   subtitle,
   intro,
   titleClassName,
+  titleAside,
+  meta,
   wide = false,
   children,
 }: {
@@ -15,6 +17,10 @@ export function PageShell({
   subtitle?: string;
   intro?: string;
   titleClassName?: string;
+  /** Shown on the title's line, aligned right (e.g. a "Next" button). */
+  titleAside?: ReactNode;
+  /** A row right under the title (e.g. tags), in place of a plain subtitle. */
+  meta?: ReactNode;
   /** Use a wider (6xl) column, e.g. for card grids. */
   wide?: boolean;
   children?: ReactNode;
@@ -24,11 +30,25 @@ export function PageShell({
       <Starfield />
       <div className={`relative mx-auto w-full ${wide ? "max-w-6xl" : "max-w-4xl"}`}>
         {eyebrow ? <p className="eyebrow text-primary/80">{eyebrow}</p> : null}
-        <h1
-          className={`${eyebrow ? "mt-3" : ""} text-4xl font-semibold tracking-[-0.03em] md:text-5xl ${titleClassName ?? "text-foreground"}`}
-        >
-          {title}
-        </h1>
+        {titleAside ? (
+          <div
+            className={`${eyebrow ? "mt-3" : ""} flex flex-wrap items-start justify-between gap-x-6 gap-y-4`}
+          >
+            <h1
+              className={`min-w-0 flex-1 text-4xl font-semibold tracking-[-0.03em] md:text-5xl ${titleClassName ?? "text-foreground"}`}
+            >
+              {title}
+            </h1>
+            <div className="shrink-0 md:pt-2">{titleAside}</div>
+          </div>
+        ) : (
+          <h1
+            className={`${eyebrow ? "mt-3" : ""} text-4xl font-semibold tracking-[-0.03em] md:text-5xl ${titleClassName ?? "text-foreground"}`}
+          >
+            {title}
+          </h1>
+        )}
+        {meta ? <div className="mt-4">{meta}</div> : null}
         {subtitle ? (
           <p className="mt-3 font-[family-name:var(--font-mono)] text-xs tracking-[0.2em] text-baby-blue uppercase">
             {subtitle}

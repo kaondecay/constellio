@@ -36,7 +36,7 @@ const r1 = (n: number) => Math.round(n * 10) / 10;
 
 function DailyPuzzlesHub() {
   const { t } = useI18n();
-  const { date, left } = useSkyClock();
+  const { date, left, progress } = useSkyClock();
 
   return (
     <PageShell
@@ -45,10 +45,20 @@ function DailyPuzzlesHub() {
       intro={t("daily.intro")}
       wide
     >
-      <SkyRuler next={t("daily.next", { t: left })} />
+      <SkyRuler
+        next={t("daily.next", { t: left })}
+        progress={progress}
+        label={t("daily.progress")}
+      />
 
-      {/* Two instruments of different weight, set off-axis like plates in an atlas. */}
-      <div className="grid items-start gap-20 pt-6 lg:grid-cols-[7fr_5fr] lg:gap-14">
+      {/*
+        Two instruments side by side. Each plate is a 6-row subgrid of this
+        grid (art, eyebrow, title, description, meta, link), so every row is
+        as tall as the taller of the two and each line sits level with its
+        neighbour, whatever the language. Stacked below lg, the second plate
+        gets its own top margin.
+      */}
+      <div className="grid gap-x-14 pt-6 lg:grid-cols-2 [&>*+*]:mt-20 lg:[&>*+*]:mt-0">
         <Plate
           id="constellio"
           to="/daily-puzzles/constellio"
@@ -59,32 +69,52 @@ function DailyPuzzlesHub() {
           cta="daily.constellio.cta"
           accent="gold"
           art={<ConstellioArt />}
-          large
         />
-        <div className="lg:mt-40">
-          <Plate
-            id="messier-of-the-day"
-            to="/daily-puzzles/messier-of-the-day"
-            fallbackTitle="Messier of the Day"
-            kind="daily.messier.kind"
-            desc="daily.messier.desc"
-            meta="daily.messier.meta"
-            cta="daily.messier.cta"
-            accent="blue"
-            art={<MessierArt />}
-          />
-        </div>
+        <Plate
+          id="messier-of-the-day"
+          to="/daily-puzzles/messier-of-the-day"
+          fallbackTitle="Messier of the Day"
+          kind="daily.messier.kind"
+          desc="daily.messier.desc"
+          meta="daily.messier.meta"
+          cta="daily.messier.cta"
+          accent="blue"
+          art={<MessierArt />}
+        />
       </div>
     </PageShell>
   );
 }
 
-/** A right-ascension scale with the countdown to the next sky. */
-function SkyRuler({ next }: { next: string }) {
+/**
+ * A right-ascension scale with the countdown to the next sky; a gold bar fills
+ * the scale as the UTC day runs out.
+ */
+function SkyRuler({ next, progress, label }: { next: string; progress: number; label: string }) {
+  const pct = Math.round(progress * 1000) / 10;
   return (
     <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3 border-b border-white/[0.06] pb-3">
-      <div aria-hidden="true" className="relative h-6 min-w-[17rem] flex-1">
-        <div className="absolute inset-x-0 bottom-0 flex justify-between">
+      <div className="relative h-6 min-w-[17rem] flex-1">
+        <div
+          role="progressbar"
+          aria-label={label}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={Math.round(pct)}
+          aria-valuetext={next}
+          className="absolute inset-x-0 bottom-0 h-0.5 overflow-hidden rounded-full bg-white/[0.06]"
+        >
+          <div
+            className="h-full rounded-full bg-gradient-to-r from-primary/40 to-primary shadow-[0_0_10px_var(--gold-glow-soft)] transition-[width] duration-1000 ease-linear motion-reduce:transition-none"
+            style={{ width: `${pct}%` }}
+          />
+        </div>
+        <span
+          aria-hidden="true"
+          className="absolute -bottom-0.5 size-1.5 -translate-x-1/2 rounded-full bg-primary shadow-[0_0_8px_var(--gold-glow)] transition-[left] duration-1000 ease-linear motion-reduce:transition-none"
+          style={{ left: `${pct}%`, opacity: pct > 0 ? 1 : 0 }}
+        />
+        <div aria-hidden="true" className="absolute inset-x-0 bottom-0 flex justify-between">
           {Array.from({ length: 25 }, (_, h) => (
             <span
               key={h}
@@ -92,7 +122,10 @@ function SkyRuler({ next }: { next: string }) {
             />
           ))}
         </div>
-        <div className="absolute inset-x-0 -top-1 flex justify-between font-[family-name:var(--font-mono)] text-[10px] text-muted-foreground/60">
+        <div
+          aria-hidden="true"
+          className="absolute inset-x-0 -top-1 flex justify-between font-[family-name:var(--font-mono)] text-[10px] text-muted-foreground/60"
+        >
           {["0h", "6h", "12h", "18h", "24h"].map((label) => (
             <span key={label} className="w-0 whitespace-nowrap first:w-auto last:w-auto">
               {label}
@@ -128,7 +161,6 @@ function Plate({
   cta,
   accent,
   art,
-  large = false,
 }: {
   id: string;
   to: "/daily-puzzles/constellio" | "/daily-puzzles/messier-of-the-day";
@@ -139,7 +171,6 @@ function Plate({
   cta: TKey;
   accent: Accent;
   art: ReactNode;
-  large?: boolean;
 }) {
   const { t, lang } = useI18n();
   const info = DAILY_PUZZLES[id];
@@ -165,36 +196,41 @@ function Plate({
       onMouseMove={track}
       onMouseLeave={reset}
       style={{ "--px": 0, "--py": 0 } as CSSProperties}
-      className="group block rounded-3xl focus-visible:ring-2 focus-visible:ring-baby-blue focus-visible:ring-offset-4 focus-visible:ring-offset-background focus-visible:outline-none"
+      className="group row-span-6 grid grid-rows-subgrid rounded-3xl focus-visible:ring-2 focus-visible:ring-baby-blue focus-visible:ring-offset-4 focus-visible:ring-offset-background focus-visible:outline-none"
     >
-      <figure className="relative">{art}</figure>
+      {/*
+        One square frame for both arts: as wide as the column, capped at
+        27rem (phones), 30rem (sm) and 33rem (lg). Both columns are equally
+        wide, so both frames are the same size. Each SVG's viewBox is a square
+        cropped to its sky disc, so the two outer rings come out the same
+        diameter and share a centre line.
+      */}
+      <figure className="relative flex items-center justify-center [&>svg]:aspect-square [&>svg]:h-auto [&>svg]:w-full [&>svg]:max-w-[min(100%,27rem)] sm:[&>svg]:max-w-[min(100%,30rem)] lg:[&>svg]:max-w-[min(100%,33rem)]">
+        {art}
+      </figure>
 
-      <div className={large ? "mt-8 max-w-xl" : "mt-6 max-w-md"}>
-        <p className={`eyebrow ${colors.text} opacity-80`}>{t(kind)}</p>
-        <h2
-          className={`mt-3 font-semibold tracking-[-0.03em] text-foreground ${
-            large ? "text-4xl md:text-5xl" : "text-3xl md:text-4xl"
-          }`}
-        >
-          {title}
-        </h2>
-        <p className="mt-4 text-[15px] leading-relaxed text-muted-foreground">{description}</p>
-        <p className="mt-4 font-[family-name:var(--font-mono)] text-[11px] tracking-[0.14em] text-muted-foreground/70 uppercase">
-          {t(meta)}
-        </p>
-        <span
-          className={`mt-6 inline-flex items-center gap-2 text-sm font-semibold ${colors.text}`}
-        >
-          <span className="relative">
-            {t(cta)}
-            <span
-              aria-hidden="true"
-              className={`absolute -bottom-1 left-0 h-px w-full origin-left scale-x-[0.35] ${colors.line} opacity-60 transition-transform duration-500 group-hover:scale-x-100`}
-            />
-          </span>
-          <ArrowRight size={15} className="transition-transform group-hover:translate-x-1" />
+      <p className={`eyebrow mt-8 max-w-xl ${colors.text} opacity-80`}>{t(kind)}</p>
+      <h2 className="mt-3 max-w-xl text-3xl font-semibold tracking-[-0.03em] text-foreground md:text-4xl">
+        {title}
+      </h2>
+      <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-muted-foreground">
+        {description}
+      </p>
+      <p className="mt-4 max-w-xl font-[family-name:var(--font-mono)] text-[11px] tracking-[0.14em] text-muted-foreground/70 uppercase">
+        {t(meta)}
+      </p>
+      <span
+        className={`mt-6 inline-flex items-center gap-2 self-start justify-self-start text-sm font-semibold ${colors.text}`}
+      >
+        <span className="relative">
+          {t(cta)}
+          <span
+            aria-hidden="true"
+            className={`absolute -bottom-1 left-0 h-px w-full origin-left scale-x-[0.35] ${colors.line} opacity-60 transition-transform duration-500 group-hover:scale-x-100`}
+          />
         </span>
-      </div>
+        <ArrowRight size={15} className="transition-transform group-hover:translate-x-1" />
+      </span>
     </Link>
   );
 }
@@ -251,7 +287,8 @@ const SPECKS_C = Array.from({ length: 90 }, (_, i) => {
 function ConstellioArt() {
   return (
     <svg
-      viewBox="0 0 600 440"
+      // Square crop around the sky disc (centre 300,220; outer ring r 218).
+      viewBox="70 -10 460 460"
       role="img"
       aria-label="Constellation borders with a chain of hops"
       className="w-full overflow-visible"
@@ -377,7 +414,9 @@ function MessierArt() {
   const c = 200;
   return (
     <svg
-      viewBox="0 0 400 400"
+      // Square crop (centre 200,200) scaled so the tick ring (r 198) matches
+      // Constellio's outer ring: 198 / 209 = 218 / 230.
+      viewBox="-9 -9 418 418"
       role="img"
       aria-label="A degree reticle closing in on a star cluster"
       className="w-full overflow-visible"

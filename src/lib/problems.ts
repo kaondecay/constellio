@@ -63,6 +63,8 @@ export type ProblemBankSearch = {
   year?: string | number;
   category?: string;
   difficulty?: string | number;
+  /** One round/category, matched exactly (it may contain commas, e.g. "Juniori, Seniori"). */
+  round?: string;
   q?: string;
 };
 
@@ -71,6 +73,7 @@ export type ProblemBankFilters = {
   years: number[];
   topics: string[];
   difficulties: number[];
+  round: string;
   search: string;
 };
 
@@ -95,6 +98,7 @@ export function parseProblemBankSearch(raw: Record<string, unknown>): ProblemBan
     year: listOf(raw.year ?? raw.edition).join(","),
     category: listOf(raw.category ?? raw.topic).join(","),
     difficulty: listOf(raw.difficulty).join(","),
+    round: raw.round == null ? undefined : String(raw.round).trim() || undefined,
     q: raw.q == null ? undefined : String(raw.q),
   });
   return toProblemBankSearch(filters);
@@ -119,6 +123,7 @@ export function readProblemBankFilters(search: ProblemBankSearch): ProblemBankFi
     years: [...new Set(years)],
     topics,
     difficulties: [...new Set(difficulties)],
+    round: search.round ?? "",
     search: search.q ?? "",
   };
 }
@@ -133,6 +138,7 @@ export function toProblemBankSearch(f: ProblemBankFilters): ProblemBankSearch {
   if (year !== undefined) out.year = year;
   if (category !== undefined) out.category = String(category);
   if (difficulty !== undefined) out.difficulty = difficulty;
+  if (f.round) out.round = f.round;
   if (f.search) out.q = f.search;
   return out;
 }

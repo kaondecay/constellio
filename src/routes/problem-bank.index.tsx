@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { X } from "lucide-react";
 
 import { PageShell } from "@/components/PageShell";
 import { ContestBadge } from "@/components/problems/ContestBadge";
@@ -63,7 +64,7 @@ function ProblemBank() {
   const problemIndex = Route.useLoaderData();
   const navigate = useNavigate({ from: "/problem-bank/" });
   const urlSearch = Route.useSearch();
-  const { contests, years, topics, difficulties, search } = useMemo(
+  const { contests, years, topics, difficulties, round, search } = useMemo(
     () => readProblemBankFilters(urlSearch),
     [urlSearch],
   );
@@ -74,7 +75,7 @@ function ProblemBank() {
   useEffect(() => setPage(0), [filterKey]);
 
   function update(patch: Partial<ProblemBankFilters>) {
-    const next = { contests, years, topics, difficulties, search, ...patch };
+    const next = { contests, years, topics, difficulties, round, search, ...patch };
     navigate({ search: toProblemBankSearch(next), replace: true, resetScroll: false });
   }
   const setContests = (contests: string[]) => update({ contests });
@@ -107,10 +108,11 @@ function ProblemBank() {
       if (years.length > 0 && !years.includes(p.year)) return false;
       if (topics.length && !p.topics.some((t) => topicSet.has(t.toLowerCase()))) return false;
       if (difficulties.length && !difficulties.includes(p.difficulty)) return false;
+      if (round && (p.round ?? "").toLowerCase() !== round.toLowerCase()) return false;
       if (q && !p.title.toLowerCase().includes(q) && !p.id.toLowerCase().includes(q)) return false;
       return true;
     });
-  }, [problemIndex, contests, years, topics, difficulties, search]);
+  }, [problemIndex, contests, years, topics, difficulties, round, search]);
 
   const total = filtered.length;
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
@@ -125,6 +127,7 @@ function ProblemBank() {
     years.length > 0 ||
     topics.length > 0 ||
     difficulties.length > 0 ||
+    round ||
     search;
 
   return (
@@ -145,6 +148,19 @@ function ProblemBank() {
           <button type="button" onClick={() => setTopicsOpen((v) => !v)} className={selectClass}>
             {topics.length ? `${topics.length} topics` : "Topics"}
           </button>
+
+          {round ? (
+            // Set by a round tag on a problem page; click to drop it.
+            <button
+              type="button"
+              onClick={() => update({ round: "" })}
+              title={t("pb.clearRound")}
+              className="inline-flex items-center gap-1.5 rounded-full border border-primary/50 bg-primary/10 px-3 py-1.5 font-[family-name:var(--font-mono)] text-[11px] tracking-widest text-primary uppercase transition hover:border-primary/70"
+            >
+              {round}
+              <X size={12} aria-hidden="true" />
+            </button>
+          ) : null}
 
           <div className="flex items-center gap-1 rounded-full border border-white/[0.08] bg-white/[0.03] px-3 py-1 font-[family-name:var(--font-mono)]">
             {[1, 2, 3, 4, 5].map((n) => {

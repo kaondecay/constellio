@@ -1,22 +1,21 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useCanGoBack, useNavigate, useRouter } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { User } from "@supabase/supabase-js";
-import { ArrowRight, Info } from "lucide-react";
+import { ArrowRight, ChevronLeft, Info } from "lucide-react";
 
 import { PageShell } from "@/components/PageShell";
+import { Starfield } from "@/components/Starfield";
 import { PracticeTest } from "@/components/quiz/PracticeTest";
 import {
   btnGhost,
   btnPrimary,
   choiceRow,
-  inputLine,
-  linkBtn,
   monoLabel,
   textBtn,
   type ChoiceState,
 } from "@/components/quiz/styles";
-import { CatalogMark, OrbitMark, Readout, Reticle, WithCode } from "@/components/quiz/ui";
+import { CatalogMark, Readout, Reticle, WithCode } from "@/components/quiz/ui";
 import { MathText } from "@/components/problems/MathText";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
@@ -100,40 +99,97 @@ function QuizPage() {
     return () => data.subscription.unsubscribe();
   }, []);
 
+  // Until auth is known, hold the space so nothing jumps between layouts.
+  if (!ready) return <main className="min-h-[calc(100vh-4rem)] bg-background" />;
+  if (recovering && user) return <SetPassword onDone={() => setRecovering(false)} />;
+  if (!user) return <SignIn />;
+
   return (
     <PageShell eyebrow={t("quiz.eyebrow")} title={t("quiz.title")} intro={t("quiz.intro")}>
-      {!ready ? null : recovering && user ? (
-        <SetPassword onDone={() => setRecovering(false)} />
-      ) : user ? (
-        <Quiz email={user.email ?? ""} userId={user.id} />
-      ) : (
-        <SignIn />
-      )}
+      <Quiz email={user.email ?? ""} userId={user.id} />
     </PageShell>
   );
 }
 
-/** Auth screens: a heading column and an open form, divided by hairlines. */
+/** Boxed fields and buttons for the sign-in screens. */
+const authLabel = "mb-2 block text-[13px] font-medium text-muted-foreground";
+const authInput =
+  "h-12 w-full rounded-lg border border-white/[0.1] bg-white/[0.02] px-3.5 text-[15px] text-foreground outline-none transition duration-200 placeholder:text-muted-foreground/50 hover:border-white/[0.16] focus:border-baby-blue/60 focus:bg-white/[0.035] focus:ring-2 focus:ring-baby-blue/15";
+const authPrimary =
+  "inline-flex h-12 w-full items-center justify-center rounded-lg bg-primary text-sm font-semibold text-primary-foreground shadow-[0_0_28px_-12px_var(--gold-glow)] transition duration-200 hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-baby-blue focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50";
+const authSecondary =
+  "inline-flex h-12 w-full items-center justify-center gap-3 rounded-lg border border-white/[0.1] bg-white/[0.02] text-sm font-medium text-foreground transition duration-200 hover:border-white/[0.2] hover:bg-white/[0.05] focus-visible:ring-2 focus-visible:ring-baby-blue focus-visible:outline-none";
+const authLink =
+  "rounded-sm font-semibold text-foreground underline-offset-4 transition hover:text-primary hover:underline focus-visible:ring-2 focus-visible:ring-baby-blue focus-visible:outline-none";
+
+/**
+ * Sign-in screens: a split view. The form sits on the left under a back
+ * button; the right half (from lg) carries one line about the quiz.
+ */
 function AuthLayout({
   title,
   lead,
+  onBack,
   children,
 }: {
   title: string;
   lead: string;
+  /** Defaults to the previous page (or home). */
+  onBack?: () => void;
   children: React.ReactNode;
 }) {
+  const { t } = useI18n();
+  const router = useRouter();
+  const canGoBack = useCanGoBack();
+  const back =
+    onBack ?? (() => (canGoBack ? router.history.back() : void router.navigate({ to: "/" })));
+
   return (
-    <section className="grid gap-x-12 gap-y-8 border-t border-white/[0.08] pt-10 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
-      <div className="flex items-start gap-3">
-        <OrbitMark className="mt-1" />
-        <div>
-          <h2 className="text-2xl font-semibold tracking-[-0.02em] text-foreground">{title}</h2>
-          <p className="mt-3 max-w-xs text-sm leading-relaxed text-muted-foreground">{lead}</p>
+    <main className="relative grid min-h-[calc(100vh-4rem)] bg-background lg:grid-cols-2">
+      <section className="relative flex flex-col px-5 pt-5 pb-12 md:px-8">
+        <button
+          type="button"
+          onClick={back}
+          aria-label={t("auth.back")}
+          title={t("auth.back")}
+          className="inline-flex size-10 items-center justify-center self-start rounded-lg border border-white/[0.1] bg-white/[0.02] text-muted-foreground transition hover:border-white/[0.2] hover:text-foreground focus-visible:ring-2 focus-visible:ring-baby-blue focus-visible:outline-none"
+        >
+          <ChevronLeft size={18} aria-hidden="true" />
+        </button>
+
+        <div className="flex flex-1 items-center justify-center pt-10 lg:pt-0">
+          <div className="w-full max-w-[26rem]">
+            <h1 className="text-[2.4rem] leading-[1.1] font-medium tracking-[-0.035em] text-foreground md:text-[2.75rem]">
+              {title}
+            </h1>
+            <p className="mt-3 text-[15px] leading-relaxed text-muted-foreground">{lead}</p>
+            <div className="mt-8">{children}</div>
+          </div>
         </div>
-      </div>
-      <Reticle className="px-1 py-1 md:px-6 md:py-4">{children}</Reticle>
-    </section>
+      </section>
+
+      <aside className="relative hidden items-center overflow-hidden border-l border-white/[0.06] bg-white/[0.015] lg:flex">
+        <Starfield />
+        <div className="relative mx-auto w-full max-w-md px-10">
+          <p className="eyebrow text-primary/80">{t("quiz.title")}</p>
+          <p className="mt-5 font-[family-name:var(--font-display)] text-[2.6rem] leading-[1.15] font-medium tracking-[-0.03em] text-foreground">
+            {t("auth.aside.title")}
+          </p>
+          <p className="mt-5 max-w-sm text-[15px] leading-relaxed text-muted-foreground">
+            {t("auth.aside.body")}
+          </p>
+        </div>
+      </aside>
+    </main>
+  );
+}
+
+/** The Google "G", in one colour like the rest of the form. */
+function GoogleMark() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className="size-[18px] fill-current">
+      <path d="M12.48 10.92v3.28h7.84c-.24 1.84-.853 3.187-1.787 4.133-1.147 1.147-2.933 2.4-6.053 2.4-4.827 0-8.6-3.893-8.6-8.72s3.773-8.72 8.6-8.72c2.6 0 4.507 1.027 5.907 2.347l2.307-2.307C18.747 1.44 16.133 0 12.48 0 5.867 0 .307 5.387.307 12s5.56 12 12.173 12c3.573 0 6.267-1.173 8.373-3.36 2.16-2.16 2.84-5.213 2.84-7.667 0-.76-.053-1.467-.173-2.053H12.48z" />
+    </svg>
   );
 }
 
@@ -154,9 +210,9 @@ function SetPassword({ onDone }: { onDone: () => void }) {
 
   return (
     <AuthLayout title={t("auth.title.set")} lead={t("auth.setLead")}>
-      <form onSubmit={submit} className="space-y-6">
+      <form onSubmit={submit} className="space-y-5">
         <label className="block">
-          <span className={monoLabel}>{t("auth.newPassword")}</span>
+          <span className={authLabel}>{t("auth.newPassword")}</span>
           <input
             type="password"
             required
@@ -164,13 +220,13 @@ function SetPassword({ onDone }: { onDone: () => void }) {
             autoComplete="new-password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className={inputLine}
+            className={authInput}
           />
         </label>
-        <button disabled={busy} className={`${btnPrimary} w-full`}>
+        <button disabled={busy} className={`${authPrimary} mt-1`}>
           {t("auth.save")}
         </button>
-        {msg ? <p className="text-xs text-red-300/90">{msg}</p> : null}
+        {msg ? <p className="text-sm text-red-300/90">{msg}</p> : null}
       </form>
     </AuthLayout>
   );
@@ -234,37 +290,79 @@ function SignIn() {
   }
 
   const title =
-    mode === "in" ? t("auth.title.in") : mode === "up" ? t("auth.title.up") : t("auth.title.reset");
+    mode === "in" ? t("auth.welcome") : mode === "up" ? t("auth.title.up") : t("auth.title.reset");
+  const lead =
+    mode === "in" ? t("auth.lead.in") : mode === "up" ? t("auth.lead.up") : t("auth.resetLead");
+  const switchTo = (next: "in" | "up" | "reset") => {
+    setMode(next);
+    setMsg(null);
+  };
 
   return (
-    <AuthLayout title={title} lead={mode === "reset" ? t("auth.resetLead") : t("auth.lead")}>
+    <AuthLayout
+      title={title}
+      lead={lead}
+      // From sign-up or reset, the back button returns to sign-in first.
+      onBack={mode === "in" ? undefined : () => switchTo("in")}
+    >
+      {mode !== "reset" ? (
+        <>
+          <button type="button" onClick={google} className={authSecondary}>
+            <GoogleMark />
+            {t("auth.google")}
+          </button>
+          <div className="my-6 flex items-center gap-4" aria-hidden="true">
+            <span className="h-px flex-1 bg-white/[0.08]" />
+            <span className="text-[13px] text-muted-foreground/70">{t("auth.or")}</span>
+            <span className="h-px flex-1 bg-white/[0.08]" />
+          </div>
+        </>
+      ) : null}
+
       <form onSubmit={submit} className="space-y-5">
         <label className="block">
-          <span className={monoLabel}>{t("auth.email")}</span>
+          <span className={authLabel}>{t("auth.email")}</span>
           <input
             type="email"
             required
             autoComplete="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className={inputLine}
+            className={authInput}
           />
         </label>
         {mode !== "reset" ? (
-          <label className="block">
-            <span className={monoLabel}>{t("auth.password")}</span>
+          <div>
+            <div className="mb-2 flex items-baseline justify-between gap-4">
+              <label
+                htmlFor="auth-password"
+                className="text-[13px] font-medium text-muted-foreground"
+              >
+                {t("auth.password")}
+              </label>
+              {mode === "in" ? (
+                <button
+                  type="button"
+                  onClick={() => switchTo("reset")}
+                  className="rounded-sm text-[13px] text-muted-foreground/80 underline-offset-4 transition hover:text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-baby-blue focus-visible:outline-none"
+                >
+                  {t("auth.forgot")}
+                </button>
+              ) : null}
+            </div>
             <input
+              id="auth-password"
               type="password"
               required
               minLength={6}
               autoComplete={mode === "in" ? "current-password" : "new-password"}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className={inputLine}
+              className={authInput}
             />
-          </label>
+          </div>
         ) : null}
-        <button disabled={busy} className={`${btnPrimary} mt-2 w-full`}>
+        <button disabled={busy} className={`${authPrimary} mt-1`}>
           {mode === "in"
             ? t("auth.signIn")
             : mode === "up"
@@ -273,51 +371,25 @@ function SignIn() {
         </button>
       </form>
 
-      {mode !== "reset" ? (
-        <>
-          <div className="my-5 flex items-center gap-3" aria-hidden="true">
-            <span className="h-px flex-1 bg-white/[0.08]" />
-            <span className={monoLabel}>{t("auth.or")}</span>
-            <span className="h-px flex-1 bg-white/[0.08]" />
-          </div>
-          <button type="button" onClick={google} className={`${btnGhost} w-full`}>
-            {t("auth.google")}
-          </button>
-        </>
-      ) : null}
-
-      <div className="mt-6 flex flex-wrap justify-between gap-3">
-        <button
-          type="button"
-          onClick={() => {
-            setMode(mode === "in" ? "up" : "in");
-            setMsg(null);
-          }}
-          className={linkBtn}
-        >
-          {mode === "in" ? t("auth.toUp") : t("auth.toIn")}
-        </button>
-        {mode === "in" ? (
-          <button
-            type="button"
-            onClick={() => {
-              setMode("reset");
-              setMsg(null);
-            }}
-            className={textBtn}
-          >
-            {t("auth.forgot")}
-          </button>
-        ) : null}
-      </div>
       {msg ? (
         <p
           role="status"
-          className="mt-5 border-l border-baby-blue/40 pl-3 text-xs leading-relaxed text-muted-foreground"
+          className="mt-5 rounded-lg border border-baby-blue/20 bg-baby-blue/[0.04] px-3.5 py-2.5 text-[13px] leading-relaxed text-muted-foreground"
         >
           {"key" in msg ? t(msg.key) : msg.text}
         </p>
       ) : null}
+
+      <p className="mt-6 text-sm text-muted-foreground">
+        {mode === "in" ? t("auth.noAccount") : t("auth.hasAccount")}{" "}
+        <button
+          type="button"
+          onClick={() => switchTo(mode === "in" ? "up" : "in")}
+          className={authLink}
+        >
+          {mode === "in" ? t("auth.link.up") : t("auth.link.in")}
+        </button>
+      </p>
     </AuthLayout>
   );
 }

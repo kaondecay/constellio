@@ -27,6 +27,12 @@ describe("problem bank URL filters", () => {
     });
   });
 
+  it("keeps a round as one exact value, commas included", () => {
+    const search = parseProblemBankSearch({ round: " Juniori, Seniori " });
+    expect(search).toEqual({ round: "Juniori, Seniori" });
+    expect(readProblemBankFilters(search).round).toBe("Juniori, Seniori");
+  });
+
   it("returns nothing for an empty query string", () => {
     expect(parseProblemBankSearch({})).toEqual({});
   });

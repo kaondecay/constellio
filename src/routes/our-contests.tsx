@@ -3,7 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { PageShell } from "@/components/PageShell";
 import { MathText } from "@/components/problems/MathText";
 import { CONTESTS_INFO, type ContestInfo } from "@/lib/contests";
-import { useI18n, type TKey } from "@/lib/i18n";
+import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/our-contests")({
   head: () => ({
@@ -27,7 +27,6 @@ export const Route = createFileRoute("/our-contests")({
 });
 
 /** Label above each contest, in page order. */
-const STOPS: TKey[] = ["contests.stop.1", "contests.stop.2"];
 
 function OurContest() {
   const { t } = useI18n();
@@ -67,7 +66,7 @@ function Plate({ contest, index }: { contest: ContestInfo; index: number }) {
     >
       <OrbitNode />
       <p className="eyebrow text-primary/80">
-        {STOPS[index] ? t(STOPS[index]) : t("contests.stop.n", { n: index + 1 })}
+        <span className="tabular-nums">#{index + 1}</span>
         <span className="text-muted-foreground/50"> · {contest.id}</span>
       </p>
 

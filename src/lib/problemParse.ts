@@ -24,7 +24,7 @@ export type ParsedProblem = {
 
 export type ProblemSummary = Pick<
   ParsedProblem,
-  "id" | "title" | "contest" | "year" | "topics" | "difficulty"
+  "id" | "title" | "contest" | "year" | "round" | "topics" | "difficulty"
 >;
 
 function stripQuotes(value: string) {
@@ -263,6 +263,7 @@ export function toSummary(p: ParsedProblem): ProblemSummary {
     title: p.title,
     contest: p.contest,
     year: p.year,
+    round: p.round,
     topics: p.topics,
     difficulty: p.difficulty,
   };
