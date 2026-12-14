@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 
-import { ConstellioMark } from "@/components/ConstellioMark";
+import { CelestialMark } from "@/components/CelestialMark";
 import { Wordmark } from "@/components/Wordmark";
 import { CHANNELS } from "@/lib/contactChannels";
 import { useI18n } from "@/lib/i18n";
@@ -15,7 +15,7 @@ export function SiteFooter() {
       <div className="mx-auto grid max-w-7xl gap-10 px-5 py-10 md:grid-cols-[minmax(0,1fr)_auto] md:items-end md:px-8 md:py-12">
         <div className="space-y-4">
           <Link to="/" className="inline-flex items-center gap-2" aria-label="Constellio, home">
-            <ConstellioMark className="mark-glow size-6 shrink-0 text-primary" />
+            <CelestialMark className="mark-glow size-6 shrink-0 text-primary" />
             <Wordmark variant="nav" className="translate-y-1 text-[2.1rem]" />
           </Link>
           <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">

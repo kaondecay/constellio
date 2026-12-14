@@ -1,6 +1,12 @@
 import { createFileRoute, ClientOnly } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { ConstellioGlobe } from "@/components/constellio/Globe";
+import {
+  DifficultyToggle,
+  HelpButton,
+  HelpOverlay,
+  type Difficulty,
+} from "@/components/daily/PuzzleControls";
 import { ResultPlate, Trail } from "@/components/daily/ResultPlate";
 import { Starfield } from "@/components/Starfield";
 import { stringSeed } from "@/lib/constellio";
@@ -59,7 +65,6 @@ function todayKey() {
   return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}-${String(d.getUTCDate()).padStart(2, "0")}`;
 }
 
-type Difficulty = "easy" | "hard";
 const DIFFICULTY_KEY = "messier:difficulty";
 const HARD_GUESS_LIMIT = 10;
 /** Well-known Messier objects commonly required for ONAA (Easy rotation). */
@@ -131,6 +136,8 @@ function MessierOfTheDay() {
   const [input, setInput] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [status, setStatus] = useState<"playing" | "won" | "forfeited" | "failed">("playing");
+  const [showHelp, setShowHelp] = useState(false);
+  const closeHelp = useCallback(() => setShowHelp(false), []);
 
   function changeDifficulty(d: Difficulty) {
     setDifficulty(d);
@@ -182,17 +189,14 @@ function MessierOfTheDay() {
       <Starfield />
       <header className="relative z-10 flex items-center justify-end px-6 pt-5 md:px-10">
         <div className="flex items-center gap-2">
-          <select
+          <HelpButton open={showHelp} onToggle={() => setShowHelp((s) => !s)} />
+          <DifficultyToggle
             value={difficulty}
-            onChange={(e) => changeDifficulty(e.target.value as Difficulty)}
-            title="Difficulty"
-            className="rounded-full border border-border/60 bg-card/70 px-3 py-1 text-xs uppercase tracking-widest text-muted-foreground outline-none transition hover:border-primary/60 hover:text-primary focus:border-primary/60"
-          >
-            <option value="easy">Easy</option>
-            <option value="hard">Hard</option>
-          </select>
+            onChange={(d) => d !== difficulty && changeDifficulty(d)}
+          />
         </div>
       </header>
+      {showHelp && <MessierHelp onClose={closeHelp} />}
 
       {/* Task line: same spacing and type as Constellio's Start → Target header. */}
       <div className="relative z-10 mx-auto mt-4 max-w-3xl px-6 text-center md:mt-6 md:px-10">
@@ -342,5 +346,41 @@ function MessierOfTheDay() {
         )}
       </div>
     </div>
+  );
+}
+
+/** "How to play": same card and list as Constellio's, from i18n strings. */
+function MessierHelp({ onClose }: { onClose: () => void }) {
+  const { t } = useI18n();
+  return (
+    <HelpOverlay title={t("messier.help.title")} onClose={onClose}>
+      <li>{t("messier.help.goal")}</li>
+      <li>{t("messier.help.guess")}</li>
+      <li>
+        {t("messier.help.distance")}{" "}
+        <span className="font-[family-name:var(--font-mono)] text-xs whitespace-nowrap">
+          <span style={{ color: "#22c55e" }}>≤5°</span> ·{" "}
+          <span style={{ color: "#a3e635" }}>≤15°</span> ·{" "}
+          <span style={{ color: "#facc15" }}>≤30°</span> ·{" "}
+          <span style={{ color: "#fb923c" }}>≤60°</span> ·{" "}
+          <span style={{ color: "#ef4444" }}>&gt;60°</span>
+        </span>
+      </li>
+      <li>{t("messier.help.triangulate")}</li>
+      <li>
+        {t("messier.help.modes")}
+        <ul className="mt-2 list-[circle] space-y-2 pl-5">
+          <li>
+            <span className="text-foreground">{t("game.easy").toUpperCase()}</span> —{" "}
+            {t("messier.help.easy", { n: EASY_MESSIERS.length })}
+          </li>
+          <li>
+            <span className="text-foreground">{t("game.hard").toUpperCase()}</span> —{" "}
+            {t("messier.help.hard", { n: HARD_GUESS_LIMIT })}
+          </li>
+        </ul>
+      </li>
+      <li>{t("messier.help.daily")}</li>
+    </HelpOverlay>
   );
 }

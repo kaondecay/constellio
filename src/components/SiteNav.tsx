@@ -1,7 +1,7 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { ChevronDown, Menu } from "lucide-react";
 
-import { ConstellioMark } from "@/components/ConstellioMark";
+import { CelestialMark } from "@/components/CelestialMark";
 import { GlobalSearch } from "@/components/GlobalSearch";
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Wordmark } from "@/components/Wordmark";
@@ -67,7 +67,7 @@ const LINKS: NavLink[] = [
 
 /** Brand emblem used by the nav (kept as a named export for older imports). */
 export function StarMark({ className = "h-7 w-7" }: { className?: string }) {
-  return <ConstellioMark className={`mark-glow shrink-0 text-primary ${className}`} />;
+  return <CelestialMark className={`mark-glow shrink-0 text-primary ${className}`} />;
 }
 
 /** EN | RO switch; a pill glides under the active language. */

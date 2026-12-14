@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { ClientOnly } from "@tanstack/react-router";
 
 import { ConstellioGlobe } from "@/components/constellio/Globe";
@@ -12,6 +12,7 @@ import {
   resolveGuess,
   suggestions,
 } from "@/lib/constellio";
+import { DifficultyToggle, HelpButton, HelpOverlay } from "@/components/daily/PuzzleControls";
 import { ResultPlate, Trail, type ResultRow } from "@/components/daily/ResultPlate";
 import { useI18n } from "@/lib/i18n";
 
@@ -123,6 +124,7 @@ function Constellio() {
   const [hovered, setHovered] = useState<string | null>(null);
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [showHelp, setShowHelp] = useState(false);
+  const closeHelp = useCallback(() => setShowHelp(false), []);
 
   // Changing difficulty selects that mode's daily puzzle and resets play.
   useEffect(() => {
@@ -231,21 +233,8 @@ function Constellio() {
       <Starfield />
       <header className="relative z-10 flex items-center justify-end px-6 pt-5 md:px-10">
         <div className="flex items-center gap-2">
-          <button
-            onClick={() => setShowHelp((s) => !s)}
-            className="rounded-full border border-border/60 px-3 py-1 text-xs uppercase tracking-widest text-muted-foreground transition hover:border-primary/60 hover:text-primary"
-          >
-            {showHelp ? t("game.close") : t("game.howToPlay")}
-          </button>
-          <select
-            value={difficulty}
-            onChange={(e) => setDifficulty(e.target.value as Difficulty)}
-            title={t("game.difficultyTitle")}
-            className="rounded-full border border-border/60 bg-card/70 px-3 py-1 text-xs uppercase tracking-widest text-muted-foreground outline-none transition hover:border-primary/60 hover:text-primary focus:border-primary/60"
-          >
-            <option value="easy">{t("game.easy")}</option>
-            <option value="hard">{t("game.hard")}</option>
-          </select>
+          <HelpButton open={showHelp} onToggle={() => setShowHelp((s) => !s)} />
+          <DifficultyToggle value={difficulty} onChange={setDifficulty} />
         </div>
       </header>
 
@@ -419,7 +408,7 @@ function Constellio() {
         )}
       </div>
 
-      {showHelp && <HelpOverlay onClose={() => setShowHelp(false)} />}
+      {showHelp && <ConstellioHelp onClose={closeHelp} />}
 
     </div>
   );
@@ -500,24 +489,9 @@ function WinCard({
   );
 }
 
-function HelpOverlay({ onClose }: { onClose: () => void }) {
+function ConstellioHelp({ onClose }: { onClose: () => void }) {
   return (
-    <div className="fixed inset-0 z-40 flex items-center justify-center bg-background/70 p-6 backdrop-blur-md">
-      <div className="w-full max-w-lg rounded-2xl border border-border/60 bg-card p-8 shadow-2xl">
-        <div className="flex items-baseline justify-between">
-          <div>
-            <h3 className="mt-1 font-[family-name:var(--font-display)] text-2xl">
-              How Constellio works
-            </h3>
-          </div>
-          <button
-            onClick={onClose}
-            className="rounded-full border border-border/60 px-3 py-1 text-xs uppercase tracking-widest text-muted-foreground hover:text-foreground"
-          >
-            close
-          </button>
-        </div>
-        <ul className="mt-5 list-disc space-y-3 pl-5 text-sm text-muted-foreground">
+    <HelpOverlay title="How Constellio works" onClose={onClose}>
           <li>
             At the start of every game you will be assigned 2 constellations;
           </li>
@@ -554,9 +528,7 @@ function HelpOverlay({ onClose }: { onClose: () => void }) {
             </ul>
           </li>
           <li>A new easy and hard puzzle appears every day at midnight.</li>
-        </ul>
-      </div>
-    </div>
+    </HelpOverlay>
   );
 }
 

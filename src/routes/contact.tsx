@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
 
-import { ConstellioMark } from "@/components/ConstellioMark";
+import { CelestialMark } from "@/components/CelestialMark";
 import { PageShell } from "@/components/PageShell";
 import { CHANNELS, type Channel } from "@/lib/contactChannels";
 import { useI18n } from "@/lib/i18n";
@@ -34,7 +34,7 @@ function Contact() {
     <PageShell title={t("contact.title")} intro={t("contact.intro")} wide>
       <section aria-labelledby="contact-channels">
         <header className="flex items-center gap-4">
-          <ConstellioMark className="mark-glow size-8 shrink-0 text-primary" />
+          <CelestialMark className="mark-glow size-8 shrink-0 text-primary" />
           <h2
             id="contact-channels"
             className="text-2xl font-semibold tracking-[-0.02em] text-foreground"

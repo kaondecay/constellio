@@ -25,7 +25,7 @@ const en = {
   "nav.res.olympiadBooks": "Olympiad-oriented books",
   "nav.res.otherBooks": "Other books",
   "footer.team": "Meet the team!",
-  "footer.tagline": "Astronomy olympiad training, one sky at a time.",
+  "footer.tagline": "Solve real olympiad problems. Play daily puzzles. Climb the rating.",
   "footer.contact": "Get in touch",
   "footer.rights": "© {year} Constellio",
   "search.open": "Search",
@@ -313,6 +313,21 @@ const en = {
   "game.difficultyTitle": "Choose puzzle difficulty",
   "game.easy": "Easy",
   "game.hard": "Hard",
+  "messier.help.title": "How Messier of the Day works",
+  "messier.help.goal":
+    "Every day one deep-sky object is hidden among the 110 objects of the Messier catalogue (nebulae, star clusters and galaxies). Your goal is to find it.",
+  "messier.help.guess": "Guess by typing a Messier number, e.g. 31 or M31, and press Guess.",
+  "messier.help.distance":
+    "Each guess is marked on the sky globe and tells you its angular distance from the target, in degrees, measured across the sky. The colour of its dot shows how close you are:",
+  "messier.help.triangulate":
+    "Use the distances to triangulate: the target lies on a circle of that radius around every guess, so two or three well-spread guesses pin it down where their circles meet. Think about where the object sits on the sky (constellation, season, Milky Way) to choose your next guess.",
+  "messier.help.modes": "The puzzle has 2 difficulties:",
+  "messier.help.easy":
+    "the target is one of {n} well-known objects often asked at ONAA, and you have unlimited guesses.",
+  "messier.help.hard":
+    "the target can be any of the 110 Messier objects, and you have only {n} guesses.",
+  "messier.help.daily":
+    "You can forfeit at any time to reveal the target. A new easy and hard target appears every day at midnight (UTC).",
   "game.tagline": "Chain constellations along their IAU borders",
   "game.optimalHops": "optimal {n} hops · ",
   "game.yourHops": "your hops",
@@ -387,7 +402,7 @@ const ro: Record<TKey, string> = {
   "nav.res.olympiadBooks": "Cărți pentru olimpiadă",
   "nav.res.otherBooks": "Alte cărți",
   "footer.team": "Cunoaște echipa!",
-  "footer.tagline": "Pregătire pentru olimpiada de astronomie, câte un cer pe rând.",
+  "footer.tagline": "Rezolvă probleme reale de olimpiadă. Joacă puzzle-uri zilnice. Urcă în clasament.",
   "footer.contact": "Contactează-ne",
   "footer.rights": "© {year} Constellio",
   "search.open": "Caută",
@@ -677,6 +692,21 @@ const ro: Record<TKey, string> = {
   "game.difficultyTitle": "Alege dificultatea",
   "game.easy": "Ușor",
   "game.hard": "Greu",
+  "messier.help.title": "Cum se joacă Messier-ul zilei",
+  "messier.help.goal":
+    "În fiecare zi, un obiect de cer adânc este ascuns printre cele 110 obiecte din catalogul Messier (nebuloase, roiuri stelare și galaxii). Scopul tău este să-l găsești.",
+  "messier.help.guess": "Ghicește scriind un număr Messier, de ex. 31 sau M31, apoi apasă Guess.",
+  "messier.help.distance":
+    "Fiecare încercare apare pe globul ceresc și îți spune distanța unghiulară până la țintă, în grade, măsurată pe cer. Culoarea punctului arată cât de aproape ești:",
+  "messier.help.triangulate":
+    "Folosește distanțele pentru a triangula: ținta se află pe un cerc cu raza respectivă în jurul fiecărei încercări, așa că două-trei încercări bine distanțate o fixează acolo unde cercurile se intersectează. Gândește-te unde se află obiectul pe cer (constelație, anotimp, Calea Lactee) ca să alegi următoarea încercare.",
+  "messier.help.modes": "Puzzle-ul are 2 niveluri de dificultate:",
+  "messier.help.easy":
+    "ținta este unul dintre cele {n} obiecte cunoscute, cerute des la ONAA, și ai încercări nelimitate.",
+  "messier.help.hard":
+    "ținta poate fi oricare dintre cele 110 obiecte Messier și ai doar {n} încercări.",
+  "messier.help.daily":
+    "Poți renunța oricând ca să afli ținta. O nouă țintă ușoară și una grea apar în fiecare zi la miezul nopții (UTC).",
   "game.tagline": "Înlănțuie constelații de-a lungul granițelor IAU",
   "game.optimalHops": "optim {n} pași · ",
   "game.yourHops": "pașii tăi",

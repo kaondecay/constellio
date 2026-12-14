@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
 
 import { PageShell } from "@/components/PageShell";
 import { MathText } from "@/components/problems/MathText";
@@ -76,7 +77,15 @@ function Plate({ contest, index }: { contest: ContestInfo; index: number }) {
         }`}
       >
         <figure className={flipped ? "md:order-2" : ""}>
-          <LogoPlate logo={contest.logo} name={name} alt={t("contests.logo", { name })} />
+          <LogoPlate
+            logo={contest.logo}
+            name={name}
+            alt={t("contests.logo", { name })}
+            // ONAA-Sim.'s planet is celestial blue, OJAA-Sim.'s gold.
+            planet={contest.id.startsWith("onaa") ? "var(--baby-blue)" : "oklch(0.84 0.15 76)"}
+            // Every other plate starts half an orbit ahead, so they never move in step.
+            phase={index % 2 === 1 ? 0.5 : 0}
+          />
         </figure>
 
         <div className="min-w-0">
@@ -146,14 +155,54 @@ function OrbitNode() {
   );
 }
 
-/** The contest logo floating in a pair of tilted orbits. */
-function LogoPlate({ logo, name, alt }: { logo: string; name: string; alt: string }) {
+/** Seconds per revolution; the same for every plate, so the planets keep their spacing. */
+const ORBIT_SECONDS = 72;
+/** The outer orbit (rx 196, ry 74 around 200,100) as a path, starting at its right end. */
+const ORBIT_PATH = "M396,100 A196,74 0 1,1 4,100 A196,74 0 1,1 396,100";
+
+function usePrefersReducedMotion() {
+  const [reduced, setReduced] = useState(true);
+  useEffect(() => {
+    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
+    setReduced(query.matches);
+    const onChange = () => setReduced(query.matches);
+    query.addEventListener("change", onChange);
+    return () => query.removeEventListener("change", onChange);
+  }, []);
+  return reduced;
+}
+
+/**
+ * The contest logo floating in a pair of tilted orbits. A small planet
+ * revolves along the outer orbit; the orbit SVG sits under the logo (z-0 vs
+ * z-10), so the planet always passes behind it. With reduced motion it rests
+ * at its starting point.
+ */
+function LogoPlate({
+  logo,
+  name,
+  alt,
+  planet,
+  phase,
+}: {
+  logo: string;
+  name: string;
+  alt: string;
+  /** Planet colour (CSS). */
+  planet: string;
+  /** Starting point as a fraction of one revolution (0–1). */
+  phase: number;
+}) {
+  const reduced = usePrefersReducedMotion();
+  // A negative begin starts the motion part-way round, so plates stay out of phase.
+  const begin = `${-(phase * ORBIT_SECONDS).toFixed(2)}s`;
+  const rest = phase === 0.5 ? { cx: 4, cy: 100 } : { cx: 396, cy: 100 };
   return (
     <div className="relative mx-auto flex aspect-[2/1] w-full max-w-xl items-center justify-center">
       <svg
         aria-hidden="true"
         viewBox="0 0 400 200"
-        className="absolute inset-0 h-full w-full overflow-visible"
+        className="absolute inset-0 z-0 h-full w-full overflow-visible"
         fill="none"
       >
         <g transform="rotate(-10 200 100)">
@@ -167,7 +216,18 @@ function LogoPlate({ logo, name, alt }: { logo: string; name: string; alt: strin
             strokeOpacity="0.12"
             strokeDasharray="2 5"
           />
-          <circle cx="396" cy="100" r="3" fill="oklch(0.84 0.15 76)" fillOpacity="0.8" />
+          {reduced ? (
+            <circle {...rest} r="3" style={{ fill: planet }} fillOpacity="0.85" />
+          ) : (
+            <circle cx="0" cy="0" r="3" style={{ fill: planet }} fillOpacity="0.85">
+              <animateMotion
+                dur={`${ORBIT_SECONDS}s`}
+                begin={begin}
+                repeatCount="indefinite"
+                path={ORBIT_PATH}
+              />
+            </circle>
+          )}
         </g>
       </svg>
       {logo ? (
@@ -176,13 +236,13 @@ function LogoPlate({ logo, name, alt }: { logo: string; name: string; alt: strin
         <img
           src={logo}
           alt={alt}
-          className="relative max-h-full w-[82%] object-contain mix-blend-screen"
+          className="relative z-10 max-h-full w-[82%] object-contain mix-blend-screen"
           onError={(event) => {
             event.currentTarget.style.display = "none";
           }}
         />
       ) : (
-        <span className="relative font-[family-name:var(--font-display)] text-3xl font-semibold text-foreground/70">
+        <span className="relative z-10 font-[family-name:var(--font-display)] text-3xl font-semibold text-foreground/70">
           {name}
         </span>
       )}
