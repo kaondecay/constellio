@@ -1,9 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ArrowUpRight, Instagram, Mail, Phone, type LucideIcon } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 
 import { ConstellioMark } from "@/components/ConstellioMark";
 import { PageShell } from "@/components/PageShell";
-import { useI18n, type TKey } from "@/lib/i18n";
+import { CHANNELS, type Channel } from "@/lib/contactChannels";
+import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/contact")({
   head: () => ({
@@ -25,39 +26,6 @@ export const Route = createFileRoute("/contact")({
   }),
   component: Contact,
 });
-
-type Channel = {
-  label: TKey;
-  /** Shown as-is in both languages. */
-  value: string;
-  href: string;
-  icon: LucideIcon;
-  /** Opens in a new tab (web links, not mailto:/tel:). */
-  external?: boolean;
-};
-
-/** Edit the channels here; labels live in src/lib/i18n.tsx. */
-const CHANNELS: Channel[] = [
-  {
-    label: "contact.email.label",
-    value: "constellio.net@gmail.com",
-    href: "mailto:constellio.net@gmail.com",
-    icon: Mail,
-  },
-  {
-    label: "contact.instagram.label",
-    value: "@constellio_net",
-    href: "https://www.instagram.com/constellio_net/",
-    icon: Instagram,
-    external: true,
-  },
-  {
-    label: "contact.phone.label",
-    value: "+40 754 386 331",
-    href: "tel:+40754386331",
-    icon: Phone,
-  },
-];
 
 function Contact() {
   const { t } = useI18n();

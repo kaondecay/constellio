@@ -109,15 +109,27 @@ function ProblemDetail() {
 
       {/* Meta: contest, round, topics, difficulty */}
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2.5 text-xs text-muted-foreground">
-        <ContestBadge contest={data.contest} year={data.year} className="opacity-85" />
+        <Link
+          to="/problem-bank"
+          search={{ contest: data.contest, ...(data.year ? { year: data.year } : {}) }}
+          className="rounded-full transition hover:opacity-100 focus-visible:ring-2 focus-visible:ring-baby-blue focus-visible:outline-none"
+        >
+          <ContestBadge
+            contest={data.contest}
+            year={data.year}
+            className="opacity-85 transition hover:opacity-100"
+          />
+        </Link>
         {data.round ? <span>{data.round}</span> : null}
         {data.topics.map((topic) => (
-          <span
+          <Link
             key={topic}
-            className={`rounded-full border border-white/[0.08] px-2 py-0.5 ${mono} text-[10px] tracking-[0.12em] uppercase`}
+            to="/problem-bank"
+            search={{ category: topic }}
+            className={`rounded-full border border-white/[0.08] px-2 py-0.5 ${mono} text-[10px] tracking-[0.12em] uppercase transition hover:border-primary/40 hover:text-primary`}
           >
             {topic}
-          </span>
+          </Link>
         ))}
         <span className="inline-flex items-center gap-2">
           <DifficultyStars value={data.difficulty} />

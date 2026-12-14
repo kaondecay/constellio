@@ -1,15 +1,32 @@
-import { useMemo, useState } from "react";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { useEffect, useMemo, useState } from "react";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 
 import { PageShell } from "@/components/PageShell";
 import { ContestBadge } from "@/components/problems/ContestBadge";
 import { DifficultyStars } from "@/components/problems/Stars";
 import { contestStyle } from "@/lib/contestStyle";
 import { getProblemIndex } from "@/lib/problems.functions";
-import { CONTESTS, PAGE_SIZE, TOPICS, YEARS } from "@/lib/problems";
+import {
+  CONTESTS,
+  PAGE_SIZE,
+  TOPICS,
+  YEARS,
+  parseProblemBankSearch,
+  readProblemBankFilters,
+  toProblemBankSearch,
+  type ProblemBankFilters,
+  type ProblemBankSearch,
+} from "@/lib/problems";
 import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/problem-bank/")({
+  /**
+   * Filters live in the URL so links can pre-filter the bank, e.g.
+   * `/problem-bank?contest=OJAA&year=2022&category=Cosmology`
+   * (`edition` and `topic` are accepted as aliases for `year` and `category`).
+   */
+  validateSearch: (search: Record<string, unknown>): ProblemBankSearch =>
+    parseProblemBankSearch(search),
   loader: () => getProblemIndex(),
   head: () => ({
     meta: [
@@ -44,15 +61,35 @@ const optionClass = (on: boolean) =>
 function ProblemBank() {
   const { t } = useI18n();
   const problemIndex = Route.useLoaderData();
-  const [contests, setContests] = useState<string[]>([]);
-  const [years, setYears] = useState<number[]>([]);
-  const [topics, setTopics] = useState<string[]>([]);
-  const [difficulties, setDifficulties] = useState<number[]>([]);
-  const [search, setSearch] = useState("");
+  const navigate = useNavigate({ from: "/problem-bank/" });
+  const urlSearch = Route.useSearch();
+  const { contests, years, topics, difficulties, search } = useMemo(
+    () => readProblemBankFilters(urlSearch),
+    [urlSearch],
+  );
   const [page, setPage] = useState(0);
+
+  // Any filter change (typed here or arriving via a link) starts on page 1.
+  const filterKey = JSON.stringify(urlSearch);
+  useEffect(() => setPage(0), [filterKey]);
+
+  function update(patch: Partial<ProblemBankFilters>) {
+    const next = { contests, years, topics, difficulties, search, ...patch };
+    navigate({ search: toProblemBankSearch(next), replace: true, resetScroll: false });
+  }
+  const setContests = (contests: string[]) => update({ contests });
+  const setYears = (years: number[]) => update({ years });
+  const setTopics = (topics: string[]) => update({ topics });
+  const setDifficulties = (difficulties: number[]) => update({ difficulties });
+  const setSearch = (search: string) => update({ search });
   const [contestsOpen, setContestsOpen] = useState(false);
   const [yearsOpen, setYearsOpen] = useState(false);
   const [topicsOpen, setTopicsOpen] = useState(false);
+  // Topics from a link that aren't chapter names still get a chip to turn them off.
+  const topicChoices = useMemo(
+    () => [...TOPICS, ...topics.filter((x) => !(TOPICS as readonly string[]).includes(x))],
+    [topics],
+  );
 
   const availableYears = useMemo(() => {
     const set = new Set<number>(YEARS);
@@ -64,12 +101,13 @@ function ProblemBank() {
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
+    const topicSet = new Set(topics.map((x) => x.toLowerCase()));
     return problemIndex.filter((p) => {
       if (contests.length > 0 && !contests.includes(p.contest)) return false;
       if (years.length > 0 && !years.includes(p.year)) return false;
-      if (topics.length && !p.topics.some((t) => topics.includes(t))) return false;
+      if (topics.length && !p.topics.some((t) => topicSet.has(t.toLowerCase()))) return false;
       if (difficulties.length && !difficulties.includes(p.difficulty)) return false;
-      if (q && !p.title.toLowerCase().includes(q)) return false;
+      if (q && !p.title.toLowerCase().includes(q) && !p.id.toLowerCase().includes(q)) return false;
       return true;
     });
   }, [problemIndex, contests, years, topics, difficulties, search]);
@@ -80,7 +118,6 @@ function ProblemBank() {
 
   function reset<T>(setter: (v: T) => void, value: T) {
     setter(value);
-    setPage(0);
   }
 
   const hasFilters =
@@ -143,14 +180,7 @@ function ProblemBank() {
           {hasFilters && (
             <button
               type="button"
-              onClick={() => {
-                setContests([]);
-                setYears([]);
-                setTopics([]);
-                setDifficulties([]);
-                setSearch("");
-                setPage(0);
-              }}
+              onClick={() => navigate({ search: {}, replace: true, resetScroll: false })}
               className="font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-widest text-muted-foreground underline-offset-4 hover:text-primary hover:underline"
             >
               Clear
@@ -229,7 +259,7 @@ function ProblemBank() {
               <div>
                 <p className="eyebrow mb-2 text-muted-foreground">Topics</p>
                 <div className="flex flex-wrap gap-1.5">
-                  {TOPICS.map((t) => {
+                  {topicChoices.map((t) => {
                     const on = topics.includes(t);
                     return (
                       <button

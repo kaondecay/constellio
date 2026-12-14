@@ -60,7 +60,11 @@ function Plate({ contest, index }: { contest: ContestInfo; index: number }) {
   const flipped = index % 2 === 1;
 
   return (
-    <li className="relative pl-10 md:pl-16" aria-label={name}>
+    <li
+      id={`contest-${contest.id}`}
+      className="relative scroll-mt-24 pl-10 md:pl-16"
+      aria-label={name}
+    >
       <OrbitNode />
       <p className="eyebrow text-primary/80">
         {STOPS[index] ? t(STOPS[index]) : t("contests.stop.n", { n: index + 1 })}

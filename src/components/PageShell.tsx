@@ -20,7 +20,7 @@ export function PageShell({
   children?: ReactNode;
 }) {
   return (
-    <main className="relative min-h-[calc(100vh-4rem)] bg-background px-4 pt-14 pb-16 md:px-8 md:pt-16">
+    <main className="relative min-h-[calc(100vh-4rem)] bg-background px-4 pt-8 pb-16 md:px-8 md:pt-10">
       <Starfield />
       <div className={`relative mx-auto w-full ${wide ? "max-w-6xl" : "max-w-4xl"}`}>
         {eyebrow ? <p className="eyebrow text-primary/80">{eyebrow}</p> : null}
@@ -37,7 +37,7 @@ export function PageShell({
         {intro ? (
           <p className="mt-4 max-w-2xl text-base leading-relaxed text-muted-foreground">{intro}</p>
         ) : null}
-        <div className="mt-10 space-y-6">{children}</div>
+        <div className="mt-8 space-y-6">{children}</div>
       </div>
     </main>
   );

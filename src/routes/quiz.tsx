@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { User } from "@supabase/supabase-js";
@@ -51,6 +51,9 @@ export const Route = createFileRoute("/quiz")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
+  /** `?tab=rated` (or `practice`) opens the quiz on that tab. */
+  validateSearch: (search: Record<string, unknown>): { tab?: Tab } =>
+    search.tab === "rated" || search.tab === "practice" ? { tab: search.tab } : {},
   component: QuizPage,
 });
 
@@ -327,7 +330,10 @@ const TABS: { id: Tab; label: TKey; mark: string }[] = [
 
 function Quiz({ email, userId }: { email: string; userId: string }) {
   const { t } = useI18n();
-  const [tab, setTab] = useState<Tab>("practice");
+  const tab: Tab = Route.useSearch().tab ?? "practice";
+  const navigate = useNavigate({ from: "/quiz" });
+  const setTab = (next: Tab) =>
+    navigate({ search: (prev) => ({ ...prev, tab: next }), replace: true, resetScroll: false });
   return (
     <div className="space-y-10">
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 border-b border-white/[0.08]">

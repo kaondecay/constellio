@@ -1,19 +1,68 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Menu } from "lucide-react";
+import { ChevronDown, Menu } from "lucide-react";
 
 import { ConstellioMark } from "@/components/ConstellioMark";
+import { GlobalSearch } from "@/components/GlobalSearch";
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Wordmark } from "@/components/Wordmark";
 import { useI18n, type TKey } from "@/lib/i18n";
 
-const LINKS: { to: string; key: TKey }[] = [
-  { to: "/problem-bank", key: "nav.problems" },
-  { to: "/quiz", key: "nav.news" },
-  { to: "/daily-puzzles", key: "nav.daily" },
+type SubLink = { key: TKey; to: string; search?: Record<string, string> };
+type NavLink = { to: string; key: TKey; items?: SubLink[] };
+
+/**
+ * Header links. Contact and Meet the team live in the footer (SiteFooter).
+ * Sub-links open a page pre-set by its URL: a daily puzzle, a quiz tab, a
+ * contest filter on the problem bank, or a resources section.
+ */
+const LINKS: NavLink[] = [
+  {
+    to: "/problem-bank",
+    key: "nav.problems",
+    items: [
+      { key: "nav.contest.ojaa", to: "/problem-bank", search: { contest: "OJAA" } },
+      { key: "nav.contest.onaa", to: "/problem-bank", search: { contest: "ONAA" } },
+      { key: "nav.contest.ioaa", to: "/problem-bank", search: { contest: "IOAA" } },
+    ],
+  },
+  {
+    to: "/quiz",
+    key: "nav.news",
+    items: [
+      { key: "nav.quiz.practice", to: "/quiz", search: { tab: "practice" } },
+      { key: "nav.quiz.rated", to: "/quiz", search: { tab: "rated" } },
+    ],
+  },
+  {
+    to: "/daily-puzzles",
+    key: "nav.daily",
+    items: [
+      { key: "nav.daily.constellio", to: "/daily-puzzles/constellio" },
+      { key: "nav.daily.messier", to: "/daily-puzzles/messier-of-the-day" },
+    ],
+  },
   { to: "/our-contests", key: "nav.contest" },
-  { to: "/resources", key: "nav.resources" },
-  { to: "/meet-the-team", key: "nav.team" },
-  { to: "/contact", key: "nav.contact" },
+  {
+    to: "/resources",
+    key: "nav.resources",
+    items: [
+      {
+        key: "nav.res.materials",
+        to: "/resources",
+        search: { section: "olympiad-materials" },
+      },
+      {
+        key: "nav.res.olympiadBooks",
+        to: "/resources",
+        search: { section: "olympiad-books" },
+      },
+      {
+        key: "nav.res.otherBooks",
+        to: "/resources",
+        search: { section: "other-books" },
+      },
+    ],
+  },
 ];
 
 /** Brand emblem used by the nav (kept as a named export for older imports). */
@@ -21,25 +70,30 @@ export function StarMark({ className = "h-7 w-7" }: { className?: string }) {
   return <ConstellioMark className={`mark-glow shrink-0 text-primary ${className}`} />;
 }
 
+/** EN | RO switch; a pill glides under the active language. */
 export function LanguageToggle() {
   const { lang, setLang, t } = useI18n();
   return (
     <div
-      className="flex items-center rounded-full border border-white/[0.1] p-0.5 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-widest"
+      className="relative flex items-center rounded-full border border-white/[0.1] p-0.5 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-widest"
       title={t("lang.label")}
       role="group"
       aria-label={t("lang.label")}
     >
+      <span
+        aria-hidden="true"
+        className={`pointer-events-none absolute top-0.5 bottom-0.5 left-0.5 w-11 rounded-full bg-white/[0.08] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.04)] transition-transform duration-300 ease-in-out motion-reduce:transition-none lg:w-9 ${
+          lang === "ro" ? "translate-x-full" : "translate-x-0"
+        }`}
+      />
       {(["en", "ro"] as const).map((l) => (
         <button
           key={l}
           type="button"
           onClick={() => setLang(l)}
           aria-pressed={lang === l}
-          className={`inline-flex min-h-11 min-w-11 items-center justify-center rounded-full px-3 transition lg:min-h-0 lg:min-w-0 lg:px-2.5 lg:py-1 ${
-            lang === l
-              ? "bg-white/[0.07] text-primary"
-              : "text-muted-foreground hover:text-foreground"
+          className={`relative inline-flex h-11 w-11 items-center justify-center rounded-full transition-colors duration-300 ease-in-out lg:h-7 lg:w-9 ${
+            lang === l ? "text-primary" : "text-muted-foreground hover:text-foreground"
           }`}
         >
           {l}
@@ -59,6 +113,69 @@ function Brand() {
   );
 }
 
+/** Drops focus so a menu opened by focus closes after a pick or on Escape. */
+function blurActive() {
+  if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+}
+
+/** A header link whose sub-links appear on hover or keyboard focus. */
+function DesktopItem({ item }: { item: NavLink }) {
+  const { t } = useI18n();
+  const top = (
+    <Link
+      to={item.to}
+      activeProps={{
+        className:
+          "text-foreground after:absolute after:inset-x-3 after:-bottom-[13px] after:h-px after:bg-primary/80",
+      }}
+      inactiveProps={{ className: "text-muted-foreground/80" }}
+      className="relative inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[13px] font-medium whitespace-nowrap transition hover:text-foreground focus-visible:ring-2 focus-visible:ring-baby-blue focus-visible:outline-none"
+    >
+      {t(item.key)}
+      {item.items ? (
+        <ChevronDown
+          size={12}
+          aria-hidden="true"
+          className="opacity-60 transition-transform duration-200 ease-in-out group-focus-within/nav:rotate-180 group-hover/nav:rotate-180"
+        />
+      ) : null}
+    </Link>
+  );
+
+  if (!item.items) return top;
+
+  return (
+    <div
+      className="group/nav relative"
+      onKeyDown={(e) => {
+        if (e.key === "Escape") blurActive();
+      }}
+    >
+      {top}
+      {/* pt-3 bridges the gap so the pointer can travel into the panel. */}
+      <div className="invisible absolute top-full left-1/2 z-50 -translate-x-1/2 translate-y-1 pt-3 opacity-0 transition duration-200 ease-out group-focus-within/nav:visible group-focus-within/nav:translate-y-0 group-focus-within/nav:opacity-100 group-hover/nav:visible group-hover/nav:translate-y-0 group-hover/nav:opacity-100 motion-reduce:transition-none">
+        <ul className="min-w-52 divide-y divide-white/[0.06] overflow-hidden rounded-xl border border-white/[0.08] bg-background/95 shadow-[0_24px_48px_-16px_rgba(0,0,0,0.7)] backdrop-blur-xl">
+          {item.items.map((sub) => (
+            <li key={sub.key}>
+              <Link
+                to={sub.to}
+                search={sub.search}
+                onClick={blurActive}
+                activeOptions={{ includeSearch: true }}
+                activeProps={{ className: "text-primary" }}
+                inactiveProps={{ className: "text-muted-foreground" }}
+                className="block px-4 py-2.5 text-[13px] whitespace-nowrap transition-colors duration-200 ease-in-out hover:text-foreground focus-visible:text-foreground focus-visible:outline-none"
+              >
+                {t(sub.key)}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
+}
+
 function MobileMenu() {
   const { t } = useI18n();
   return (
@@ -71,28 +188,50 @@ function MobileMenu() {
       </SheetTrigger>
       <SheetContent
         side="right"
-        className="w-72 border-white/[0.08] bg-background/95 backdrop-blur-xl"
+        className="w-72 overflow-y-auto border-white/[0.08] bg-background/95 backdrop-blur-xl"
       >
         <SheetTitle className="sr-only">Menu</SheetTitle>
         <div className="mt-2">
           <Brand />
         </div>
         <nav className="mt-8 flex flex-col border-t border-white/[0.06]" aria-label="Main">
-          {[{ to: "/", key: "nav.home" as TKey }, ...LINKS].map((l, i) => (
-            <SheetClose asChild key={l.to}>
-              <Link
-                to={l.to}
-                activeOptions={{ exact: l.to === "/" }}
-                activeProps={{ className: "text-primary" }}
-                inactiveProps={{ className: "text-muted-foreground" }}
-                className="group flex min-h-12 items-center gap-4 border-b border-white/[0.06] text-[15px] font-medium transition hover:text-foreground focus-visible:bg-white/[0.04] focus-visible:outline-none"
-              >
-                <span className="w-6 font-[family-name:var(--font-mono)] text-[10.5px] text-muted-foreground/50 tabular-nums">
-                  {String(i).padStart(2, "0")}
-                </span>
-                {t(l.key)}
-              </Link>
-            </SheetClose>
+          {[{ to: "/", key: "nav.home" as TKey } as NavLink, ...LINKS].map((l, i) => (
+            <div key={l.to} className="border-b border-white/[0.06]">
+              <SheetClose asChild>
+                <Link
+                  to={l.to}
+                  activeOptions={{ exact: l.to === "/" }}
+                  activeProps={{ className: "text-primary" }}
+                  inactiveProps={{ className: "text-muted-foreground" }}
+                  className="group flex min-h-12 items-center gap-4 text-[15px] font-medium transition hover:text-foreground focus-visible:bg-white/[0.04] focus-visible:outline-none"
+                >
+                  <span className="w-6 font-[family-name:var(--font-mono)] text-[10.5px] text-muted-foreground/50 tabular-nums">
+                    {String(i).padStart(2, "0")}
+                  </span>
+                  {t(l.key)}
+                </Link>
+              </SheetClose>
+              {l.items ? (
+                <ul className="-mt-1 pb-2 pl-10">
+                  {l.items.map((sub) => (
+                    <li key={sub.key}>
+                      <SheetClose asChild>
+                        <Link
+                          to={sub.to}
+                          search={sub.search}
+                          activeOptions={{ includeSearch: true }}
+                          activeProps={{ className: "text-primary" }}
+                          inactiveProps={{ className: "text-muted-foreground/80" }}
+                          className="flex min-h-9 items-center text-[13.5px] transition hover:text-foreground focus-visible:text-foreground focus-visible:outline-none"
+                        >
+                          {t(sub.key)}
+                        </Link>
+                      </SheetClose>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+            </div>
           ))}
         </nav>
       </SheetContent>
@@ -101,13 +240,12 @@ function MobileMenu() {
 }
 
 export function SiteNav() {
-  const { t } = useI18n();
   const isHome = useRouterState({ select: (s) => s.location.pathname === "/" });
 
   return (
     // One bar everywhere. On home it floats over the starry hero below lg (logo,
-    // en | ro, menu) and becomes a fixed glass bar with the full nav from lg up;
-    // being out of flow, it leaves the hero's pt-16 to clear it.
+    // search, en | ro, menu) and becomes a fixed glass bar with the full nav
+    // from lg up; being out of flow, it leaves the hero's pt-16 to clear it.
     <header
       className={`z-40 h-16 ${
         isHome
@@ -115,25 +253,15 @@ export function SiteNav() {
           : "sticky top-0 border-b border-white/[0.06] bg-background/75 backdrop-blur-md"
       }`}
     >
-      <div className="mx-auto flex h-full max-w-7xl items-center justify-between gap-6 px-5 md:px-8">
+      <div className="mx-auto flex h-full max-w-7xl items-center justify-between gap-4 px-5 md:px-8 xl:gap-6">
         <Brand />
-        <nav className="hidden items-center gap-1 lg:flex" aria-label="Main">
+        <nav className="hidden items-center lg:flex xl:gap-1" aria-label="Main">
           {LINKS.map((l) => (
-            <Link
-              key={l.to}
-              to={l.to}
-              activeProps={{
-                className:
-                  "text-foreground after:absolute after:inset-x-3 after:-bottom-[13px] after:h-px after:bg-primary/80",
-              }}
-              inactiveProps={{ className: "text-muted-foreground/80" }}
-              className="relative rounded-full px-3 py-1.5 text-[13px] font-medium transition hover:text-foreground"
-            >
-              {t(l.key)}
-            </Link>
+            <DesktopItem key={l.to} item={l} />
           ))}
         </nav>
         <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+          <GlobalSearch />
           <LanguageToggle />
           <div className="lg:hidden">
             <MobileMenu />

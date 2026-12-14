@@ -180,7 +180,7 @@ function MessierOfTheDay() {
   return (
     <div className="relative flex min-h-screen w-full flex-col overflow-hidden bg-background text-foreground font-[family-name:var(--font-sans)]">
       <Starfield />
-      <header className="relative z-10 flex items-center justify-end px-6 pt-20 md:px-10">
+      <header className="relative z-10 flex items-center justify-end px-6 pt-5 md:px-10">
         <div className="flex items-center gap-2">
           <select
             value={difficulty}

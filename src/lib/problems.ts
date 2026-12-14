@@ -52,3 +52,87 @@ export function difficultyLabel(stars: number) {
     ["Very easy", "Easy", "Medium", "Hard", "Very hard"][stars - 1] ?? "Medium"
   );
 }
+
+/**
+ * Problem-bank filters as they appear in the URL. Lists are comma-separated
+ * (`?contest=OJAA,ONAA&year=2021,2022`). A purely numeric value is kept as a
+ * number so the router writes `year=2022` instead of a quoted string.
+ */
+export type ProblemBankSearch = {
+  contest?: string;
+  year?: string | number;
+  category?: string;
+  difficulty?: string | number;
+  q?: string;
+};
+
+export type ProblemBankFilters = {
+  contests: string[];
+  years: number[];
+  topics: string[];
+  difficulties: number[];
+  search: string;
+};
+
+function listOf(value: unknown): string[] {
+  const parts = Array.isArray(value) ? value : value == null ? [] : [value];
+  return parts
+    .flatMap((v) => String(v).split(","))
+    .map((v) => v.trim())
+    .filter(Boolean);
+}
+
+function joinParam(values: (string | number)[]): string | number | undefined {
+  if (!values.length) return undefined;
+  const joined = values.join(",");
+  return /^\d+$/.test(joined) ? Number(joined) : joined;
+}
+
+/** Normalises raw URL search params (also `edition` → year, `topic` → category). */
+export function parseProblemBankSearch(raw: Record<string, unknown>): ProblemBankSearch {
+  const filters = readProblemBankFilters({
+    contest: listOf(raw.contest).join(","),
+    year: listOf(raw.year ?? raw.edition).join(","),
+    category: listOf(raw.category ?? raw.topic).join(","),
+    difficulty: listOf(raw.difficulty).join(","),
+    q: raw.q == null ? undefined : String(raw.q),
+  });
+  return toProblemBankSearch(filters);
+}
+
+/** Turns URL params into filter lists; contests match case-insensitively. */
+export function readProblemBankFilters(search: ProblemBankSearch): ProblemBankFilters {
+  const contests = listOf(search.contest)
+    .map((c) => CONTESTS.find((known) => known.toLowerCase() === c.toLowerCase()) ?? c)
+    .filter((c, i, all) => all.indexOf(c) === i);
+  const years = listOf(search.year)
+    .map(Number)
+    .filter((y) => Number.isInteger(y) && y > 0);
+  const topics = listOf(search.category)
+    .map((t) => TOPICS.find((known) => known.toLowerCase() === t.toLowerCase()) ?? t)
+    .filter((t, i, all) => all.indexOf(t) === i);
+  const difficulties = listOf(search.difficulty)
+    .map(Number)
+    .filter((d) => Number.isInteger(d) && d >= 1 && d <= 5);
+  return {
+    contests,
+    years: [...new Set(years)],
+    topics,
+    difficulties: [...new Set(difficulties)],
+    search: search.q ?? "",
+  };
+}
+
+export function toProblemBankSearch(f: ProblemBankFilters): ProblemBankSearch {
+  const out: ProblemBankSearch = {};
+  const contest = joinParam(f.contests);
+  const year = joinParam(f.years);
+  const category = joinParam(f.topics);
+  const difficulty = joinParam(f.difficulties);
+  if (contest !== undefined) out.contest = String(contest);
+  if (year !== undefined) out.year = year;
+  if (category !== undefined) out.category = String(category);
+  if (difficulty !== undefined) out.difficulty = difficulty;
+  if (f.search) out.q = f.search;
+  return out;
+}
