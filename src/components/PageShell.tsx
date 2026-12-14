@@ -8,6 +8,7 @@ export function PageShell({
   intro,
   titleClassName,
   titleAside,
+  titleSuffix,
   meta,
   wide = false,
   children,
@@ -19,6 +20,8 @@ export function PageShell({
   titleClassName?: string;
   /** Shown on the title's line, aligned right (e.g. a "Next" button). */
   titleAside?: ReactNode;
+  /** Inline right after the title's last word (e.g. a completion circle). */
+  titleSuffix?: ReactNode;
   /** A row right under the title (e.g. tags), in place of a plain subtitle. */
   meta?: ReactNode;
   /** Use a wider (6xl) column, e.g. for card grids. */
@@ -38,6 +41,11 @@ export function PageShell({
               className={`min-w-0 flex-1 text-4xl font-semibold tracking-[-0.03em] md:text-5xl ${titleClassName ?? "text-foreground"}`}
             >
               {title}
+            {titleSuffix ? (
+              <span className="ml-3 inline-flex -translate-y-[0.1em] align-middle">
+                {titleSuffix}
+              </span>
+            ) : null}
             </h1>
             <div className="shrink-0 md:pt-2">{titleAside}</div>
           </div>
@@ -46,6 +54,11 @@ export function PageShell({
             className={`${eyebrow ? "mt-3" : ""} text-4xl font-semibold tracking-[-0.03em] md:text-5xl ${titleClassName ?? "text-foreground"}`}
           >
             {title}
+            {titleSuffix ? (
+              <span className="ml-3 inline-flex -translate-y-[0.1em] align-middle">
+                {titleSuffix}
+              </span>
+            ) : null}
           </h1>
         )}
         {meta ? <div className="mt-4">{meta}</div> : null}

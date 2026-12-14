@@ -23,6 +23,8 @@ ioaa-2019-t05.md   ->  /problem-bank/ioaa-2019-t05
 | `difficulty`| yes      | 1 to 5                                        |
 | `round`     | no       | Theory, Data analysis, Observation, ...       |
 | `answer`    | no       | Short final answer (can contain math)         |
+| `numericAnswer` | no   | Value for the answer checker, e.g. `1.234e9`; `none` hides it |
+| `numericUnit` | no     | Unit shown next to the answer checker         |
 | `sourceUrl` | no       | Link to the original paper or page            |
 
 Use the contest and topic names already listed in `src/lib/problems.ts` so

@@ -3,6 +3,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { X } from "lucide-react";
 
 import { PageShell } from "@/components/PageShell";
+import { CompletionToggle } from "@/components/problems/CompletionToggle";
 import { ContestBadge } from "@/components/problems/ContestBadge";
 import { DifficultyStars } from "@/components/problems/Stars";
 import { contestStyle } from "@/lib/contestStyle";
@@ -331,18 +332,23 @@ function ProblemBank() {
         <ol>
           {rows.map((p, i) => (
             <li key={p.id} className="border-b border-white/[0.06]">
-              <Link
-                to="/problem-bank/$id"
-                params={{ id: p.id }}
-                className="group -mx-3 grid grid-cols-[2.75rem_1fr] items-baseline gap-x-3 rounded-lg px-3 py-5 transition-colors duration-200 hover:bg-white/[0.025] sm:grid-cols-[3.25rem_1fr_auto] sm:gap-x-5"
-              >
+              {/* The title link stretches over the whole row (after:inset-0), so
+                  the completion circle can be its own button beside it. */}
+              <div className="group relative -mx-3 grid grid-cols-[2.75rem_1fr] items-baseline gap-x-3 rounded-lg px-3 py-5 transition-colors duration-200 hover:bg-white/[0.025] sm:grid-cols-[3.25rem_1fr_auto] sm:gap-x-5">
                 {/* Catalogue number, like an atlas entry */}
                 <span className="font-[family-name:var(--font-mono)] text-[11px] tracking-wider text-muted-foreground/45 tabular-nums transition-colors group-hover:text-primary/70">
                   {String(page * PAGE_SIZE + i + 1).padStart(3, "0")}
                 </span>
                 <div className="min-w-0">
-                  <h3 className="font-[family-name:var(--font-display)] text-[17px] leading-snug font-medium tracking-[-0.01em] text-foreground transition-colors group-hover:text-primary">
-                    {p.title}
+                  <h3 className="font-[family-name:var(--font-display)] text-[17px] leading-snug font-medium tracking-[-0.01em] text-foreground">
+                    <Link
+                      to="/problem-bank/$id"
+                      params={{ id: p.id }}
+                      className="transition-colors outline-none group-hover:text-primary after:absolute after:inset-0 after:rounded-lg after:content-[''] focus-visible:after:ring-2 focus-visible:after:ring-baby-blue"
+                    >
+                      {p.title}
+                    </Link>
+                    <CompletionToggle problemId={p.id} className="relative z-10 ml-2.5 -translate-y-px" />
                   </h3>
                   <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-muted-foreground">
                     <ContestBadge contest={p.contest} year={p.year} />
@@ -357,7 +363,7 @@ function ProblemBank() {
                 <span className="hidden self-center sm:block">
                   <DifficultyStars value={p.difficulty} size={12} />
                 </span>
-              </Link>
+              </div>
             </li>
           ))}
         </ol>

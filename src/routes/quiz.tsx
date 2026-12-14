@@ -50,11 +50,25 @@ export const Route = createFileRoute("/quiz")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  /** `?tab=rated` (or `practice`) opens the quiz on that tab. */
-  validateSearch: (search: Record<string, unknown>): { tab?: Tab } =>
-    search.tab === "rated" || search.tab === "practice" ? { tab: search.tab } : {},
+  /**
+   * `?tab=rated` (or `practice`) opens the quiz on that tab. `?next=/path`
+   * (an in-site path) is where to go once signed in, e.g. back to a problem
+   * after clicking its completion circle while signed out.
+   */
+  validateSearch: (search: Record<string, unknown>): { tab?: Tab; next?: string } => ({
+    ...(search.tab === "rated" || search.tab === "practice" ? { tab: search.tab } : {}),
+    ...(safeNext(search.next) ? { next: safeNext(search.next) } : {}),
+  }),
   component: QuizPage,
 });
+
+/** Only same-site paths ("/problem-bank/x"), never "//host" or "https://…". */
+function safeNext(value: unknown): string | undefined {
+  if (typeof value !== "string" || value.length > 500) return undefined;
+  if (!value.startsWith("/") || value.startsWith("//") || value.startsWith("/\\")) return undefined;
+  if (value === "/quiz" || value.startsWith("/quiz?")) return undefined;
+  return value;
+}
 
 type Question = {
   id: string;
@@ -76,9 +90,17 @@ const LETTERS = ["a", "b", "c", "d", "e", "f"];
 
 function QuizPage() {
   const { t } = useI18n();
+  const { next } = Route.useSearch();
+  const router = useRouter();
   const [user, setUser] = useState<User | null>(null);
   const [ready, setReady] = useState(false);
   const [recovering, setRecovering] = useState(false);
+
+  // Signed in with somewhere to return to: go back there.
+  const leaving = Boolean(ready && user && next && !recovering);
+  useEffect(() => {
+    if (leaving && next) router.history.replace(next);
+  }, [leaving, next, router]);
 
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => {
@@ -102,6 +124,7 @@ function QuizPage() {
   // Until auth is known, hold the space so nothing jumps between layouts.
   if (!ready) return <main className="min-h-[calc(100vh-4rem)] bg-background" />;
   if (recovering && user) return <SetPassword onDone={() => setRecovering(false)} />;
+  if (leaving) return <main className="min-h-[calc(100vh-4rem)] bg-background" />;
   if (!user) return <SignIn />;
 
   return (
@@ -247,12 +270,15 @@ function SignIn() {
   const [password, setPassword] = useState("");
   const [msg, setMsg] = useState<Message | null>(null);
   const [busy, setBusy] = useState(false);
+  const { next } = Route.useSearch();
+  // Email links and Google come back to /quiz, which then forwards to `next`.
+  const returnPath = next ? `/quiz?next=${encodeURIComponent(next)}` : "/quiz";
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true);
     setMsg(null);
-    const redirectTo = `${window.location.origin}/quiz`;
+    const redirectTo = `${window.location.origin}${returnPath}`;
     if (mode === "reset") {
       const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo });
       setBusy(false);
@@ -284,7 +310,7 @@ function SignIn() {
       return;
     }
     const r = await lovable.auth.signInWithOAuth("google", {
-      redirect_uri: `${window.location.origin}/quiz`,
+      redirect_uri: `${window.location.origin}${returnPath}`,
     });
     if (r.error) setMsg({ text: String(r.error.message ?? r.error) });
   }

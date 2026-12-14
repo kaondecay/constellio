@@ -14,6 +14,25 @@ export type Database = {
   }
   public: {
     Tables: {
+      problem_completions: {
+        Row: {
+          completed_at: string
+          problem_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          completed_at?: string
+          problem_id: string
+          user_id: string
+        }
+        Update: {
+          completed_at?: string
+          problem_id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       problems: {
         Row: {
           answer: string | null

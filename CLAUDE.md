@@ -123,6 +123,8 @@ sourceUrl: https://example.org/paper.pdf
 | `difficulty`| yes      | Integer `1`–`5` (scale below) |
 | `answer`    | no       | One line. Raw LaTeX without `$` is auto-wrapped in math; multiple parts as `a) …, b) …` |
 | `sourceUrl` | no       | Link to the original paper |
+| `numericAnswer` | no   | Target for the "Check your answer" box (10% tolerance), e.g. `1.234e9`. Without it, a single number in `answer` (`$750 \text{ Mpc}$`) is used; `none` turns the box off |
+| `numericUnit` | no     | Unit shown beside that box, raw LaTeX allowed (`M_\odot`). Defaults to the unit found in `answer` |
 
 Leave out optional fields rather than writing them empty.
 

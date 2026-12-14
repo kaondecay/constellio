@@ -6,6 +6,8 @@
  * any Node-only or browser-only APIs.
  */
 
+import { resolveNumericAnswer, type NumericAnswer } from "./numericAnswer";
+
 export type ParsedProblem = {
   id: string;
   title: string;
@@ -20,6 +22,11 @@ export type ParsedProblem = {
   answer: string | null;
   solution: string | null;
   sourceUrl: string | null;
+  /**
+   * Target of the numerical answer checker (see `numericAnswer.ts`). Server
+   * only: `getProblemById` strips it before the problem reaches the browser.
+   */
+  numeric: NumericAnswer | null;
 };
 
 export type ProblemSummary = Pick<
@@ -202,14 +209,15 @@ export function parseProblem(
   const id = stripQuotes(meta["id"] ?? fallbackId);
   const fromFolder = contestAndYearFromPath(filePath);
   const parsedYear = Number(meta["year"] ?? 0);
+  const answer = meta["answer"] ? formatAnswer(stripQuotes(meta["answer"])) : answerSection;
+
+  const contest =
+    fromFolder?.contest ?? contestFromId(id) ?? stripQuotes(meta["contest"] ?? "Other");
 
   return {
     id,
     title: stripQuotes(meta["title"] ?? fallbackId),
-    contest:
-      fromFolder?.contest ??
-      contestFromId(id) ??
-      stripQuotes(meta["contest"] ?? "Other"),
+    contest,
     year: fromFolder?.year ?? (Number.isFinite(parsedYear) ? parsedYear : 0),
     round: meta["round"] ? stripQuotes(meta["round"]) : null,
     topics: parseList(meta["topics"] ?? ""),
@@ -220,9 +228,16 @@ export function parseProblem(
     statement,
     images: parseList(meta["images"] ?? "").map(normaliseImageSrc),
     hints,
-    answer: meta["answer"] ? formatAnswer(stripQuotes(meta["answer"])) : answerSection,
+    answer,
     solution,
     sourceUrl: meta["sourceUrl"] ? stripQuotes(meta["sourceUrl"]) : null,
+    numeric: resolveNumericAnswer(
+      meta["numericAnswer"] !== undefined ? stripQuotes(meta["numericAnswer"]) : undefined,
+      meta["numericUnit"] !== undefined ? stripQuotes(meta["numericUnit"]) : undefined,
+      answer,
+      // Romanian papers use a decimal comma ("3,64").
+      { decimalComma: contest === "OJAA" || contest === "ONAA" },
+    ),
   };
 }
 

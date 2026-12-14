@@ -1,14 +1,18 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { createFileRoute, Link, useRouterState } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
+import { ArrowLeft, ArrowRight, Check } from "lucide-react";
 
 import { PageShell } from "@/components/PageShell";
+import { CompletionToggle } from "@/components/problems/CompletionToggle";
 import { MathText } from "@/components/problems/MathText";
 import { DifficultyStars } from "@/components/problems/Stars";
 import { Reticle } from "@/components/quiz/ui";
 import { contestStyle } from "@/lib/contestStyle";
 import { useI18n } from "@/lib/i18n";
-import { getProblemById } from "@/lib/problems.functions";
+import { parseNumberInput } from "@/lib/numericAnswer";
+import { useProblemCompletions } from "@/lib/problemCompletions";
+import { checkProblemAnswer, getProblemById } from "@/lib/problems.functions";
 
 export const Route = createFileRoute("/problem-bank/$id")({
   loader: ({ params }) => getProblemById({ data: params.id }),
@@ -79,6 +83,7 @@ function ProblemDetail() {
     <PageShell
       title={data.title}
       titleClassName="text-foreground [overflow-wrap:anywhere]"
+      titleSuffix={<CompletionToggle problemId={data.id} size="md" />}
       titleAside={
         prev || next ? (
           <nav aria-label={t("pb.title")} className="flex items-center gap-2">
@@ -217,6 +222,11 @@ function ProblemDetail() {
           </section>
         ) : null}
 
+        {/* Numerical answer check: a baby-blue readout strip */}
+        {data.numericCheck ? (
+          <AnswerCheck key={data.id} problemId={data.id} unit={data.numericCheck.unit} />
+        ) : null}
+
         {/* Final answer: a gold readout strip */}
         {data.answer ? (
           <section aria-labelledby="pb-answer" className="border-y border-white/[0.08]">
@@ -318,5 +328,153 @@ function SectionMark({ id, label }: { id: string; label: ReactNode }) {
       </svg>
       {label}
     </h2>
+  );
+}
+
+type CheckState =
+  | { kind: "idle" }
+  | { kind: "busy" }
+  | { kind: "correct"; saved: boolean }
+  | { kind: "incorrect" }
+  | { kind: "invalid" }
+  | { kind: "error" };
+
+/**
+ * "Check your answer": the typed value is graded on the server (10% relative
+ * tolerance), so the target never reaches the page. A right answer marks the
+ * problem completed for a signed-in user.
+ */
+function AnswerCheck({ problemId, unit }: { problemId: string; unit: string | null }) {
+  const { t } = useI18n();
+  const check = useServerFn(checkProblemAnswer);
+  const { signedIn, markCompleted } = useProblemCompletions();
+  const here = useRouterState({ select: (s) => s.location.href });
+  const [value, setValue] = useState("");
+  const [state, setState] = useState<CheckState>({ kind: "idle" });
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!value.trim()) return;
+    if (parseNumberInput(value) === null) {
+      setState({ kind: "invalid" });
+      return;
+    }
+    setState({ kind: "busy" });
+    try {
+      const { result } = await check({ data: { id: problemId, value } });
+      if (result === "correct") {
+        if (signedIn) void markCompleted(problemId);
+        setState({ kind: "correct", saved: signedIn });
+      } else if (result === "incorrect") setState({ kind: "incorrect" });
+      else if (result === "invalid") setState({ kind: "invalid" });
+      else setState({ kind: "error" });
+    } catch {
+      setState({ kind: "error" });
+    }
+  }
+
+  const feedback =
+    state.kind === "correct" ? (
+      <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-[#86efac]">
+        <span
+          aria-hidden="true"
+          className="inline-flex size-[1.125rem] items-center justify-center rounded-full bg-[#a7f3c4] text-[#14532d]"
+        >
+          <Check strokeWidth={3.25} className="size-[11px]" />
+        </span>
+        <span className="font-medium">{t("pb.check.correct")}</span>
+        <span className="text-muted-foreground">
+          {state.saved ? (
+            t("pb.check.saved")
+          ) : (
+            <Link
+              to="/quiz"
+              search={{ next: here }}
+              className="underline-offset-4 hover:text-foreground hover:underline"
+            >
+              {t("pb.check.signIn")}
+            </Link>
+          )}
+        </span>
+      </p>
+    ) : state.kind === "incorrect" ? (
+      <p className="text-sm text-[#ffb4a8]">
+        <span className="font-medium">{t("pb.check.tryAgain")}</span>{" "}
+        <span className="text-muted-foreground">{t("pb.check.tryAgainBody")}</span>
+      </p>
+    ) : state.kind === "invalid" ? (
+      <p className="text-sm text-muted-foreground">{t("pb.check.invalid")}</p>
+    ) : state.kind === "error" ? (
+      <p className="text-sm text-muted-foreground">{t("pb.check.error")}</p>
+    ) : null;
+
+  const ring =
+    state.kind === "correct"
+      ? "border-[#86efac]/60"
+      : state.kind === "incorrect"
+        ? "border-[#ffb4a8]/50"
+        : "border-white/[0.1] hover:border-white/[0.18] focus:border-baby-blue/60";
+
+  return (
+    <section aria-labelledby="pb-check" className="border-y border-white/[0.08]">
+      <div className="grid gap-x-8 gap-y-3 border-l-2 border-baby-blue/60 py-5 pl-5 sm:grid-cols-[14rem_1fr] sm:items-baseline sm:pl-6">
+        <h2
+          id="pb-check"
+          className={`flex items-center gap-2.5 ${mono} text-[11px] tracking-[0.18em] text-muted-foreground uppercase`}
+        >
+          <span
+            aria-hidden="true"
+            className="size-1.5 shrink-0 rounded-full bg-baby-blue shadow-[0_0_8px_var(--baby-blue-glow)]"
+          />
+          {t("pb.check.title")}
+        </h2>
+        <form onSubmit={submit} className="min-w-0" noValidate>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+            <label htmlFor="pb-check-input" className="sr-only">
+              {t("pb.check.label")}
+            </label>
+            <input
+              id="pb-check-input"
+              type="text"
+              inputMode="decimal"
+              autoComplete="off"
+              spellCheck={false}
+              value={value}
+              onChange={(e) => {
+                setValue(e.target.value);
+                if (state.kind !== "busy") setState({ kind: "idle" });
+              }}
+              placeholder="1.234e9"
+              aria-describedby="pb-check-hint pb-check-feedback"
+              className={`h-10 w-44 rounded-lg border bg-white/[0.02] px-3 ${mono} text-[14px] text-foreground tabular-nums outline-none transition duration-200 placeholder:text-muted-foreground/40 focus:bg-white/[0.035] focus:ring-2 focus:ring-baby-blue/15 ${ring}`}
+            />
+            {unit ? (
+              <MathText
+                text={unit}
+                className="w-auto text-sm text-muted-foreground [&_p]:inline"
+              />
+            ) : null}
+            <button
+              type="submit"
+              disabled={state.kind === "busy" || !value.trim()}
+              className={`${textAction} text-baby-blue hover:text-foreground disabled:pointer-events-none disabled:opacity-45`}
+            >
+              {t("pb.check.submit")}
+              <ArrowRight
+                size={13}
+                aria-hidden="true"
+                className="transition-transform group-hover:translate-x-0.5"
+              />
+            </button>
+          </div>
+          <p id="pb-check-hint" className="mt-2 text-xs text-muted-foreground/70">
+            {t("pb.check.hint")}
+          </p>
+          <div id="pb-check-feedback" aria-live="polite" className="mt-2 empty:hidden">
+            {feedback}
+          </div>
+        </form>
+      </div>
+    </section>
   );
 }

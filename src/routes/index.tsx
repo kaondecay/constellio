@@ -5,6 +5,7 @@ import { IdeaWeb } from "@/components/home/IdeaWeb";
 import { PlanetarySystem } from "@/components/home/PlanetarySystem";
 import { Starfield } from "@/components/Starfield";
 import { Wordmark } from "@/components/Wordmark";
+import { useAuthUser } from "@/hooks/use-auth-user";
 import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/")({
@@ -28,6 +29,10 @@ export const Route = createFileRoute("/")({
   }),
   component: Home,
 });
+
+// Gold pill for the primary actions (Explore Problem Bank, Create account).
+const goldPill =
+  "group relative inline-flex items-center gap-2 rounded-full border border-[#ffc547]/50 bg-[#ffc547]/[0.10] px-6 py-3 text-sm font-semibold text-[#ffc547] shadow-[0_0_24px_rgba(255,197,71,0.16)] backdrop-blur-sm transition duration-300 hover:border-[#ffc547]/80 hover:bg-[#ffc547]/[0.18] focus-visible:ring-2 focus-visible:ring-[#ffc547]/60 focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none";
 
 // Ghost pill for the secondary hero actions: same height and geometry as the
 // gold primary pill (border + py-3 + text-sm), but a hairline border and a
@@ -79,7 +84,7 @@ function Home() {
           <div className="mt-10 flex flex-wrap items-center gap-x-2.5 gap-y-6 md:w-max md:flex-nowrap lg:w-auto lg:flex-wrap xl:w-max xl:flex-nowrap">
             <Link
               to="/problem-bank"
-              className="group relative inline-flex items-center gap-2 rounded-full border border-[#ffc547]/50 bg-[#ffc547]/[0.10] px-6 py-3 text-sm font-semibold text-[#ffc547] shadow-[0_0_24px_rgba(255,197,71,0.16)] backdrop-blur-sm transition duration-300 hover:border-[#ffc547]/80 hover:bg-[#ffc547]/[0.18] focus-visible:ring-2 focus-visible:ring-[#ffc547]/60 focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
+              className={goldPill}
             >
               {t("home.hero.ctaProblems")}
               <ArrowRight size={16} className="transition-transform group-hover:translate-x-0.5" />
@@ -118,7 +123,7 @@ function Home() {
       {/* Mission: five ideas joined as a constellation */}
       <section
         aria-labelledby="mission-title"
-        className="relative mx-auto w-full max-w-6xl px-5 pt-8 pb-28 md:px-8"
+        className="relative mx-auto w-full max-w-6xl px-5 pt-8 pb-10 md:px-8"
       >
         <div className="flex items-center gap-4">
           <p className="eyebrow text-primary/80">{t("home.mission.title")}</p>
@@ -137,6 +142,39 @@ function Home() {
           <IdeaWeb />
         </div>
       </section>
+
+      <AccountCta />
     </main>
+  );
+}
+
+/**
+ * Closing call to action: create an account (or log in) to keep progress.
+ * Signed-in visitors get a way back to the problems instead. Held invisible
+ * until the session is known, so the wrong button never flashes.
+ */
+function AccountCta() {
+  const { t } = useI18n();
+  const { user, ready } = useAuthUser();
+  const signedIn = ready && user !== null;
+
+  return (
+    <section
+      aria-labelledby="account-cta"
+      className={`relative mx-auto flex w-full max-w-6xl flex-col items-center px-5 pb-28 text-center transition-opacity duration-500 md:px-8 ${
+        ready ? "opacity-100" : "invisible opacity-0"
+      }`}
+    >
+      <h2 id="account-cta" className="sr-only">
+        {signedIn ? t("home.account.titleIn") : t("home.account.title")}
+      </h2>
+      <Link to={signedIn ? "/problem-bank" : "/quiz"} className={goldPill}>
+        {signedIn ? t("home.account.continue") : t("home.account.cta")}
+        <ArrowRight size={16} className="transition-transform group-hover:translate-x-0.5" />
+      </Link>
+      <p className="mt-4 max-w-md text-[13px] leading-relaxed text-muted-foreground">
+        {signedIn ? t("home.account.noteIn") : t("home.account.note")}
+      </p>
+    </section>
   );
 }
