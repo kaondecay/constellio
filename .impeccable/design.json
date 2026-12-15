@@ -1,0 +1,541 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-15T09:28:11.608Z",
+  "title": "Design System: Constellio",
+  "extensions": {
+    "colorMeta": {
+      "sky-indigo": {
+        "role": "neutral",
+        "displayName": "Sky Indigo",
+        "canonical": "oklch(0.115 0.04 258)",
+        "tonalRamp": [
+          "oklch(0.15 0.016 258)",
+          "oklch(0.25 0.028 258)",
+          "oklch(0.35 0.040 258)",
+          "oklch(0.48 0.040 258)",
+          "oklch(0.6 0.040 258)",
+          "oklch(0.72 0.040 258)",
+          "oklch(0.84 0.028 258)",
+          "oklch(0.95 0.016 258)"
+        ]
+      },
+      "night-card": {
+        "role": "neutral",
+        "displayName": "Night Card",
+        "canonical": "oklch(0.145 0.032 265)",
+        "tonalRamp": [
+          "oklch(0.15 0.013 265)",
+          "oklch(0.25 0.022 265)",
+          "oklch(0.35 0.032 265)",
+          "oklch(0.48 0.032 265)",
+          "oklch(0.6 0.032 265)",
+          "oklch(0.72 0.032 265)",
+          "oklch(0.84 0.022 265)",
+          "oklch(0.95 0.013 265)"
+        ]
+      },
+      "night-popover": {
+        "role": "neutral",
+        "displayName": "Night Popover",
+        "canonical": "oklch(0.13 0.032 265)",
+        "tonalRamp": [
+          "oklch(0.15 0.013 265)",
+          "oklch(0.25 0.022 265)",
+          "oklch(0.35 0.032 265)",
+          "oklch(0.48 0.032 265)",
+          "oklch(0.6 0.032 265)",
+          "oklch(0.72 0.032 265)",
+          "oklch(0.84 0.022 265)",
+          "oklch(0.95 0.013 265)"
+        ]
+      },
+      "night-raised": {
+        "role": "neutral",
+        "displayName": "Night Raised",
+        "canonical": "oklch(0.19 0.035 265)",
+        "tonalRamp": [
+          "oklch(0.15 0.014 265)",
+          "oklch(0.25 0.025 265)",
+          "oklch(0.35 0.035 265)",
+          "oklch(0.48 0.035 265)",
+          "oklch(0.6 0.035 265)",
+          "oklch(0.72 0.035 265)",
+          "oklch(0.84 0.025 265)",
+          "oklch(0.95 0.014 265)"
+        ]
+      },
+      "night-muted": {
+        "role": "neutral",
+        "displayName": "Night Muted",
+        "canonical": "oklch(0.175 0.032 265)",
+        "tonalRamp": [
+          "oklch(0.15 0.013 265)",
+          "oklch(0.25 0.022 265)",
+          "oklch(0.35 0.032 265)",
+          "oklch(0.48 0.032 265)",
+          "oklch(0.6 0.032 265)",
+          "oklch(0.72 0.032 265)",
+          "oklch(0.84 0.022 265)",
+          "oklch(0.95 0.013 265)"
+        ]
+      },
+      "parchment-white": {
+        "role": "neutral",
+        "displayName": "Parchment White",
+        "canonical": "oklch(0.94 0.02 90)",
+        "tonalRamp": [
+          "oklch(0.15 0.008 90)",
+          "oklch(0.25 0.014 90)",
+          "oklch(0.35 0.020 90)",
+          "oklch(0.48 0.020 90)",
+          "oklch(0.6 0.020 90)",
+          "oklch(0.72 0.020 90)",
+          "oklch(0.84 0.014 90)",
+          "oklch(0.95 0.008 90)"
+        ]
+      },
+      "dusk-grey": {
+        "role": "neutral",
+        "displayName": "Dusk Grey",
+        "canonical": "oklch(0.68 0.03 260)",
+        "tonalRamp": [
+          "oklch(0.15 0.012 260)",
+          "oklch(0.25 0.021 260)",
+          "oklch(0.35 0.030 260)",
+          "oklch(0.48 0.030 260)",
+          "oklch(0.6 0.030 260)",
+          "oklch(0.72 0.030 260)",
+          "oklch(0.84 0.021 260)",
+          "oklch(0.95 0.012 260)"
+        ]
+      },
+      "starlight-gold": {
+        "role": "primary",
+        "displayName": "Starlight Gold",
+        "canonical": "oklch(0.82 0.155 76)",
+        "tonalRamp": [
+          "oklch(0.15 0.062 76)",
+          "oklch(0.25 0.108 76)",
+          "oklch(0.35 0.155 76)",
+          "oklch(0.48 0.155 76)",
+          "oklch(0.6 0.155 76)",
+          "oklch(0.72 0.155 76)",
+          "oklch(0.84 0.108 76)",
+          "oklch(0.95 0.062 76)"
+        ]
+      },
+      "starlight-gold-hero": {
+        "role": "primary",
+        "displayName": "Starlight Gold, hero",
+        "canonical": "#ffc547",
+        "tonalRamp": [
+          "oklch(0.15 0.062 80)",
+          "oklch(0.25 0.108 80)",
+          "oklch(0.35 0.155 80)",
+          "oklch(0.48 0.155 80)",
+          "oklch(0.6 0.155 80)",
+          "oklch(0.72 0.155 80)",
+          "oklch(0.84 0.108 80)",
+          "oklch(0.95 0.062 80)"
+        ]
+      },
+      "starlight-gold-bright": {
+        "role": "primary",
+        "displayName": "Starlight Gold, bright",
+        "canonical": "oklch(0.93 0.15 78)",
+        "tonalRamp": [
+          "oklch(0.15 0.060 78)",
+          "oklch(0.25 0.105 78)",
+          "oklch(0.35 0.150 78)",
+          "oklch(0.48 0.150 78)",
+          "oklch(0.6 0.150 78)",
+          "oklch(0.72 0.150 78)",
+          "oklch(0.84 0.105 78)",
+          "oklch(0.95 0.060 78)"
+        ]
+      },
+      "champagne": {
+        "role": "primary",
+        "displayName": "Champagne",
+        "canonical": "#fef3c7",
+        "tonalRamp": [
+          "oklch(0.15 0.024 95)",
+          "oklch(0.25 0.042 95)",
+          "oklch(0.35 0.060 95)",
+          "oklch(0.48 0.060 95)",
+          "oklch(0.6 0.060 95)",
+          "oklch(0.72 0.060 95)",
+          "oklch(0.84 0.042 95)",
+          "oklch(0.95 0.024 95)"
+        ]
+      },
+      "polar-blue": {
+        "role": "secondary",
+        "displayName": "Polar Blue",
+        "canonical": "oklch(0.86 0.07 227)",
+        "tonalRamp": [
+          "oklch(0.15 0.028 227)",
+          "oklch(0.25 0.049 227)",
+          "oklch(0.35 0.070 227)",
+          "oklch(0.48 0.070 227)",
+          "oklch(0.6 0.070 227)",
+          "oklch(0.72 0.070 227)",
+          "oklch(0.84 0.049 227)",
+          "oklch(0.95 0.028 227)"
+        ]
+      },
+      "glacier-cyan": {
+        "role": "secondary",
+        "displayName": "Glacier Cyan",
+        "canonical": "oklch(0.78 0.12 200)",
+        "tonalRamp": [
+          "oklch(0.15 0.048 200)",
+          "oklch(0.25 0.084 200)",
+          "oklch(0.35 0.120 200)",
+          "oklch(0.48 0.120 200)",
+          "oklch(0.6 0.120 200)",
+          "oklch(0.72 0.120 200)",
+          "oklch(0.84 0.084 200)",
+          "oklch(0.95 0.048 200)"
+        ]
+      },
+      "nebula-violet": {
+        "role": "tertiary",
+        "displayName": "Nebula Violet",
+        "canonical": "oklch(0.42 0.14 300)",
+        "tonalRamp": [
+          "oklch(0.15 0.056 300)",
+          "oklch(0.25 0.098 300)",
+          "oklch(0.35 0.140 300)",
+          "oklch(0.48 0.140 300)",
+          "oklch(0.6 0.140 300)",
+          "oklch(0.72 0.140 300)",
+          "oklch(0.84 0.098 300)",
+          "oklch(0.95 0.056 300)"
+        ]
+      },
+      "flare-red": {
+        "role": "tertiary",
+        "displayName": "Flare Red",
+        "canonical": "oklch(0.62 0.22 25)",
+        "tonalRamp": [
+          "oklch(0.15 0.088 25)",
+          "oklch(0.25 0.154 25)",
+          "oklch(0.35 0.220 25)",
+          "oklch(0.48 0.220 25)",
+          "oklch(0.6 0.220 25)",
+          "oklch(0.72 0.220 25)",
+          "oklch(0.84 0.154 25)",
+          "oklch(0.95 0.088 25)"
+        ]
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "oklch(1 0 0 / 0.08)",
+        "tonalRamp": [
+          "oklch(0.15 0.000 0)",
+          "oklch(0.25 0.000 0)",
+          "oklch(0.35 0.000 0)",
+          "oklch(0.48 0.000 0)",
+          "oklch(0.6 0.000 0)",
+          "oklch(0.72 0.000 0)",
+          "oklch(0.84 0.000 0)",
+          "oklch(0.95 0.000 0)"
+        ]
+      },
+      "ink-on-gold": {
+        "role": "neutral",
+        "displayName": "Ink on Gold",
+        "canonical": "oklch(0.16 0.04 265)",
+        "tonalRamp": [
+          "oklch(0.15 0.016 265)",
+          "oklch(0.25 0.028 265)",
+          "oklch(0.35 0.040 265)",
+          "oklch(0.48 0.040 265)",
+          "oklch(0.6 0.040 265)",
+          "oklch(0.72 0.040 265)",
+          "oklch(0.84 0.028 265)",
+          "oklch(0.95 0.016 265)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "hero": {
+        "displayName": "Hero",
+        "purpose": "Home headline only."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Page h1 via PageShell."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Section h2."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Statements, solutions, descriptions."
+      },
+      "body-small": {
+        "displayName": "Body small",
+        "purpose": "Nav, controls, list rows, answer choices."
+      },
+      "eyebrow": {
+        "displayName": "Eyebrow",
+        "purpose": "Mono section label above a title, usually gold at 80%."
+      },
+      "mono-label": {
+        "displayName": "Mono label",
+        "purpose": "Form labels, numbering, badges; tabular figures."
+      },
+      "wordmark": {
+        "displayName": "Wordmark",
+        "purpose": "The word Constellio only."
+      },
+      "constellation": {
+        "displayName": "Constellation",
+        "purpose": "Constellation names in the Constellio game only."
+      }
+    },
+    "shadows": [
+      {
+        "name": "gold-halo",
+        "value": "0 0 24px rgba(255,197,71,0.16)",
+        "purpose": "Hero primary pill."
+      },
+      {
+        "name": "champagne-halo",
+        "value": "0 0 24px -12px oklch(0.93 0.07 88 / 0.55)",
+        "purpose": "Quiz primary buttons."
+      },
+      {
+        "name": "point-glow-gold",
+        "value": "0 0 8px var(--gold-glow)",
+        "purpose": "Small gold status dots and markers."
+      },
+      {
+        "name": "point-glow-blue",
+        "value": "0 0 8px var(--baby-blue-glow)",
+        "purpose": "Small blue status dots."
+      },
+      {
+        "name": "mark-pulse",
+        "value": "drop-shadow(0 0 3px var(--gold-glow-soft)) to drop-shadow(0 0 7px var(--gold-glow))",
+        "purpose": "CelestialMark glow, 3.2s loop."
+      },
+      {
+        "name": "floating-menu",
+        "value": "0 24px 48px -16px rgba(0,0,0,0.7)",
+        "purpose": "Nav dropdowns."
+      },
+      {
+        "name": "modal",
+        "value": "0 32px 80px -24px rgba(0,0,0,0.8)",
+        "purpose": "Large overlay panel."
+      },
+      {
+        "name": "inset-hairline",
+        "value": "inset 0 0 0 1px rgba(255,255,255,0.04)",
+        "purpose": "Language toggle thumb."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-rise",
+        "value": "cubic-bezier(0.2, 0.7, 0.2, 1)",
+        "purpose": "fade-up entrance (0.7s, 8px rise)."
+      },
+      {
+        "name": "duration-hover",
+        "value": "150ms",
+        "purpose": "Surface hover border/fill."
+      },
+      {
+        "name": "duration-control",
+        "value": "300ms",
+        "purpose": "Pill buttons, chips, answer rows, language toggle."
+      },
+      {
+        "name": "duration-menu",
+        "value": "200ms ease-out",
+        "purpose": "Nav dropdown fade and 4px rise."
+      },
+      {
+        "name": "twinkle",
+        "value": "5s ease-in-out infinite",
+        "purpose": "Crisp stars."
+      },
+      {
+        "name": "breathe",
+        "value": "11s ease-in-out infinite",
+        "purpose": "Soft out-of-focus stars."
+      },
+      {
+        "name": "mark-glow",
+        "value": "3.2s ease-in-out infinite",
+        "purpose": "Brand mark pulse."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "xl",
+        "value": "1280px"
+      },
+      {
+        "name": "phone-sky",
+        "value": "max-width: 767.98px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button (hero gold)",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Gold pill for the single most important action on a marketing screen.",
+      "html": "<a class=\"ds-btn-gold\" href=\"#\">Explore Problem Bank <svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/></svg></a>",
+      "css": ".ds-btn-gold{font-family:'Manrope Variable',ui-sans-serif,system-ui,sans-serif;display:inline-flex;align-items:center;gap:8px;border-radius:9999px;border:1px solid rgba(255,197,71,.5);background:rgba(255,197,71,.10);padding:12px 24px;font-size:14px;font-weight:600;color:#ffc547;text-decoration:none;box-shadow:0 0 24px rgba(255,197,71,.16);backdrop-filter:blur(4px);transition:border-color .3s,background-color .3s}.ds-btn-gold svg{transition:transform .3s}.ds-btn-gold:hover{border-color:rgba(255,197,71,.8);background:rgba(255,197,71,.18)}.ds-btn-gold:hover svg{transform:translateX(2px)}.ds-btn-gold:focus-visible{outline:none;box-shadow:0 0 0 2px oklch(0.115 0.04 258),0 0 0 4px rgba(255,197,71,.6)}.ds-btn-gold:active{background:rgba(255,197,71,.22)}"
+    },
+    {
+      "name": "Primary Button (in-app champagne)",
+      "kind": "button",
+      "refersTo": "button-champagne",
+      "description": "Quiet gold pill for primary actions inside working screens (quiz).",
+      "html": "<button class=\"ds-btn-champagne\">Start test</button>",
+      "css": ".ds-btn-champagne{font-family:'Manrope Variable',ui-sans-serif,system-ui,sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border-radius:9999px;border:1px solid rgba(254,243,199,.3);background:rgba(254,243,199,.06);padding:8px 20px;font-size:14px;font-weight:600;color:#fffbeb;cursor:pointer;box-shadow:0 0 24px -12px oklch(0.93 0.07 88 / .55);transition:border-color .3s,background-color .3s}.ds-btn-champagne:hover{border-color:rgba(254,243,199,.55);background:rgba(254,243,199,.1)}.ds-btn-champagne:focus-visible{outline:none;box-shadow:0 0 0 2px rgba(254,243,199,.6)}.ds-btn-champagne:active{background:rgba(254,243,199,.14)}.ds-btn-champagne:disabled{opacity:.4;pointer-events:none}"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Hairline pill for secondary actions.",
+      "html": "<a class=\"ds-btn-ghost\" href=\"#\">Start a Quiz <svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/></svg></a>",
+      "css": ".ds-btn-ghost{font-family:'Manrope Variable',ui-sans-serif,system-ui,sans-serif;display:inline-flex;align-items:center;gap:8px;white-space:nowrap;border-radius:9999px;border:1px solid rgba(186,230,253,.15);background:rgba(255,255,255,.03);padding:12px 16px;font-size:14px;font-weight:500;color:oklch(0.94 0.02 90 / .9);text-decoration:none;transition:border-color .3s,background-color .3s,color .3s}.ds-btn-ghost svg{opacity:.6;transition:transform .3s,opacity .3s}.ds-btn-ghost:hover{border-color:rgba(186,230,253,.4);background:rgba(255,255,255,.06);color:oklch(0.94 0.02 90)}.ds-btn-ghost:hover svg{transform:translateX(2px);opacity:.9}.ds-btn-ghost:focus-visible{outline:none;box-shadow:0 0 0 2px oklch(0.115 0.04 258),0 0 0 4px oklch(0.86 0.07 227 / .5)}.ds-btn-ghost:active{background:rgba(255,255,255,.08)}"
+    },
+    {
+      "name": "Chip",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Filter pill; champagne when active.",
+      "html": "<div style=\"display:flex;gap:8px\"><button class=\"ds-chip ds-chip--on\">Juniori</button><button class=\"ds-chip\">Seniori</button></div>",
+      "css": ".ds-chip{font-family:'Manrope Variable',ui-sans-serif,system-ui,sans-serif;display:inline-flex;align-items:center;min-height:44px;border-radius:9999px;border:1px solid rgba(255,255,255,.08);background:transparent;padding:4px 16px;font-size:14px;color:oklch(0.68 0.03 260);cursor:pointer;transition:all .3s}.ds-chip:hover{border-color:rgba(255,255,255,.2);color:oklch(0.94 0.02 90)}.ds-chip:focus-visible{outline:none;box-shadow:0 0 0 2px oklch(0.86 0.07 227)}.ds-chip:active{background:rgba(255,255,255,.04)}.ds-chip--on{border-color:rgba(254,243,199,.4);background:rgba(254,243,199,.06);color:#fffbeb}"
+    },
+    {
+      "name": "Contest Badge",
+      "kind": "chip",
+      "refersTo": "contest-badge",
+      "description": "Colour-coded contest + year tag.",
+      "html": "<span class=\"ds-badge ds-badge--ioaa\">IOAA <span>2019</span></span> <span class=\"ds-badge ds-badge--onaa\">ONAA <span>2024</span></span>",
+      "css": ".ds-badge{font-family:'JetBrains Mono',ui-monospace,monospace;display:inline-flex;align-items:center;gap:6px;border-radius:9999px;border:1px solid;padding:2px 8px;font-size:10.5px;letter-spacing:.05em;white-space:nowrap}.ds-badge span{opacity:.75}.ds-badge--ioaa{color:oklch(0.808 0.114 19.571 / .85);background:oklch(0.704 0.191 22.216 / .07);border-color:oklch(0.808 0.114 19.571 / .15)}.ds-badge--onaa{color:oklch(0.828 0.111 230.318 / .85);background:oklch(0.746 0.16 232.661 / .07);border-color:oklch(0.828 0.111 230.318 / .15)}"
+    },
+    {
+      "name": "Line Input",
+      "kind": "input",
+      "refersTo": "input-line",
+      "description": "Underline-only field, like a line in an observing log.",
+      "html": "<label class=\"ds-field\"><span>Display name</span><input class=\"ds-input-line\" placeholder=\"e.g. Andromeda\"></label>",
+      "css": ".ds-field{display:block;max-width:320px}.ds-field span{font-family:'JetBrains Mono',ui-monospace,monospace;display:block;font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:oklch(0.68 0.03 260)}.ds-input-line{font-family:'Manrope Variable',ui-sans-serif,system-ui,sans-serif;box-sizing:border-box;width:100%;min-height:44px;border:0;border-bottom:1px solid rgba(255,255,255,.12);background:transparent;padding:10px 0;font-size:14px;color:oklch(0.94 0.02 90);transition:border-color .2s}.ds-input-line::placeholder{color:oklch(0.68 0.03 260 / .55)}.ds-input-line:hover{border-bottom-color:rgba(255,255,255,.2)}.ds-input-line:focus,.ds-input-line:focus-visible{outline:none;border-bottom-color:oklch(0.86 0.07 227 / .7)}"
+    },
+    {
+      "name": "Answer Row",
+      "kind": "custom",
+      "refersTo": "",
+      "description": "Quiz choice marked only by a thin left rule.",
+      "html": "<div class=\"ds-choices\"><button class=\"ds-choice\">a) Sirius</button><button class=\"ds-choice ds-choice--answer\">b) Canopus</button><button class=\"ds-choice ds-choice--wrong\">c) Vega</button></div>",
+      "css": ".ds-choices{max-width:420px}.ds-choice{font-family:'Manrope Variable',ui-sans-serif,system-ui,sans-serif;position:relative;display:flex;width:100%;min-height:44px;border:0;border-bottom:1px solid rgba(255,255,255,.06);background:transparent;padding:14px 12px 14px 20px;text-align:left;font-size:14px;color:oklch(0.94 0.02 90);cursor:pointer;transition:background-color .3s}.ds-choice::before{content:\"\";position:absolute;top:8px;bottom:8px;left:0;width:1px;background:transparent;transition:background-color .3s}.ds-choice:hover{background:rgba(255,255,255,.025)}.ds-choice:hover::before{background:oklch(0.86 0.07 227 / .5)}.ds-choice:focus-visible{outline:none;box-shadow:inset 0 0 0 2px oklch(0.86 0.07 227)}.ds-choice:active{background:rgba(255,255,255,.04)}.ds-choice--answer{background:rgba(254,243,199,.05);color:#fffbeb}.ds-choice--answer::before{width:2px;background:rgba(253,230,138,.8)}.ds-choice--wrong{background:rgba(248,113,113,.05);color:#fee2e2}.ds-choice--wrong::before{width:2px;background:rgba(252,165,165,.7)}"
+    },
+    {
+      "name": "Glass Surface",
+      "kind": "card",
+      "refersTo": "surface-card",
+      "description": "Translucent card over the starfield.",
+      "html": "<a class=\"ds-surface\" href=\"#\"><p class=\"ds-eyebrow\">Daily puzzle</p><h3>Constellio</h3><p>Hop from Orion to Lyra through bordering constellations.</p></a>",
+      "css": ".ds-surface{display:block;max-width:360px;border-radius:16px;border:1px solid oklch(1 0 0 / .08);background:oklch(1 0 0 / .02);backdrop-filter:blur(6px);padding:24px;text-decoration:none;transition:border-color .15s,background-color .15s}.ds-surface:hover{border-color:oklch(0.86 0.07 227 / .35);background:oklch(1 0 0 / .04)}.ds-surface:focus-visible{outline:none;box-shadow:0 0 0 2px oklch(0.86 0.07 227)}.ds-surface:active{background:oklch(1 0 0 / .06)}.ds-surface h3{margin:8px 0 6px;font-family:'Sora Variable',sans-serif;font-weight:600;font-size:22px;letter-spacing:-.02em;color:oklch(0.94 0.02 90)}.ds-surface p{font-family:'Manrope Variable',ui-sans-serif,system-ui,sans-serif;margin:0;font-size:14px;line-height:1.6;color:oklch(0.68 0.03 260)}.ds-surface .ds-eyebrow{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:oklch(0.82 0.155 76 / .8)}"
+    },
+    {
+      "name": "Nav Link",
+      "kind": "nav",
+      "refersTo": "nav-link",
+      "description": "Pill nav item; gold when active.",
+      "html": "<nav class=\"ds-nav\"><a class=\"ds-nav-link ds-nav-link--on\" href=\"#\">Problem bank</a><a class=\"ds-nav-link\" href=\"#\">Quiz</a><a class=\"ds-nav-link\" href=\"#\">Daily puzzles</a></nav>",
+      "css": ".ds-nav{display:flex;gap:4px}.ds-nav-link{font-family:'Manrope Variable',ui-sans-serif,system-ui,sans-serif;display:inline-flex;align-items:center;border-radius:9999px;padding:6px 12px;font-size:13px;font-weight:500;white-space:nowrap;color:oklch(0.68 0.03 260 / .8);text-decoration:none;transition:color .15s}.ds-nav-link:hover{color:oklch(0.94 0.02 90)}.ds-nav-link:focus-visible{outline:none;box-shadow:0 0 0 2px oklch(0.86 0.07 227)}.ds-nav-link:active{color:oklch(0.94 0.02 90)}.ds-nav-link--on{color:oklch(0.82 0.155 76)}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Night Observatory",
+    "overview": "Constellio is a dark dome at night. The room is a deep midnight-indigo sky with faint nebula haze at the edges, and stars that twinkle or breathe slowly. Inside it, the instruments are warm: actions, highlights and the brand mark glow in sodium-coloured **Starlight Gold**, the colour of city light on a night sky. The readouts are cold: counts, focus rings and the wordmark use icy **Polar Blue**. Text sits on the darkness in a warm parchment white. Nothing is lit unless it matters.\n\nSurfaces are glass held up to the sky, not cards stacked on a page. They are hairline borders around an almost transparent fill with a slight blur, so the starfield keeps showing through. Depth comes from light (glows, tinted fills, translucent rules), not from drop shadows. Data reads like an observing log: monospaced eyebrows, dates and ratings, underline-only fields, and answer rows marked by a thin coloured rule on the left.\n\nThe confirmed rejection is the **generic SaaS dashboard**: white cards, blue primary buttons, stock shadcn defaults and the purple-gradient AI look. The shadcn primitives in `src/components/ui/` are scaffolding. The site's own pill classes (home `goldPill`/`ghostPill`, `src/components/quiz/styles.ts`) define how controls look.",
+    "keyCharacteristics": [
+      "One dark theme only: there is no light mode and the `.dark` block is unused shadcn scaffolding.",
+      "Warm gold for action and emphasis, cold blue for focus and data. They are never swapped.",
+      "Glass surfaces with hairline borders, and glow instead of shadow.",
+      "Three voices in type: geometric sans (Sora) for headings, humanist sans (Manrope) for reading, mono (JetBrains Mono) for the instrument layer.",
+      "A script wordmark (Madelyn) and a serif (Fraunces) for constellation names, as rare ceremonial accents.",
+      "Slow, ambient motion (twinkle, breathe, gold pulse) that switches off under reduced motion."
+    ],
+    "rules": [
+      {
+        "name": "The Two Temperatures Rule",
+        "body": "Gold means \"act or matters\" and blue means \"focus or data\". A focus ring is blue, never gold, on custom controls, and a primary action is gold, never blue.",
+        "section": "colors"
+      },
+      {
+        "name": "The Translucent Hairline Rule",
+        "body": "Borders are white at 6–12% opacity (`white/[0.06]`, `[0.08]`, `[0.1]`, `[0.12]`), never a solid grey. A border that looks the same on the sky and on a card is correct.",
+        "section": "colors"
+      },
+      {
+        "name": "The Lit-Only-If-It-Matters Rule",
+        "body": "Glow (gold text-shadow or box-shadow) goes on at most one or two things per screen: the brand mark, the primary action, a live indicator. If everything glows, nothing does.",
+        "section": "colors"
+      },
+      {
+        "name": "The Instrument Layer Rule",
+        "body": "Every number a student compares (years, ratings, counts, problem numbers, timers) is set in JetBrains Mono. Prose is never set in mono.",
+        "section": "typography"
+      },
+      {
+        "name": "The One Script Rule",
+        "body": "Madelyn appears only as the Constellio wordmark. It is never used for a heading or a decoration.",
+        "section": "typography"
+      },
+      {
+        "name": "The Glow-Not-Shadow Rule",
+        "body": "Anything resting on the page is lifted by light, not by darkness. A black drop shadow is allowed only on a layer that truly floats (menu, dialog, popover).",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** write every new colour in `oklch` and register it in `@theme inline` as `src/styles.css` instructs.",
+      "**Do** make clickable controls pills (9999px), with a translucent fill (3–10%) and a translucent border.",
+      "**Do** use Starlight Gold (`oklch(0.82 0.155 76)`) or Champagne for primary actions and Polar Blue (`oklch(0.86 0.07 227)`) for focus rings and data highlights.",
+      "**Do** set eyebrows, dates, years, ratings and counts in JetBrains Mono, using the `eyebrow` utility (11px, 0.28em, uppercase) for section labels.",
+      "**Do** separate list rows with `white/[0.06]` hairlines instead of gaps or card boxes.",
+      "**Do** keep tappable controls at least 44px tall below `lg` (`min-h-11 lg:min-h-0`).",
+      "**Do** put every page inside `PageShell` over the `Starfield`, so the sky stays continuous.",
+      "**Do** pair every ambient animation with a `prefers-reduced-motion: reduce` opt-out."
+    ],
+    "donts": [
+      "**Don't** build a generic SaaS dashboard look: no white or light cards, no solid blue primary buttons, no stock shadcn `Button` defaults in routes, and no purple-gradient AI styling.",
+      "**Don't** add a light theme or rely on the unused `.dark` block.",
+      "**Don't** use solid grey borders or opaque card backgrounds over the sky. Use the translucent hairline and glass `surface`.",
+      "**Don't** use dark drop shadows on resting elements. Lift them with glow, and keep black shadows for menus, popovers and dialogs.",
+      "**Don't** use pure white (`#fff`) for body text. Use Parchment White.",
+      "**Don't** use Madelyn anywhere but the Constellio wordmark, or Fraunces outside the game's constellation names.",
+      "**Don't** use contest colours (red, orange, amber, sky) as general accents. They identify contests only.",
+      "**Don't** make more than one or two elements glow on a screen."
+    ]
+  }
+}
