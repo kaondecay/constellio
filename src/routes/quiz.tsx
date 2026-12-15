@@ -2,7 +2,7 @@ import { createFileRoute, useCanGoBack, useNavigate, useRouter } from "@tanstack
 import { useServerFn } from "@tanstack/react-start";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { User } from "@supabase/supabase-js";
-import { ArrowRight, ChevronLeft, Info } from "lucide-react";
+import { ArrowRight, Check, ChevronLeft, Info, X } from "lucide-react";
 
 import { PageShell } from "@/components/PageShell";
 import { Starfield } from "@/components/Starfield";
@@ -10,12 +10,16 @@ import { PracticeTest } from "@/components/quiz/PracticeTest";
 import {
   btnGhost,
   btnPrimary,
-  choiceRow,
+  chip,
+  focusRing,
+  mono,
   monoLabel,
+  RIGHT,
   textBtn,
+  WRONG,
   type ChoiceState,
 } from "@/components/quiz/styles";
-import { CatalogMark, Readout, Reticle, WithCode } from "@/components/quiz/ui";
+import { AnswerRow, OrbitMark, Readout, WithCode } from "@/components/quiz/ui";
 import { MathText } from "@/components/problems/MathText";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
@@ -54,12 +58,15 @@ export const Route = createFileRoute("/quiz")({
    * `?tab=rated` (or `practice`) opens the quiz on that tab. `?next=/path`
    * (an in-site path) is where to go once signed in, e.g. back to a problem
    * after clicking its completion circle while signed out. `?mode=up` opens
-   * the sign-in form on "Create an account" (the home page's account CTA).
+   * the sign-in form on "Create an account" (the home page's account CTA);
+   * `?mode=in` opens it on "Sign in" (the default).
    */
-  validateSearch: (search: Record<string, unknown>): { tab?: Tab; next?: string; mode?: "up" } => ({
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): { tab?: Tab; next?: string; mode?: "up" | "in" } => ({
     ...(search.tab === "rated" || search.tab === "practice" ? { tab: search.tab } : {}),
     ...(safeNext(search.next) ? { next: safeNext(search.next) } : {}),
-    ...(search.mode === "up" ? { mode: "up" as const } : {}),
+    ...(search.mode === "up" || search.mode === "in" ? { mode: search.mode } : {}),
   }),
   component: QuizPage,
 });
@@ -87,8 +94,6 @@ const MODES: { id: QuizMode; label: TKey }[] = [
   { id: "general-knowledge", label: "rated.mode.gk" },
   { id: "short-problems", label: "rated.mode.sp" },
 ];
-
-const LETTERS = ["a", "b", "c", "d", "e", "f"];
 
 function QuizPage() {
   const { t } = useI18n();
@@ -136,20 +141,30 @@ function QuizPage() {
   );
 }
 
-/** Boxed fields and buttons for the sign-in screens. */
-const authLabel = "mb-2 block text-[13px] font-medium text-muted-foreground";
+/**
+ * Sign-in screens in the observatory voice: mono labels over underline-only
+ * fields (a line in an observing log), a Starlight Gold pill for the one
+ * action, and a hairline ghost pill for Google.
+ */
+const authLabel = `mb-1 block ${monoLabel}`;
+// Transparent in every state (focus, typed, autofilled: see src/styles.css);
+// only the bottom line lights up, Polar Blue on focus.
 const authInput =
-  "h-12 w-full rounded-lg border border-white/[0.1] bg-white/[0.02] px-3.5 text-[15px] text-foreground outline-none transition duration-200 placeholder:text-muted-foreground/50 hover:border-white/[0.16] focus:border-baby-blue/60 focus:bg-white/[0.035] focus:ring-2 focus:ring-baby-blue/15";
-const authPrimary =
-  "inline-flex h-12 w-full items-center justify-center rounded-lg bg-primary text-sm font-semibold text-primary-foreground shadow-[0_0_28px_-12px_var(--gold-glow)] transition duration-200 hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-baby-blue focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50";
-const authSecondary =
-  "inline-flex h-12 w-full items-center justify-center gap-3 rounded-lg border border-white/[0.1] bg-white/[0.02] text-sm font-medium text-foreground transition duration-200 hover:border-white/[0.2] hover:bg-white/[0.05] focus-visible:ring-2 focus-visible:ring-baby-blue focus-visible:outline-none";
-const authLink =
-  "rounded-sm font-semibold text-foreground underline-offset-4 transition hover:text-primary hover:underline focus-visible:ring-2 focus-visible:ring-baby-blue focus-visible:outline-none";
+  "h-12 w-full appearance-none rounded-none border-0 border-b border-white/[0.12] bg-transparent px-0 text-[15px] text-foreground caret-baby-blue outline-none transition-[border-color,color] duration-200 placeholder:text-muted-foreground/50 hover:border-white/[0.22] focus:border-baby-blue/70 focus:bg-transparent focus:ring-0 focus:outline-none";
+const authPrimary = `group inline-flex h-12 w-full items-center justify-center gap-2 rounded-full border border-[#ffc547]/50 bg-[#ffc547]/10 text-sm font-semibold text-[#ffc547] shadow-[0_0_24px_rgba(255,197,71,0.12)] transition duration-200 hover:border-[#ffc547]/80 hover:bg-[#ffc547]/[0.18] ${focusRing} disabled:pointer-events-none disabled:opacity-50`;
+const authSecondary = `inline-flex h-12 w-full items-center justify-center gap-3 rounded-full border border-white/[0.1] bg-white/[0.03] text-sm font-medium text-foreground/90 transition duration-200 hover:border-white/25 hover:text-foreground ${focusRing}`;
+const authLink = `rounded-sm font-semibold text-foreground underline-offset-4 transition hover:text-baby-blue hover:underline ${focusRing}`;
+
+const AUTH_FEATURES: { mark: string; key: TKey }[] = [
+  { mark: "I", key: "auth.feat.practice" },
+  { mark: "II", key: "auth.feat.rated" },
+  { mark: "III", key: "auth.feat.progress" },
+];
 
 /**
  * Sign-in screens: a split view. The form sits on the left under a back
- * button; the right half (from lg) carries one line about the quiz.
+ * button; the right half (from lg) is a window onto the sky with what an
+ * account is for.
  */
 function AuthLayout({
   title,
@@ -171,20 +186,22 @@ function AuthLayout({
 
   return (
     <main className="relative grid min-h-[calc(100vh-4rem)] bg-background lg:grid-cols-2">
-      <section className="relative flex flex-col px-5 pt-5 pb-12 md:px-8">
+      {/* A plain night surface: the aside on the right is the one starfield. */}
+      <section className="relative flex flex-col bg-background px-5 pt-5 pb-12 md:px-8">
         <button
           type="button"
           onClick={back}
           aria-label={t("auth.back")}
           title={t("auth.back")}
-          className="inline-flex size-10 items-center justify-center self-start rounded-lg border border-white/[0.1] bg-white/[0.02] text-muted-foreground transition hover:border-white/[0.2] hover:text-foreground focus-visible:ring-2 focus-visible:ring-baby-blue focus-visible:outline-none"
+          className={`relative inline-flex size-11 items-center justify-center self-start rounded-full border border-white/[0.1] bg-white/[0.03] text-muted-foreground transition hover:border-white/25 hover:text-foreground ${focusRing}`}
         >
           <ChevronLeft size={18} aria-hidden="true" />
         </button>
 
-        <div className="flex flex-1 items-center justify-center pt-10 lg:pt-0">
+        <div className="relative flex flex-1 items-center justify-center pt-10 lg:pt-0">
           <div className="w-full max-w-[26rem]">
-            <h1 className="text-[2.4rem] leading-[1.1] font-medium tracking-[-0.035em] text-foreground md:text-[2.75rem]">
+            <p className="eyebrow text-primary/80">{t("quiz.title")}</p>
+            <h1 className="mt-4 text-[2.4rem] leading-[1.1] font-semibold tracking-[-0.035em] text-foreground md:text-[2.75rem]">
               {title}
             </h1>
             <p className="mt-3 text-[15px] leading-relaxed text-muted-foreground">{lead}</p>
@@ -193,13 +210,38 @@ function AuthLayout({
             <p className="mt-3 text-sm leading-relaxed text-muted-foreground lg:hidden">
               {t("auth.aside.body")}
             </p>
-            <div className="mt-8">{children}</div>
+            <div className="mt-9">{children}</div>
           </div>
         </div>
       </section>
 
-      <aside className="relative hidden items-center overflow-hidden border-l border-white/[0.06] bg-white/[0.015] lg:flex">
+      <aside className="relative hidden items-center overflow-hidden border-l border-white/[0.06] lg:flex">
         <Starfield />
+        {/* A faint setting circle behind the text, like a reticle on the sky */}
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 400 400"
+          className="pointer-events-none absolute -right-24 top-1/2 size-[34rem] -translate-y-1/2 opacity-60"
+        >
+          <circle cx={200} cy={200} r={190} fill="none" stroke="white" strokeOpacity={0.06} />
+          <circle cx={200} cy={200} r={130} fill="none" stroke="white" strokeOpacity={0.05} strokeDasharray="2 6" />
+          {Array.from({ length: 36 }, (_, i) => {
+            const a = (i / 36) * 2 * Math.PI;
+            const r1 = i % 3 === 0 ? 178 : 184;
+            return (
+              <line
+                key={i}
+                x1={200 + Math.cos(a) * r1}
+                y1={200 + Math.sin(a) * r1}
+                x2={200 + Math.cos(a) * 190}
+                y2={200 + Math.sin(a) * 190}
+                stroke="white"
+                strokeOpacity={0.12}
+              />
+            );
+          })}
+          <circle cx={200 + Math.cos(-0.7) * 130} cy={200 + Math.sin(-0.7) * 130} r={2.5} fill="oklch(0.86 0.07 227)" />
+        </svg>
         <div className="relative mx-auto w-full max-w-md px-10">
           <p className="eyebrow text-primary/80">{t("quiz.title")}</p>
           <p className="mt-5 font-[family-name:var(--font-display)] text-[2.6rem] leading-[1.15] font-medium tracking-[-0.03em] text-foreground">
@@ -208,6 +250,19 @@ function AuthLayout({
           <p className="mt-5 max-w-sm text-[15px] leading-relaxed text-muted-foreground">
             {t("auth.aside.body")}
           </p>
+          <ul className="mt-10 border-t border-white/[0.08]">
+            {AUTH_FEATURES.map((f) => (
+              <li
+                key={f.key}
+                className="flex items-baseline gap-4 border-b border-white/[0.06] py-3.5 text-sm text-foreground/85"
+              >
+                <span className={`w-6 shrink-0 ${mono} text-[10.5px] tracking-[0.2em] text-primary/70`}>
+                  {f.mark}
+                </span>
+                {t(f.key)}
+              </li>
+            ))}
+          </ul>
         </div>
       </aside>
     </main>
@@ -253,10 +308,14 @@ function SetPassword({ onDone }: { onDone: () => void }) {
             className={authInput}
           />
         </label>
-        <button disabled={busy} className={`${authPrimary} mt-1`}>
+        <button disabled={busy} className={`${authPrimary} mt-2`}>
           {t("auth.save")}
         </button>
-        {msg ? <p className="text-sm text-red-300/90">{msg}</p> : null}
+        {msg ? (
+          <p role="alert" className={`border-l-2 border-[#fca5a5]/60 pl-3 text-sm ${WRONG}`}>
+            {msg}
+          </p>
+        ) : null}
       </form>
     </AuthLayout>
   );
@@ -344,9 +403,11 @@ function SignIn() {
             <GoogleMark />
             {t("auth.google")}
           </button>
-          <div className="my-6 flex items-center gap-4" aria-hidden="true">
+          <div className="my-7 flex items-center gap-4" aria-hidden="true">
             <span className="h-px flex-1 bg-white/[0.08]" />
-            <span className="text-[13px] text-muted-foreground/70">{t("auth.or")}</span>
+            <span className={`${mono} text-[10.5px] tracking-[0.22em] text-muted-foreground/70 uppercase`}>
+              {t("auth.or")}
+            </span>
             <span className="h-px flex-1 bg-white/[0.08]" />
           </div>
         </>
@@ -366,18 +427,15 @@ function SignIn() {
         </label>
         {mode !== "reset" ? (
           <div>
-            <div className="mb-2 flex items-baseline justify-between gap-4">
-              <label
-                htmlFor="auth-password"
-                className="text-[13px] font-medium text-muted-foreground"
-              >
+            <div className="mb-1 flex items-baseline justify-between gap-4">
+              <label htmlFor="auth-password" className={monoLabel}>
                 {t("auth.password")}
               </label>
               {mode === "in" ? (
                 <button
                   type="button"
                   onClick={() => switchTo("reset")}
-                  className="rounded-sm text-[13px] text-muted-foreground/80 underline-offset-4 transition hover:text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-baby-blue focus-visible:outline-none"
+                  className={`inline-flex min-h-11 items-center rounded-sm text-[13px] text-muted-foreground/80 underline-offset-4 transition hover:text-foreground hover:underline lg:min-h-0 ${focusRing}`}
                 >
                   {t("auth.forgot")}
                 </button>
@@ -395,25 +453,30 @@ function SignIn() {
             />
           </div>
         ) : null}
-        <button disabled={busy} className={`${authPrimary} mt-1`}>
+        <button disabled={busy} className={`${authPrimary} mt-2`}>
           {mode === "in"
             ? t("auth.signIn")
             : mode === "up"
               ? t("auth.signUp")
               : t("auth.sendReset")}
+          <ArrowRight
+            size={15}
+            aria-hidden="true"
+            className="transition-transform duration-200 group-hover:translate-x-0.5"
+          />
         </button>
       </form>
 
       {msg ? (
         <p
           role="status"
-          className="mt-5 rounded-lg border border-baby-blue/20 bg-baby-blue/[0.04] px-3.5 py-2.5 text-[13px] leading-relaxed text-muted-foreground"
+          className="mt-6 border-l-2 border-baby-blue/50 py-1 pl-3.5 text-[13px] leading-relaxed text-foreground/80"
         >
           {"key" in msg ? t(msg.key) : msg.text}
         </p>
       ) : null}
 
-      <p className="mt-6 text-sm text-muted-foreground">
+      <p className="mt-8 border-t border-white/[0.06] pt-6 text-sm text-muted-foreground">
         {mode === "in" ? t("auth.noAccount") : t("auth.hasAccount")}{" "}
         <button
           type="button"
@@ -428,9 +491,9 @@ function SignIn() {
 }
 
 type Tab = "practice" | "rated";
-const TABS: { id: Tab; label: TKey; mark: string }[] = [
-  { id: "practice", label: "quiz.tab.practice", mark: "I" },
-  { id: "rated", label: "quiz.tab.rated", mark: "II" },
+const TABS: { id: Tab; label: TKey; desc: TKey; mark: string }[] = [
+  { id: "practice", label: "quiz.tab.practice", desc: "quiz.tab.practice.desc", mark: "I" },
+  { id: "rated", label: "quiz.tab.rated", desc: "quiz.tab.rated.desc", mark: "II" },
 ];
 
 function Quiz({ email, userId }: { email: string; userId: string }) {
@@ -441,57 +504,93 @@ function Quiz({ email, userId }: { email: string; userId: string }) {
     navigate({ search: (prev) => ({ ...prev, tab: next }), replace: true, resetScroll: false });
   return (
     <div className="space-y-10">
-      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 border-b border-white/[0.08]">
-        <div
-          role="tablist"
-          aria-label={t("quiz.title")}
-          className="flex gap-6"
-          // Arrow keys move between tabs (roving tabindex), as in WAI-ARIA tabs.
-          onKeyDown={(e) => {
-            if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
-            e.preventDefault();
-            const i = TABS.findIndex((x) => x.id === tab);
-            const step = e.key === "ArrowRight" ? 1 : TABS.length - 1;
-            const nextTab = TABS[(i + step) % TABS.length].id;
-            setTab(nextTab);
-            document.getElementById(`quiz-tab-${nextTab}`)?.focus();
-          }}
+      {/* Account: a quiet readout above the switch */}
+      <div className="-mt-2 flex flex-wrap items-center justify-end gap-x-3 gap-y-1">
+        <span
+          aria-hidden="true"
+          className="size-1.5 rounded-full bg-baby-blue/80"
+        />
+        <span className={`${mono} text-[10.5px] tracking-[0.2em] text-muted-foreground/80 uppercase`}>
+          {t("quiz.signedIn")}
+        </span>
+        <span
+          className={`hidden max-w-[16rem] truncate ${mono} text-[11px] text-foreground/70 sm:inline`}
         >
-          {TABS.map((item) => (
+          {email}
+        </span>
+        <span aria-hidden="true" className="h-3.5 w-px bg-white/[0.12]" />
+        <button onClick={() => supabase.auth.signOut()} className={textBtn} title={email}>
+          {t("auth.signOut")}
+        </button>
+      </div>
+
+      {/* Mode switch: two instruments side by side; a Polar Blue rule slides
+          under the active one. */}
+      <div
+        role="tablist"
+        aria-label={t("quiz.title")}
+        className="relative grid grid-cols-2 border-b border-white/[0.08]"
+        // Arrow keys move between tabs (roving tabindex), as in WAI-ARIA tabs.
+        onKeyDown={(e) => {
+          if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+          e.preventDefault();
+          const i = TABS.findIndex((x) => x.id === tab);
+          const step = e.key === "ArrowRight" ? 1 : TABS.length - 1;
+          const nextTab = TABS[(i + step) % TABS.length].id;
+          setTab(nextTab);
+          document.getElementById(`quiz-tab-${nextTab}`)?.focus();
+        }}
+      >
+        {TABS.map((item) => {
+          const on = tab === item.id;
+          return (
             <button
               key={item.id}
               id={`quiz-tab-${item.id}`}
               role="tab"
-              aria-selected={tab === item.id}
+              aria-selected={on}
               aria-controls={`quiz-panel-${item.id}`}
-              tabIndex={tab === item.id ? 0 : -1}
+              aria-describedby={`quiz-tab-${item.id}-desc`}
+              tabIndex={on ? 0 : -1}
               onClick={() => setTab(item.id)}
-              className={`-mb-px flex items-baseline gap-2 border-b py-3 text-sm transition duration-300 focus-visible:ring-2 focus-visible:ring-baby-blue focus-visible:outline-none ${
-                tab === item.id
-                  ? "border-amber-100/70 text-foreground"
-                  : "border-transparent text-muted-foreground hover:text-foreground"
+              className={`group relative flex min-h-11 flex-col items-start gap-2 rounded-t-lg px-1 pt-2 pb-5 text-left transition-colors duration-300 sm:pr-8 ${focusRing} ${
+                on ? "" : "hover:bg-white/[0.015]"
               }`}
             >
+              <span className="flex items-baseline gap-3">
+                <span
+                  className={`${mono} text-[10.5px] tracking-[0.2em] transition-colors ${
+                    on ? "text-primary/85" : "text-muted-foreground/50"
+                  }`}
+                >
+                  {item.mark}
+                </span>
+                <span
+                  className={`font-[family-name:var(--font-display)] text-lg font-medium tracking-[-0.02em] transition-colors sm:text-xl ${
+                    on ? "text-foreground" : "text-muted-foreground group-hover:text-foreground"
+                  }`}
+                >
+                  {t(item.label)}
+                </span>
+              </span>
               <span
-                className={`font-[family-name:var(--font-mono)] text-[10px] tracking-[0.2em] ${
-                  tab === item.id ? "text-amber-100/80" : "text-muted-foreground/60"
+                id={`quiz-tab-${item.id}-desc`}
+                className={`hidden max-w-xs text-[13px] leading-relaxed transition-colors sm:block ${
+                  on ? "text-muted-foreground" : "text-muted-foreground/60"
                 }`}
               >
-                {item.mark}
+                {t(item.desc)}
               </span>
-              {t(item.label)}
             </button>
-          ))}
-        </div>
-        <div className="flex items-center gap-3 pb-3">
-          <span className="hidden max-w-[14rem] truncate font-[family-name:var(--font-mono)] text-[11px] text-muted-foreground/70 sm:inline">
-            {email}
-          </span>
-          <button onClick={() => supabase.auth.signOut()} className={textBtn} title={email}>
-            {t("auth.signOut")}
-          </button>
-        </div>
+          );
+        })}
+        <span
+          aria-hidden="true"
+          className="absolute -bottom-px left-0 h-0.5 w-1/2 rounded-full bg-baby-blue shadow-[0_0_10px_var(--baby-blue-glow)] transition-transform duration-300 ease-out motion-reduce:transition-none"
+          style={{ transform: tab === "rated" ? "translateX(100%)" : "none" }}
+        />
       </div>
+
       {/* Kept mounted so switching tabs doesn't lose a test in progress. */}
       <div
         id="quiz-panel-practice"
@@ -642,40 +741,37 @@ function RatedQuiz({ userId }: { userId: string }) {
 
   const seconds = result ? result.seconds : Math.max(0, (now - started) / 1000);
 
+  const deltaTone = (n: number) => (n > 0 ? RIGHT : n < 0 ? WRONG : "text-muted-foreground");
+
   return (
     <div className="space-y-8">
+      {/* Category on the left, the rating readout on the right */}
       <div className="flex flex-wrap items-end justify-between gap-6 border-b border-white/[0.08] pb-6">
         <div>
           <p className={monoLabel}>{t("rated.category")}</p>
-          <div className="mt-3 flex flex-wrap items-center gap-x-1 text-sm">
-            {MODES.map((m, i) => (
-              <span key={m.id} className="flex items-center">
-                {i > 0 ? (
-                  <span aria-hidden="true" className="px-2 text-white/15">
-                    /
-                  </span>
-                ) : null}
-                <button
-                  onClick={() => chooseMode(m.id)}
-                  aria-pressed={mode === m.id}
-                  className={`rounded-sm underline-offset-[6px] transition focus-visible:ring-2 focus-visible:ring-baby-blue focus-visible:outline-none ${
-                    mode === m.id
-                      ? "text-amber-50 underline decoration-amber-100/60"
-                      : "text-muted-foreground hover:text-foreground"
-                  }`}
-                >
-                  {t(m.label)}
-                </button>
-              </span>
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            {MODES.map((m) => (
+              <button
+                key={m.id}
+                type="button"
+                onClick={() => chooseMode(m.id)}
+                aria-pressed={mode === m.id}
+                className={chip(mode === m.id)}
+              >
+                {t(m.label)}
+              </button>
             ))}
           </div>
         </div>
-        <Readout label={t("rated.yourRating")} value={rating ?? "…"} tone="blue" />
+        <Readout label={t("rated.yourRating")} value={rating ?? "…"} tone="blue" size="lg" />
       </div>
 
       {local ? (
-        <p role="status" className="flex gap-3 text-xs leading-relaxed text-muted-foreground">
-          <Info size={14} className="mt-0.5 shrink-0 text-baby-blue" />
+        <p
+          role="status"
+          className="flex gap-3 border-l-2 border-baby-blue/40 py-1 pl-3 text-xs leading-relaxed text-muted-foreground"
+        >
+          <Info size={14} aria-hidden="true" className="mt-0.5 shrink-0 text-baby-blue" />
           <span>
             <WithCode text={t("rated.local")} />
           </span>
@@ -683,7 +779,9 @@ function RatedQuiz({ userId }: { userId: string }) {
       ) : null}
 
       {error !== null ? (
-        <p className="text-sm text-red-300/90">{error || t("quiz.error")}</p>
+        <p role="alert" className={`border-l-2 border-[#fca5a5]/60 pl-3 text-sm ${WRONG}`}>
+          {error || t("quiz.error")}
+        </p>
       ) : null}
 
       {loadFailed ? (
@@ -691,30 +789,60 @@ function RatedQuiz({ userId }: { userId: string }) {
           {t("rated.tryAgain")}
         </button>
       ) : question === undefined ? (
-        <p className="text-sm text-muted-foreground">{t("rated.loading")}</p>
+        <p
+          className={`${mono} text-[11px] tracking-[0.2em] text-muted-foreground uppercase motion-safe:animate-pulse`}
+        >
+          {t("rated.loading")}
+        </p>
       ) : question === null ? (
-        <div className="flex flex-wrap items-center justify-between gap-6">
-          <p className="max-w-xl text-sm leading-relaxed text-muted-foreground">
-            {empty ? t("rated.empty") : t("rated.startLead")}
-          </p>
-          <button onClick={() => load(true)} className={btnPrimary}>
+        <div className="flex flex-col gap-6 py-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex max-w-xl items-start gap-4">
+            <OrbitMark className="mt-0.5" />
+            <p className="text-[15px] leading-relaxed text-muted-foreground">
+              {empty ? t("rated.empty") : t("rated.startLead")}
+            </p>
+          </div>
+          <button onClick={() => load(true)} className={`${btnPrimary} shrink-0 self-start sm:self-auto`}>
             {t("rated.start")}
-            <ArrowRight size={15} />
+            <ArrowRight
+              size={15}
+              aria-hidden="true"
+              className="transition-transform duration-200 group-hover:translate-x-0.5"
+            />
           </button>
         </div>
       ) : (
-        <Reticle className="px-1 py-2 sm:px-6 sm:py-5">
-          <div className="flex items-center justify-between gap-4">
-            <span className={monoLabel}>
-              {question.category === "short-problems" ? t("rated.cat.sp") : t("rated.mode.gk")} ·{" "}
-              {t("rated.rating", { n: result ? result.questionRating : question.rating })}
-            </span>
-            <span className="font-[family-name:var(--font-mono)] text-sm text-baby-blue tabular-nums">
-              {formatTime(seconds)}
-            </span>
+        <article
+          key={question.id}
+          className="animate-in fade-in-0 slide-in-from-top-1 duration-300 ease-out motion-reduce:animate-none"
+        >
+          {/* Instrument line: category and question rating; the clock on the right */}
+          <div className="flex items-end justify-between gap-4 border-b border-white/[0.06] pb-4">
+            <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <span className={monoLabel}>
+                {question.category === "short-problems" ? t("rated.cat.sp") : t("rated.mode.gk")}
+              </span>
+              <span aria-hidden="true" className="h-3.5 w-px bg-white/[0.12]" />
+              <span className={`${mono} text-[11px] tracking-[0.14em] text-muted-foreground uppercase tabular-nums`}>
+                {t("rated.rating", { n: result ? result.questionRating : question.rating })}
+              </span>
+            </p>
+            <div className="text-right">
+              <p className={monoLabel}>{t("rated.time")}</p>
+              <p
+                role="timer"
+                aria-live="off"
+                className={`mt-1 ${mono} text-2xl text-baby-blue tabular-nums`}
+              >
+                {formatTime(seconds)}
+              </p>
+            </div>
           </div>
-          <MathText text={question.text} className="mt-5 text-base text-foreground/95" />
-          <div className="mt-6 border-t border-white/[0.06]">
+          <MathText
+            text={question.text}
+            className="mt-6 text-[16px] leading-[1.8] text-foreground/90 [&_.katex]:text-[1.04em] [&_.katex-display]:my-6 [&_img]:mx-auto [&_img]:my-6 [&_img]:rounded-xl [&_img]:border [&_img]:border-white/[0.08] [&_img]:bg-white/[0.02] [&_img]:p-2"
+          />
+          <ol className="mt-8 border-t border-white/[0.06]">
             {question.choices.map((c, i) => {
               const state: ChoiceState =
                 result && i === result.answer
@@ -725,43 +853,60 @@ function RatedQuiz({ userId }: { userId: string }) {
                       ? "picked"
                       : "idle";
               return (
-                <button
+                <AnswerRow
                   key={i}
+                  index={i}
+                  text={c}
+                  state={state}
+                  interactive
+                  pressed={picked === i}
                   disabled={picked !== null}
                   onClick={() => answer(i)}
-                  className={choiceRow(state, picked === null)}
-                >
-                  <CatalogMark active={state === "answer" || state === "picked"}>
-                    {LETTERS[i]}
-                  </CatalogMark>
-                  <MathText text={c} className="min-w-0 flex-1" />
-                  {/* Fill and rule alone don't reach a screen reader. */}
-                  {state === "answer" ? (
-                    <span className="sr-only">({t("rated.sr.correct")})</span>
-                  ) : state === "wrong" ? (
-                    <span className="sr-only">({t("rated.sr.yours")})</span>
-                  ) : null}
-                </button>
+                />
               );
             })}
-          </div>
+          </ol>
           {result ? (
-            <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
-              <p role="status" className="text-sm">
-                <span className={result.correct ? "text-amber-100" : "text-red-200"}>
+            <div className="mt-6 flex flex-col gap-5 animate-in fade-in-0 duration-300 motion-reduce:animate-none sm:flex-row sm:items-center sm:justify-between">
+              <div role="status" className="flex flex-wrap items-center gap-x-5 gap-y-2">
+                <span
+                  className={`inline-flex items-center gap-2 text-[15px] font-medium ${
+                    result.correct ? RIGHT : WRONG
+                  }`}
+                >
+                  {result.correct ? (
+                    <Check size={16} strokeWidth={2.5} aria-hidden="true" />
+                  ) : (
+                    <X size={16} strokeWidth={2.5} aria-hidden="true" />
+                  )}
                   {result.correct ? t("rated.correct") : t("rated.wrong")}
-                </span>{" "}
-                <span className="font-[family-name:var(--font-mono)] text-xs text-muted-foreground">
-                  {t("rated.delta", { you: fmt(result.userDelta), q: fmt(result.questionDelta) })}
                 </span>
-              </p>
-              <button onClick={() => load(true)} className={btnPrimary}>
+                <span className={`flex items-center gap-4 ${mono} text-[12px] tabular-nums`}>
+                  <span>
+                    <span className="mr-1.5 text-[10.5px] tracking-[0.18em] text-muted-foreground uppercase">
+                      {t("rated.you")}
+                    </span>
+                    <span className={deltaTone(result.userDelta)}>{fmt(result.userDelta)}</span>
+                  </span>
+                  <span>
+                    <span className="mr-1.5 text-[10.5px] tracking-[0.18em] text-muted-foreground uppercase">
+                      {t("rated.question")}
+                    </span>
+                    <span className="text-muted-foreground">{fmt(result.questionDelta)}</span>
+                  </span>
+                </span>
+              </div>
+              <button onClick={() => load(true)} className={`${btnPrimary} self-start sm:self-auto`}>
                 {t("rated.next")}
-                <ArrowRight size={15} />
+                <ArrowRight
+                  size={15}
+                  aria-hidden="true"
+                  className="transition-transform duration-200 group-hover:translate-x-0.5"
+                />
               </button>
             </div>
           ) : null}
-        </Reticle>
+        </article>
       )}
     </div>
   );

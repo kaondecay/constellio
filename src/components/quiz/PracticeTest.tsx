@@ -1,22 +1,34 @@
 import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { ArrowRight, Check, ChevronDown, Minus, Star, X } from "lucide-react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import * as PopoverPrimitive from "@radix-ui/react-popover";
+import { ArrowLeft, ArrowRight, Check, ChevronDown, Minus, Star, X } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
-import { MathText } from "@/components/problems/MathText";
-import { DifficultyStars } from "@/components/problems/Stars";
+import { MathInline, MathText } from "@/components/problems/MathText";
 import {
   btnGhost,
   btnPrimary,
   chip,
-  choiceRow,
+  focusRing,
   linkBtn,
+  mono,
   monoLabel,
+  RIGHT,
+  TAP,
   textBtn,
+  WRONG,
   type ChoiceState,
 } from "@/components/quiz/styles";
-import { CatalogMark, OrbitMark, Readout, Reticle } from "@/components/quiz/ui";
-import { useI18n } from "@/lib/i18n";
+import {
+  AnswerRow,
+  OrbitMark,
+  QuestionMeta,
+  QuestionStatus,
+  Readout,
+  ScoreRing,
+} from "@/components/quiz/ui";
+import { contestStyle } from "@/lib/contestStyle";
+import { useI18n, type TKey } from "@/lib/i18n";
 import { TOPICS } from "@/lib/problems";
 import { getPracticePool, gradePracticeTest, startPracticeTest } from "@/lib/quiz.functions";
 import {
@@ -44,6 +56,10 @@ const DEFAULTS: PracticeSettings = {
   count: 10,
   minutes: 0,
 };
+
+/** Content that appears on request: fade plus a small rise, off under reduced motion. */
+const reveal =
+  "animate-in fade-in-0 slide-in-from-top-1 duration-300 ease-out motion-reduce:animate-none";
 
 export function PracticeTest() {
   const { t } = useI18n();
@@ -77,7 +93,9 @@ export function PracticeTest() {
   return (
     <div className="space-y-6">
       {error !== null ? (
-        <p className="text-sm text-red-300/90">{error || t("quiz.error")}</p>
+        <p role="alert" className={`border-l-2 border-[#fca5a5]/60 pl-3 text-sm ${WRONG}`}>
+          {error || t("quiz.error")}
+        </p>
       ) : null}
       {!test ? (
         <Setup settings={settings} onChange={setSettings} onStart={begin} busy={busy} />
@@ -158,6 +176,25 @@ function Setup({
     onStart(customCount ? { ...settings, count: commitCount() } : settings);
   }
 
+  const testSize = customCount && available ? clampedCount() : size;
+  // One mono line that reads back the chosen test, like an observing plan.
+  const plan = [
+    `${testSize} ${t("pt.questionUnit")}`,
+    settings.contest === "all" ? t("pt.all") : settings.contest,
+    settings.topic === "all" ? t("pt.allChapters") : topicLabel(settings.topic, lang),
+    settings.difficulty === "mixed" ? t("pt.mixed") : `${settings.difficulty}★`,
+    settings.minutes === 0 ? t("pt.untimed") : t("pt.minutes", { n: settings.minutes }),
+  ];
+
+  const fieldInput = (valid: boolean, invalidTone: "amber" | "red") =>
+    `${TAP} w-16 border-0 border-b bg-transparent px-0 py-1 text-center ${mono} text-sm text-foreground tabular-nums focus:ring-0 focus:outline-none ${
+      valid
+        ? "border-white/[0.15] focus:border-baby-blue/70"
+        : invalidTone === "amber"
+          ? "border-amber-200/50"
+          : "border-[#fca5a5]/70"
+    }`;
+
   return (
     <section>
       <p className="max-w-2xl text-[15px] leading-relaxed text-muted-foreground">{t("pt.lead")}</p>
@@ -172,31 +209,27 @@ function Setup({
               onClick={() => set("contest", c)}
               className={chip(settings.contest === c)}
             >
-              {c === "all" ? t("pt.all") : c}
+              {c !== "all" ? (
+                <span aria-hidden="true" className={`size-1.5 rounded-full ${contestStyle(c).dot}`} />
+              ) : null}
+              <span className={c === "all" ? "" : `${mono} text-[12.5px] tracking-wider`}>
+                {c === "all" ? t("pt.all") : c}
+              </span>
+              {pool ? (
+                <span className={`${mono} text-[10.5px] tabular-nums opacity-60`}>
+                  {count({ contest: c })}
+                </span>
+              ) : null}
             </button>
           ))}
         </Field>
 
         <Field label={t("pt.chapter")}>
-          <select
+          <ChapterPicker
             value={settings.topic}
-            onChange={(e) => set("topic", e.target.value as PracticeSettings["topic"])}
-            className="min-h-11 w-full max-w-sm border-0 border-b border-white/[0.12] bg-transparent px-0 py-1.5 text-sm lg:min-h-0 text-foreground focus:border-baby-blue/70 focus:ring-0 focus:outline-none [&>option]:bg-background"
-          >
-            <option value="all">
-              {t("pt.allChapters")}
-              {pool ? ` (${count({ topic: "all" })})` : ""}
-            </option>
-            {TOPICS.map((topic) => {
-              const n = count({ topic });
-              return (
-                <option key={topic} value={topic}>
-                  {topicLabel(topic, lang)}
-                  {n !== null ? ` (${n})` : ""}
-                </option>
-              );
-            })}
-          </select>
+            onChange={(topic) => set("topic", topic)}
+            countFor={(topic) => count({ topic })}
+          />
         </Field>
 
         <Field label={t("pt.difficulty")}>
@@ -213,12 +246,14 @@ function Setup({
               key={d}
               type="button"
               aria-pressed={settings.difficulty === d}
+              aria-label={t(`pb.diff.${d}` as TKey)}
+              title={t(`pb.diff.${d}` as TKey)}
               onClick={() => set("difficulty", d)}
               className={chip(settings.difficulty === d)}
             >
-              <span className="inline-flex items-center gap-1 tabular-nums">
+              <span aria-hidden="true" className={`inline-flex items-center gap-1 ${mono} text-[12.5px] tabular-nums`}>
                 {d}
-                <Star size={11} className="fill-current" />
+                <Star size={11} strokeWidth={1.8} className={settings.difficulty === d ? "fill-current" : ""} />
               </span>
             </button>
           ))}
@@ -234,7 +269,7 @@ function Setup({
                 setCustomCount(false);
                 set("count", n);
               }}
-              className={`${chip(!customCount && settings.count === n)} tabular-nums`}
+              className={`${chip(!customCount && settings.count === n)} ${mono} text-[12.5px] tabular-nums`}
             >
               {n}
             </button>
@@ -251,7 +286,7 @@ function Setup({
             {t("pt.custom")}
           </button>
           {customCount ? (
-            <label className="inline-flex items-center gap-2 text-sm text-muted-foreground">
+            <label className={`inline-flex items-center gap-2 text-sm text-muted-foreground ${reveal}`}>
               <input
                 type="number"
                 inputMode="numeric"
@@ -278,15 +313,11 @@ function Setup({
                 }}
                 aria-invalid={!countInRange}
                 aria-label={t("pt.customCountLabel")}
-                className={`min-h-11 w-16 border-0 border-b bg-transparent px-0 py-1 text-center lg:min-h-0 font-[family-name:var(--font-mono)] text-sm text-foreground focus:ring-0 focus:outline-none ${
-                  countInRange
-                    ? "border-white/[0.15] focus:border-baby-blue/70"
-                    : "border-amber-200/50"
-                }`}
+                className={fieldInput(countInRange, "amber")}
               />
               {t("pt.questionUnit")}
               {!countInRange && available !== null && available > 0 ? (
-                <span className="text-xs text-muted-foreground">
+                <span className={`${mono} text-[11px] text-muted-foreground`}>
                   {t("pt.customCountRange", { max: maxCount, n: clampedCount() })}
                 </span>
               ) : null}
@@ -306,7 +337,11 @@ function Setup({
               }}
               className={chip(!custom && settings.minutes === m)}
             >
-              {m === 0 ? t("pt.untimed") : t("pt.minutes", { n: m })}
+              {m === 0 ? (
+                t("pt.untimed")
+              ) : (
+                <span className={`${mono} text-[12.5px] tabular-nums`}>{t("pt.minutes", { n: m })}</span>
+              )}
             </button>
           ))}
           <button
@@ -321,7 +356,7 @@ function Setup({
             {t("pt.custom")}
           </button>
           {custom ? (
-            <label className="inline-flex items-center gap-2 text-sm text-muted-foreground">
+            <label className={`inline-flex items-center gap-2 text-sm text-muted-foreground ${reveal}`}>
               <input
                 type="number"
                 inputMode="numeric"
@@ -337,15 +372,11 @@ function Setup({
                 }}
                 aria-invalid={!customValid}
                 aria-label={t("pt.customLabel")}
-                className={`min-h-11 w-16 border-0 border-b bg-transparent px-0 py-1 text-center lg:min-h-0 font-[family-name:var(--font-mono)] text-sm text-foreground focus:ring-0 focus:outline-none ${
-                  customValid
-                    ? "border-white/[0.15] focus:border-baby-blue/70"
-                    : "border-red-300/70"
-                }`}
+                className={fieldInput(customValid, "red")}
               />
               {t("pt.minUnit")}
               {!customValid ? (
-                <span className="text-xs text-red-300/90">
+                <span className={`text-xs ${WRONG}`}>
                   {t("pt.customInvalid", { max: MAX_PRACTICE_MINUTES })}
                 </span>
               ) : null}
@@ -354,42 +385,155 @@ function Setup({
         </Field>
       </dl>
 
-      <div className="mt-8 flex flex-wrap items-end justify-between gap-6" aria-live="polite">
-        {loadFailed ? (
-          <p className="text-sm text-red-300/90">{t("pt.loadError")}</p>
-        ) : available === null ? (
-          <p className="text-sm text-muted-foreground">{t("pt.counting")}</p>
-        ) : available === 0 ? (
-          <p className="text-sm text-muted-foreground">{t("pt.none")}</p>
-        ) : (
-          <Readout
-            label={t("pt.matching")}
-            value={available}
-            tone="blue"
-            sub={available < settings.count ? t("pt.testSize", { n: available }) : undefined}
-          />
-        )}
+      {/* Launch: the readback of the test, its size and the one gold action */}
+      <div className="mt-8 grid gap-6 sm:grid-cols-[1fr_auto] sm:items-end" aria-live="polite">
+        <div className="min-w-0">
+          {loadFailed ? (
+            <p className={`text-sm ${WRONG}`}>{t("pt.loadError")}</p>
+          ) : available === null ? (
+            <p className={`${mono} text-[11px] tracking-[0.18em] text-muted-foreground uppercase`}>
+              {t("pt.counting")}
+            </p>
+          ) : available === 0 ? (
+            <p className="text-sm text-muted-foreground">{t("pt.none")}</p>
+          ) : (
+            <div className="flex flex-wrap items-end gap-x-10 gap-y-4">
+              <Readout
+                label={t("pt.matching")}
+                value={available}
+                tone="blue"
+                sub={available < settings.count ? t("pt.testSize", { n: available }) : undefined}
+              />
+              <div className="min-w-0">
+                <p className={monoLabel}>{t("pt.summary")}</p>
+                <p
+                  className={`mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1 ${mono} text-[12px] tracking-wide text-foreground/80 tabular-nums`}
+                >
+                  {plan.map((part, i) => (
+                    <span key={i} className="inline-flex items-center gap-x-2">
+                      {i > 0 ? (
+                        <span aria-hidden="true" className="text-muted-foreground/35">
+                          ·
+                        </span>
+                      ) : null}
+                      {part}
+                    </span>
+                  ))}
+                </p>
+              </div>
+            </div>
+          )}
+        </div>
         <button
           onClick={startTest}
           disabled={busy || size === 0 || (custom && !customValid)}
           className={btnPrimary}
         >
-          {busy
-            ? t("pt.preparing")
-            : t("pt.start", { n: customCount && available ? clampedCount() : size })}
-          {!busy ? <ArrowRight size={15} /> : null}
+          {busy ? t("pt.preparing") : t("pt.start", { n: testSize })}
+          {!busy ? (
+            <ArrowRight
+              size={15}
+              aria-hidden="true"
+              className="transition-transform duration-200 group-hover:translate-x-0.5"
+            />
+          ) : null}
         </button>
       </div>
     </section>
   );
 }
 
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
+function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="grid gap-3 border-b border-white/[0.06] py-4 sm:grid-cols-[8.5rem_1fr] sm:items-center">
       <dt className={monoLabel}>{label}</dt>
       <dd className="flex flex-wrap items-center gap-2">{children}</dd>
     </div>
+  );
+}
+
+/**
+ * Chapter choice: a pill that opens a floating list (night popover, hairline,
+ * floating-menu shadow), each chapter with its Polar Blue question count.
+ */
+function ChapterPicker({
+  value,
+  onChange,
+  countFor,
+}: {
+  value: PracticeSettings["topic"];
+  onChange: (topic: PracticeSettings["topic"]) => void;
+  countFor: (topic: PracticeSettings["topic"]) => number | null;
+}) {
+  const { t, lang } = useI18n();
+  const [open, setOpen] = useState(false);
+  const options: PracticeSettings["topic"][] = ["all", ...TOPICS];
+  const label = (topic: PracticeSettings["topic"]) =>
+    topic === "all" ? t("pt.allChapters") : topicLabel(topic, lang);
+  const current = countFor(value);
+
+  return (
+    <PopoverPrimitive.Root open={open} onOpenChange={setOpen}>
+      <PopoverPrimitive.Trigger
+        aria-label={`${t("pt.chapter")}: ${label(value)}`}
+        className={`group ${chip(value !== "all")} pr-3 data-[state=open]:border-white/25`}
+      >
+        <span>{label(value)}</span>
+        {current !== null ? (
+          <span className={`${mono} text-[10.5px] tabular-nums opacity-60`}>{current}</span>
+        ) : null}
+        <ChevronDown
+          size={14}
+          aria-hidden="true"
+          className="opacity-60 transition-transform duration-200 group-data-[state=open]:rotate-180 motion-reduce:transition-none"
+        />
+      </PopoverPrimitive.Trigger>
+      <PopoverPrimitive.Portal>
+        <PopoverPrimitive.Content
+          align="start"
+          sideOffset={8}
+          collisionPadding={16}
+          className="z-50 w-[min(20rem,calc(100vw-2rem))] rounded-xl border border-white/[0.1] bg-popover/95 text-foreground shadow-[0_24px_48px_-16px_rgba(0,0,0,0.7)] backdrop-blur-xl outline-none data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:duration-150 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:slide-in-from-top-1 data-[state=open]:duration-200 motion-reduce:animate-none"
+        >
+          <p className={`border-b border-white/[0.06] px-4 py-2.5 ${monoLabel}`}>{t("pt.chapter")}</p>
+          <ul className="max-h-[min(60vh,24rem)] overflow-y-auto p-1.5 [scrollbar-width:thin]">
+            {options.map((topic) => {
+              const on = value === topic;
+              const n = countFor(topic);
+              return (
+                <li key={topic}>
+                  <button
+                    type="button"
+                    aria-pressed={on}
+                    onClick={() => {
+                      onChange(topic);
+                      setOpen(false);
+                    }}
+                    className={`flex min-h-11 w-full items-center gap-3 rounded-lg px-2.5 text-left text-[13.5px] transition lg:min-h-9 ${focusRing} ${
+                      on
+                        ? "bg-baby-blue/[0.08] text-baby-blue"
+                        : "text-foreground/80 hover:bg-white/[0.04] hover:text-foreground"
+                    } ${!on && n === 0 ? "opacity-45" : ""}`}
+                  >
+                    <span className="inline-flex w-4 shrink-0 justify-center" aria-hidden="true">
+                      {on ? <Check size={13} strokeWidth={2.5} /> : null}
+                    </span>
+                    <span className="min-w-0 flex-1">{label(topic)}</span>
+                    {n !== null ? (
+                      <span
+                        className={`${mono} text-[11px] tabular-nums ${on ? "text-baby-blue" : "text-muted-foreground/60"}`}
+                      >
+                        {n}
+                      </span>
+                    ) : null}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </PopoverPrimitive.Content>
+      </PopoverPrimitive.Portal>
+    </PopoverPrimitive.Root>
   );
 }
 
@@ -448,6 +592,24 @@ function Running({
     }
   }, [remaining, submit]);
 
+  // ← / → move between questions, unless typing or holding a modifier, or
+  // while the practice panel is hidden behind the rated tab.
+  const sectionRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      if (!sectionRef.current || sectionRef.current.offsetParent === null) return;
+      if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+      const el = e.target as HTMLElement | null;
+      if (el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) return;
+      if (el?.closest?.(".katex-display, [role='tablist']")) return;
+      e.preventDefault();
+      setIndex((i) => (e.key === "ArrowLeft" ? Math.max(0, i - 1) : Math.min(n - 1, i + 1)));
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [n]);
+
   const q = test.questions[index];
 
   function pick(i: number) {
@@ -457,95 +619,135 @@ function Running({
   }
 
   const lowTime = remaining !== null && remaining < 60;
+  const answered = n - unanswered;
+  // The track shows time used on a timed test, answers given otherwise.
+  const progress = limit ? Math.min(1, elapsed / limit) : n ? answered / n : 0;
 
   return (
-    <section className="space-y-8">
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-white/[0.08] pb-5">
-        <div>
-          <p className={monoLabel}>{t("pt.questionOf", { i: index + 1, n })}</p>
-          <p className="mt-1.5 text-sm text-muted-foreground">
-            {t("pt.answered", { n: n - unanswered })}
-          </p>
+    <section ref={sectionRef} className="space-y-8">
+      {/* Instrument bar: stays under the nav while the student scrolls a long question. */}
+      <div className="sticky top-16 z-20 -mx-4 border-b border-white/[0.08] bg-background/80 px-4 py-4 backdrop-blur-md md:-mx-8 md:px-8">
+        <div className="flex items-end justify-between gap-4">
+          <div className="min-w-0">
+            <p className={`${mono} text-[11px] tracking-[0.2em] text-muted-foreground uppercase tabular-nums`}>
+              {t("pt.questionOf", { i: index + 1, n })}
+            </p>
+            <p className={`mt-1.5 ${mono} text-[11px] text-muted-foreground/70 tabular-nums`}>
+              {t("pt.answeredOf", { n: answered, total: n })}
+            </p>
+          </div>
+          <div className="text-right">
+            <p className={monoLabel}>{remaining !== null ? t("pt.timeLeft") : t("pt.timeElapsed")}</p>
+            <p
+              role="timer"
+              aria-live="off"
+              className={`mt-1 ${mono} text-2xl tabular-nums transition-colors md:text-[1.75rem] ${
+                lowTime ? `${WRONG} motion-safe:animate-pulse` : "text-baby-blue"
+              }`}
+            >
+              {remaining !== null ? formatTime(remaining, true) : formatTime(elapsed)}
+            </p>
+          </div>
         </div>
-        <div className="text-right">
-          <p className={monoLabel}>{remaining !== null ? t("pt.timeLeft") : t("pt.timeElapsed")}</p>
-          <p
-            className={`mt-1 font-[family-name:var(--font-mono)] text-2xl tabular-nums ${
-              lowTime ? "text-red-300" : "text-baby-blue"
+        <div aria-hidden="true" className="mt-3 h-px w-full bg-white/[0.08]">
+          <div
+            className={`h-px transition-[width] duration-500 ease-out motion-reduce:transition-none ${
+              lowTime ? "bg-[#fca5a5]/70" : "bg-baby-blue/70"
             }`}
-          >
-            {remaining !== null ? formatTime(remaining, true) : formatTime(elapsed)}
-          </p>
+            style={{ width: `${progress * 100}%` }}
+          />
         </div>
       </div>
 
-      {/* Question strip: like the ticks of a scale; answered ones carry a gold dot. */}
-      <nav aria-label={t("pt.questions")} className="flex flex-wrap gap-1">
+      {/* Question strip: ticks of a scale; answered ones carry a Polar Blue dot. */}
+      <nav aria-label={t("pt.navigator")} className="flex flex-wrap gap-1">
         {test.questions.map((_, i) => (
           <button
             key={i}
+            type="button"
             onClick={() => setIndex(i)}
-            aria-current={i === index}
-            className={`relative h-11 w-11 border-b font-[family-name:var(--font-mono)] lg:h-9 lg:w-9 text-xs tabular-nums transition duration-300 focus-visible:ring-2 focus-visible:ring-baby-blue focus-visible:outline-none ${
+            aria-current={i === index ? "step" : undefined}
+            aria-label={`${t("pt.goTo", { n: i + 1 })}${choices[i] !== null ? `, ${t("pt.answeredMark")}` : ""}`}
+            className={`relative h-11 w-11 rounded-t-sm border-b ${mono} text-xs tabular-nums transition duration-200 lg:h-9 lg:w-9 ${focusRing} ${
               i === index
-                ? "border-baby-blue text-baby-blue"
-                : "border-white/[0.1] text-muted-foreground hover:border-white/30 hover:text-foreground"
+                ? "border-baby-blue bg-baby-blue/[0.06] text-baby-blue"
+                : choices[i] !== null
+                  ? "border-baby-blue/35 text-foreground/85 hover:border-baby-blue/70"
+                  : "border-white/[0.1] text-muted-foreground hover:border-white/30 hover:text-foreground"
             }`}
           >
             {String(i + 1).padStart(2, "0")}
             {choices[i] !== null ? (
               <span
                 aria-hidden="true"
-                className="absolute top-1 right-1 size-1 rounded-full bg-amber-100 shadow-[0_0_6px_oklch(0.95_0.06_88/0.8)]"
+                className="absolute top-1 right-1 size-1 rounded-full bg-baby-blue shadow-[0_0_6px_var(--baby-blue-glow)]"
               />
             ) : null}
           </button>
         ))}
       </nav>
 
-      <Reticle className="px-1 py-2 sm:px-6 sm:py-5">
-        <QuestionMeta q={q} />
-        <MathText text={q.text} className="mt-5 text-base text-foreground/95" />
-        <div className="mt-6 border-t border-white/[0.06]">
+      {/* The question: same typography and answer rows as the problem page */}
+      <article key={index} aria-label={t("pt.questionOf", { i: index + 1, n })} className={reveal}>
+        <QuestionMeta contest={q.contest} year={q.year} round={q.round} difficulty={q.difficulty} />
+        <MathText
+          text={q.text}
+          className="mt-6 text-[16px] leading-[1.8] text-foreground/90 [&_.katex]:text-[1.04em] [&_.katex-display]:my-6 [&_img]:mx-auto [&_img]:my-6 [&_img]:rounded-xl [&_img]:border [&_img]:border-white/[0.08] [&_img]:bg-white/[0.02] [&_img]:p-2"
+        />
+        <ol className="mt-8 border-t border-white/[0.06]">
           {q.choices.map((c, i) => {
             const selected = choices[index] === i;
             return (
-              <button
+              <AnswerRow
                 key={i}
+                index={i}
+                text={c}
+                state={selected ? "picked" : "idle"}
+                interactive
+                pressed={selected}
+                disabled={remaining === 0}
                 onClick={() => pick(i)}
-                aria-pressed={selected}
-                className={choiceRow(selected ? "picked" : "idle")}
-              >
-                <CatalogMark active={selected}>{LETTERS[i]}</CatalogMark>
-                <MathText text={c} className="min-w-0 flex-1" />
-              </button>
+              />
             );
           })}
-        </div>
-        <div className="mt-6 flex items-center justify-between gap-3">
+        </ol>
+        <div className="mt-5 flex items-center justify-between gap-3">
           <button
+            type="button"
             onClick={() => setIndex((i) => Math.max(0, i - 1))}
             disabled={index === 0}
-            className={`${linkBtn} disabled:pointer-events-none disabled:opacity-30`}
+            className={textBtn}
           >
-            ← {t("pt.prev")}
+            <ArrowLeft size={13} aria-hidden="true" /> {t("pt.prev")}
           </button>
+          <span
+            aria-hidden="true"
+            title={t("pt.keys")}
+            className={`hidden items-center gap-1 ${mono} text-[10px] text-muted-foreground/50 lg:inline-flex`}
+          >
+            <kbd className="rounded border border-white/[0.1] px-1.5 py-px">←</kbd>
+            <kbd className="rounded border border-white/[0.1] px-1.5 py-px">→</kbd>
+          </span>
           <button
+            type="button"
             onClick={() => setIndex((i) => Math.min(n - 1, i + 1))}
             disabled={index === n - 1}
-            className={`${linkBtn} disabled:pointer-events-none disabled:opacity-30`}
+            className={textBtn}
           >
-            {t("pt.next")} →
+            {t("pt.next")} <ArrowRight size={13} aria-hidden="true" />
           </button>
         </div>
-      </Reticle>
+      </article>
 
       {failed !== null ? (
-        <p className="text-sm text-red-300/90">{failed || t("pt.submitError")}</p>
+        <p role="alert" className={`border-l-2 border-[#fca5a5]/60 pl-3 text-sm ${WRONG}`}>
+          {failed || t("pt.submitError")}
+        </p>
       ) : null}
 
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.08] pt-5">
         <button
+          type="button"
           onClick={() => {
             if (window.confirm(t("pt.quitConfirm"))) onQuit();
           }}
@@ -554,29 +756,25 @@ function Running({
           {t("pt.quit")}
         </button>
         <button
+          type="button"
           onClick={() => (unanswered && !confirming ? setConfirming(true) : submit())}
           className={btnPrimary}
         >
           {confirming ? t("pt.submitConfirm", { n: unanswered }) : t("pt.submit")}
+          <ArrowRight
+            size={15}
+            aria-hidden="true"
+            className="transition-transform duration-200 group-hover:translate-x-0.5"
+          />
         </button>
       </div>
     </section>
   );
 }
 
-function QuestionMeta({ q }: { q: Test["questions"][number] }) {
-  return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-      <span className={monoLabel}>
-        {q.contest} {q.year}
-        {q.round ? ` · ${q.round}` : ""}
-      </span>
-      <DifficultyStars value={q.difficulty} size={11} />
-    </div>
-  );
-}
-
 // ---------------------------------------------------------------- results
+
+type ReviewFilter = "all" | "correct" | "wrong" | "unanswered";
 
 function Results({
   test,
@@ -598,6 +796,7 @@ function Results({
   const { t, lang } = useI18n();
   const n = test.questions.length;
   const [open, setOpen] = useState<Set<number>>(() => new Set());
+  const [filter, setFilter] = useState<ReviewFilter>("all");
   const unanswered = graded.results.filter((r) => r.choice === null).length;
   const pct = Math.round((graded.score / n) * 100);
   const allOpen = open.size === n;
@@ -623,72 +822,99 @@ function Results({
     return [...m.entries()].sort((a, b) => b[1].total - a[1].total);
   }, [test, graded]);
 
+  const statusOf = (i: number): Exclude<ReviewFilter, "all"> => {
+    const r = graded.results[i];
+    return r.correct ? "correct" : r.choice === null ? "unanswered" : "wrong";
+  };
+  const tally = {
+    all: n,
+    correct: graded.score,
+    wrong: n - graded.score - unanswered,
+    unanswered,
+  };
+  const FILTERS: { id: ReviewFilter; label: TKey }[] = [
+    { id: "all", label: "pt.review.all" },
+    { id: "correct", label: "pt.review.right" },
+    { id: "wrong", label: "pt.review.wrong" },
+    { id: "unanswered", label: "pt.review.unanswered" },
+  ];
+  const shown = test.questions
+    .map((q, i) => ({ q, i }))
+    .filter(({ i }) => filter === "all" || statusOf(i) === filter);
+
   return (
-    <section className="space-y-12">
-      <div>
-        <div className="grid grid-cols-2 gap-y-6 border-y border-white/[0.08] py-6 sm:grid-cols-3 sm:divide-x sm:divide-white/[0.08]">
-          <div className="sm:pr-6">
+    <section className="space-y-14">
+      <div className={reveal}>
+        {/* Score: a graduated ring and the readouts beside it */}
+        <div className="flex flex-col gap-8 border-y border-white/[0.08] py-8 sm:flex-row sm:items-center sm:gap-10">
+          <div className="relative grid place-items-center self-start sm:self-auto">
+            <ScoreRing value={graded.score} total={n} />
+            <span className={`absolute ${mono} text-[13px] text-[#86efac] tabular-nums`}>{pct}%</span>
+          </div>
+          <div className="grid flex-1 grid-cols-2 gap-x-8 gap-y-6 md:grid-cols-3">
             <Readout
               label={t("pt.score")}
-              value={`${graded.score} / ${n}`}
-              sub={`${pct}%`}
-              tone="gold"
+              value={
+                <>
+                  <span className="text-foreground">{graded.score}</span>
+                  <span className="text-muted-foreground/50"> / {n}</span>
+                </>
+              }
+              size="lg"
             />
-          </div>
-          <div className="sm:px-6">
             <Readout
               label={t("pt.timeTaken")}
               value={formatTime(graded.seconds)}
+              tone="blue"
               sub={
                 test.minutes
                   ? `${t("pt.of", { t: `${test.minutes}:00` })}${graded.timedOut ? ` · ${t("pt.timedOut")}` : ""}`
                   : undefined
               }
             />
-          </div>
-          <div className="sm:pl-6">
             <Readout label={t("pt.unanswered")} value={String(unanswered)} />
           </div>
         </div>
 
         {allChapters && byTopic.length ? (
-          <div className="mt-8">
+          <div className="mt-10">
             <p className={monoLabel}>{t("pt.byChapter")}</p>
             <ul className="mt-3 grid gap-x-10 sm:grid-cols-2">
               {byTopic.map(([topic, { right, total }]) => (
-                <li
-                  key={topic}
-                  className="flex items-baseline gap-3 border-b border-white/[0.06] py-2 text-sm"
-                >
-                  <span className="text-foreground/85">{topicLabel(topic, lang)}</span>
-                  <span
-                    aria-hidden="true"
-                    className="flex-1 translate-y-[-3px] border-b border-dotted border-white/[0.12]"
-                  />
-                  <span className="font-[family-name:var(--font-mono)] text-xs text-muted-foreground tabular-nums">
-                    <span className={right === total ? "text-amber-100" : "text-foreground"}>
-                      {right}
+                <li key={topic} className="border-b border-white/[0.06] py-2.5">
+                  <div className="flex items-baseline justify-between gap-3 text-sm">
+                    <span className="text-foreground/85">{topicLabel(topic, lang)}</span>
+                    <span className={`${mono} text-xs text-muted-foreground tabular-nums`}>
+                      <span className={right === total ? RIGHT : "text-foreground"}>{right}</span>/
+                      {total}
                     </span>
-                    /{total}
-                  </span>
+                  </div>
+                  <div aria-hidden="true" className="mt-2 h-px w-full bg-white/[0.08]">
+                    <div className="h-px bg-[#86efac]/60" style={{ width: `${(right / total) * 100}%` }} />
+                  </div>
                 </li>
               ))}
             </ul>
           </div>
         ) : null}
 
-        <div className="mt-8 flex flex-wrap gap-3">
-          <button onClick={onRetry} disabled={busy} className={btnPrimary}>
+        <div className="mt-10 flex flex-wrap gap-3">
+          <button type="button" onClick={onRetry} disabled={busy} className={btnPrimary}>
             {t("pt.retry")}
+            <ArrowRight
+              size={15}
+              aria-hidden="true"
+              className="transition-transform duration-200 group-hover:translate-x-0.5"
+            />
           </button>
-          <button onClick={onSettings} className={btnGhost}>
+          <button type="button" onClick={onSettings} className={btnGhost}>
             {t("pt.change")}
           </button>
         </div>
       </div>
 
       <div>
-        <div className="flex items-center justify-between gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <OrbitMark />
             <h2 className="text-xl font-semibold tracking-[-0.02em] text-foreground">
@@ -696,6 +922,7 @@ function Results({
             </h2>
           </div>
           <button
+            type="button"
             onClick={() => setOpen(allOpen ? new Set() : new Set(test.questions.map((_, i) => i)))}
             className={linkBtn}
           >
@@ -703,76 +930,92 @@ function Results({
           </button>
         </div>
 
+        <div role="group" aria-label={t("pt.review.filter")} className="mt-5 flex flex-wrap gap-2">
+          {FILTERS.map((f) => (
+            <button
+              key={f.id}
+              type="button"
+              aria-pressed={filter === f.id}
+              onClick={() => setFilter(f.id)}
+              className={chip(filter === f.id)}
+            >
+              {f.id === "correct" ? (
+                <Check size={12} strokeWidth={2.5} aria-hidden="true" className={RIGHT} />
+              ) : f.id === "wrong" ? (
+                <X size={12} strokeWidth={2.5} aria-hidden="true" className={WRONG} />
+              ) : f.id === "unanswered" ? (
+                <Minus size={12} aria-hidden="true" />
+              ) : null}
+              {t(f.label)}
+              <span className={`${mono} text-[10.5px] tabular-nums opacity-60`}>{tally[f.id]}</span>
+            </button>
+          ))}
+        </div>
+
         <ol className="mt-6 border-t border-white/[0.08]">
-          {test.questions.map((q, i) => {
+          {shown.length === 0 ? (
+            <li className="py-10 text-center text-sm text-muted-foreground">{t("pt.review.empty")}</li>
+          ) : null}
+          {shown.map(({ q, i }) => {
             const r = graded.results[i];
-            const status = r.correct ? "correct" : r.choice === null ? "unanswered" : "wrong";
+            const status = statusOf(i);
             return (
               <li
                 key={q.id}
-                className="grid gap-x-5 border-b border-white/[0.08] py-7 sm:grid-cols-[3rem_1fr]"
+                className="grid gap-x-6 border-b border-white/[0.08] py-8 sm:grid-cols-[4.5rem_1fr]"
               >
-                <div className="mb-3 flex items-center gap-3 sm:mb-0 sm:block">
-                  <span className="font-[family-name:var(--font-mono)] text-xs text-muted-foreground/60 tabular-nums">
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
-                  <span
-                    className={`inline-flex size-6 items-center justify-center rounded-full border sm:mt-2 ${
-                      status === "correct"
-                        ? "border-amber-100/40 text-amber-100"
-                        : status === "wrong"
-                          ? "border-red-300/40 text-red-300"
-                          : "border-white/[0.12] text-muted-foreground"
-                    }`}
-                    aria-label={
+                <div className="mb-3 sm:mb-0">
+                  <QuestionStatus
+                    number={i + 1}
+                    status={status}
+                    label={
                       status === "correct"
                         ? t("pt.correct")
                         : status === "wrong"
                           ? t("pt.wrong")
                           : t("pt.unanswered")
                     }
-                  >
-                    {status === "correct" ? (
-                      <Check size={13} />
-                    ) : status === "wrong" ? (
-                      <X size={13} />
-                    ) : (
-                      <Minus size={13} />
-                    )}
-                  </span>
+                  />
                 </div>
 
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                    <h3 className="text-base font-semibold tracking-[-0.01em] text-foreground">
-                      {q.title}
+                    <h3 className="font-[family-name:var(--font-display)] text-[17px] leading-6 font-medium tracking-[-0.01em] text-foreground [overflow-wrap:anywhere]">
+                      <MathInline text={q.title} />
                     </h3>
                     <Link
                       to="/problem-bank/$id"
                       params={{ id: q.problemId }}
-                      className="font-[family-name:var(--font-mono)] text-[11px] text-baby-blue/80 hover:text-foreground"
+                      className={`rounded-sm ${mono} text-[11px] tracking-[0.12em] text-baby-blue/80 uppercase transition hover:text-foreground ${focusRing}`}
                     >
                       {q.problemId}
                     </Link>
                   </div>
-                  <div className="mt-2">
-                    <QuestionMeta q={q} />
+                  <div className="mt-3">
+                    <QuestionMeta
+                      contest={q.contest}
+                      year={q.year}
+                      round={q.round}
+                      difficulty={q.difficulty}
+                    />
                   </div>
-                  <MathText text={q.text} className="mt-4 text-sm text-foreground/90" />
-                  <ul className="mt-4 border-t border-white/[0.06]">
+                  <MathText
+                    text={q.text}
+                    className="mt-5 text-[15px] leading-[1.75] text-foreground/85 [&_.katex-display]:my-5 [&_img]:mx-auto [&_img]:my-5 [&_img]:rounded-xl [&_img]:border [&_img]:border-white/[0.08] [&_img]:bg-white/[0.02] [&_img]:p-2"
+                  />
+                  <ul className="mt-5 border-t border-white/[0.06]">
                     {q.choices.map((c, k) => {
                       const state: ChoiceState =
                         k === r.answer ? "answer" : k === r.choice && !r.correct ? "wrong" : "idle";
                       return (
-                        <li key={k} className={`${choiceRow(state, false)} py-2.5`}>
-                          <CatalogMark active={state === "answer"}>{LETTERS[k]}</CatalogMark>
-                          <MathText text={c} className="min-w-0 flex-1" />
-                          {k === r.choice ? (
-                            <span className="shrink-0 font-[family-name:var(--font-mono)] text-[10px] tracking-[0.14em] text-muted-foreground uppercase">
-                              {t("pt.yourAnswer")}
-                            </span>
-                          ) : null}
-                        </li>
+                        <AnswerRow
+                          key={k}
+                          index={k}
+                          text={c}
+                          state={state}
+                          interactive={false}
+                          note={k === r.choice ? t("pt.yourAnswer") : undefined}
+                        />
                       );
                     })}
                   </ul>
@@ -782,24 +1025,33 @@ function Results({
                     </p>
                   ) : null}
                   <button
+                    type="button"
                     onClick={() => toggle(i)}
                     aria-expanded={open.has(i)}
-                    className={`${linkBtn} mt-4 inline-flex items-center gap-1`}
+                    className={`${textBtn} mt-4 text-[#ffc547]/80 hover:text-[#ffc547]`}
                   >
                     <ChevronDown
                       size={14}
-                      className={`transition ${open.has(i) ? "rotate-180" : ""}`}
+                      aria-hidden="true"
+                      className={`transition-transform duration-200 ${open.has(i) ? "rotate-180" : ""}`}
                     />
                     {open.has(i) ? t("pt.hideSolution") : t("pt.showSolution")}
                   </button>
                   {open.has(i) ? (
                     r.solution ? (
-                      <MathText
-                        text={r.solution}
-                        className="mt-4 border-l border-baby-blue/40 pl-4 text-sm"
-                      />
+                      // Same warm rule as the worked solution on the problem page.
+                      <div
+                        className={`relative mt-4 pl-6 before:absolute before:top-1 before:bottom-0 before:left-0 before:w-0.5 before:rounded-full before:bg-gradient-to-b before:from-[#ffc547]/55 before:via-[#ffc547]/25 before:to-[#ffc547]/5 ${reveal}`}
+                      >
+                        <MathText
+                          text={r.solution}
+                          className="space-y-4 text-[14.5px] leading-[1.8] text-foreground/80 [&_.katex-display]:my-5"
+                        />
+                      </div>
                     ) : (
-                      <p className="mt-4 text-sm text-muted-foreground">{t("pt.noSolution")}</p>
+                      <p className={`mt-4 text-sm text-muted-foreground ${reveal}`}>
+                        {t("pt.noSolution")}
+                      </p>
                     )
                   ) : null}
                 </div>
