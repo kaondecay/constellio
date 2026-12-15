@@ -1,11 +1,13 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, type ReactNode } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { X } from "lucide-react";
+import * as PopoverPrimitive from "@radix-ui/react-popover";
+import { Check, ChevronDown, RotateCcw, Search, Star, X } from "lucide-react";
 
 import { PageShell } from "@/components/PageShell";
 import { CompletionToggle } from "@/components/problems/CompletionToggle";
 import { ContestBadge } from "@/components/problems/ContestBadge";
 import { DifficultyStars } from "@/components/problems/Stars";
+import { countWord, rememberListSearch, topicLabel } from "@/components/problems/bankContext";
 import { contestStyle } from "@/lib/contestStyle";
 import { getProblemIndex } from "@/lib/problems.functions";
 import {
@@ -18,6 +20,7 @@ import {
   toProblemBankSearch,
   type ProblemBankFilters,
   type ProblemBankSearch,
+  type ProblemListItem,
 } from "@/lib/problems";
 import { useI18n, type TKey } from "@/lib/i18n";
 
@@ -57,26 +60,28 @@ export const Route = createFileRoute("/problem-bank/")({
   component: ProblemBank,
 });
 
-// Toolbar pills: 44px tall below lg (TAP), blue focus ring (Two Temperatures).
-const selectClass =
-  "inline-flex min-h-11 items-center rounded-full border border-white/[0.08] bg-white/[0.03] px-3 py-1.5 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-widest text-muted-foreground outline-none transition hover:border-primary/40 hover:text-primary focus-visible:ring-2 focus-visible:ring-baby-blue aria-expanded:border-primary/40 aria-expanded:text-primary lg:min-h-0";
+const mono = "font-[family-name:var(--font-mono)]";
+/** Polar Blue focus ring (Two Temperatures: focus is cold, never gold). */
+const focusRing =
+  "focus-visible:ring-2 focus-visible:ring-baby-blue focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none";
+/** 44px tall below lg, compact on desktop. */
+const TAP = "min-h-11 lg:min-h-9";
 
-const optionClass = (on: boolean) =>
-  `flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm transition ${
-    on
-      ? "border-primary/50 bg-primary/10 text-foreground"
-      : "border-white/[0.06] bg-white/[0.02] text-muted-foreground hover:border-primary/30 hover:bg-white/[0.04] hover:text-foreground"
-  }`;
+type Facet = "contest" | "year" | "topic" | "difficulty";
 
 function ProblemBank() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const problemIndex = Route.useLoaderData();
   const navigate = useNavigate({ from: "/problem-bank/" });
   const urlSearch = Route.useSearch();
-  const { contests, years, topics, difficulties, round, search } = useMemo(
-    () => readProblemBankFilters(urlSearch),
-    [urlSearch],
-  );
+  const filters = useMemo(() => readProblemBankFilters(urlSearch), [urlSearch]);
+  const { contests, years, topics, difficulties, round, search } = filters;
+
+  // The problem page's "Archive" link returns to exactly this filtered page.
+  useEffect(() => {
+    rememberListSearch(urlSearch);
+  }, [urlSearch]);
+
   // Page lives in the URL (1-based there, 0-based here). Filter changes go
   // through toProblemBankSearch, which drops it, so they start on page 1.
   const requestedPage = Math.max(0, (urlSearch.page ?? 1) - 1);
@@ -90,18 +95,15 @@ function ProblemBank() {
   }
 
   function update(patch: Partial<ProblemBankFilters>) {
-    const next = { contests, years, topics, difficulties, round, search, ...patch };
+    const next = { ...filters, ...patch };
     navigate({ search: toProblemBankSearch(next), replace: true, resetScroll: false });
   }
-  const setContests = (contests: string[]) => update({ contests });
-  const setYears = (years: number[]) => update({ years });
-  const setTopics = (topics: string[]) => update({ topics });
-  const setDifficulties = (difficulties: number[]) => update({ difficulties });
-  const setSearch = (search: string) => update({ search });
-  const [contestsOpen, setContestsOpen] = useState(false);
-  const [yearsOpen, setYearsOpen] = useState(false);
-  const [topicsOpen, setTopicsOpen] = useState(false);
-  // Topics from a link that aren't chapter names still get a chip to turn them off.
+  const resetAll = () => navigate({ search: {}, replace: true, resetScroll: false });
+
+  const toggle = <V,>(list: V[], value: V) =>
+    list.includes(value) ? list.filter((x) => x !== value) : [...list, value];
+
+  // Topics from a link that aren't chapter names still get an option to turn them off.
   const topicChoices = useMemo(
     () => [...TOPICS, ...topics.filter((x) => !(TOPICS as readonly string[]).includes(x))],
     [topics],
@@ -115,18 +117,39 @@ function ProblemBank() {
     return Array.from(set).sort((a, b) => b - a);
   }, [problemIndex]);
 
-  const filtered = useMemo(() => {
+  // One predicate, with the option to skip a facet: the counts beside each
+  // option show what picking it would give with every *other* filter kept.
+  const { filtered, counts } = useMemo(() => {
     const q = search.trim().toLowerCase();
     const topicSet = new Set(topics.map((x) => x.toLowerCase()));
-    return problemIndex.filter((p) => {
-      if (contests.length > 0 && !contests.includes(p.contest)) return false;
-      if (years.length > 0 && !years.includes(p.year)) return false;
-      if (topics.length && !p.topics.some((t) => topicSet.has(t.toLowerCase()))) return false;
-      if (difficulties.length && !difficulties.includes(p.difficulty)) return false;
-      if (round && (p.round ?? "").toLowerCase() !== round.toLowerCase()) return false;
+    const roundLc = round.toLowerCase();
+    const pass = (p: ProblemListItem, skip: Facet | null) => {
+      if (skip !== "contest" && contests.length > 0 && !contests.includes(p.contest)) return false;
+      if (skip !== "year" && years.length > 0 && !years.includes(p.year)) return false;
+      if (skip !== "topic" && topics.length && !p.topics.some((x) => topicSet.has(x.toLowerCase())))
+        return false;
+      if (skip !== "difficulty" && difficulties.length && !difficulties.includes(p.difficulty))
+        return false;
+      if (round && (p.round ?? "").toLowerCase() !== roundLc) return false;
       if (q && !p.title.toLowerCase().includes(q) && !p.id.toLowerCase().includes(q)) return false;
       return true;
-    });
+    };
+    const counts = {
+      contest: new Map<string, number>(),
+      year: new Map<number, number>(),
+      topic: new Map<string, number>(),
+      difficulty: new Map<number, number>(),
+    };
+    const bump = <K,>(m: Map<K, number>, k: K) => m.set(k, (m.get(k) ?? 0) + 1);
+    const filtered: ProblemListItem[] = [];
+    for (const p of problemIndex) {
+      if (pass(p, null)) filtered.push(p);
+      if (pass(p, "contest")) bump(counts.contest, p.contest);
+      if (pass(p, "year")) bump(counts.year, p.year);
+      if (pass(p, "topic")) for (const x of p.topics) bump(counts.topic, x.toLowerCase());
+      if (pass(p, "difficulty")) bump(counts.difficulty, p.difficulty);
+    }
+    return { filtered, counts };
   }, [problemIndex, contests, years, topics, difficulties, round, search]);
 
   const total = filtered.length;
@@ -135,239 +158,326 @@ function ProblemBank() {
   const page = Math.min(requestedPage, pages - 1);
   const rows = filtered.slice(page * PAGE_SIZE, page * PAGE_SIZE + PAGE_SIZE);
 
-  function reset<T>(setter: (v: T) => void, value: T) {
-    setter(value);
-  }
-
   const hasFilters =
     contests.length > 0 ||
     years.length > 0 ||
     topics.length > 0 ||
     difficulties.length > 0 ||
-    round ||
-    search;
+    Boolean(round) ||
+    Boolean(search);
+
+  const contestName = (c: string) => (c === "Other" ? t("pb.f.other") : c);
+
+  // "/" jumps to the search field, as in most archives.
+  const searchRef = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      if (e.key !== "/" || e.metaKey || e.ctrlKey || e.altKey) return;
+      const el = e.target as HTMLElement | null;
+      if (el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) return;
+      e.preventDefault();
+      searchRef.current?.focus();
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  type ChipSpec = { key: string; label: ReactNode; name: string; onRemove: () => void };
+  const chips: ChipSpec[] = [
+    ...(search
+      ? [
+          {
+            key: "q",
+            label: t("pb.f.searchChip", { q: search }),
+            name: search,
+            onRemove: () => update({ search: "" }),
+          },
+        ]
+      : []),
+    ...contests.map((c) => ({
+      key: `c:${c}`,
+      label: (
+        <>
+          <span aria-hidden="true" className={`size-1.5 rounded-full ${contestStyle(c).dot}`} />
+          {contestName(c)}
+        </>
+      ),
+      name: contestName(c),
+      onRemove: () => update({ contests: contests.filter((x) => x !== c) }),
+    })),
+    ...[...years]
+      .sort((a, b) => b - a)
+      .map((y) => ({
+        key: `y:${y}`,
+        label: <span className={`${mono} tabular-nums`}>{y}</span>,
+        name: String(y),
+        onRemove: () => update({ years: years.filter((x) => x !== y) }),
+      })),
+    ...topics.map((x) => ({
+      key: `t:${x}`,
+      label: topicLabel(t, x),
+      name: topicLabel(t, x),
+      onRemove: () => update({ topics: topics.filter((v) => v !== x) }),
+    })),
+    ...[...difficulties]
+      .sort()
+      .map((d) => ({
+        key: `d:${d}`,
+        label: (
+          <>
+            <span className={`${mono} tabular-nums`}>{d}</span>
+            <Star size={11} strokeWidth={1.8} aria-hidden="true" className="-ml-0.5" />
+            <span>{t(`pb.diff.${d}` as TKey)}</span>
+          </>
+        ),
+        name: t(`pb.diff.${d}` as TKey),
+        onRemove: () => update({ difficulties: difficulties.filter((x) => x !== d) }),
+      })),
+    ...(round
+      ? [
+          {
+            key: "r",
+            label: (
+              <>
+                <span className="text-muted-foreground">{t("pb.f.round")}</span> {round}
+              </>
+            ),
+            name: round,
+            onRemove: () => update({ round: "" }),
+          },
+        ]
+      : []),
+  ];
 
   return (
     <PageShell title={t("pb.title")} intro={t("pb.intro")}>
-      {/* Filters: an open toolbar between hairlines */}
-      <div className="border-y border-white/[0.06] py-4">
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            aria-expanded={contestsOpen}
-            aria-controls="pb-filter-contests"
-            onClick={() => setContestsOpen((v) => !v)}
-            className={selectClass}
-          >
-            {contests.length
-              ? `${contests.length} contest${contests.length > 1 ? "s" : ""}`
-              : "Contests"}
-          </button>
+      {/* Filters: one instrument strip between hairlines. Menus float above
+          the page, so opening one never pushes the list down. */}
+      <div role="search" aria-label={t("pb.f.searchLabel")} className="border-y border-white/[0.08]">
+        <div className="flex flex-col gap-3 py-3 lg:flex-row lg:items-center lg:gap-0">
+          {/* Search: the one pill field (DESIGN.md, Inputs) */}
+          <label className="group relative flex min-w-0 flex-1 items-center">
+            <span className="sr-only">{t("pb.f.searchLabel")}</span>
+            <Search
+              size={15}
+              aria-hidden="true"
+              className="pointer-events-none absolute left-4 text-muted-foreground/60 transition-colors group-focus-within:text-baby-blue"
+            />
+            <input
+              ref={searchRef}
+              type="search"
+              value={search}
+              onChange={(e) => update({ search: e.target.value })}
+              placeholder={t("pb.f.search")}
+              autoComplete="off"
+              spellCheck={false}
+              className={`${TAP} w-full rounded-full border border-white/[0.08] bg-white/[0.025] py-2 pr-11 pl-10 text-sm text-foreground transition-colors outline-none placeholder:text-muted-foreground/55 hover:border-white/[0.14] focus:border-baby-blue/60 focus:bg-white/[0.04] [&::-webkit-search-cancel-button]:hidden`}
+            />
+            {search ? (
+              <button
+                type="button"
+                onClick={() => update({ search: "" })}
+                aria-label={t("pb.f.clearSearch")}
+                title={t("pb.f.clearSearch")}
+                className={`absolute right-1 inline-flex size-11 items-center justify-center rounded-full text-muted-foreground transition hover:text-foreground lg:size-8 ${focusRing}`}
+              >
+                <X size={14} aria-hidden="true" />
+              </button>
+            ) : (
+              <kbd
+                aria-hidden="true"
+                className={`pointer-events-none absolute right-3.5 hidden rounded border border-white/[0.1] px-1.5 py-px ${mono} text-[10px] text-muted-foreground/60 lg:block`}
+              >
+                /
+              </kbd>
+            )}
+          </label>
 
-          <button
-            type="button"
-            aria-expanded={yearsOpen}
-            aria-controls="pb-filter-years"
-            onClick={() => setYearsOpen((v) => !v)}
-            className={selectClass}
-          >
-            {years.length ? `${years.length} years` : "Years"}
-          </button>
+          <span aria-hidden="true" className="mx-4 hidden h-6 w-px bg-white/[0.08] lg:block" />
 
-          <button
-            type="button"
-            aria-expanded={topicsOpen}
-            aria-controls="pb-filter-topics"
-            onClick={() => setTopicsOpen((v) => !v)}
-            className={selectClass}
-          >
-            {topics.length ? `${topics.length} topics` : "Topics"}
-          </button>
-
-          {round ? (
-            // Set by a round tag on a problem page; click to drop it.
-            <button
-              type="button"
-              onClick={() => update({ round: "" })}
-              title={t("pb.clearRound")}
-              className="inline-flex items-center gap-1.5 rounded-full border border-primary/50 bg-primary/10 px-3 py-1.5 font-[family-name:var(--font-mono)] text-[11px] tracking-widest text-primary uppercase transition hover:border-primary/70"
-            >
-              {round}
-              <X size={12} aria-hidden="true" />
-            </button>
-          ) : null}
-
-          {/* Difficulty: each star count is a toggle, named in words for
-              screen readers and the tooltip, 44px tall below lg. */}
-          <div
-            role="group"
-            aria-label={t("pb.difficulty")}
-            className="flex items-center gap-0.5 rounded-full border border-white/[0.08] bg-white/[0.03] px-1.5 font-[family-name:var(--font-mono)] lg:px-2.5 lg:py-1"
-          >
-            {[1, 2, 3, 4, 5].map((n) => {
-              const on = difficulties.includes(n);
-              return (
-                <button
-                  key={n}
-                  type="button"
-                  title={t(`pb.diff.${n}` as TKey)}
-                  aria-label={t(`pb.diff.${n}` as TKey)}
-                  aria-pressed={on}
-                  onClick={() => {
-                    reset(
-                      setDifficulties,
-                      on ? difficulties.filter((d) => d !== n) : [...difficulties, n],
-                    );
-                  }}
-                  className={`inline-flex min-h-11 min-w-9 items-center justify-center rounded-full px-1.5 text-xs transition focus-visible:ring-2 focus-visible:ring-baby-blue focus-visible:outline-none lg:min-h-0 lg:min-w-0 ${
-                    on ? "text-primary" : "text-muted-foreground/75"
-                  } hover:text-primary`}
-                >
-                  <span aria-hidden="true">{n}★</span>
-                </button>
-              );
-            })}
-          </div>
-
-          <input
-            value={search}
-            onChange={(e) => reset(setSearch, e.target.value)}
-            placeholder="Search titles…"
-            className="min-w-[12rem] flex-1 rounded-full border border-white/[0.08] bg-white/[0.03] px-4 py-1.5 text-sm text-foreground outline-none placeholder:text-muted-foreground/60 focus:border-primary/60"
-          />
-
-          {hasFilters && (
-            <button
-              type="button"
-              onClick={() => navigate({ search: {}, replace: true, resetScroll: false })}
-              className="font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-widest text-muted-foreground underline-offset-4 hover:text-primary hover:underline"
-            >
-              Clear
-            </button>
-          )}
-        </div>
-
-        {(contestsOpen || yearsOpen || topicsOpen) && (
-          <div className="mt-4 space-y-5 border-t border-white/[0.06] pt-4">
-            {contestsOpen && (
-              <div id="pb-filter-contests">
-                <p className="eyebrow mb-2 text-muted-foreground">Contests</p>
-                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                  {CONTESTS.map((c) => {
-                    const on = contests.includes(c);
-                    return (
-                      <label
-                        key={c}
-                        className={
-                          on
-                            ? `flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm transition ${contestStyle(c).badge}`
-                            : optionClass(false)
-                        }
+          {/* Selectors and difficulty: a row of instrument controls */}
+          <div className="flex flex-wrap items-center gap-2 lg:flex-nowrap lg:gap-1">
+            <FilterMenu label={t("pb.f.contest")} count={contests.length} onClear={() => update({ contests: [] })}>
+              <ul className="p-1.5">
+                {CONTESTS.map((c) => {
+                  const on = contests.includes(c);
+                  return (
+                    <li key={c}>
+                      <OptionRow
+                        on={on}
+                        count={counts.contest.get(c) ?? 0}
+                        onClick={() => update({ contests: toggle(contests, c) })}
                       >
-                        <input
-                          type="checkbox"
-                          checked={on}
-                          onChange={() =>
-                            reset(
-                              setContests,
-                              on ? contests.filter((x) => x !== c) : [...contests, c],
-                            )
-                          }
-                          className="h-4 w-4 rounded border-border bg-card text-primary accent-primary"
-                        />
                         <span
                           aria-hidden="true"
-                          className={`h-2 w-2 shrink-0 rounded-full ${contestStyle(c).dot}`}
+                          className={`size-2 shrink-0 rounded-full ${contestStyle(c).dot}`}
                         />
-                        <span>{c}</span>
-                      </label>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
+                        <span className={`${mono} text-[12px] tracking-wider`}>{contestName(c)}</span>
+                      </OptionRow>
+                    </li>
+                  );
+                })}
+              </ul>
+            </FilterMenu>
 
-            {yearsOpen && (
-              <div id="pb-filter-years">
-                <p className="eyebrow mb-2 text-muted-foreground">Years</p>
-                <div className="grid grid-cols-4 gap-2 sm:grid-cols-6 md:grid-cols-8">
-                  {availableYears.map((y) => {
-                    const on = years.includes(y);
-                    return (
-                      <label
-                        key={y}
-                        className={`${optionClass(on)} font-[family-name:var(--font-mono)]`}
-                      >
-                        <input
-                          type="checkbox"
-                          checked={on}
-                          onChange={() =>
-                            reset(setYears, on ? years.filter((x) => x !== y) : [...years, y])
-                          }
-                          className="h-4 w-4 rounded border-border bg-card text-primary accent-primary"
-                        />
-                        <span>{y}</span>
-                      </label>
-                    );
-                  })}
-                </div>
+            <FilterMenu label={t("pb.f.year")} count={years.length} onClear={() => update({ years: [] })}>
+              <div className="grid max-h-[min(60vh,22rem)] grid-cols-4 gap-1 overflow-y-auto p-2 [scrollbar-width:thin]">
+                {availableYears.map((y) => {
+                  const on = years.includes(y);
+                  const n = counts.year.get(y) ?? 0;
+                  return (
+                    <button
+                      key={y}
+                      type="button"
+                      aria-pressed={on}
+                      onClick={() => update({ years: toggle(years, y) })}
+                      className={`flex min-h-11 flex-col items-center justify-center rounded-lg border ${mono} tabular-nums transition ${focusRing} ${
+                        on
+                          ? "border-baby-blue/40 bg-baby-blue/[0.08] text-baby-blue"
+                          : `border-transparent hover:border-white/[0.08] hover:bg-white/[0.03] ${n ? "text-foreground/85" : "text-muted-foreground/40"}`
+                      }`}
+                    >
+                      <span className="text-[13px] leading-tight">{y}</span>
+                      <span className={`text-[9.5px] leading-tight ${on ? "text-baby-blue/70" : "text-muted-foreground/50"}`}>
+                        {n}
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
-            )}
+            </FilterMenu>
 
-            {topicsOpen && (
-              <div id="pb-filter-topics">
-                <p className="eyebrow mb-2 text-muted-foreground">Topics</p>
-                <div className="flex flex-wrap gap-1.5">
-                  {topicChoices.map((t) => {
-                    const on = topics.includes(t);
-                    return (
-                      <button
-                        key={t}
-                        type="button"
-                        onClick={() =>
-                          reset(setTopics, on ? topics.filter((x) => x !== t) : [...topics, t])
-                        }
-                        className={`rounded-full border px-3 py-1 text-xs transition ${
-                          on
-                            ? "border-primary/60 bg-primary/15 text-primary"
-                            : "border-white/[0.08] text-muted-foreground hover:border-primary/40 hover:text-primary"
-                        }`}
-                      >
-                        {t}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
+            <FilterMenu label={t("pb.f.chapter")} count={topics.length} onClear={() => update({ topics: [] })} wide>
+              <ul className="max-h-[min(60vh,24rem)] overflow-y-auto p-1.5 [scrollbar-width:thin]">
+                {topicChoices.map((x) => (
+                  <li key={x}>
+                    <OptionRow
+                      on={topics.includes(x)}
+                      count={counts.topic.get(x.toLowerCase()) ?? 0}
+                      onClick={() => update({ topics: toggle(topics, x) })}
+                    >
+                      <span className="text-[13px]">{topicLabel(t, x)}</span>
+                    </OptionRow>
+                  </li>
+                ))}
+              </ul>
+            </FilterMenu>
+
+            <span aria-hidden="true" className="mx-2 hidden h-6 w-px bg-white/[0.08] lg:block" />
+
+            {/* Difficulty: each star count toggles; named in words for screen readers. */}
+            <div
+              role="group"
+              aria-label={t("pb.difficulty")}
+              className="flex items-center rounded-full border border-white/[0.08] p-0.5"
+            >
+              {[1, 2, 3, 4, 5].map((n) => {
+                const on = difficulties.includes(n);
+                const label = t(`pb.diff.${n}` as TKey);
+                return (
+                  <button
+                    key={n}
+                    type="button"
+                    title={`${label} · ${counts.difficulty.get(n) ?? 0}`}
+                    aria-label={label}
+                    aria-pressed={on}
+                    onClick={() => update({ difficulties: toggle(difficulties, n) })}
+                    className={`inline-flex min-h-11 min-w-11 items-center justify-center gap-0.5 rounded-full ${mono} text-[12px] tabular-nums transition lg:min-h-8 lg:min-w-9 ${focusRing} ${
+                      on
+                        ? "bg-baby-blue/[0.1] text-baby-blue"
+                        : "text-muted-foreground/70 hover:bg-white/[0.04] hover:text-foreground"
+                    }`}
+                  >
+                    <span aria-hidden="true">{n}</span>
+                    <Star
+                      size={10}
+                      strokeWidth={1.8}
+                      aria-hidden="true"
+                      className={on ? "fill-baby-blue/70" : ""}
+                    />
+                  </button>
+                );
+              })}
+            </div>
           </div>
-        )}
+        </div>
+
+        {/* Active filters: chips slide open (grid rows 0fr → 1fr), no jump. */}
+        <div
+          className={`grid transition-[grid-template-rows] duration-300 ease-out motion-reduce:transition-none ${
+            hasFilters ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
+          }`}
+          inert={!hasFilters}
+        >
+          <div className="overflow-hidden">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-2 border-t border-white/[0.06] py-3">
+              <span className={`mr-1 ${mono} text-[10.5px] tracking-[0.22em] text-muted-foreground/70 uppercase`}>
+                {t("pb.f.active")}
+              </span>
+              <ul className="contents">
+                {chips.map((c) => (
+                  <li key={c.key} className="contents">
+                    <button
+                      type="button"
+                      onClick={c.onRemove}
+                      aria-label={t("pb.f.remove", { name: c.name })}
+                      title={t("pb.f.remove", { name: c.name })}
+                      className={`group/chip inline-flex ${TAP} max-w-full items-center gap-1.5 rounded-full border border-baby-blue/25 bg-baby-blue/[0.05] py-1 pr-2 pl-3 text-xs text-baby-blue transition hover:border-baby-blue/45 hover:bg-baby-blue/[0.09] lg:min-h-7 ${focusRing}`}
+                    >
+                      <span className="inline-flex min-w-0 items-center gap-1.5 truncate">{c.label}</span>
+                      <X
+                        size={12}
+                        aria-hidden="true"
+                        className="shrink-0 opacity-60 transition-opacity group-hover/chip:opacity-100"
+                      />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              <button
+                type="button"
+                onClick={resetAll}
+                aria-label={t("pb.f.resetAll")}
+                className={`ml-auto inline-flex ${TAP} items-center gap-1.5 rounded-full px-3 ${mono} text-[11px] tracking-[0.18em] text-muted-foreground uppercase transition hover:text-foreground lg:min-h-7 ${focusRing}`}
+              >
+                <RotateCcw size={12} aria-hidden="true" />
+                {t("pb.f.reset")}
+              </button>
+            </div>
+          </div>
+        </div>
       </div>
 
       {/* Results: an open editorial list, rows separated by hairlines */}
-      <section id="pb-results" aria-label="Problems" className="scroll-mt-24">
-        <div className="eyebrow flex items-end justify-between border-b border-white/[0.06] pb-3 tracking-[0.2em] text-muted-foreground">
-          <span>
-            <span className="text-baby-blue">{total}</span> problems
+      <section id="pb-results" aria-label={t("pb.results")} className="scroll-mt-24">
+        <div
+          className={`flex items-end justify-between border-b border-white/[0.06] pb-3 ${mono} text-[11px] tracking-[0.2em] text-muted-foreground uppercase`}
+        >
+          <span aria-live="polite">
+            <span className="text-baby-blue tabular-nums">{total}</span> {countWord(t, lang, total)}
           </span>
-          <span>
-            Page {page + 1} / {pages}
-          </span>
+          <span className="tabular-nums">{t("pb.page", { n: page + 1, total: pages })}</span>
         </div>
 
         {problemIndex.length === 0 ? (
           <p className="py-12 text-center text-sm text-muted-foreground">
-            No problems yet. Add a Markdown file in{" "}
-            <span className="font-[family-name:var(--font-mono)] text-foreground">
-              content/problems/
-            </span>{" "}
-            and it will appear here.
+            {t("pb.empty.bank", { path: "content/problems/" })}
           </p>
         ) : (
           rows.length === 0 && (
-            <p className="py-12 text-center text-sm text-muted-foreground">
-              No problems match these filters yet.
-            </p>
+            <div className="flex flex-col items-center gap-4 py-14 text-center">
+              <p className="text-sm text-muted-foreground">{t("pb.empty.filters")}</p>
+              {hasFilters ? (
+                <button
+                  type="button"
+                  onClick={resetAll}
+                  className={`inline-flex ${TAP} items-center gap-1.5 rounded-full border border-white/[0.1] px-4 text-sm text-foreground/85 transition hover:border-white/25 hover:text-foreground ${focusRing}`}
+                >
+                  <RotateCcw size={13} aria-hidden="true" />
+                  {t("pb.f.resetAll")}
+                </button>
+              ) : null}
+            </div>
           )
         )}
 
@@ -398,7 +508,9 @@ function ProblemBank() {
                   <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-muted-foreground">
                     <ContestBadge contest={p.contest} year={p.year} />
                     {p.topics.length ? (
-                      <span className="truncate">{p.topics.join(" · ")}</span>
+                      <span className="truncate">
+                        {p.topics.map((x) => topicLabel(t, x)).join(" · ")}
+                      </span>
                     ) : null}
                     <span className="sm:hidden">
                       <DifficultyStars value={p.difficulty} size={11} />
@@ -414,26 +526,140 @@ function ProblemBank() {
         </ol>
 
         {pages > 1 && (
-          <div className="flex items-center justify-between pt-6">
+          <nav aria-label={t("pb.pagination")} className="flex items-center justify-between gap-4 pt-6">
             <button
               type="button"
               disabled={page === 0}
               onClick={() => setPage(Math.max(0, page - 1))}
-              className="inline-flex items-center gap-1.5 font-[family-name:var(--font-mono)] text-[11px] tracking-widest text-muted-foreground uppercase transition enabled:hover:text-primary disabled:opacity-35"
+              aria-label={t("pb.page.prevLabel")}
+              className={`inline-flex ${TAP} items-center gap-1.5 rounded-full px-3 ${mono} text-[11px] tracking-[0.18em] text-muted-foreground uppercase transition enabled:hover:text-foreground disabled:opacity-35 ${focusRing}`}
             >
-              ← Previous
+              <span aria-hidden="true">←</span> {t("pb.page.prev")}
             </button>
+            <span className={`${mono} text-[11px] tracking-[0.2em] text-muted-foreground/70 tabular-nums`}>
+              <span className="text-baby-blue">{String(page + 1).padStart(2, "0")}</span>
+              <span className="mx-1.5 text-muted-foreground/40">/</span>
+              {String(pages).padStart(2, "0")}
+            </span>
             <button
               type="button"
               disabled={page + 1 >= pages}
               onClick={() => setPage(page + 1)}
-              className="inline-flex items-center gap-1.5 font-[family-name:var(--font-mono)] text-[11px] tracking-widest text-muted-foreground uppercase transition enabled:hover:text-primary disabled:opacity-35"
+              aria-label={t("pb.page.nextLabel")}
+              className={`inline-flex ${TAP} items-center gap-1.5 rounded-full px-3 ${mono} text-[11px] tracking-[0.18em] text-muted-foreground uppercase transition enabled:hover:text-foreground disabled:opacity-35 ${focusRing}`}
             >
-              Next →
+              {t("pb.page.next")} <span aria-hidden="true">→</span>
             </button>
-          </div>
+          </nav>
         )}
       </section>
     </PageShell>
+  );
+}
+
+/**
+ * A toolbar selector that opens a floating menu (night popover, hairline,
+ * floating-menu shadow, fade plus a 4px rise). Active: Polar Blue with a count.
+ */
+function FilterMenu({
+  label,
+  count,
+  onClear,
+  wide = false,
+  children,
+}: {
+  label: string;
+  count: number;
+  onClear: () => void;
+  wide?: boolean;
+  children: ReactNode;
+}) {
+  const { t } = useI18n();
+  const active = count > 0;
+  return (
+    <PopoverPrimitive.Root>
+      <PopoverPrimitive.Trigger
+        className={`group inline-flex ${TAP} items-center gap-2 rounded-full border py-1 pr-3 pl-4 ${mono} text-[11px] tracking-[0.18em] uppercase transition data-[state=open]:border-white/[0.2] data-[state=open]:text-foreground ${focusRing} ${
+          active
+            ? "border-baby-blue/35 bg-baby-blue/[0.06] text-baby-blue"
+            : "border-white/[0.08] text-muted-foreground hover:border-white/[0.16] hover:text-foreground lg:border-transparent"
+        }`}
+      >
+        {label}
+        {active ? (
+          <span className="inline-flex min-w-[1.25rem] items-center justify-center rounded-full bg-baby-blue/[0.14] px-1.5 text-[10px] tracking-normal tabular-nums">
+            {count}
+          </span>
+        ) : null}
+        <ChevronDown
+          size={13}
+          aria-hidden="true"
+          className="opacity-60 transition-transform duration-200 group-data-[state=open]:rotate-180 motion-reduce:transition-none"
+        />
+      </PopoverPrimitive.Trigger>
+      <PopoverPrimitive.Portal>
+        <PopoverPrimitive.Content
+          align="start"
+          sideOffset={8}
+          collisionPadding={16}
+          aria-label={label}
+          className={`z-50 ${wide ? "w-[min(20rem,calc(100vw-2rem))]" : "w-[min(17rem,calc(100vw-2rem))]"} origin-(--radix-popover-content-transform-origin) rounded-xl border border-white/[0.1] bg-popover/95 text-foreground shadow-[0_24px_48px_-16px_rgba(0,0,0,0.7)] backdrop-blur-xl outline-none data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:duration-150 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:slide-in-from-top-1 data-[state=open]:duration-200 motion-reduce:animate-none`}
+        >
+          <div className="flex items-center justify-between border-b border-white/[0.06] py-1 pr-1.5 pl-4">
+            <span className={`${mono} text-[10.5px] tracking-[0.22em] text-muted-foreground uppercase`}>
+              {label}
+            </span>
+            <button
+              type="button"
+              onClick={onClear}
+              disabled={!active}
+              className={`inline-flex min-h-11 items-center rounded-full px-3 ${mono} text-[10.5px] tracking-[0.18em] text-muted-foreground uppercase transition enabled:hover:text-foreground disabled:opacity-30 lg:min-h-8 ${focusRing}`}
+            >
+              {active ? t("pb.f.clearGroup") : t("pb.f.any")}
+            </button>
+          </div>
+          {children}
+        </PopoverPrimitive.Content>
+      </PopoverPrimitive.Portal>
+    </PopoverPrimitive.Root>
+  );
+}
+
+/** A checkable option inside a filter menu: check box, label, Polar Blue count. */
+function OptionRow({
+  on,
+  count,
+  onClick,
+  children,
+}: {
+  on: boolean;
+  count: number;
+  onClick: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      aria-pressed={on}
+      onClick={onClick}
+      className={`flex min-h-11 w-full items-center gap-3 rounded-lg px-2.5 text-left transition lg:min-h-9 ${focusRing} ${
+        on ? "bg-baby-blue/[0.07] text-foreground" : "text-foreground/80 hover:bg-white/[0.04] hover:text-foreground"
+      } ${!on && count === 0 ? "opacity-45" : ""}`}
+    >
+      <span
+        aria-hidden="true"
+        className={`inline-flex size-4 shrink-0 items-center justify-center rounded-[4px] border transition ${
+          on ? "border-baby-blue/70 bg-baby-blue/[0.15] text-baby-blue" : "border-white/[0.18]"
+        }`}
+      >
+        {on ? <Check size={11} strokeWidth={3} /> : null}
+      </span>
+      <span className="flex min-w-0 flex-1 items-center gap-2">{children}</span>
+      <span
+        className={`${mono} text-[11px] tabular-nums ${on ? "text-baby-blue" : "text-muted-foreground/60"}`}
+      >
+        {count}
+      </span>
+    </button>
   );
 }
