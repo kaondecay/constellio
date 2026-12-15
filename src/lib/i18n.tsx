@@ -57,7 +57,7 @@ const en = {
   "home.hero.headline": "A living cosmos of challenges — built to be played.",
   "home.hero.only": "only on",
   "home.hero.lede":
-    "Astronomy olympiad problems from IOAA, OJAA and ONAA, sorted by chapter and difficulty with worked solutions, plus timed quizzes and daily sky puzzles.",
+    "Astronomy olympiad problems from IOAA, OJAA and ONAA, sorted by chapter and difficulty, with worked solutions.",
   "home.hero.ctaProblems": "Explore Problem Bank",
   "home.hero.ctaQuiz": "Start a Quiz",
   "home.hero.badge": "1000+ problems",
@@ -86,9 +86,11 @@ const en = {
   "home.web.n5.link": "Meet the contests",
   "home.account.title": "Save your progress",
   "home.account.titleIn": "Your progress",
+  "home.account.headline": "Chart a sky of your own.",
+  "home.account.headlineIn": "Your sky is still out there.",
   "home.account.cta": "Create account / Log in",
   "home.account.note":
-    "Save progress inside the problem bank, solve custom practice tests, and climb the daily puzzles' leaderboards!",
+    "Sign in to save every problem you solve, build custom practice tests and keep your daily puzzle streak alive.",
   "home.account.continue": "Continue solving",
   "home.account.noteIn":
     "You're signed in: your progress across the Problem Bank, Daily Puzzles and Practice Tests is saved to your account.",
@@ -448,7 +450,7 @@ const ro: Record<TKey, string> = {
   "home.hero.headline": "Un cosmos viu de provocări — creat să fie jucat.",
   "home.hero.only": "doar pe",
   "home.hero.lede":
-    "Probleme de la olimpiadele de astronomie IOAA, OJAA și ONAA, pe capitole și dificultăți, cu soluții complete, plus quizuri cronometrate și puzzle-uri zilnice cu cerul.",
+    "Probleme de la olimpiadele de astronomie IOAA, OJAA și ONAA, pe capitole și dificultăți, cu soluții complete.",
   "home.hero.ctaProblems": "Explorează arhiva de probleme",
   "home.hero.ctaQuiz": "Începe un quiz",
   "home.hero.badge": "1000+ probleme",
@@ -477,9 +479,11 @@ const ro: Record<TKey, string> = {
   "home.web.n5.link": "Vezi concursurile",
   "home.account.title": "Salvează-ți progresul",
   "home.account.titleIn": "Progresul tău",
+  "home.account.headline": "Desenează-ți propriul cer.",
+  "home.account.headlineIn": "Cerul tău te așteaptă.",
   "home.account.cta": "Creează cont / Autentifică-te",
   "home.account.note":
-    "Salvează-ți progresul în arhiva de probleme, rezolvă teste personalizate de antrenament și urcă în clasamentele puzzle-urilor zilnice!",
+    "Autentifică-te ca să salvezi fiecare problemă rezolvată, să-ți construiești teste personalizate și să-ți păstrezi seria la puzzle-urile zilnice.",
   "home.account.continue": "Continuă să rezolvi",
   "home.account.noteIn":
     "Ești autentificat: progresul tău din arhiva de probleme, Puzzle-urile zilei și Testele de antrenament este salvat în cont.",

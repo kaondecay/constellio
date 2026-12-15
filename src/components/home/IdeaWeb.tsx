@@ -62,6 +62,10 @@ const NODES: IdeaNode[] = [
   },
 ];
 
+/** Starlight gold and a pale champagne, for the filament gradients. */
+const GOLD = "#ffc547";
+const PALE = "#fef3c7";
+
 /** Filaments between nodes (indices into NODES). */
 const EDGES: [number, number][] = [
   [0, 1],
@@ -88,11 +92,34 @@ export function IdeaWeb() {
 
   return (
     <div className="relative lg:h-[600px]">
-      {/* Filaments (desktop): drawn in % so they follow the node positions. */}
+      {/* Filaments (desktop): drawn in % so they follow the node positions.
+          Each one is gold where it meets a star and fades to pale starlight
+          in the middle; the gradients use the same % coordinates as the
+          lines (userSpaceOnUse), so they stay pinned to the stars. */}
       <svg
         aria-hidden="true"
         className="absolute inset-0 hidden h-full w-full overflow-visible lg:block"
       >
+        <defs>
+          {EDGES.map((edge) => {
+            const [a, b] = [NODES[edge[0]], NODES[edge[1]]];
+            return (
+              <linearGradient
+                key={edge.join("-")}
+                id={`idea-edge-${edge.join("-")}`}
+                gradientUnits="userSpaceOnUse"
+                x1={`${a.x}%`}
+                y1={`${a.y}%`}
+                x2={`${b.x}%`}
+                y2={`${b.y}%`}
+              >
+                <stop offset="0" stopColor={GOLD} stopOpacity="0.9" />
+                <stop offset="0.5" stopColor={PALE} stopOpacity="0.45" />
+                <stop offset="1" stopColor={GOLD} stopOpacity="0.9" />
+              </linearGradient>
+            );
+          })}
+        </defs>
         {STRAYS.map((s) => (
           <g key={`${s.x}-${s.y}`}>
             <line
@@ -100,34 +127,49 @@ export function IdeaWeb() {
               y1={`${s.y}%`}
               x2={`${NODES[s.to].x}%`}
               y2={`${NODES[s.to].y}%`}
-              stroke="white"
-              strokeOpacity={0.06}
-              strokeDasharray="2 6"
+              stroke={PALE}
+              strokeOpacity={0.1}
+              strokeDasharray="1 7"
+              strokeLinecap="round"
             />
-            <circle cx={`${s.x}%`} cy={`${s.y}%`} r={1.5} fill="white" fillOpacity={0.45} />
+            <circle cx={`${s.x}%`} cy={`${s.y}%`} r={1.6} fill={PALE} fillOpacity={0.55} />
           </g>
         ))}
         {EDGES.map((edge) => {
           const [a, b] = [NODES[edge[0]], NODES[edge[1]]];
           const on = touches(edge);
+          const coords = {
+            x1: `${a.x}%`,
+            y1: `${a.y}%`,
+            x2: `${b.x}%`,
+            y2: `${b.y}%`,
+          };
           return (
-            <line
-              key={edge.join("-")}
-              x1={`${a.x}%`}
-              y1={`${a.y}%`}
-              x2={`${b.x}%`}
-              y2={`${b.y}%`}
-              className="transition-[stroke,stroke-opacity] duration-500"
-              stroke={on ? "oklch(0.84 0.15 76)" : "oklch(0.86 0.07 227)"}
-              strokeOpacity={on ? 0.55 : active === null ? 0.16 : 0.07}
-              strokeWidth={1}
-            />
+            <g key={edge.join("-")}>
+              {/* Soft glow under a lit filament. */}
+              <line
+                {...coords}
+                stroke={GOLD}
+                strokeWidth={5}
+                strokeLinecap="round"
+                className="transition-[stroke-opacity] duration-500"
+                strokeOpacity={on ? 0.08 : 0}
+              />
+              <line
+                {...coords}
+                stroke={`url(#idea-edge-${edge.join("-")})`}
+                strokeWidth={on ? 1.4 : 1}
+                strokeLinecap="round"
+                className="transition-[stroke-opacity,stroke-width] duration-500"
+                strokeOpacity={on ? 1 : active === null ? 0.42 : 0.14}
+              />
+            </g>
           );
         })}
       </svg>
 
       {/* Nodes: a vertical chart on mobile, free-floating stars on desktop. */}
-      <ol className="relative space-y-12 [--g:64px] sm:[--g:144px] lg:h-full lg:space-y-0">
+      <ol className="relative space-y-14 [--g:64px] sm:[--g:144px] lg:h-full lg:space-y-0">
         {NODES.map((node, i) => {
           const lit = linked(i);
           const dim = active !== null && !lit;
@@ -148,7 +190,7 @@ export function IdeaWeb() {
                   "--sx": left ? "12px" : "calc(var(--g) - 12px)",
                 } as CSSProperties
               }
-              className={`relative pl-[calc(var(--g)+12px)] transition-opacity duration-500 lg:absolute lg:top-[var(--y)] lg:left-[var(--x)] lg:w-[22%] lg:pt-6 lg:pl-1 ${
+              className={`relative pl-[calc(var(--g)+12px)] transition-opacity duration-500 lg:absolute lg:top-[var(--y)] lg:left-[var(--x)] lg:w-[21%] lg:pt-7 lg:pl-1 ${
                 dim ? "opacity-50" : "opacity-100"
               }`}
             >
@@ -158,38 +200,60 @@ export function IdeaWeb() {
                   aria-hidden="true"
                   className="absolute top-2.5 left-3 h-[calc(100%+3rem)] w-[calc(var(--g)-24px)] overflow-visible lg:hidden"
                 >
+                  <defs>
+                    <linearGradient id={`idea-m-${i}`} x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0" stopColor={GOLD} stopOpacity="0.9" />
+                      <stop offset="0.5" stopColor={PALE} stopOpacity="0.45" />
+                      <stop offset="1" stopColor={GOLD} stopOpacity="0.9" />
+                    </linearGradient>
+                  </defs>
                   <line
                     x1={left ? "0%" : "100%"}
                     y1="0%"
                     x2={left ? "100%" : "0%"}
                     y2="100%"
-                    className="transition-[stroke,stroke-opacity] duration-500"
-                    stroke={touches(next) ? "oklch(0.84 0.15 76)" : "oklch(0.86 0.07 227)"}
-                    strokeOpacity={touches(next) ? 0.55 : active === null ? 0.22 : 0.08}
+                    stroke={`url(#idea-m-${i})`}
+                    strokeLinecap="round"
+                    className="transition-[stroke-opacity] duration-500"
+                    strokeOpacity={touches(next) ? 1 : active === null ? 0.5 : 0.16}
                     strokeWidth={1}
                   />
                 </svg>
               ) : null}
               <span
                 aria-hidden="true"
-                className="absolute top-2.5 left-[calc(var(--sx)+9px)] w-[calc(var(--g)-var(--sx)-3px)] border-t border-dashed border-white/[0.12] lg:hidden"
+                className="absolute top-2.5 left-[calc(var(--sx)+9px)] w-[calc(var(--g)-var(--sx)-3px)] border-t border-dashed border-[#ffc547]/20 lg:hidden"
               />
               <AnchorStar lit={lit} delay={i * 0.9} />
-              <p
-                className={`font-[family-name:var(--font-mono)] text-xs transition-colors duration-300 ${
-                  lit ? "text-primary" : "text-baby-blue/60"
-                }`}
-              >
-                {node.star}
+              {/* Bayer-style coordinate: letter, hairline, index. */}
+              <p className="flex items-center gap-2 font-[family-name:var(--font-mono)] leading-none">
+                <span
+                  className={`text-[15px] transition-colors duration-300 ${
+                    lit ? "text-[#ffc547]" : "text-[#ffc547]/75"
+                  }`}
+                >
+                  {node.star}
+                </span>
+                <span
+                  aria-hidden="true"
+                  className={`h-px transition-all duration-500 ${
+                    lit ? "w-6 bg-[#ffc547]/60" : "w-4 bg-white/20"
+                  }`}
+                />
+                <span className="text-[10.5px] tracking-[0.22em] text-baby-blue/55">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
               </p>
               <h3
-                className={`mt-1.5 text-lg font-semibold tracking-[-0.02em] transition-colors duration-300 ${
+                className={`mt-2.5 text-lg font-semibold tracking-[-0.02em] text-balance transition-colors duration-300 ${
                   active === i ? "text-primary" : "text-foreground"
                 }`}
               >
                 {t(node.title)}
               </h3>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{t(node.body)}</p>
+              <p className="mt-2 text-sm leading-relaxed text-pretty text-muted-foreground">
+                {t(node.body)}
+              </p>
               {node.link ? (
                 <Link
                   to={node.link.to}
@@ -210,28 +274,49 @@ export function IdeaWeb() {
   );
 }
 
-/** The star a node hangs from: a bright core, a soft halo, a ring when lit. */
+/**
+ * The star a node hangs from: a warm gold core, a soft gold halo, faint
+ * diffraction spikes, and a ring when lit.
+ */
 function AnchorStar({ lit, delay }: { lit: boolean; delay: number }) {
+  const centred = "absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2";
   return (
     <span
       aria-hidden="true"
       className="absolute top-2.5 left-[var(--sx)] -translate-x-1/2 -translate-y-1/2 lg:top-0 lg:left-0"
     >
       <span
-        className={`absolute top-1/2 left-1/2 size-6 -translate-x-1/2 -translate-y-1/2 rounded-full border transition-all duration-500 ${
-          lit ? "scale-100 border-primary/50 opacity-100" : "scale-50 border-transparent opacity-0"
+        className={`${centred} size-12 rounded-full bg-[radial-gradient(closest-side,rgba(255,197,71,0.3),rgba(255,197,71,0.07)_55%,transparent)] transition-[opacity,scale] duration-500 ${
+          lit ? "scale-125 opacity-100" : "scale-100 opacity-70"
         }`}
       />
       <span
-        className="twinkle block size-2 rounded-full bg-white"
+        className={`${centred} h-px w-7 bg-[linear-gradient(90deg,transparent,rgba(255,231,166,0.85),transparent)] transition-opacity duration-500 ${
+          lit ? "opacity-100" : "opacity-45"
+        }`}
+      />
+      <span
+        className={`${centred} h-7 w-px bg-[linear-gradient(180deg,transparent,rgba(255,231,166,0.85),transparent)] transition-opacity duration-500 ${
+          lit ? "opacity-100" : "opacity-45"
+        }`}
+      />
+      <span
+        className={`${centred} size-7 rounded-full border transition-all duration-500 ${
+          lit
+            ? "scale-100 border-[#ffc547]/55 opacity-100"
+            : "scale-50 border-transparent opacity-0"
+        }`}
+      />
+      <span
+        className="twinkle relative block size-2 rounded-full bg-[#fff3d0]"
         style={
           {
             "--o": 1,
             "--d": "6s",
             "--delay": `${delay}s`,
             boxShadow: lit
-              ? "0 0 10px 2px var(--gold-glow), 0 0 24px 4px var(--gold-glow-soft)"
-              : "0 0 8px 1px oklch(0.86 0.07 227 / 0.55)",
+              ? "0 0 0 1px rgba(255,197,71,0.55), 0 0 12px 3px var(--gold-glow), 0 0 30px 6px var(--gold-glow-soft)"
+              : "0 0 8px 2px var(--gold-glow), 0 0 18px 3px var(--gold-glow-soft)",
           } as CSSProperties
         }
       />
