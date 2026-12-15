@@ -74,6 +74,12 @@ function Home() {
             <Wordmark variant="hero" className="text-[4.2rem] sm:text-[5.4rem] xl:text-[6.2rem]" />
           </p>
 
+          {/* Says plainly what the site is: the headline alone never names
+              astronomy or the olympiads. */}
+          <p className="mt-5 max-w-md text-base leading-relaxed text-muted-foreground">
+            {t("home.hero.lede")}
+          </p>
+
           {/* One line from md up (single-column md, and the xl half-column,
               widened to 47fr for it); w-max lets it spill into the column gap
               rather than wrap. Phones, and the narrow lg half-column
@@ -82,10 +88,7 @@ function Home() {
               the primary together, and gap-y-6 clears the sticker hanging off
               the primary's lower edge. */}
           <div className="mt-10 flex flex-wrap items-center gap-x-2.5 gap-y-6 md:w-max md:flex-nowrap lg:w-auto lg:flex-wrap xl:w-max xl:flex-nowrap">
-            <Link
-              to="/problem-bank"
-              className={goldPill}
-            >
+            <Link to="/problem-bank" className={goldPill}>
               {t("home.hero.ctaProblems")}
               <ArrowRight size={16} className="transition-transform group-hover:translate-x-0.5" />
               {/* "NEW!"-style sticker hanging off the button's lower edge. It is
@@ -168,10 +171,18 @@ function AccountCta() {
       <h2 id="account-cta" className="sr-only">
         {signedIn ? t("home.account.titleIn") : t("home.account.title")}
       </h2>
-      <Link to={signedIn ? "/problem-bank" : "/quiz"} className={goldPill}>
-        {signedIn ? t("home.account.continue") : t("home.account.cta")}
-        <ArrowRight size={16} className="transition-transform group-hover:translate-x-0.5" />
-      </Link>
+      {signedIn ? (
+        <Link to="/problem-bank" className={goldPill}>
+          {t("home.account.continue")}
+          <ArrowRight size={16} className="transition-transform group-hover:translate-x-0.5" />
+        </Link>
+      ) : (
+        // Opens the form on "Create an account", not on "Welcome back".
+        <Link to="/quiz" search={{ mode: "up" }} className={goldPill}>
+          {t("home.account.cta")}
+          <ArrowRight size={16} className="transition-transform group-hover:translate-x-0.5" />
+        </Link>
+      )}
       <p className="mt-4 max-w-md text-[13px] leading-relaxed text-muted-foreground">
         {signedIn ? t("home.account.noteIn") : t("home.account.note")}
       </p>

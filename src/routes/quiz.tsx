@@ -53,11 +53,13 @@ export const Route = createFileRoute("/quiz")({
   /**
    * `?tab=rated` (or `practice`) opens the quiz on that tab. `?next=/path`
    * (an in-site path) is where to go once signed in, e.g. back to a problem
-   * after clicking its completion circle while signed out.
+   * after clicking its completion circle while signed out. `?mode=up` opens
+   * the sign-in form on "Create an account" (the home page's account CTA).
    */
-  validateSearch: (search: Record<string, unknown>): { tab?: Tab; next?: string } => ({
+  validateSearch: (search: Record<string, unknown>): { tab?: Tab; next?: string; mode?: "up" } => ({
     ...(search.tab === "rated" || search.tab === "practice" ? { tab: search.tab } : {}),
     ...(safeNext(search.next) ? { next: safeNext(search.next) } : {}),
+    ...(search.mode === "up" ? { mode: "up" as const } : {}),
   }),
   component: QuizPage,
 });
@@ -186,6 +188,11 @@ function AuthLayout({
               {title}
             </h1>
             <p className="mt-3 text-[15px] leading-relaxed text-muted-foreground">{lead}</p>
+            {/* The aside that says what the quiz is only shows from lg up;
+                phones get its explanation here, under the lead. */}
+            <p className="mt-3 text-sm leading-relaxed text-muted-foreground lg:hidden">
+              {t("auth.aside.body")}
+            </p>
             <div className="mt-8">{children}</div>
           </div>
         </div>
@@ -265,12 +272,12 @@ type Message = { key: TKey } | { text: string };
 
 function SignIn() {
   const { t } = useI18n();
-  const [mode, setMode] = useState<"in" | "up" | "reset">("in");
+  const { next, mode: initialMode } = Route.useSearch();
+  const [mode, setMode] = useState<"in" | "up" | "reset">(initialMode === "up" ? "up" : "in");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [msg, setMsg] = useState<Message | null>(null);
   const [busy, setBusy] = useState(false);
-  const { next } = Route.useSearch();
   // Email links and Google come back to /quiz, which then forwards to `next`.
   const returnPath = next ? `/quiz?next=${encodeURIComponent(next)}` : "/quiz";
 
@@ -435,12 +442,29 @@ function Quiz({ email, userId }: { email: string; userId: string }) {
   return (
     <div className="space-y-10">
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 border-b border-white/[0.08]">
-        <div role="tablist" className="flex gap-6">
+        <div
+          role="tablist"
+          aria-label={t("quiz.title")}
+          className="flex gap-6"
+          // Arrow keys move between tabs (roving tabindex), as in WAI-ARIA tabs.
+          onKeyDown={(e) => {
+            if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+            e.preventDefault();
+            const i = TABS.findIndex((x) => x.id === tab);
+            const step = e.key === "ArrowRight" ? 1 : TABS.length - 1;
+            const nextTab = TABS[(i + step) % TABS.length].id;
+            setTab(nextTab);
+            document.getElementById(`quiz-tab-${nextTab}`)?.focus();
+          }}
+        >
           {TABS.map((item) => (
             <button
               key={item.id}
+              id={`quiz-tab-${item.id}`}
               role="tab"
               aria-selected={tab === item.id}
+              aria-controls={`quiz-panel-${item.id}`}
+              tabIndex={tab === item.id ? 0 : -1}
               onClick={() => setTab(item.id)}
               className={`-mb-px flex items-baseline gap-2 border-b py-3 text-sm transition duration-300 focus-visible:ring-2 focus-visible:ring-baby-blue focus-visible:outline-none ${
                 tab === item.id
@@ -469,11 +493,23 @@ function Quiz({ email, userId }: { email: string; userId: string }) {
         </div>
       </div>
       {/* Kept mounted so switching tabs doesn't lose a test in progress. */}
-      <div hidden={tab !== "practice"}>
+      <div
+        id="quiz-panel-practice"
+        role="tabpanel"
+        aria-labelledby="quiz-tab-practice"
+        hidden={tab !== "practice"}
+      >
         <PracticeTest />
       </div>
-      {/* Mounted only when open: loading a rated question starts its timer. */}
-      {tab === "rated" ? <RatedQuiz userId={userId} /> : null}
+      <div
+        id="quiz-panel-rated"
+        role="tabpanel"
+        aria-labelledby="quiz-tab-rated"
+        hidden={tab !== "rated"}
+      >
+        {/* Mounted only when open: loading a rated question starts its timer. */}
+        {tab === "rated" ? <RatedQuiz userId={userId} /> : null}
+      </div>
     </div>
   );
 }
@@ -699,13 +735,19 @@ function RatedQuiz({ userId }: { userId: string }) {
                     {LETTERS[i]}
                   </CatalogMark>
                   <MathText text={c} className="min-w-0 flex-1" />
+                  {/* Fill and rule alone don't reach a screen reader. */}
+                  {state === "answer" ? (
+                    <span className="sr-only">({t("rated.sr.correct")})</span>
+                  ) : state === "wrong" ? (
+                    <span className="sr-only">({t("rated.sr.yours")})</span>
+                  ) : null}
                 </button>
               );
             })}
           </div>
           {result ? (
             <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
-              <p className="text-sm">
+              <p role="status" className="text-sm">
                 <span className={result.correct ? "text-amber-100" : "text-red-200"}>
                   {result.correct ? t("rated.correct") : t("rated.wrong")}
                 </span>{" "}

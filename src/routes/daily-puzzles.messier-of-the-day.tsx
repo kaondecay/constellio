@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { ConstellioGlobe } from "@/components/constellio/Globe";
 import {
   DifficultyToggle,
+  ForfeitButton,
   HelpButton,
   HelpOverlay,
   type Difficulty,
@@ -66,6 +67,35 @@ function todayKey() {
 }
 
 const DIFFICULTY_KEY = "messier:difficulty";
+
+/**
+ * Today's guesses, saved per difficulty so a reload doesn't wipe the game
+ * (or let the day's object be hunted again from scratch). Only the Messier
+ * numbers are kept; separations are recomputed from the catalogue.
+ */
+type SavedGame = { day: string; guesses: number[]; forfeited: boolean };
+const gameKey = (difficulty: Difficulty) => `messier:game:${difficulty}`;
+
+function loadGame(difficulty: Difficulty, day: string): SavedGame | null {
+  try {
+    const raw = window.localStorage.getItem(gameKey(difficulty));
+    if (!raw) return null;
+    const g = JSON.parse(raw) as Partial<SavedGame>;
+    if (g.day !== day || !Array.isArray(g.guesses)) return null;
+    if (!g.guesses.every((n) => Number.isInteger(n))) return null;
+    return { day, guesses: g.guesses, forfeited: g.forfeited === true };
+  } catch {
+    return null;
+  }
+}
+
+function saveGame(difficulty: Difficulty, game: SavedGame) {
+  try {
+    window.localStorage.setItem(gameKey(difficulty), JSON.stringify(game));
+  } catch {
+    // Storage full or blocked: the game still plays, it just isn't kept.
+  }
+}
 const HARD_GUESS_LIMIT = 10;
 /** Well-known Messier objects commonly required for ONAA (Easy rotation). */
 export const EASY_MESSIERS = [
@@ -139,23 +169,44 @@ function MessierOfTheDay() {
   const [showHelp, setShowHelp] = useState(false);
   const closeHelp = useCallback(() => setShowHelp(false), []);
 
+  // Each difficulty has its own object of the day: resume today's saved
+  // guesses for it if there are any, otherwise start fresh.
+  useEffect(() => {
+    const saved = loadGame(difficulty, key);
+    const restored = (saved?.guesses ?? [])
+      .map((n) => MESSIER.find((x) => x.n === n))
+      .filter((m): m is M => Boolean(m))
+      .map((m) => ({ m, sep: separation(m, answer) }));
+    setGuesses(restored);
+    const last = restored[restored.length - 1];
+    setStatus(
+      last && last.m.n === answer.n
+        ? "won"
+        : difficulty === "hard" && restored.length >= HARD_GUESS_LIMIT
+          ? "failed"
+          : saved?.forfeited
+            ? "forfeited"
+            : "playing",
+    );
+    setInput("");
+    setError(null);
+  }, [difficulty, key, answer]);
+
   function changeDifficulty(d: Difficulty) {
     setDifficulty(d);
     window.localStorage.setItem(DIFFICULTY_KEY, d);
-    setGuesses([]);
-    setInput("");
-    setError(null);
-    setStatus("playing");
   }
 
   function submit() {
     const n = Number(input.trim().replace(/^m\s*/i, ""));
     const m = MESSIER.find((x) => x.n === n);
-    if (!Number.isInteger(n) || !m) return setError("Enter a Messier number from 1 to 110");
-    if (guesses.some((g) => g.m.n === n)) return setError(`You already guessed M${n}`);
+    if (!Number.isInteger(n) || !m) return setError(t("messier.err.range"));
+    if (guesses.some((g) => g.m.n === n)) return setError(t("messier.err.already", { n }));
     const sep = separation(m, answer);
     const count = guesses.length + 1;
-    setGuesses((g) => [...g, { m, sep }]);
+    const next = [...guesses, { m, sep }];
+    setGuesses(next);
+    saveGame(difficulty, { day: key, guesses: next.map((g) => g.m.n), forfeited: false });
     setInput("");
     setError(null);
     if (m.n === answer.n) setStatus("won");
@@ -204,10 +255,10 @@ function MessierOfTheDay() {
           {key} · UTC · {difficulty.toUpperCase()}
         </p>
         <h1 className="mt-2 font-serif text-2xl leading-tight tracking-normal text-baby-blue md:text-4xl">
-          Messier of the Day
+          {t("messier.title")}
         </h1>
         <p className="mt-1 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-widest text-muted-foreground">
-          Guesses: <span className="text-foreground">{guesses.length}</span>
+          {t("messier.guesses")} <span className="text-foreground">{guesses.length}</span>
           {difficulty === "hard" && <> / {HARD_GUESS_LIMIT}</>}
         </p>
       </div>
@@ -265,30 +316,38 @@ function MessierOfTheDay() {
                 setInput(e.target.value);
                 setError(null);
               }}
-              placeholder="Guess a Messier object, e.g. M31"
+              placeholder={t("messier.placeholder")}
+              aria-label={t("messier.placeholder")}
               inputMode="numeric"
               autoComplete="off"
               spellCheck={false}
               className="w-full rounded-xl border border-border/60 bg-card/70 px-4 py-3 font-serif text-lg text-foreground placeholder:text-muted-foreground/60 outline-none backdrop-blur-md transition focus:border-primary/60 focus:ring-2 focus:ring-primary/30"
             />
             {error && (
-              <p className="mt-2 font-[family-name:var(--font-mono)] text-xs uppercase tracking-widest text-destructive">
+              <p
+                role="alert"
+                className="mt-2 font-[family-name:var(--font-mono)] text-xs uppercase tracking-widest text-destructive"
+              >
                 {error}
               </p>
             )}
             <div className="mt-3 flex items-center justify-between gap-3">
-              <button
-                type="button"
-                onClick={() => setStatus("forfeited")}
-                className="rounded-full border border-primary/60 px-4 py-2 text-xs font-medium uppercase tracking-[0.2em] text-primary transition hover:bg-primary/10"
-              >
-                Forfeit
-              </button>
+              <ForfeitButton
+                label={t("messier.forfeit")}
+                onConfirm={() => {
+                  setStatus("forfeited");
+                  saveGame(difficulty, {
+                    day: key,
+                    guesses: guesses.map((g) => g.m.n),
+                    forfeited: true,
+                  });
+                }}
+              />
               <button
                 type="submit"
-                className="rounded-full bg-primary px-5 py-2 text-xs font-medium uppercase tracking-[0.2em] text-primary-foreground transition hover:brightness-110"
+                className="min-h-11 rounded-full bg-primary px-5 py-2 text-xs font-medium uppercase tracking-[0.2em] text-primary-foreground transition hover:brightness-110 lg:min-h-9"
               >
-                Guess
+                {t("messier.guess")}
               </button>
             </div>
             <p className="mt-3 text-center font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-widest text-muted-foreground">

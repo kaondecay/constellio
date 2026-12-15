@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { useI18n } from "@/lib/i18n";
 
@@ -68,6 +68,37 @@ export function DifficultyToggle({
         );
       })}
     </div>
+  );
+}
+
+/**
+ * Forfeit ends the day's puzzle, so it takes two taps: the first arms it
+ * (the label asks for confirmation for a few seconds), the second commits.
+ * Styled as a quiet hairline pill, not gold: it is not the action we want.
+ */
+export function ForfeitButton({ onConfirm, label }: { onConfirm: () => void; label: string }) {
+  const { t } = useI18n();
+  const [armed, setArmed] = useState(false);
+  useEffect(() => {
+    if (!armed) return;
+    const id = window.setTimeout(() => setArmed(false), 4000);
+    return () => window.clearTimeout(id);
+  }, [armed]);
+
+  return (
+    <button
+      type="button"
+      onClick={() => (armed ? onConfirm() : setArmed(true))}
+      onBlur={() => setArmed(false)}
+      aria-live="polite"
+      className={`inline-flex min-h-11 items-center rounded-full border px-4 py-2 ${mono} text-[10.5px] tracking-[0.2em] uppercase transition duration-200 focus-visible:ring-2 focus-visible:ring-baby-blue focus-visible:outline-none lg:min-h-9 ${
+        armed
+          ? "border-red-300/50 bg-red-400/[0.06] text-red-200"
+          : "border-white/[0.1] text-muted-foreground hover:border-white/25 hover:text-foreground"
+      }`}
+    >
+      {armed ? t("game.forfeitConfirm") : label}
+    </button>
   );
 }
 

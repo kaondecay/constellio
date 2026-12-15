@@ -124,7 +124,7 @@ function SkyRuler({ next, progress, label }: { next: string; progress: number; l
         </div>
         <div
           aria-hidden="true"
-          className="absolute inset-x-0 -top-1 flex justify-between font-[family-name:var(--font-mono)] text-[10px] text-muted-foreground/60"
+          className="absolute inset-x-0 -top-1 flex justify-between font-[family-name:var(--font-mono)] text-[10.5px] text-muted-foreground"
         >
           {["0h", "6h", "12h", "18h", "24h"].map((label) => (
             <span key={label} className="w-0 whitespace-nowrap first:w-auto last:w-auto">
@@ -191,8 +191,13 @@ function Plate({
   };
 
   return (
+    // The whole plate is one link: name it by its title and CTA only, and
+    // describe it with the blurb, so the art's label and the eyebrow aren't
+    // read as one long run-on link name.
     <Link
       to={to}
+      aria-labelledby={`plate-${id}-title plate-${id}-cta`}
+      aria-describedby={`plate-${id}-desc`}
       onMouseMove={track}
       onMouseLeave={reset}
       style={{ "--px": 0, "--py": 0 } as CSSProperties}
@@ -210,19 +215,25 @@ function Plate({
       </figure>
 
       <p className={`eyebrow mt-8 max-w-xl ${colors.text} opacity-80`}>{t(kind)}</p>
-      <h2 className="mt-3 max-w-xl text-3xl font-semibold tracking-[-0.03em] text-foreground md:text-4xl">
+      <h2
+        id={`plate-${id}-title`}
+        className="mt-3 max-w-xl text-3xl font-semibold tracking-[-0.03em] text-foreground md:text-4xl"
+      >
         {title}
       </h2>
-      <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-muted-foreground">
+      <p
+        id={`plate-${id}-desc`}
+        className="mt-4 max-w-xl text-[15px] leading-relaxed text-muted-foreground"
+      >
         {description}
       </p>
-      <p className="mt-4 max-w-xl font-[family-name:var(--font-mono)] text-[11px] tracking-[0.14em] text-muted-foreground/70 uppercase">
+      <p className="mt-4 max-w-xl font-[family-name:var(--font-mono)] text-[11px] tracking-[0.14em] text-muted-foreground uppercase">
         {t(meta)}
       </p>
       <span
         className={`mt-6 inline-flex items-center gap-2 self-start justify-self-start text-sm font-semibold ${colors.text}`}
       >
-        <span className="relative">
+        <span id={`plate-${id}-cta`} className="relative">
           {t(cta)}
           <span
             aria-hidden="true"

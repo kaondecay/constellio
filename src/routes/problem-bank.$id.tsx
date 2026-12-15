@@ -16,22 +16,29 @@ import { checkProblemAnswer, getProblemById } from "@/lib/problems.functions";
 
 export const Route = createFileRoute("/problem-bank/$id")({
   loader: ({ params }) => getProblemById({ data: params.id }),
-  head: () => ({
-    meta: [
-      { title: "Problem · Constellio problem bank" },
-      {
-        name: "description",
-        content: "An astronomy olympiad problem with the final answer and a worked solution.",
-      },
-      { property: "og:title", content: "Problem · Constellio problem bank" },
-      {
-        property: "og:description",
-        content: "An astronomy olympiad problem with the final answer and a worked solution.",
-      },
-      { property: "og:type", content: "article" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
+  // Each problem gets its own tab title, so tabs, history and shares differ.
+  head: ({ loaderData }) => {
+    const p = loaderData?.problem;
+    const title = p
+      ? `${p.title} · ${p.contest}${p.year ? ` ${p.year}` : ""} · Constellio`
+      : "Problem · Constellio problem bank";
+    return {
+      meta: [
+        { title },
+        {
+          name: "description",
+          content: "An astronomy olympiad problem with the final answer and a worked solution.",
+        },
+        { property: "og:title", content: title },
+        {
+          property: "og:description",
+          content: "An astronomy olympiad problem with the final answer and a worked solution.",
+        },
+        { property: "og:type", content: "article" },
+        { name: "twitter:card", content: "summary_large_image" },
+      ],
+    };
+  },
   component: ProblemDetail,
 });
 
@@ -40,7 +47,8 @@ const GOLD = "#ffc547";
 const mono = "font-[family-name:var(--font-mono)]";
 
 /** Quiet text action (reveal answer, next hint, …). */
-const textAction = `group inline-flex items-center gap-2 py-1 ${mono} text-[11px] tracking-[0.16em] uppercase transition focus-visible:ring-2 focus-visible:ring-[#ffc547]/60 focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none`;
+// 44px tall below lg (TAP): these are the page's core actions on a phone.
+const textAction = `group inline-flex min-h-11 items-center gap-2 py-1 lg:min-h-0 ${mono} text-[11px] tracking-[0.16em] uppercase transition focus-visible:ring-2 focus-visible:ring-baby-blue focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none`;
 
 function ProblemDetail() {
   const { id } = Route.useParams();
@@ -79,43 +87,53 @@ function ProblemDetail() {
 
   const tag = `inline-flex items-center rounded-full border px-2.5 py-0.5 ${mono} text-[10.5px] tracking-wider whitespace-nowrap transition focus-visible:ring-2 focus-visible:ring-baby-blue focus-visible:outline-none`;
 
+  // Prev/next along the contest-year, shown by the title and again after the
+  // solution, so a student who has read to the end can move on from there.
+  const pager = (where: "top" | "bottom") =>
+    prev || next ? (
+      <nav
+        aria-label={t("pb.problemNav")}
+        className={
+          where === "top"
+            ? "flex items-center gap-2"
+            : "flex items-center justify-end gap-2 border-t border-white/[0.06] pt-6"
+        }
+      >
+        {prev ? (
+          <Link
+            to="/problem-bank/$id"
+            params={{ id: prev.id }}
+            aria-label={`${t("pb.prev")}: ${prev.title}`}
+            title={`${t("pb.prev")}: ${prev.title}`}
+            className="inline-flex size-11 items-center lg:size-10 justify-center rounded-full border border-white/[0.1] text-muted-foreground transition hover:border-baby-blue/40 hover:text-foreground focus-visible:ring-2 focus-visible:ring-baby-blue focus-visible:outline-none"
+          >
+            <ArrowLeft size={15} aria-hidden="true" />
+          </Link>
+        ) : null}
+        {next ? (
+          <Link
+            to="/problem-bank/$id"
+            params={{ id: next.id }}
+            title={next.title}
+            className="group inline-flex h-11 items-center lg:h-10 gap-2 rounded-full border border-primary/35 bg-primary/[0.06] pr-3.5 pl-4 text-sm font-medium text-primary transition hover:border-primary/60 hover:bg-primary/10 focus-visible:ring-2 focus-visible:ring-baby-blue focus-visible:outline-none"
+          >
+            {t("pb.next")}
+            <ArrowRight
+              size={15}
+              aria-hidden="true"
+              className="transition-transform duration-200 group-hover:translate-x-0.5"
+            />
+          </Link>
+        ) : null}
+      </nav>
+    ) : null;
+
   return (
     <PageShell
       title={data.title}
       titleClassName="text-foreground [overflow-wrap:anywhere]"
       titleSuffix={<CompletionToggle problemId={data.id} size="md" />}
-      titleAside={
-        prev || next ? (
-          <nav aria-label={t("pb.title")} className="flex items-center gap-2">
-            {prev ? (
-              <Link
-                to="/problem-bank/$id"
-                params={{ id: prev.id }}
-                aria-label={`${t("pb.prev")}: ${prev.title}`}
-                title={`${t("pb.prev")}: ${prev.title}`}
-                className="inline-flex size-10 items-center justify-center rounded-full border border-white/[0.1] text-muted-foreground transition hover:border-baby-blue/40 hover:text-foreground focus-visible:ring-2 focus-visible:ring-baby-blue focus-visible:outline-none"
-              >
-                <ArrowLeft size={15} aria-hidden="true" />
-              </Link>
-            ) : null}
-            {next ? (
-              <Link
-                to="/problem-bank/$id"
-                params={{ id: next.id }}
-                title={next.title}
-                className="group inline-flex h-10 items-center gap-2 rounded-full border border-primary/35 bg-primary/[0.06] pr-3.5 pl-4 text-sm font-medium text-primary transition hover:border-primary/60 hover:bg-primary/10 focus-visible:ring-2 focus-visible:ring-baby-blue focus-visible:outline-none"
-              >
-                {t("pb.next")}
-                <ArrowRight
-                  size={15}
-                  aria-hidden="true"
-                  className="transition-transform duration-200 group-hover:translate-x-0.5"
-                />
-              </Link>
-            ) : null}
-          </nav>
-        ) : null
-      }
+      titleAside={pager("top")}
       meta={
         <div className="flex flex-wrap items-center gap-2">
           <span className={`${mono} mr-1 text-xs tracking-[0.12em] text-baby-blue tabular-nums`}>
@@ -310,6 +328,8 @@ function ProblemDetail() {
             </a>
           </p>
         ) : null}
+
+        {pager("bottom")}
       </div>
     </PageShell>
   );
@@ -449,10 +469,7 @@ function AnswerCheck({ problemId, unit }: { problemId: string; unit: string | nu
               className={`h-10 w-44 rounded-lg border bg-white/[0.02] px-3 ${mono} text-[14px] text-foreground tabular-nums outline-none transition duration-200 placeholder:text-muted-foreground/40 focus:bg-white/[0.035] focus:ring-2 focus:ring-baby-blue/15 ${ring}`}
             />
             {unit ? (
-              <MathText
-                text={unit}
-                className="w-auto text-sm text-muted-foreground [&_p]:inline"
-              />
+              <MathText text={unit} className="w-auto text-sm text-muted-foreground [&_p]:inline" />
             ) : null}
             <button
               type="submit"

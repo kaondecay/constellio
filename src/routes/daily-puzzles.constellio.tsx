@@ -12,7 +12,12 @@ import {
   resolveGuess,
   suggestions,
 } from "@/lib/constellio";
-import { DifficultyToggle, HelpButton, HelpOverlay } from "@/components/daily/PuzzleControls";
+import {
+  DifficultyToggle,
+  ForfeitButton,
+  HelpButton,
+  HelpOverlay,
+} from "@/components/daily/PuzzleControls";
 import { ResultPlate, Trail, type ResultRow } from "@/components/daily/ResultPlate";
 import { useI18n } from "@/lib/i18n";
 
@@ -83,6 +88,35 @@ function pathThrough(
 
 const DIFFICULTY_KEY = "constellio:difficulty";
 
+/**
+ * Today's game, saved per difficulty so a reload or a trip to another page
+ * doesn't wipe it (and the day's puzzle can't be replayed from scratch).
+ * One entry per difficulty, overwritten each day, so nothing piles up.
+ */
+type SavedGame = { day: string; chain: string[]; forfeited: boolean };
+const gameKey = (difficulty: Difficulty) => `constellio:game:${difficulty}`;
+
+function loadGame(difficulty: Difficulty, day: string, start: string): SavedGame | null {
+  try {
+    const raw = window.localStorage.getItem(gameKey(difficulty));
+    if (!raw) return null;
+    const g = JSON.parse(raw) as Partial<SavedGame>;
+    if (g.day !== day || !Array.isArray(g.chain) || g.chain[0] !== start) return null;
+    if (!g.chain.every((c) => typeof c === "string" && c in CONSTELLIO.names)) return null;
+    return { day, chain: g.chain, forfeited: g.forfeited === true };
+  } catch {
+    return null;
+  }
+}
+
+function saveGame(difficulty: Difficulty, game: SavedGame) {
+  try {
+    window.localStorage.setItem(gameKey(difficulty), JSON.stringify(game));
+  } catch {
+    // Storage full or blocked: the game still plays, it just isn't kept.
+  }
+}
+
 function Constellio() {
   const { t } = useI18n();
   const daily = useMemo(() => dailySeed(new Date()), []);
@@ -126,13 +160,16 @@ function Constellio() {
   const [showHelp, setShowHelp] = useState(false);
   const closeHelp = useCallback(() => setShowHelp(false), []);
 
-  // Changing difficulty selects that mode's daily puzzle and resets play.
+  // Changing difficulty selects that mode's daily puzzle: resume today's
+  // saved game for it if there is one, otherwise start fresh.
   useEffect(() => {
-    setChain([puzzle.start]);
-    setStatus("playing");
+    const saved = loadGame(difficulty, daily.key, puzzle.start);
+    setChain(saved?.chain ?? [puzzle.start]);
+    // A solved chain flips to "won" through the win effect below.
+    setStatus(saved?.forfeited ? "forfeited" : "playing");
     setGuess("");
     setError(null);
-  }, [puzzle]);
+  }, [puzzle, difficulty, daily.key]);
 
   const last = chain[chain.length - 1];
   const optimalLen = hopCount(puzzle.optimal, puzzle.start, puzzle.target);
@@ -217,6 +254,7 @@ function Constellio() {
       }
     }
     setChain(next);
+    saveGame(difficulty, { day: daily.key, chain: next, forfeited: false });
     setError(null);
     setGuess("");
     setShowSuggestions(false);
@@ -369,25 +407,26 @@ function Constellio() {
               )}
             </div>
             {error && (
-              <p className="mt-2 font-[family-name:var(--font-mono)] text-xs uppercase tracking-widest text-destructive">
+              <p
+                role="alert"
+                className="mt-2 font-[family-name:var(--font-mono)] text-xs uppercase tracking-widest text-destructive"
+              >
                 {error}
               </p>
             )}
             <div className="mt-3 flex items-center justify-between gap-3">
-              <button
-                type="button"
-                onClick={() => {
+              <ForfeitButton
+                label={t("game.forfeit")}
+                onConfirm={() => {
                   setStatus("forfeited");
+                  saveGame(difficulty, { day: daily.key, chain, forfeited: true });
                   setError(null);
                   setShowSuggestions(false);
                 }}
-                className="rounded-full border border-primary/60 px-4 py-2 text-xs font-medium uppercase tracking-[0.2em] text-primary transition hover:bg-primary/10"
-              >
-                {t("game.forfeit")}
-              </button>
+              />
               <button
                 type="submit"
-                className="rounded-full bg-primary px-5 py-2 text-xs font-medium uppercase tracking-[0.2em] text-primary-foreground transition hover:brightness-110"
+                className="min-h-11 rounded-full bg-primary px-5 py-2 text-xs lg:min-h-9 font-medium uppercase tracking-[0.2em] text-primary-foreground transition hover:brightness-110"
               >
                 {t("game.hop")}
               </button>
@@ -490,53 +529,35 @@ function WinCard({
 }
 
 function ConstellioHelp({ onClose }: { onClose: () => void }) {
+  const { t } = useI18n();
   return (
-    <HelpOverlay title="How Constellio works" onClose={onClose}>
+    <HelpOverlay title={t("help.title")} onClose={onClose}>
+      <li>{t("help.b1")}</li>
+      <li>{t("help.b2")}</li>
+      <li>{t("help.b3")}</li>
+      <li>{t("help.b4")}</li>
+      <li>
+        {t("help.b5")}
+        <ul className="mt-2 list-[circle] space-y-2 pl-5">
           <li>
-            At the start of every game you will be assigned 2 constellations;
+            <span className="text-foreground">{t("help.easyName")}</span> {t("help.easyText")}
           </li>
           <li>
-            The goal of the game is to connect neighboring constellations along
-            their IAU borders until you form a chain between the 2 constellations
-            you were assigned;
+            <span className="text-foreground">{t("help.hardName")}</span> {t("help.hardText")}
           </li>
-          <li>
-            At the start of every game you have 10 points;
-          </li>
-          <li>
-            You must try to pass through as little constellations as possible.
-            For every additional constellation in your chain relative to the
-            shortest path, 2 points will be deducted from your score. An
-            additional half a point will be deducted for every unnecessary
-            constellation that you guessed and wasn't part of either your chain
-            or the shortest path;
-          </li>
-          <li>
-            The puzzle has 2 difficulties:
-            <ul className="mt-2 list-[circle] space-y-2 pl-5">
-              <li>
-                <span className="text-foreground">EASY</span> — only uses
-                constellations visible from 45° N latitude, and no required
-                chain may be bigger than 3 steps, not counting the start and end
-                constellations.
-              </li>
-              <li>
-                <span className="text-foreground">HARD</span> — all
-                constellations may be used and there is no upper limit for
-                required steps.
-              </li>
-            </ul>
-          </li>
-          <li>A new easy and hard puzzle appears every day at midnight.</li>
+        </ul>
+      </li>
+      <li>{t("help.b6")}</li>
     </HelpOverlay>
   );
 }
 
 function GlobeFallback() {
+  const { t } = useI18n();
   return (
     <div className="absolute inset-0 flex items-center justify-center">
       <div className="font-[family-name:var(--font-mono)] text-xs uppercase tracking-[0.3em] text-muted-foreground">
-        Loading the sky…
+        {t("game.loading")}
       </div>
     </div>
   );

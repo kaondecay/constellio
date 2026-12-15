@@ -589,11 +589,17 @@ export function PlanetarySystem() {
                 }`}
               >
                 <span
-                  className={`absolute top-0 left-0 block -translate-x-1/2 -translate-y-1/2 rounded-full transition-transform duration-300 group-focus-visible:ring-2 group-focus-visible:ring-primary group-focus-visible:ring-offset-2 group-focus-visible:ring-offset-background ${
+                  className={`absolute top-0 left-0 block -translate-x-1/2 -translate-y-1/2 rounded-full transition-transform duration-300 group-focus-visible:ring-2 group-focus-visible:ring-baby-blue group-focus-visible:ring-offset-2 group-focus-visible:ring-offset-background ${
                     active ? "scale-[1.14]" : "scale-100"
                   }`}
                   style={{ width: size, height: size, ...p.sphere }}
                 >
+                  {/* Invisible hit pad: the smallest planets are ~17px on phones,
+                      so the touch target reaches at least 44px. */}
+                  <span
+                    aria-hidden="true"
+                    className="absolute top-1/2 left-1/2 block size-11 min-h-full min-w-full -translate-x-1/2 -translate-y-1/2 rounded-full"
+                  />
                   {p.ringed ? (
                     <span
                       aria-hidden="true"

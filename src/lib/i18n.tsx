@@ -56,6 +56,8 @@ const en = {
   "home.orbit.desc.contact": "Questions, corrections or ideas? Write to us",
   "home.hero.headline": "A living cosmos of challenges — built to be played.",
   "home.hero.only": "only on",
+  "home.hero.lede":
+    "Astronomy olympiad problems from IOAA, OJAA and ONAA, sorted by chapter and difficulty with worked solutions, plus timed quizzes and daily sky puzzles.",
   "home.hero.ctaProblems": "Explore Problem Bank",
   "home.hero.ctaQuiz": "Start a Quiz",
   "home.hero.badge": "1000+ problems",
@@ -163,6 +165,8 @@ const en = {
   "pb.solution": "Worked solution",
   "pb.revealSolution": "Reveal worked solution",
   "pb.source": "Original source",
+  "pb.difficulty": "Difficulty",
+  "pb.problemNav": "Problem navigation",
   "pb.diff.1": "Very easy",
   "pb.diff.2": "Easy",
   "pb.diff.3": "Medium",
@@ -249,6 +253,8 @@ const en = {
   "rated.correct": "Correct!",
   "rated.wrong": "Not quite.",
   "rated.delta": "You {you} · question {q}",
+  "rated.sr.correct": "correct answer",
+  "rated.sr.yours": "your answer",
   "rated.next": "Next question",
   "rated.local":
     "Local mode: there is no SUPABASE_SERVICE_ROLE_KEY in .env.local, so ratings are kept by this dev server and this browser only, not saved to the database.",
@@ -314,6 +320,13 @@ const en = {
   "game.easy": "Easy",
   "game.hard": "Hard",
   "messier.help.title": "How Messier of the Day works",
+  "messier.title": "Messier of the Day",
+  "messier.guesses": "Guesses:",
+  "messier.placeholder": "Guess a Messier object, e.g. M31",
+  "messier.guess": "Guess",
+  "messier.forfeit": "Forfeit",
+  "messier.err.range": "Enter a Messier number from 1 to 110",
+  "messier.err.already": "You already guessed M{n}",
   "messier.help.goal":
     "Every day one deep-sky object is hidden among the 110 objects of the Messier catalogue (nebulae, star clusters and galaxies). Your goal is to find it.",
   "messier.help.guess": "Guess by typing a Messier number, e.g. 31 or M31, and press Guess.",
@@ -335,6 +348,7 @@ const en = {
   "game.borders": "borders",
   "game.noBorder": "no border",
   "game.forfeit": "Forfeit game",
+  "game.forfeitConfirm": "Tap again to reveal the answer",
   "game.hop": "Hop",
   "game.loading": "Loading the sky…",
   "game.err.noMatch": "No constellation matches that name.",
@@ -368,7 +382,7 @@ const en = {
     "The goal of the game is to connect neighboring constellations along their IAU borders until you form a chain between the 2 constellations you were assigned;",
   "help.b3": "At the start of every game you have 10 points;",
   "help.b4":
-    "You must try to pass through as little constellations as possible. For every additional constellation in your chain relative to the shortest path, 2 points will be deducted from your score. An additional half a point will be deducted for every unnecessary constellation that you guessed and wasn't part of either your chain or the shortest path;",
+    "You must try to pass through as few constellations as possible. For every additional constellation in your chain relative to the shortest path, 2 points will be deducted from your score. An additional half a point will be deducted for every unnecessary constellation that you guessed and wasn't part of either your chain or the shortest path;",
   "help.b5": "The puzzle has 2 difficulties:",
   "help.easyName": "EASY",
   "help.easyText":
@@ -433,6 +447,8 @@ const ro: Record<TKey, string> = {
   "home.orbit.desc.contact": "Întrebări, corecturi sau idei? Scrie-ne",
   "home.hero.headline": "Un cosmos viu de provocări — creat să fie jucat.",
   "home.hero.only": "doar pe",
+  "home.hero.lede":
+    "Probleme de la olimpiadele de astronomie IOAA, OJAA și ONAA, pe capitole și dificultăți, cu soluții complete, plus quizuri cronometrate și puzzle-uri zilnice cu cerul.",
   "home.hero.ctaProblems": "Explorează arhiva de probleme",
   "home.hero.ctaQuiz": "Începe un quiz",
   "home.hero.badge": "1000+ probleme",
@@ -541,6 +557,8 @@ const ro: Record<TKey, string> = {
   "pb.solution": "Soluție completă",
   "pb.revealSolution": "Arată soluția completă",
   "pb.source": "Sursa originală",
+  "pb.difficulty": "Dificultate",
+  "pb.problemNav": "Navigare între probleme",
   "pb.diff.1": "Foarte ușoară",
   "pb.diff.2": "Ușoară",
   "pb.diff.3": "Medie",
@@ -628,6 +646,8 @@ const ro: Record<TKey, string> = {
   "rated.correct": "Corect!",
   "rated.wrong": "Nu chiar.",
   "rated.delta": "Tu {you} · întrebarea {q}",
+  "rated.sr.correct": "răspunsul corect",
+  "rated.sr.yours": "răspunsul tău",
   "rated.next": "Următoarea întrebare",
   "rated.local":
     "Mod local: în .env.local nu există SUPABASE_SERVICE_ROLE_KEY, așa că ratingurile sunt păstrate doar de acest server de dezvoltare și de acest browser, nu în baza de date.",
@@ -693,9 +713,17 @@ const ro: Record<TKey, string> = {
   "game.easy": "Ușor",
   "game.hard": "Greu",
   "messier.help.title": "Cum se joacă Messier-ul zilei",
+  "messier.title": "Messier-ul zilei",
+  "messier.guesses": "Încercări:",
+  "messier.placeholder": "Ghicește un obiect Messier, de ex. M31",
+  "messier.guess": "Ghicește",
+  "messier.forfeit": "Abandonează",
+  "messier.err.range": "Scrie un număr Messier de la 1 la 110",
+  "messier.err.already": "Ai încercat deja M{n}",
   "messier.help.goal":
     "În fiecare zi, un obiect de cer adânc este ascuns printre cele 110 obiecte din catalogul Messier (nebuloase, roiuri stelare și galaxii). Scopul tău este să-l găsești.",
-  "messier.help.guess": "Ghicește scriind un număr Messier, de ex. 31 sau M31, apoi apasă Guess.",
+  "messier.help.guess":
+    "Ghicește scriind un număr Messier, de ex. 31 sau M31, apoi apasă Ghicește.",
   "messier.help.distance":
     "Fiecare încercare apare pe globul ceresc și îți spune distanța unghiulară până la țintă, în grade, măsurată pe cer. Culoarea punctului arată cât de aproape ești:",
   "messier.help.triangulate":
@@ -714,6 +742,7 @@ const ro: Record<TKey, string> = {
   "game.borders": "se învecinează",
   "game.noBorder": "fără graniță",
   "game.forfeit": "Abandonează",
+  "game.forfeitConfirm": "Apasă din nou pentru răspuns",
   "game.hop": "Sari",
   "game.loading": "Se încarcă cerul…",
   "game.err.noMatch": "Nicio constelație nu se potrivește cu acest nume.",
