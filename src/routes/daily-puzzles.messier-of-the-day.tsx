@@ -1,26 +1,45 @@
 import { createFileRoute, ClientOnly } from "@tanstack/react-router";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useState } from "react";
 import { ConstellioGlobe } from "@/components/constellio/Globe";
+import { BandBadge, BandLegend, EXACT, band } from "@/components/daily/distanceBands";
 import {
   DifficultyToggle,
   ForfeitButton,
   HelpButton,
   HelpOverlay,
-  type Difficulty,
+  PuzzleTopBar,
+  puzzlePrimary,
 } from "@/components/daily/PuzzleControls";
 import { ResultPlate, Trail } from "@/components/daily/ResultPlate";
 import { Starfield } from "@/components/Starfield";
-import { stringSeed } from "@/lib/constellio";
+import {
+  EASY_MESSIERS,
+  HARD_GUESS_LIMIT,
+  MESSIER,
+  loadMessierGame,
+  messierAnswer,
+  saveMessierGame,
+  separation,
+  utcDayKey,
+  type Difficulty,
+  type MessierObject as M,
+} from "@/lib/dailyGames";
 import { useI18n } from "@/lib/i18n";
-import messierData from "@/data/messier.json";
 
 export const Route = createFileRoute("/daily-puzzles/messier-of-the-day")({
   head: () => ({
     meta: [
       { title: "Messier of the Day · Constellio" },
-      { name: "description", content: "Guess the hidden Messier object of the day using angular separations on the sky." },
+      {
+        name: "description",
+        content: "Guess the hidden Messier object of the day using angular separations on the sky.",
+      },
       { property: "og:title", content: "Messier of the Day · Constellio" },
-      { property: "og:description", content: "A daily Messier hunt: every guess tells you how far you are from the mystery object." },
+      {
+        property: "og:description",
+        content:
+          "A daily Messier hunt: every guess tells you how far you are from the mystery object.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -28,79 +47,20 @@ export const Route = createFileRoute("/daily-puzzles/messier-of-the-day")({
   component: MessierOfTheDay,
 });
 
-/** `pos` is the catalogue position as printed: "RA 00h 42m 44s · Dec +41° 16′". */
-type M = { n: number; ra: number; dec: number; pos: string };
-const MESSIER: M[] = (
-  messierData as Array<{
-    target: { name: string };
-    ra: { decimal: number; h: string; m: string; s: string };
-    dec: { decimal: number; d: string; m: string };
-  }>
-).map((m) => ({
-  n: Number(m.target.name.slice(1)),
-  ra: m.ra.decimal,
-  dec: m.dec.decimal,
-  pos: `RA ${m.ra.h}h ${m.ra.m}m ${String(Math.floor(Number(m.ra.s))).padStart(2, "0")}s · Dec ${m.dec.d}° ${m.dec.m}′`,
-}));
-
-const rad = Math.PI / 180;
-function separation(a: M, b: M) {
-  const c =
-    Math.sin(a.dec * rad) * Math.sin(b.dec * rad) +
-    Math.cos(a.dec * rad) * Math.cos(b.dec * rad) * Math.cos((a.ra - b.ra) * rad);
-  return Math.acos(Math.max(-1, Math.min(1, c))) / rad;
-}
-
-function band(sep: number) {
-  if (sep <= 5) return { color: 0x22c55e, css: "#22c55e" };
-  if (sep <= 15) return { color: 0xa3e635, css: "#a3e635" };
-  if (sep <= 30) return { color: 0xfacc15, css: "#facc15" };
-  if (sep <= 60) return { color: 0xfb923c, css: "#fb923c" };
-  return { color: 0xef4444, css: "#ef4444" };
-}
-
 const deg = (sep: number) => `${sep.toFixed(1)}°`;
-
-function todayKey() {
-  const d = new Date();
-  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}-${String(d.getUTCDate()).padStart(2, "0")}`;
-}
+const mono = "font-[family-name:var(--font-mono)]";
+/**
+ * The revealed answer on the end screen: Starlight Gold with a soft warm
+ * glow, never a distance-band colour (the bands grade guesses, not the target).
+ */
+const REVEAL_GOLD = "text-[#ffc547] [text-shadow:0_0_18px_rgba(255,197,71,0.45)]";
 
 const DIFFICULTY_KEY = "messier:difficulty";
 
-/**
- * Today's guesses, saved per difficulty so a reload doesn't wipe the game
- * (or let the day's object be hunted again from scratch). Only the Messier
- * numbers are kept; separations are recomputed from the catalogue.
- */
-type SavedGame = { day: string; guesses: number[]; forfeited: boolean };
-const gameKey = (difficulty: Difficulty) => `messier:game:${difficulty}`;
+type Guess = { m: M; sep: number };
 
-function loadGame(difficulty: Difficulty, day: string): SavedGame | null {
-  try {
-    const raw = window.localStorage.getItem(gameKey(difficulty));
-    if (!raw) return null;
-    const g = JSON.parse(raw) as Partial<SavedGame>;
-    if (g.day !== day || !Array.isArray(g.guesses)) return null;
-    if (!g.guesses.every((n) => Number.isInteger(n))) return null;
-    return { day, guesses: g.guesses, forfeited: g.forfeited === true };
-  } catch {
-    return null;
-  }
-}
-
-function saveGame(difficulty: Difficulty, game: SavedGame) {
-  try {
-    window.localStorage.setItem(gameKey(difficulty), JSON.stringify(game));
-  } catch {
-    // Storage full or blocked: the game still plays, it just isn't kept.
-  }
-}
-const HARD_GUESS_LIMIT = 10;
-/** Well-known Messier objects commonly required for ONAA (Easy rotation). */
-export const EASY_MESSIERS = [
-  1, 8, 11, 13, 16, 17, 20, 21, 24, 27, 31, 32, 33, 41, 42, 43, 44, 45, 47, 51, 52, 57, 65, 66, 81, 82, 101, 104,
-];
+// The Easy pool (EASY_MESSIERS), the Hard guess limit and the daily pick
+// live in src/lib/dailyGames.ts (messierAnswer).
 // Specific overrides for Hard mode dates (format: "YYYY-MM-DD": MessierNumber)
 /*export const HARD_SCHEDULE: Record<string, number> = {
   "2026-12-01": , 
@@ -149,30 +109,34 @@ export const EASY_MESSIERS = [
 
 };*/
 
+/**
+ * Today's guesses are saved per difficulty (`messier:game:<difficulty>`, see
+ * src/lib/dailyGames.ts) so a reload doesn't wipe the game or let the day's
+ * object be hunted again from scratch. Only the Messier numbers are kept;
+ * separations are recomputed from the catalogue.
+ */
 function MessierOfTheDay() {
   const { t } = useI18n();
-  const key = useMemo(todayKey, []);
+  const key = useMemo(() => utcDayKey(), []);
   const [difficulty, setDifficulty] = useState<Difficulty>("easy");
   useEffect(() => {
     const saved = window.localStorage.getItem(DIFFICULTY_KEY);
     if (saved === "easy" || saved === "hard") setDifficulty(saved);
   }, []);
-  const answer = useMemo(() => {
-    const pool =
-      difficulty === "easy" ? MESSIER.filter((m) => EASY_MESSIERS.includes(m.n)) : MESSIER;
-    return pool[stringSeed(`messier-${difficulty}-${key}`) % pool.length];
-  }, [key, difficulty]);
-  const [guesses, setGuesses] = useState<Array<{ m: M; sep: number }>>([]);
+  const answer = useMemo(() => messierAnswer(difficulty, key), [key, difficulty]);
+  const [guesses, setGuesses] = useState<Guess[]>([]);
   const [input, setInput] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [status, setStatus] = useState<"playing" | "won" | "forfeited" | "failed">("playing");
   const [showHelp, setShowHelp] = useState(false);
   const closeHelp = useCallback(() => setShowHelp(false), []);
+  const inputId = useId();
+  const errorId = useId();
 
   // Each difficulty has its own object of the day: resume today's saved
   // guesses for it if there are any, otherwise start fresh.
   useEffect(() => {
-    const saved = loadGame(difficulty, key);
+    const saved = loadMessierGame(difficulty, key);
     const restored = (saved?.guesses ?? [])
       .map((n) => MESSIER.find((x) => x.n === n))
       .filter((m): m is M => Boolean(m))
@@ -206,27 +170,29 @@ function MessierOfTheDay() {
     const count = guesses.length + 1;
     const next = [...guesses, { m, sep }];
     setGuesses(next);
-    saveGame(difficulty, { day: key, guesses: next.map((g) => g.m.n), forfeited: false });
+    saveMessierGame(difficulty, { day: key, guesses: next.map((g) => g.m.n), forfeited: false });
     setInput("");
     setError(null);
     if (m.n === answer.n) setStatus("won");
     else if (difficulty === "hard" && count >= HARD_GUESS_LIMIT) setStatus("failed");
   }
 
+  const revealed = status === "forfeited" || status === "failed";
   const points = [
     ...guesses.map((g) => ({
       ra: g.m.ra,
       dec: g.m.dec,
-      color: g.m.n === answer.n ? 0x22c55e : band(g.sep).color,
+      color: g.m.n === answer.n ? EXACT.hex : band(g.sep).hex,
       label: `M${g.m.n}`,
     })),
-    ...(status === "forfeited" || status === "failed"
-      ? [{ ra: answer.ra, dec: answer.dec, color: 0x7ec8ff, label: `M${answer.n}` }]
+    ...(revealed
+      ? [{ ra: answer.ra, dec: answer.dec, color: EXACT.hex, label: `M${answer.n}` }]
       : []),
   ];
 
   const misses = guesses.filter((g) => g.m.n !== answer.n);
   const closestMiss = misses.length ? Math.min(...misses.map((g) => g.sep)) : null;
+  const left = HARD_GUESS_LIMIT - guesses.length;
   const share = `Messier of the Day ${key} · ${difficulty.toUpperCase()} · ${
     status === "won"
       ? `M${answer.n} in ${guesses.length}`
@@ -236,31 +202,53 @@ function MessierOfTheDay() {
   }${guesses.length ? `\n${guesses.map((g) => deg(g.sep)).join(" → ")}` : ""}`;
 
   return (
-    <div className="relative flex min-h-screen w-full flex-col overflow-hidden bg-background text-foreground font-[family-name:var(--font-sans)]">
+    <div className="relative flex min-h-screen w-full flex-col overflow-hidden bg-background font-[family-name:var(--font-sans)] text-foreground">
       <Starfield />
-      <header className="relative z-10 flex items-center justify-end px-6 pt-5 md:px-10">
-        <div className="flex items-center gap-2">
-          <HelpButton open={showHelp} onToggle={() => setShowHelp((s) => !s)} />
-          <DifficultyToggle
-            value={difficulty}
-            onChange={(d) => d !== difficulty && changeDifficulty(d)}
-          />
-        </div>
-      </header>
+      <PuzzleTopBar log={`Messier · ${key} UTC`}>
+        <HelpButton open={showHelp} onToggle={() => setShowHelp((s) => !s)} />
+        <DifficultyToggle
+          value={difficulty}
+          onChange={(d) => d !== difficulty && changeDifficulty(d)}
+        />
+      </PuzzleTopBar>
       {showHelp && <MessierHelp onClose={closeHelp} />}
 
-      {/* Task line: same spacing and type as Constellio's Start → Target header. */}
-      <div className="relative z-10 mx-auto mt-4 max-w-3xl px-6 text-center md:mt-6 md:px-10">
-        <p className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.32em] text-muted-foreground">
-          {key} · UTC · {difficulty.toUpperCase()}
+      {/* Task line: same rhythm as Constellio's start → target header. */}
+      <div className="relative z-10 mx-auto mt-5 w-full max-w-3xl px-4 text-center md:mt-7 md:px-10">
+        <p className={`${mono} text-[10.5px] tracking-[0.28em] text-primary/80 uppercase`}>
+          {t("messier.target")} · {t(difficulty === "easy" ? "game.easy" : "game.hard")}
         </p>
-        <h1 className="mt-2 font-serif text-2xl leading-tight tracking-normal text-baby-blue md:text-4xl">
+        <h1 className="mt-3 font-[family-name:var(--font-display)] text-2xl font-semibold tracking-[-0.03em] text-baby-blue md:text-4xl">
           {t("messier.title")}
         </h1>
-        <p className="mt-1 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-widest text-muted-foreground">
-          {t("messier.guesses")} <span className="text-foreground">{guesses.length}</span>
-          {difficulty === "hard" && <> / {HARD_GUESS_LIMIT}</>}
-        </p>
+        <dl
+          className={`mt-4 inline-flex flex-wrap items-center justify-center gap-x-5 gap-y-2 ${mono} text-[10.5px] tracking-[0.2em] text-muted-foreground uppercase tabular-nums`}
+        >
+          <div className="flex items-baseline gap-2">
+            <dt>{t("result.guesses")}</dt>
+            <dd className="text-sm text-foreground">
+              {guesses.length}
+              {difficulty === "hard" ? (
+                <span className="text-muted-foreground">/{HARD_GUESS_LIMIT}</span>
+              ) : null}
+              {difficulty === "hard" && status === "playing" ? (
+                <span
+                  className={`ml-3 text-[10.5px] tracking-[0.2em] ${left <= 3 ? "text-primary" : "text-muted-foreground"}`}
+                >
+                  {t("messier.left", { n: left })}
+                </span>
+              ) : null}
+            </dd>
+          </div>
+          {closestMiss !== null ? (
+            <div className="flex items-baseline gap-2 border-l border-white/[0.1] pl-5">
+              <dt>{t("result.closest")}</dt>
+              <dd className="text-sm">
+                <BandBadge b={band(closestMiss)} value={deg(closestMiss)} showLabel={false} />
+              </dd>
+            </div>
+          ) : null}
+        </dl>
       </div>
 
       <div className="relative z-0 mx-auto mt-1 w-full max-w-5xl flex-1 px-2 md:px-4">
@@ -286,22 +274,7 @@ function MessierOfTheDay() {
         </div>
       </div>
 
-      <div className="relative z-10 mx-auto mt-2 flex max-w-4xl flex-wrap items-center justify-center gap-2 px-6 md:px-10">
-        {[...guesses].reverse().map((g) => (
-          <span
-            key={g.m.n}
-            className="inline-flex items-center gap-2 rounded-full border border-border/60 bg-card/60 px-3 py-1 font-serif text-sm backdrop-blur-sm"
-          >
-            <span className="h-1.5 w-1.5 rounded-full" style={{ background: band(g.sep).css }} />
-            M{g.m.n}
-            <span className="font-[family-name:var(--font-mono)] text-xs text-muted-foreground">
-              {g.sep.toFixed(1)}°
-            </span>
-          </span>
-        ))}
-      </div>
-
-      <div className="relative z-10 mx-auto mt-3 flex w-full max-w-2xl flex-col gap-3 px-6 pb-6 md:px-10">
+      <div className="relative z-10 mx-auto mt-2 flex w-full max-w-2xl flex-col gap-6 px-4 pb-10 md:px-10">
         {status === "playing" ? (
           <form
             onSubmit={(e) => {
@@ -310,51 +283,60 @@ function MessierOfTheDay() {
             }}
             className="w-full"
           >
-            <input
-              value={input}
-              onChange={(e) => {
-                setInput(e.target.value);
-                setError(null);
-              }}
-              placeholder={t("messier.placeholder")}
-              aria-label={t("messier.placeholder")}
-              inputMode="numeric"
-              autoComplete="off"
-              spellCheck={false}
-              className="w-full rounded-xl border border-border/60 bg-card/70 px-4 py-3 font-serif text-lg text-foreground placeholder:text-muted-foreground/60 outline-none backdrop-blur-md transition focus:border-primary/60 focus:ring-2 focus:ring-primary/30"
-            />
+            <div className="flex items-end gap-3">
+              <div className="relative min-w-0 flex-1">
+                <label htmlFor={inputId} className="sr-only">
+                  {t("messier.inputLabel")}
+                </label>
+                <span
+                  aria-hidden="true"
+                  className={`pointer-events-none absolute top-1/2 left-0 -translate-y-1/2 ${mono} text-sm text-baby-blue/60`}
+                >
+                  ›
+                </span>
+                <input
+                  id={inputId}
+                  value={input}
+                  onChange={(e) => {
+                    setInput(e.target.value);
+                    setError(null);
+                  }}
+                  placeholder={t("messier.placeholder")}
+                  aria-describedby={error ? errorId : undefined}
+                  aria-invalid={error ? true : undefined}
+                  inputMode="numeric"
+                  autoComplete="off"
+                  spellCheck={false}
+                  className={`min-h-12 w-full border-0 border-b border-white/[0.14] bg-transparent py-2.5 pr-1 pl-5 ${mono} text-base text-foreground tabular-nums transition placeholder:font-[family-name:var(--font-sans)] placeholder:text-sm placeholder:text-muted-foreground/55 focus:border-baby-blue/70 focus:ring-0 focus:outline-none`}
+                />
+              </div>
+              <button type="submit" className={puzzlePrimary}>
+                {t("messier.guess")}
+              </button>
+            </div>
             {error && (
               <p
+                id={errorId}
                 role="alert"
-                className="mt-2 font-[family-name:var(--font-mono)] text-xs uppercase tracking-widest text-destructive"
+                className={`mt-2 ${mono} text-[11px] tracking-[0.14em] text-red-300 uppercase`}
               >
                 {error}
               </p>
             )}
-            <div className="mt-3 flex items-center justify-between gap-3">
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
               <ForfeitButton
                 label={t("messier.forfeit")}
                 onConfirm={() => {
                   setStatus("forfeited");
-                  saveGame(difficulty, {
+                  saveMessierGame(difficulty, {
                     day: key,
                     guesses: guesses.map((g) => g.m.n),
                     forfeited: true,
                   });
                 }}
               />
-              <button
-                type="submit"
-                className="min-h-11 rounded-full bg-primary px-5 py-2 text-xs font-medium uppercase tracking-[0.2em] text-primary-foreground transition hover:brightness-110 lg:min-h-9"
-              >
-                {t("messier.guess")}
-              </button>
+              <BandLegend />
             </div>
-            <p className="mt-3 text-center font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-widest text-muted-foreground">
-              <span style={{ color: "#22c55e" }}>≤5°</span> · <span style={{ color: "#a3e635" }}>≤15°</span> ·{" "}
-              <span style={{ color: "#facc15" }}>≤30°</span> · <span style={{ color: "#fb923c" }}>≤60°</span> ·{" "}
-              <span style={{ color: "#ef4444" }}>&gt;60°</span>
-            </p>
           </form>
         ) : (
           <ResultPlate
@@ -368,7 +350,7 @@ function MessierOfTheDay() {
             }
             meta={`${key} · ${difficulty.toUpperCase()}`}
             title={`M${answer.n}`}
-            titleClassName="text-baby-blue"
+            titleClassName={`${mono} font-medium tracking-[0.02em] ${REVEAL_GOLD}`}
             caption={answer.pos}
             stats={[
               {
@@ -377,7 +359,6 @@ function MessierOfTheDay() {
                 note: difficulty === "hard" ? `/${HARD_GUESS_LIMIT}` : undefined,
               },
               { label: t("result.firstGuess"), value: guesses.length ? deg(guesses[0].sep) : "—" },
-              { label: t("result.closest"), value: closestMiss === null ? "—" : deg(closestMiss) },
             ]}
             rows={
               guesses.length
@@ -387,9 +368,14 @@ function MessierOfTheDay() {
                       value: (
                         <Trail
                           items={guesses.map((g) => (
-                            <span key={g.m.n} className="whitespace-nowrap">
+                            <span
+                              key={g.m.n}
+                              className={`whitespace-nowrap ${mono} text-sm ${
+                                g.m.n === answer.n ? REVEAL_GOLD : "text-foreground/90"
+                              }`}
+                            >
                               M{g.m.n}
-                              <span className="ml-1 font-[family-name:var(--font-mono)] text-xs text-muted-foreground">
+                              <span className="ml-1 text-xs text-muted-foreground">
                                 {deg(g.sep)}
                               </span>
                             </span>
@@ -403,8 +389,99 @@ function MessierOfTheDay() {
             share={share}
           />
         )}
+
+        <GuessLog guesses={guesses} answer={answer.n} />
       </div>
     </div>
+  );
+}
+
+/**
+ * The guess log: an observing-log table, newest first, with each object's
+ * catalogue position and its angular distance to the target. A thin rule on
+ * the left and the distance carry the band colour. (The closest miss is
+ * read out once, in the summary at the top.)
+ */
+function GuessLog({ guesses, answer }: { guesses: Guess[]; answer: number }) {
+  const { t } = useI18n();
+  const th = `py-2 font-normal ${mono} text-[10.5px] tracking-[0.2em] text-muted-foreground/70 uppercase`;
+  return (
+    <section aria-labelledby="messier-log-title">
+      <div className="flex items-baseline justify-between gap-4 border-b border-white/[0.12] pb-2">
+        <h2
+          id="messier-log-title"
+          className={`${mono} text-[10.5px] tracking-[0.28em] text-primary/80 uppercase`}
+        >
+          {t("messier.log")}
+        </h2>
+        <span
+          className={`${mono} text-[10.5px] tracking-[0.14em] text-muted-foreground tabular-nums`}
+        >
+          {String(guesses.length).padStart(2, "0")}
+        </span>
+      </div>
+      {guesses.length === 0 ? (
+        <p className={`py-4 ${mono} text-[11px] tracking-[0.08em] text-muted-foreground/70`}>
+          {t("messier.logEmpty")}
+        </p>
+      ) : (
+        <table className={`w-full ${mono} text-[13px] tabular-nums`}>
+          <caption className="sr-only">{t("messier.log")}</caption>
+          <thead>
+            <tr className="border-b border-white/[0.08] text-left">
+              <th scope="col" className={`${th} w-10 pl-3`}>
+                #
+              </th>
+              <th scope="col" className={th}>
+                {t("messier.col.object")}
+              </th>
+              <th scope="col" className={`${th} hidden sm:table-cell`}>
+                {t("messier.col.ra")}
+              </th>
+              <th scope="col" className={`${th} hidden sm:table-cell`}>
+                {t("messier.col.dec")}
+              </th>
+              <th scope="col" className={`${th} text-right`}>
+                {t("messier.col.sep")}
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {guesses
+              .map((g, i) => ({ ...g, i }))
+              .reverse()
+              .map((g) => {
+                const found = g.m.n === answer;
+                const b = found ? EXACT : band(g.sep);
+                return (
+                  <tr
+                    key={g.m.n}
+                    className="border-b border-white/[0.06]"
+                    style={found ? { background: b.tint } : undefined}
+                  >
+                    <td
+                      className="py-2.5 pl-3 text-muted-foreground/70"
+                      style={{ boxShadow: `inset 2px 0 0 ${b.line}` }}
+                    >
+                      {String(g.i + 1).padStart(2, "0")}
+                    </td>
+                    <td className="py-2.5 text-foreground">M{g.m.n}</td>
+                    <td className="hidden py-2.5 text-muted-foreground sm:table-cell">
+                      {g.m.raText}
+                    </td>
+                    <td className="hidden py-2.5 text-muted-foreground sm:table-cell">
+                      {g.m.decText}
+                    </td>
+                    <td className="py-2 pr-1 text-right whitespace-nowrap">
+                      <BandBadge b={b} value={deg(g.sep)} />
+                    </td>
+                  </tr>
+                );
+              })}
+          </tbody>
+        </table>
+      )}
+    </section>
   );
 }
 
@@ -416,14 +493,7 @@ function MessierHelp({ onClose }: { onClose: () => void }) {
       <li>{t("messier.help.goal")}</li>
       <li>{t("messier.help.guess")}</li>
       <li>
-        {t("messier.help.distance")}{" "}
-        <span className="font-[family-name:var(--font-mono)] text-xs whitespace-nowrap">
-          <span style={{ color: "#22c55e" }}>≤5°</span> ·{" "}
-          <span style={{ color: "#a3e635" }}>≤15°</span> ·{" "}
-          <span style={{ color: "#facc15" }}>≤30°</span> ·{" "}
-          <span style={{ color: "#fb923c" }}>≤60°</span> ·{" "}
-          <span style={{ color: "#ef4444" }}>&gt;60°</span>
-        </span>
+        {t("messier.help.distance")} <BandLegend className="mt-2" />
       </li>
       <li>{t("messier.help.triangulate")}</li>
       <li>

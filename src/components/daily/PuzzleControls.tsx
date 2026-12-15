@@ -1,13 +1,50 @@
+import { Link } from "@tanstack/react-router";
+import { ArrowLeft, X } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
+import type { Difficulty } from "@/lib/dailyGames";
 import { useI18n } from "@/lib/i18n";
 
-export type Difficulty = "easy" | "hard";
+export type { Difficulty } from "@/lib/dailyGames";
 
 const mono = "font-[family-name:var(--font-mono)]";
+const focusRing =
+  "focus-visible:ring-2 focus-visible:ring-baby-blue focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none";
 
 /** The quiet pill shared by the header controls of the daily puzzles. */
-export const puzzlePill = `inline-flex h-8 items-center rounded-full border border-white/[0.1] bg-white/[0.03] px-3.5 ${mono} text-[10.5px] tracking-[0.2em] text-muted-foreground uppercase backdrop-blur-md transition duration-200 hover:border-white/[0.2] hover:text-foreground focus-visible:ring-2 focus-visible:ring-baby-blue focus-visible:outline-none`;
+export const puzzlePill = `inline-flex min-h-11 items-center gap-2 rounded-full border border-white/[0.1] bg-white/[0.03] px-4 ${mono} text-[10.5px] tracking-[0.2em] text-muted-foreground uppercase backdrop-blur-md transition duration-200 hover:border-white/[0.2] hover:text-foreground lg:min-h-8 lg:px-3.5 ${focusRing}`;
+
+/** Starlight Gold pill for a game's one primary action (Hop, Guess). */
+export const puzzlePrimary = `inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-[#ffc547]/50 bg-[#ffc547]/10 px-6 ${mono} text-[11px] font-medium tracking-[0.22em] text-[#ffc547] uppercase transition duration-200 hover:border-[#ffc547]/80 hover:bg-[#ffc547]/[0.18] disabled:pointer-events-none disabled:opacity-40 lg:min-h-10 ${focusRing}`;
+
+/**
+ * The compact bar above both games: a way back to the hub on the left, an
+ * optional log line in the middle (wide screens), and the game controls on
+ * the right.
+ */
+export function PuzzleTopBar({ log, children }: { log?: ReactNode; children: ReactNode }) {
+  const { t } = useI18n();
+  return (
+    <header className="relative z-10 flex items-center justify-between gap-3 px-4 pt-2 md:px-10 md:pt-3">
+      <Link
+        to="/daily-puzzles"
+        className={`inline-flex min-h-11 items-center gap-2 rounded-full px-1 ${mono} text-[10.5px] tracking-[0.2em] text-muted-foreground uppercase transition hover:text-foreground lg:min-h-8 ${focusRing}`}
+      >
+        <ArrowLeft size={13} aria-hidden="true" />
+        <span className="hidden sm:inline">{t("result.back")}</span>
+        <span className="sr-only sm:hidden">{t("result.back")}</span>
+      </Link>
+      {log ? (
+        <p
+          className={`pointer-events-none absolute left-1/2 hidden -translate-x-1/2 ${mono} text-[10.5px] tracking-[0.28em] text-muted-foreground/70 uppercase tabular-nums lg:block`}
+        >
+          {log}
+        </p>
+      ) : null}
+      <div className="flex items-center gap-2">{children}</div>
+    </header>
+  );
+}
 
 /**
  * Easy / Hard as a two-way segmented switch: a dark translucent track with a
@@ -32,7 +69,7 @@ export function DifficultyToggle({
       role="radiogroup"
       aria-label={t("game.difficultyTitle")}
       title={t("game.difficultyTitle")}
-      className="relative inline-grid h-8 grid-cols-2 rounded-full border border-white/[0.1] bg-white/[0.03] p-[3px] backdrop-blur-md"
+      className="relative inline-grid h-11 grid-cols-2 rounded-full border border-white/[0.1] bg-white/[0.03] p-[3px] backdrop-blur-md lg:h-8"
       onKeyDown={(e) => {
         if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
           e.preventDefault();
@@ -45,7 +82,7 @@ export function DifficultyToggle({
       {/* Gold segment behind the active label. */}
       <span
         aria-hidden="true"
-        className="absolute top-[3px] bottom-[3px] left-[3px] w-[calc(50%-3px)] rounded-full border border-primary/55 bg-primary/[0.14] shadow-[0_0_14px_-4px_var(--gold-glow)] transition-transform duration-300 ease-out motion-reduce:transition-none"
+        className="absolute top-[3px] bottom-[3px] left-[3px] w-[calc(50%-3px)] rounded-full border border-primary/55 bg-primary/[0.12] transition-transform duration-300 ease-out motion-reduce:transition-none"
         style={{ transform: `translateX(${index * 100}%)` }}
       />
       {options.map((o) => {
@@ -59,7 +96,7 @@ export function DifficultyToggle({
             data-id={o.id}
             tabIndex={on ? 0 : -1}
             onClick={() => onChange(o.id)}
-            className={`relative z-10 min-w-[4.25rem] rounded-full px-3 ${mono} text-[10.5px] tracking-[0.2em] uppercase transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-baby-blue focus-visible:outline-none ${
+            className={`relative z-10 min-w-[4.5rem] rounded-full px-3 ${mono} text-[10.5px] tracking-[0.2em] uppercase transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-baby-blue focus-visible:outline-none ${
               on ? "text-primary" : "text-muted-foreground hover:text-foreground"
             }`}
           >
@@ -91,12 +128,18 @@ export function ForfeitButton({ onConfirm, label }: { onConfirm: () => void; lab
       onClick={() => (armed ? onConfirm() : setArmed(true))}
       onBlur={() => setArmed(false)}
       aria-live="polite"
-      className={`inline-flex min-h-11 items-center rounded-full border px-4 py-2 ${mono} text-[10.5px] tracking-[0.2em] uppercase transition duration-200 focus-visible:ring-2 focus-visible:ring-baby-blue focus-visible:outline-none lg:min-h-9 ${
+      className={`inline-flex min-h-11 items-center gap-2 rounded-full border px-4 py-2 ${mono} text-[10.5px] tracking-[0.2em] uppercase transition duration-200 lg:min-h-10 ${focusRing} ${
         armed
           ? "border-red-300/50 bg-red-400/[0.06] text-red-200"
-          : "border-white/[0.1] text-muted-foreground hover:border-white/25 hover:text-foreground"
+          : "border-white/[0.08] text-muted-foreground hover:border-white/25 hover:text-foreground"
       }`}
     >
+      {armed ? (
+        <span
+          aria-hidden="true"
+          className="size-1.5 rounded-full bg-red-300 motion-safe:animate-pulse"
+        />
+      ) : null}
       {armed ? t("game.forfeitConfirm") : label}
     </button>
   );
@@ -107,12 +150,18 @@ export function HelpButton({ open, onToggle }: { open: boolean; onToggle: () => 
   const { t } = useI18n();
   return (
     <button type="button" onClick={onToggle} aria-expanded={open} className={puzzlePill}>
+      <span aria-hidden="true" className="hidden text-baby-blue/80 sm:inline">
+        ?
+      </span>
       {open ? t("game.close") : t("game.howToPlay")}
     </button>
   );
 }
 
-/** The "How … works" card both daily puzzles open from their header. */
+/**
+ * The "How … works" sheet both daily puzzles open from their header: a glass
+ * panel floating over the sky, with a mono eyebrow and a hairline list.
+ */
 export function HelpOverlay({
   title,
   onClose,
@@ -125,40 +174,52 @@ export function HelpOverlay({
   const { t } = useI18n();
   const closeRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
+    const previous = document.activeElement as HTMLElement | null;
     closeRef.current?.focus();
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      previous?.focus?.();
+    };
   }, [onClose]);
 
   return (
     <div
-      className="fixed inset-0 z-40 flex items-center justify-center bg-background/70 p-6 backdrop-blur-md"
+      className="fixed inset-0 z-40 flex items-center justify-center bg-background/70 p-4 backdrop-blur-md sm:p-6"
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="puzzle-help-title"
-        className="max-h-[calc(100vh-3rem)] w-full max-w-lg overflow-y-auto rounded-2xl border border-border/60 bg-card p-8 shadow-2xl"
+        className="relative max-h-[calc(100vh-2rem)] w-full max-w-lg overflow-y-auto rounded-2xl border border-white/[0.1] bg-popover/95 px-6 pt-6 pb-7 shadow-[0_32px_80px_-24px_rgba(0,0,0,0.8)] backdrop-blur-xl sm:px-8 sm:pt-7"
       >
-        <div className="flex items-baseline justify-between gap-4">
-          <h3
-            id="puzzle-help-title"
-            className="mt-1 font-[family-name:var(--font-display)] text-2xl"
-          >
-            {title}
-          </h3>
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <p className={`${mono} text-[10.5px] tracking-[0.28em] text-primary/80 uppercase`}>
+              {t("game.howToPlay")}
+            </p>
+            <h2
+              id="puzzle-help-title"
+              className="mt-2 font-[family-name:var(--font-display)] text-2xl font-semibold tracking-[-0.02em]"
+            >
+              {title}
+            </h2>
+          </div>
           <button
             ref={closeRef}
             type="button"
             onClick={onClose}
-            className="rounded-full border border-border/60 px-3 py-1 text-xs tracking-widest text-muted-foreground uppercase hover:text-foreground focus-visible:ring-2 focus-visible:ring-baby-blue focus-visible:outline-none"
+            aria-label={t("game.close")}
+            className={`-mt-1 -mr-2 inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-white/[0.08] text-muted-foreground transition hover:border-white/25 hover:text-foreground lg:size-9 ${focusRing}`}
           >
-            {t("game.close")}
+            <X size={15} aria-hidden="true" />
           </button>
         </div>
-        <ul className="mt-5 list-disc space-y-3 pl-5 text-sm text-muted-foreground">{children}</ul>
+        <ul className="mt-5 space-y-0 border-t border-white/[0.08] text-sm leading-relaxed text-muted-foreground [&>li]:relative [&>li]:border-b [&>li]:border-white/[0.06] [&>li]:py-3 [&>li]:pl-5 [&>li]:before:absolute [&>li]:before:top-[1.15rem] [&>li]:before:left-0 [&>li]:before:size-1 [&>li]:before:rounded-full [&>li]:before:bg-baby-blue/50">
+          {children}
+        </ul>
       </div>
     </div>
   );

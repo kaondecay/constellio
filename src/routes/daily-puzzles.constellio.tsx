@@ -1,22 +1,34 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent,
+} from "react";
 import { ClientOnly } from "@tanstack/react-router";
 
 import { ConstellioGlobe } from "@/components/constellio/Globe";
 import { Starfield } from "@/components/Starfield";
+import { CONSTELLIO, dailySeed, resolveGuess, suggestions } from "@/lib/constellio";
 import {
-  CONSTELLIO,
-  constellationsAboveDec,
-  dailySeed,
-  pickPuzzle,
-  resolveGuess,
-  suggestions,
-} from "@/lib/constellio";
+  constellioPuzzle,
+  constellioVisibleSet,
+  hopCount,
+  loadConstellioGame,
+  pathThrough,
+  saveConstellioGame,
+  type Difficulty,
+} from "@/lib/dailyGames";
 import {
   DifficultyToggle,
   ForfeitButton,
   HelpButton,
   HelpOverlay,
+  PuzzleTopBar,
+  puzzlePrimary,
 } from "@/components/daily/PuzzleControls";
 import { ResultPlate, Trail, type ResultRow } from "@/components/daily/ResultPlate";
 import { useI18n } from "@/lib/i18n";
@@ -33,8 +45,7 @@ export const Route = createFileRoute("/daily-puzzles/constellio")({
       { property: "og:title", content: "Constellio — a nightly star-hopping puzzle" },
       {
         property: "og:description",
-        content:
-          "A travle for the night sky. Chain constellations across their IAU borders.",
+        content: "A travle for the night sky. Chain constellations across their IAU borders.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -44,112 +55,31 @@ export const Route = createFileRoute("/daily-puzzles/constellio")({
 });
 
 type GameStatus = "playing" | "won" | "forfeited";
-type Difficulty = "easy" | "hard";
-
-function borders(a: string, b: string) {
-  return (CONSTELLIO.adjacency[a] ?? []).includes(b);
-}
-
-function hopCount(chain: string[], start: string, target: string) {
-  return chain.filter((code) => code !== start && code !== target).length;
-}
-
-/** BFS restricted to a set of allowed nodes. Returns the shortest path
- *  through those nodes, or null if disconnected. */
-function pathThrough(
-  allowed: Set<string>,
-  start: string,
-  target: string,
-): string[] | null {
-  if (!allowed.has(start) || !allowed.has(target)) return null;
-  if (start === target) return [start];
-  const prev = new Map<string, string | null>();
-  prev.set(start, null);
-  const q: string[] = [start];
-  while (q.length) {
-    const cur = q.shift()!;
-    for (const n of CONSTELLIO.adjacency[cur] ?? []) {
-      if (!allowed.has(n) || prev.has(n)) continue;
-      prev.set(n, cur);
-      if (n === target) {
-        const out = [n];
-        let p: string | null | undefined = cur;
-        while (p) {
-          out.unshift(p);
-          p = prev.get(p);
-        }
-        return out;
-      }
-      q.push(n);
-    }
-  }
-  return null;
-}
 
 const DIFFICULTY_KEY = "constellio:difficulty";
+const mono = "font-[family-name:var(--font-mono)]";
 
 /**
- * Today's game, saved per difficulty so a reload or a trip to another page
- * doesn't wipe it (and the day's puzzle can't be replayed from scratch).
- * One entry per difficulty, overwritten each day, so nothing piles up.
+ * Today's game is saved per difficulty (`constellio:game:<difficulty>`, see
+ * src/lib/dailyGames.ts) so a reload or a trip to another page doesn't wipe
+ * it, and the day's puzzle can't be replayed from scratch.
  */
-type SavedGame = { day: string; chain: string[]; forfeited: boolean };
-const gameKey = (difficulty: Difficulty) => `constellio:game:${difficulty}`;
-
-function loadGame(difficulty: Difficulty, day: string, start: string): SavedGame | null {
-  try {
-    const raw = window.localStorage.getItem(gameKey(difficulty));
-    if (!raw) return null;
-    const g = JSON.parse(raw) as Partial<SavedGame>;
-    if (g.day !== day || !Array.isArray(g.chain) || g.chain[0] !== start) return null;
-    if (!g.chain.every((c) => typeof c === "string" && c in CONSTELLIO.names)) return null;
-    return { day, chain: g.chain, forfeited: g.forfeited === true };
-  } catch {
-    return null;
-  }
-}
-
-function saveGame(difficulty: Difficulty, game: SavedGame) {
-  try {
-    window.localStorage.setItem(gameKey(difficulty), JSON.stringify(game));
-  } catch {
-    // Storage full or blocked: the game still plays, it just isn't kept.
-  }
-}
-
 function Constellio() {
   const { t } = useI18n();
   const daily = useMemo(() => dailySeed(new Date()), []);
   const [difficulty, setDifficulty] = useState<Difficulty>(() => {
     if (typeof window === "undefined") return "easy";
-    return window.localStorage.getItem(DIFFICULTY_KEY) === "hard"
-      ? "hard"
-      : "easy";
+    return window.localStorage.getItem(DIFFICULTY_KEY) === "hard" ? "hard" : "easy";
   });
   useEffect(() => {
     if (typeof window === "undefined") return;
     window.localStorage.setItem(DIFFICULTY_KEY, difficulty);
   }, [difficulty]);
-  const visibleSet = useMemo(
-    () => (difficulty === "easy" ? constellationsAboveDec(-45) : null),
-    [difficulty],
-  );
-  const { seed, key } = useMemo(
-    () => ({
-      seed: (daily.seed ^ (difficulty === "easy" ? 0x45e45e45 : 0xa11a11a1)) >>> 0,
-      key: `${daily.key} · ${difficulty.toUpperCase()}`,
-    }),
-    [daily, difficulty],
-  );
+  const visibleSet = useMemo(() => constellioVisibleSet(difficulty), [difficulty]);
+  const key = `${daily.key} · ${difficulty.toUpperCase()}`;
   const puzzle = useMemo(
-    () =>
-      pickPuzzle(
-        seed,
-        visibleSet ?? undefined,
-        difficulty === "easy" ? 3 : undefined,
-        difficulty === "hard" ? 4 : undefined,
-      ),
-    [difficulty, seed, visibleSet],
+    () => constellioPuzzle(difficulty, daily.seed, visibleSet),
+    [difficulty, daily.seed, visibleSet],
   );
   const [chain, setChain] = useState<string[]>([puzzle.start]);
   const [status, setStatus] = useState<GameStatus>("playing");
@@ -157,13 +87,18 @@ function Constellio() {
   const [error, setError] = useState<string | null>(null);
   const [hovered, setHovered] = useState<string | null>(null);
   const [showSuggestions, setShowSuggestions] = useState(false);
+  const [active, setActive] = useState(-1);
   const [showHelp, setShowHelp] = useState(false);
   const closeHelp = useCallback(() => setShowHelp(false), []);
+  const listId = useId();
+  const hintId = useId();
+  const errorId = useId();
+  const listRef = useRef<HTMLUListElement>(null);
 
   // Changing difficulty selects that mode's daily puzzle: resume today's
   // saved game for it if there is one, otherwise start fresh.
   useEffect(() => {
-    const saved = loadGame(difficulty, daily.key, puzzle.start);
+    const saved = loadConstellioGame(difficulty, daily.key, puzzle.start);
     setChain(saved?.chain ?? [puzzle.start]);
     // A solved chain flips to "won" through the win effect below.
     setStatus(saved?.forfeited ? "forfeited" : "playing");
@@ -197,9 +132,7 @@ function Constellio() {
   const unused = useMemo(() => {
     if (!solvedPath) return [];
     const inPath = new Set(solvedPath);
-    return chain.filter(
-      (c) => !inPath.has(c) && c !== puzzle.start && c !== puzzle.target,
-    );
+    return chain.filter((c) => !inPath.has(c) && c !== puzzle.start && c !== puzzle.target);
   }, [chain, solvedPath, puzzle.start, puzzle.target]);
   // Only unused picks that aren't part of an actual optimal path cost 0.5.
   const chargeable = unused.filter((c) => !optimalSet.has(c));
@@ -209,21 +142,11 @@ function Constellio() {
       s -= 2 * Math.max(0, stepsTaken - optimalLen);
       s -= 0.5 * chargeable.length;
     } else {
-      const used = chain.filter(
-        (c) => c !== puzzle.start && c !== puzzle.target,
-      ).length;
+      const used = chain.filter((c) => c !== puzzle.start && c !== puzzle.target).length;
       s -= 2 * Math.max(0, used - optimalLen);
     }
     return Math.max(0, s);
-  }, [
-    solvedPath,
-    stepsTaken,
-    optimalLen,
-    chargeable.length,
-    chain,
-    puzzle.start,
-    puzzle.target,
-  ]);
+  }, [solvedPath, stepsTaken, optimalLen, chargeable.length, chain, puzzle.start, puzzle.target]);
   // The optimal path to *display* on the globe when the user wins non-optimally.
   const greenPath = perfect ? (solvedPath ?? puzzle.optimal) : puzzle.optimal;
 
@@ -254,48 +177,89 @@ function Constellio() {
       }
     }
     setChain(next);
-    saveGame(difficulty, { day: daily.key, chain: next, forfeited: false });
+    saveConstellioGame(difficulty, { day: daily.key, chain: next, forfeited: false });
     setError(null);
     setGuess("");
     setShowSuggestions(false);
+    setActive(-1);
+    setHovered(null);
   }
 
   const sugg = suggestions(guess, 6).filter(
     (c) => !chain.includes(c) && (!visibleSet || visibleSet.has(c)),
   );
   const bordersOfLast = CONSTELLIO.adjacency[last] ?? [];
-  void borders;
+  const open = showSuggestions && sugg.length > 0;
+  const activeCode = open && active >= 0 ? sugg[active] : undefined;
+
+  // Keep the keyboard-chosen option in view and lit on the globe.
+  useEffect(() => {
+    if (!activeCode) return;
+    setHovered(activeCode);
+    listRef.current
+      ?.querySelector<HTMLElement>(`[data-code="${activeCode}"]`)
+      ?.scrollIntoView({ block: "nearest" });
+  }, [activeCode]);
+
+  function onInputKey(e: KeyboardEvent<HTMLInputElement>) {
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      if (!sugg.length) return;
+      e.preventDefault();
+      setShowSuggestions(true);
+      const step = e.key === "ArrowDown" ? 1 : -1;
+      setActive((i) => {
+        if (!open || i < 0) return step === 1 ? 0 : sugg.length - 1;
+        return (i + step + sugg.length) % sugg.length;
+      });
+    } else if (e.key === "Enter" && activeCode) {
+      e.preventDefault();
+      submit(activeCode);
+    } else if (e.key === "Escape" && open) {
+      e.preventDefault();
+      setShowSuggestions(false);
+      setActive(-1);
+      setHovered(null);
+    }
+  }
 
   return (
-    <div className="relative flex min-h-screen w-full flex-col overflow-hidden bg-background text-foreground font-[family-name:var(--font-sans)]">
+    <div className="relative flex min-h-screen w-full flex-col overflow-hidden bg-background font-[family-name:var(--font-sans)] text-foreground">
       <Starfield />
-      <header className="relative z-10 flex items-center justify-end px-6 pt-5 md:px-10">
-        <div className="flex items-center gap-2">
-          <HelpButton open={showHelp} onToggle={() => setShowHelp((s) => !s)} />
-          <DifficultyToggle value={difficulty} onChange={setDifficulty} />
-        </div>
-      </header>
+      <PuzzleTopBar>
+        <HelpButton open={showHelp} onToggle={() => setShowHelp((s) => !s)} />
+        <DifficultyToggle value={difficulty} onChange={setDifficulty} />
+      </PuzzleTopBar>
 
-      {/* Task line */}
-      <div className="relative z-10 mx-auto mt-4 max-w-3xl px-6 text-center md:mt-6 md:px-10">
-        <p className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.32em] text-muted-foreground">
+      {/* Task line: subtitle, start → target, and the hop counter. */}
+      <div className="relative z-10 mx-auto mt-1 w-full max-w-3xl px-4 text-center md:mt-2 md:px-10">
+        <p className={`${mono} text-[10.5px] tracking-[0.28em] text-primary/80 uppercase`}>
           {t("game.tagline")}
         </p>
-        {/* Constellation names keep the pre-redesign serif display face. */}
-        <h1 className="mt-2 font-serif text-2xl leading-tight tracking-normal md:text-4xl">
-          <span className="text-[color:var(--star-warm)]">
-            {CONSTELLIO.names[puzzle.start]}
-          </span>{" "}
-          <span className="text-muted-foreground">→</span>{" "}
-          <span className="text-[color:var(--star-cool)]">
-            {CONSTELLIO.names[puzzle.target]}
+        {/* Constellation names keep the serif display face (Fraunces). */}
+        <h1 className="mt-2 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 font-serif text-xl leading-tight tracking-normal md:gap-x-5 md:text-[1.75rem]">
+          <span className="text-[color:var(--star-warm)]">{CONSTELLIO.names[puzzle.start]}</span>
+          <span aria-hidden="true" className="flex items-center">
+            <span className="size-1 rounded-full bg-[color:var(--star-warm)]/70" />
+            <span className="h-px w-8 border-t border-dashed border-white/25 md:w-12" />
+            <span className="size-1 rotate-45 border-t border-r border-[color:var(--star-cool)]/80" />
           </span>
+          <span className="sr-only"> → </span>
+          <span className="text-[color:var(--star-cool)]">{CONSTELLIO.names[puzzle.target]}</span>
         </h1>
-        <p className="mt-1 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-widest text-muted-foreground">
-          {status === "won" ? t("game.optimalHops", { n: optimalLen }) : ""}
-          {t("game.yourHops")}{" "}
-          <span className="text-foreground">{stepsTaken}</span>
-        </p>
+        <dl
+          className={`mt-1.5 inline-flex items-center gap-x-4 ${mono} text-[10.5px] tracking-[0.2em] text-muted-foreground uppercase tabular-nums`}
+        >
+          <div className="flex items-baseline gap-2">
+            <dt>{t("game.yourHops")}</dt>
+            <dd className="text-[13px] text-foreground">{stepsTaken}</dd>
+          </div>
+          {status === "won" ? (
+            <div className="flex items-baseline gap-2 border-l border-white/[0.1] pl-4">
+              <dt>{t("win.optimalLabel")}</dt>
+              <dd className="text-[13px] text-foreground">{optimalLen}</dd>
+            </div>
+          ) : null}
+        </dl>
       </div>
 
       {/* Globe: fills the upper part of the screen. */}
@@ -317,41 +281,66 @@ function Constellio() {
           <div
             className="pointer-events-none absolute inset-x-0 bottom-0 h-16"
             style={{
-              background:
-                "linear-gradient(to bottom, transparent, oklch(0.14 0.03 265) 90%)",
+              background: "linear-gradient(to bottom, transparent, oklch(0.14 0.03 265) 90%)",
             }}
           />
         </div>
       </div>
 
-      {/* Chain display */}
-      <div className="relative z-10 mx-auto mt-2 flex max-w-4xl flex-wrap items-center justify-center gap-2 px-6 md:px-10">
-        {chain.map((code, i) => (
-          <span
-            key={`${code}-${i}`}
-            className="inline-flex items-center gap-2 rounded-full border border-border/60 bg-card/60 px-3 py-1 font-serif text-sm backdrop-blur-sm"
+      {/* Hop log: every pick in order, numbered like an observing log. */}
+      <section
+        aria-label={t("game.log")}
+        className="relative z-10 mx-auto mt-2 w-full max-w-4xl px-4 md:px-10"
+      >
+        <ol className="flex flex-wrap items-center justify-center gap-x-1 gap-y-2">
+          {chain.map((code, i) => {
+            const isStart = code === puzzle.start;
+            const isTarget = code === puzzle.target;
+            const latest = i === chain.length - 1 && i > 0 && status === "playing";
+            return (
+              <li key={`${code}-${i}`} className="inline-flex items-center gap-1">
+                <span
+                  className={`inline-flex items-baseline gap-2 rounded-full border px-3 py-1 backdrop-blur-sm ${
+                    latest
+                      ? "border-baby-blue/40 bg-baby-blue/[0.06]"
+                      : "border-white/[0.08] bg-white/[0.02]"
+                  }`}
+                >
+                  <span className={`${mono} text-[10.5px] text-muted-foreground/70 tabular-nums`}>
+                    {String(i).padStart(2, "0")}
+                  </span>
+                  <span
+                    className={`font-serif text-sm ${
+                      isStart
+                        ? "text-[color:var(--star-warm)]"
+                        : isTarget
+                          ? "text-[color:var(--star-cool)]"
+                          : "text-foreground/90"
+                    }`}
+                  >
+                    {CONSTELLIO.names[code]}
+                  </span>
+                </span>
+                {i < chain.length - 1 ? (
+                  <span aria-hidden="true" className="text-muted-foreground/50">
+                    ›
+                  </span>
+                ) : null}
+              </li>
+            );
+          })}
+        </ol>
+        {chain.length === 1 && status === "playing" ? (
+          <p
+            className={`mt-2 text-center ${mono} text-[10.5px] tracking-[0.12em] text-muted-foreground/60`}
           >
-            <span
-              className="h-1.5 w-1.5 rounded-full"
-              style={{
-                background:
-                  code === puzzle.start
-                    ? "var(--star-warm)"
-                    : code === puzzle.target
-                      ? "var(--star-cool)"
-                      : "var(--foreground)",
-              }}
-            />
-            {CONSTELLIO.names[code]}
-            {i < chain.length - 1 && (
-              <span className="ml-1 text-muted-foreground">›</span>
-            )}
-          </span>
-        ))}
-      </div>
+            {t("game.logEmpty")}
+          </p>
+        ) : null}
+      </section>
 
       {/* Play panel — pinned near the bottom of the screen. */}
-      <div className="relative z-10 mx-auto mt-3 flex w-full max-w-2xl flex-col gap-3 px-6 pb-6 md:px-10">
+      <div className="relative z-10 mx-auto mt-4 flex w-full max-w-2xl flex-col gap-3 px-4 pb-8 md:px-10">
         {status === "playing" ? (
           <form
             onSubmit={(e) => {
@@ -360,76 +349,126 @@ function Constellio() {
             }}
             className="w-full"
           >
-            <div className="relative">
-              <input
-                value={guess}
-                onChange={(e) => {
-                  setGuess(e.target.value);
-                  setError(null);
-                  setShowSuggestions(true);
-                }}
-                onFocus={() => setShowSuggestions(true)}
-                onBlur={() => setTimeout(() => setShowSuggestions(false), 150)}
-                placeholder={t("game.placeholder")}
-                autoComplete="off"
-                spellCheck={false}
-                className="w-full rounded-xl border border-border/60 bg-card/70 px-4 py-3 font-serif text-lg text-foreground placeholder:text-muted-foreground/60 outline-none backdrop-blur-md transition focus:border-primary/60 focus:ring-2 focus:ring-primary/30"
-              />
-              {showSuggestions && sugg.length > 0 && (
-                <ul className="absolute z-20 mt-2 max-h-64 w-full overflow-auto rounded-xl border border-border/60 bg-popover/95 py-1 shadow-2xl backdrop-blur">
-                  {sugg.map((code) => {
+            <div className="relative flex items-end gap-3">
+              <div className="relative min-w-0 flex-1">
+                <label htmlFor={`${listId}-input`} className="sr-only">
+                  {t("game.inputLabel")}
+                </label>
+                <span
+                  aria-hidden="true"
+                  className={`pointer-events-none absolute top-1/2 left-0 -translate-y-1/2 ${mono} text-sm text-baby-blue/60`}
+                >
+                  ›
+                </span>
+                <input
+                  id={`${listId}-input`}
+                  role="combobox"
+                  aria-expanded={open}
+                  aria-controls={listId}
+                  aria-autocomplete="list"
+                  aria-activedescendant={activeCode ? `${listId}-${activeCode}` : undefined}
+                  aria-describedby={error ? `${hintId} ${errorId}` : hintId}
+                  aria-invalid={error ? true : undefined}
+                  value={guess}
+                  onChange={(e) => {
+                    setGuess(e.target.value);
+                    setError(null);
+                    setShowSuggestions(true);
+                    setActive(-1);
+                  }}
+                  onKeyDown={onInputKey}
+                  onFocus={() => setShowSuggestions(true)}
+                  onBlur={() =>
+                    setTimeout(() => {
+                      setShowSuggestions(false);
+                      setActive(-1);
+                    }, 150)
+                  }
+                  placeholder={t("game.placeholder")}
+                  autoComplete="off"
+                  spellCheck={false}
+                  className="min-h-12 w-full border-0 border-b border-white/[0.14] bg-transparent py-2.5 pr-1 pl-5 font-serif text-lg text-foreground transition placeholder:text-muted-foreground/55 focus:border-baby-blue/70 focus:ring-0 focus:outline-none"
+                />
+                <p id={hintId} className="sr-only">
+                  {t("game.comboHint")}
+                </p>
+                <ul
+                  ref={listRef}
+                  id={listId}
+                  role="listbox"
+                  aria-label={t("game.suggestions")}
+                  hidden={!open}
+                  className="absolute inset-x-0 bottom-full z-20 mb-2 max-h-64 overflow-auto rounded-xl border border-white/[0.1] bg-popover/95 py-1 shadow-[0_24px_48px_-16px_rgba(0,0,0,0.7)] backdrop-blur-xl"
+                >
+                  {sugg.map((code, i) => {
                     const adj = bordersOfLast.includes(code);
+                    const on = i === active;
                     return (
-                      <li key={code}>
-                        <button
-                          type="button"
-                          onMouseDown={(e) => e.preventDefault()}
-                          onClick={() => submit(code)}
-                          onMouseEnter={() => setHovered(code)}
-                          onMouseLeave={() => setHovered(null)}
-                          className="flex w-full items-center justify-between px-4 py-2 text-left text-sm transition hover:bg-accent/10"
+                      <li
+                        key={code}
+                        id={`${listId}-${code}`}
+                        data-code={code}
+                        role="option"
+                        aria-selected={on}
+                        onMouseDown={(e) => e.preventDefault()}
+                        onClick={() => submit(code)}
+                        onMouseEnter={() => {
+                          setActive(i);
+                          setHovered(code);
+                        }}
+                        onMouseLeave={() => setHovered(null)}
+                        className={`relative flex min-h-11 cursor-pointer items-center justify-between gap-3 px-4 py-2 text-left text-sm transition-colors before:absolute before:top-2 before:bottom-2 before:left-0 before:w-0.5 lg:min-h-0 ${
+                          on
+                            ? "bg-baby-blue/[0.07] text-foreground before:bg-baby-blue/80"
+                            : "text-foreground/85 before:bg-transparent"
+                        }`}
+                      >
+                        <span className="font-serif">{CONSTELLIO.names[code]}</span>
+                        <span
+                          className={`inline-flex items-center gap-1.5 ${mono} text-[10.5px] tracking-[0.18em] uppercase ${
+                            adj ? "text-baby-blue" : "text-muted-foreground/60"
+                          }`}
                         >
-                          <span className="font-serif">{CONSTELLIO.names[code]}</span>
                           <span
-                            className={`font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-widest ${
-                              adj
-                                ? "text-primary"
-                                : "text-muted-foreground/60"
-                            }`}
-                          >
-                            {adj ? t("game.borders") : t("game.noBorder")}
-                          </span>
-                        </button>
+                            aria-hidden="true"
+                            className={`size-1 rounded-full ${adj ? "bg-baby-blue" : "border border-muted-foreground/50"}`}
+                          />
+                          {adj ? t("game.borders") : t("game.noBorder")}
+                        </span>
                       </li>
                     );
                   })}
                 </ul>
-              )}
+              </div>
+              <button type="submit" className={puzzlePrimary}>
+                {t("game.hop")}
+              </button>
             </div>
             {error && (
               <p
+                id={errorId}
                 role="alert"
-                className="mt-2 font-[family-name:var(--font-mono)] text-xs uppercase tracking-widest text-destructive"
+                className={`mt-2 ${mono} text-[11px] tracking-[0.14em] text-red-300 uppercase`}
               >
                 {error}
               </p>
             )}
-            <div className="mt-3 flex items-center justify-between gap-3">
+            <div className="mt-4 flex items-center justify-between gap-3">
               <ForfeitButton
                 label={t("game.forfeit")}
                 onConfirm={() => {
                   setStatus("forfeited");
-                  saveGame(difficulty, { day: daily.key, chain, forfeited: true });
+                  saveConstellioGame(difficulty, { day: daily.key, chain, forfeited: true });
                   setError(null);
                   setShowSuggestions(false);
                 }}
               />
-              <button
-                type="submit"
-                className="min-h-11 rounded-full bg-primary px-5 py-2 text-xs lg:min-h-9 font-medium uppercase tracking-[0.2em] text-primary-foreground transition hover:brightness-110"
+              <p
+                aria-hidden="true"
+                className={`hidden ${mono} text-[10.5px] tracking-[0.14em] text-muted-foreground/60 sm:block`}
               >
-                {t("game.hop")}
-              </button>
+                ↑ ↓ · Enter
+              </p>
             </div>
           </form>
         ) : (
@@ -448,7 +487,6 @@ function Constellio() {
       </div>
 
       {showHelp && <ConstellioHelp onClose={closeHelp} />}
-
     </div>
   );
 }
@@ -478,12 +516,14 @@ function WinCard({
   const share = forfeited
     ? `Constellio ${puzzleKey} · DNF\n${t("win.solutionLabel")}: ${optimalChain.map((c) => CONSTELLIO.names[c]).join(" → ")}`
     : perfect
-    ? `Constellio ${puzzleKey} · ${steps}/${optimal} ${t("win.hopsShare")} (${t("win.optimalShare")}) · ${score}/10\n${chain
-        .map((c) => CONSTELLIO.names[c])
-        .join(" → ")}`
-    : `Constellio ${puzzleKey} · ${steps}/${optimal} ${t("win.hopsShare")} · ${score}/10\n${chain
-        .map((c) => CONSTELLIO.names[c])
-        .join(" → ")}\n${t("win.optimalLabel")}: ${optimalChain.map((c) => CONSTELLIO.names[c]).join(" → ")}`;
+      ? `Constellio ${puzzleKey} · ${steps}/${optimal} ${t("win.hopsShare")} (${t("win.optimalShare")}) · ${score}/10\n${chain
+          .map((c) => CONSTELLIO.names[c])
+          .join(" → ")}`
+      : `Constellio ${puzzleKey} · ${steps}/${optimal} ${t("win.hopsShare")} · ${score}/10\n${chain
+          .map((c) => CONSTELLIO.names[c])
+          .join(
+            " → ",
+          )}\n${t("win.optimalLabel")}: ${optimalChain.map((c) => CONSTELLIO.names[c]).join(" → ")}`;
   const name = (c: string) => CONSTELLIO.names[c];
   const start = optimalChain[0];
   const target = optimalChain[optimalChain.length - 1];
@@ -515,12 +555,16 @@ function WinCard({
       }
       meta={puzzleKey}
       title={name(target)}
-      titleClassName="text-[color:var(--star-cool)]"
+      titleClassName="font-serif tracking-normal text-[color:var(--star-cool)]"
       caption={t("result.from", { name: name(start) })}
       stats={[
         { label: t("result.hops"), value: forfeited ? "—" : steps },
         { label: t("win.optimalLabel"), value: optimal },
-        { label: t("result.score"), value: forfeited ? "—" : score, note: forfeited ? undefined : "/10" },
+        {
+          label: t("result.score"),
+          value: forfeited ? "—" : score,
+          note: forfeited ? undefined : "/10",
+        },
       ]}
       rows={rows}
       share={share}
@@ -556,7 +600,7 @@ function GlobeFallback() {
   const { t } = useI18n();
   return (
     <div className="absolute inset-0 flex items-center justify-center">
-      <div className="font-[family-name:var(--font-mono)] text-xs uppercase tracking-[0.3em] text-muted-foreground">
+      <div className="font-[family-name:var(--font-mono)] text-[10.5px] tracking-[0.28em] text-muted-foreground uppercase">
         {t("game.loading")}
       </div>
     </div>

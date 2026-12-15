@@ -1,8 +1,16 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
-import { type CSSProperties, type MouseEvent, type ReactNode } from "react";
+import { useEffect, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 
 import { PageShell } from "@/components/PageShell";
+import { dailySeed } from "@/lib/constellio";
+import {
+  DIFFICULTIES,
+  constellioProgress,
+  messierProgress,
+  type DailyProgress,
+  type Difficulty,
+} from "@/lib/dailyGames";
 import { DAILY_PUZZLES } from "@/lib/dailyPuzzles";
 import { useI18n, type TKey } from "@/lib/i18n";
 import { useSkyClock } from "@/lib/skyClock";
@@ -34,9 +42,47 @@ const rand = (i: number, seed: number) => {
 };
 const r1 = (n: number) => Math.round(n * 10) / 10;
 
+type Progress = Record<Difficulty, DailyProgress>;
+type HubProgress = { constellio: Progress; messier: Progress };
+
+/**
+ * Today's saved games, read from localStorage after mount (the server has no
+ * storage), and again when another tab writes, the tab regains focus or the
+ * UTC day rolls over. Null until read.
+ */
+function useTodayProgress(day: string): HubProgress | null {
+  const [progress, setProgress] = useState<HubProgress | null>(null);
+  useEffect(() => {
+    const read = () => {
+      const now = new Date();
+      const { seed, key } = dailySeed(now);
+      setProgress({
+        constellio: Object.fromEntries(
+          DIFFICULTIES.map((d) => [d, constellioProgress(d, key, seed)]),
+        ) as Progress,
+        messier: Object.fromEntries(
+          DIFFICULTIES.map((d) => [d, messierProgress(d, key)]),
+        ) as Progress,
+      });
+    };
+    read();
+    const onVisible = () => document.visibilityState === "visible" && read();
+    window.addEventListener("storage", read);
+    window.addEventListener("focus", read);
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      window.removeEventListener("storage", read);
+      window.removeEventListener("focus", read);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [day]);
+  return progress;
+}
+
 function DailyPuzzlesHub() {
   const { t } = useI18n();
   const { date, left, progress } = useSkyClock();
+  const today = useTodayProgress(date);
 
   return (
     <PageShell
@@ -45,18 +91,14 @@ function DailyPuzzlesHub() {
       intro={t("daily.intro")}
       wide
     >
-      <SkyRuler
-        next={t("daily.next", { t: left })}
-        progress={progress}
-        label={t("daily.progress")}
-      />
+      <SkyRuler left={left} progress={progress} />
 
       {/*
-        Two instruments side by side. Each plate is a 6-row subgrid of this
-        grid (art, eyebrow, title, description, meta, link), so every row is
-        as tall as the taller of the two and each line sits level with its
-        neighbour, whatever the language. Stacked below lg, the second plate
-        gets its own top margin.
+        Two instruments side by side. Each plate is a 7-row subgrid of this
+        grid (art, eyebrow, title, description, meta, today's log, link), so
+        every row is as tall as the taller of the two and each line sits level
+        with its neighbour, whatever the language. Stacked below lg, the
+        second plate gets its own top margin.
       */}
       <div className="grid gap-x-14 pt-6 lg:grid-cols-2 [&>*+*]:mt-20 lg:[&>*+*]:mt-0">
         <Plate
@@ -69,6 +111,8 @@ function DailyPuzzlesHub() {
           cta="daily.constellio.cta"
           accent="gold"
           art={<ConstellioArt />}
+          progress={today?.constellio ?? null}
+          unit={(p) => (p.state === "solved" ? "daily.detail.hops" : "daily.detail.picks")}
         />
         <Plate
           id="messier-of-the-day"
@@ -80,24 +124,32 @@ function DailyPuzzlesHub() {
           cta="daily.messier.cta"
           accent="blue"
           art={<MessierArt />}
+          progress={today?.messier ?? null}
+          unit={() => "daily.detail.guesses"}
         />
       </div>
+
+      <p className="mt-14 max-w-xl font-[family-name:var(--font-mono)] text-[10.5px] tracking-[0.14em] text-muted-foreground/60">
+        {t("daily.local")}
+      </p>
     </PageShell>
   );
 }
 
 /**
- * A right-ascension scale with the countdown to the next sky; a gold bar fills
- * the scale as the UTC day runs out.
+ * The observatory clock: a right-ascension scale that a gold bar fills as the
+ * UTC day runs out, and the countdown to the next sky as a large readout.
  */
-function SkyRuler({ next, progress, label }: { next: string; progress: number; label: string }) {
+function SkyRuler({ left, progress }: { left: string; progress: number }) {
+  const { t } = useI18n();
   const pct = Math.round(progress * 1000) / 10;
+  const next = t("daily.next", { t: left });
   return (
-    <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3 border-b border-white/[0.06] pb-3">
+    <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-5 border-b border-white/[0.06] pb-4">
       <div className="relative h-6 min-w-[17rem] flex-1">
         <div
           role="progressbar"
-          aria-label={label}
+          aria-label={t("daily.progress")}
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={Math.round(pct)}
@@ -105,7 +157,7 @@ function SkyRuler({ next, progress, label }: { next: string; progress: number; l
           className="absolute inset-x-0 bottom-0 h-0.5 overflow-hidden rounded-full bg-white/[0.06]"
         >
           <div
-            className="h-full rounded-full bg-gradient-to-r from-primary/40 to-primary shadow-[0_0_10px_var(--gold-glow-soft)] transition-[width] duration-1000 ease-linear motion-reduce:transition-none"
+            className="h-full rounded-full bg-gradient-to-r from-primary/40 to-primary transition-[width] duration-1000 ease-linear motion-reduce:transition-none"
             style={{ width: `${pct}%` }}
           />
         </div>
@@ -124,7 +176,7 @@ function SkyRuler({ next, progress, label }: { next: string; progress: number; l
         </div>
         <div
           aria-hidden="true"
-          className="absolute inset-x-0 -top-1 flex justify-between font-[family-name:var(--font-mono)] text-[10.5px] text-muted-foreground"
+          className="absolute inset-x-0 -top-1 flex justify-between font-[family-name:var(--font-mono)] text-[10.5px] text-muted-foreground tabular-nums"
         >
           {["0h", "6h", "12h", "18h", "24h"].map((label) => (
             <span key={label} className="w-0 whitespace-nowrap first:w-auto last:w-auto">
@@ -133,9 +185,25 @@ function SkyRuler({ next, progress, label }: { next: string; progress: number; l
           ))}
         </div>
       </div>
-      <p className="font-[family-name:var(--font-mono)] text-xs tracking-[0.12em] text-baby-blue/80 tabular-nums">
-        {next}
-      </p>
+      {/* The readout: label, then the countdown, ticking each second. */}
+      <div className="flex items-end gap-4">
+        <div className="text-right">
+          <p className="eyebrow text-baby-blue/70">{t("daily.nextLabel")}</p>
+          <p className="mt-1 font-[family-name:var(--font-mono)] text-[10.5px] tracking-[0.14em] text-muted-foreground/70">
+            {t("daily.resetsAt")}
+          </p>
+        </div>
+        <p
+          aria-hidden="true"
+          className="font-mono text-3xl leading-none font-normal tracking-[0.02em] text-baby-blue tabular-nums md:text-4xl"
+          style={{
+            fontFamily: "var(--font-mono)",
+            fontVariantNumeric: "tabular-nums slashed-zero",
+          }}
+        >
+          {left}
+        </p>
+      </div>
     </div>
   );
 }
@@ -161,6 +229,8 @@ function Plate({
   cta,
   accent,
   art,
+  progress,
+  unit,
 }: {
   id: string;
   to: "/daily-puzzles/constellio" | "/daily-puzzles/messier-of-the-day";
@@ -171,6 +241,8 @@ function Plate({
   cta: TKey;
   accent: Accent;
   art: ReactNode;
+  progress: Progress | null;
+  unit: (p: Exclude<DailyProgress, { state: "idle" }>) => TKey;
 }) {
   const { t, lang } = useI18n();
   const info = DAILY_PUZZLES[id];
@@ -178,6 +250,14 @@ function Plate({
   // English uses the editable `short` line from content/daily-puzzles/*.md.
   const description = lang === "en" && info?.short ? info.short : t(desc);
   const colors = ACCENT[accent];
+  // The call to action follows today's progress: resume a game in progress,
+  // review a finished day, or start.
+  const states = progress ? DIFFICULTIES.map((d) => progress[d].state) : [];
+  const ctaKey: TKey = states.includes("playing")
+    ? "daily.cta.resume"
+    : states.length && !states.includes("idle")
+      ? "daily.cta.review"
+      : cta;
 
   const track = (event: MouseEvent<HTMLAnchorElement>) => {
     const box = event.currentTarget.getBoundingClientRect();
@@ -197,11 +277,11 @@ function Plate({
     <Link
       to={to}
       aria-labelledby={`plate-${id}-title plate-${id}-cta`}
-      aria-describedby={`plate-${id}-desc`}
+      aria-describedby={`plate-${id}-desc plate-${id}-log`}
       onMouseMove={track}
       onMouseLeave={reset}
       style={{ "--px": 0, "--py": 0 } as CSSProperties}
-      className="group row-span-6 grid grid-rows-subgrid rounded-3xl focus-visible:ring-2 focus-visible:ring-baby-blue focus-visible:ring-offset-4 focus-visible:ring-offset-background focus-visible:outline-none"
+      className="group row-span-7 grid grid-rows-subgrid rounded-3xl focus-visible:ring-2 focus-visible:ring-baby-blue focus-visible:ring-offset-4 focus-visible:ring-offset-background focus-visible:outline-none"
     >
       {/*
         One square frame for both arts: as wide as the column, capped at
@@ -230,11 +310,12 @@ function Plate({
       <p className="mt-4 max-w-xl font-[family-name:var(--font-mono)] text-[11px] tracking-[0.14em] text-muted-foreground uppercase">
         {t(meta)}
       </p>
+      <TodayLog id={`plate-${id}-log`} progress={progress} unit={unit} />
       <span
         className={`mt-6 inline-flex items-center gap-2 self-start justify-self-start text-sm font-semibold ${colors.text}`}
       >
         <span id={`plate-${id}-cta`} className="relative">
-          {t(cta)}
+          {t(ctaKey)}
           <span
             aria-hidden="true"
             className={`absolute -bottom-1 left-0 h-px w-full origin-left scale-x-[0.35] ${colors.line} opacity-60 transition-transform duration-500 group-hover:scale-x-100`}
@@ -244,6 +325,91 @@ function Plate({
       </span>
     </Link>
   );
+}
+
+const STATUS_KEY: Record<DailyProgress["state"], TKey> = {
+  idle: "daily.status.idle",
+  playing: "daily.status.playing",
+  solved: "daily.status.solved",
+  forfeited: "daily.status.forfeited",
+  failed: "daily.status.failed",
+};
+
+/**
+ * Today's log under a plate: one hairline row per difficulty with a status
+ * dot (gold solved, a breathing Polar Blue dot in progress, a hollow ring
+ * when ended or not started) and the count in mono.
+ */
+function TodayLog({
+  id,
+  progress,
+  unit,
+}: {
+  id: string;
+  progress: Progress | null;
+  unit: (p: Exclude<DailyProgress, { state: "idle" }>) => TKey;
+}) {
+  const { t } = useI18n();
+  return (
+    <div id={id} className="mt-6 max-w-xl">
+      <p className="sr-only">{t("daily.status.label")}</p>
+      <dl className="border-t border-white/[0.08] font-[family-name:var(--font-mono)] text-[11px] tracking-[0.14em] uppercase">
+        {DIFFICULTIES.map((d) => {
+          const p = progress?.[d];
+          const tone =
+            p?.state === "solved"
+              ? "text-primary"
+              : p?.state === "playing"
+                ? "text-baby-blue"
+                : "text-muted-foreground";
+          return (
+            <div
+              key={d}
+              className="grid grid-cols-[4.5rem_1fr_auto] items-center gap-3 border-b border-white/[0.06] py-2.5"
+            >
+              <dt className="text-muted-foreground/70">
+                {t(d === "easy" ? "game.easy" : "game.hard")}
+              </dt>
+              <dd className={`flex items-center gap-2 ${tone}`}>
+                <StatusDot state={p?.state} />
+                {p ? (
+                  t(STATUS_KEY[p.state])
+                ) : (
+                  <span className="text-muted-foreground/50">{t("daily.status.loading")}</span>
+                )}
+              </dd>
+              <dd className="text-right text-muted-foreground tabular-nums normal-case tracking-[0.08em]">
+                {p && p.state !== "idle" ? (
+                  <>
+                    <span className="text-foreground/90">{p.count}</span> {t(unit(p))}
+                  </>
+                ) : (
+                  <span aria-hidden="true" className="text-muted-foreground/40">
+                    —
+                  </span>
+                )}
+              </dd>
+            </div>
+          );
+        })}
+      </dl>
+    </div>
+  );
+}
+
+function StatusDot({ state }: { state: DailyProgress["state"] | undefined }) {
+  const base = "size-1.5 shrink-0 rounded-full";
+  if (state === "solved") return <span aria-hidden="true" className={`${base} bg-primary`} />;
+  if (state === "playing")
+    return (
+      <span
+        aria-hidden="true"
+        className={`${base} bg-baby-blue shadow-[0_0_8px_var(--baby-blue-glow)] motion-safe:animate-pulse`}
+      />
+    );
+  if (state === "forfeited" || state === "failed")
+    return <span aria-hidden="true" className={`${base} border border-muted-foreground/70`} />;
+  return <span aria-hidden="true" className={`${base} border border-white/20`} />;
 }
 
 /** Parallax depth: how far (px) a layer drifts at the plate's edge. */
