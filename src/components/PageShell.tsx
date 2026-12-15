@@ -10,11 +10,13 @@ export function PageShell({
   titleAside,
   titleSuffix,
   meta,
+  lead,
   wide = false,
+  narrow = false,
   children,
 }: {
   eyebrow?: string;
-  title: string;
+  title: ReactNode;
   subtitle?: string;
   intro?: string;
   titleClassName?: string;
@@ -24,14 +26,21 @@ export function PageShell({
   titleSuffix?: ReactNode;
   /** A row right under the title (e.g. tags), in place of a plain subtitle. */
   meta?: ReactNode;
+  /** Above the eyebrow and title (e.g. a back link with prev/next). */
+  lead?: ReactNode;
   /** Use a wider (6xl) column, e.g. for card grids. */
   wide?: boolean;
+  /** Use a reading (3xl) column, e.g. for a single problem. */
+  narrow?: boolean;
   children?: ReactNode;
 }) {
   return (
     <main className="relative min-h-[calc(100vh-4rem)] bg-background px-4 pt-8 pb-16 md:px-8 md:pt-10">
       <Starfield />
-      <div className={`relative mx-auto w-full ${wide ? "max-w-6xl" : "max-w-4xl"}`}>
+      <div
+        className={`relative mx-auto w-full ${wide ? "max-w-6xl" : narrow ? "max-w-3xl" : "max-w-4xl"}`}
+      >
+        {lead ? <div className="mb-8">{lead}</div> : null}
         {eyebrow ? <p className="eyebrow text-primary/80">{eyebrow}</p> : null}
         {titleAside ? (
           <div

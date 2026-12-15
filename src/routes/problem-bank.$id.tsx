@@ -1,17 +1,20 @@
-import { useEffect, useState, type ReactNode } from "react";
-import { createFileRoute, Link, useRouterState } from "@tanstack/react-router";
+import { useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
+import { createFileRoute, Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { ArrowLeft, ArrowRight, Check } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Check, ChevronLeft, ChevronRight, X } from "lucide-react";
 
 import { PageShell } from "@/components/PageShell";
+import { ChoiceList } from "@/components/problems/ChoiceList";
 import { CompletionToggle } from "@/components/problems/CompletionToggle";
-import { MathText } from "@/components/problems/MathText";
+import { MathInline, MathText } from "@/components/problems/MathText";
+import { parseAnswerLetter, splitChoices } from "@/lib/quizChoices";
 import { DifficultyStars } from "@/components/problems/Stars";
-import { Reticle } from "@/components/quiz/ui";
+import { recallListSearch, topicLabel } from "@/components/problems/bankContext";
 import { contestStyle } from "@/lib/contestStyle";
-import { useI18n } from "@/lib/i18n";
+import { useI18n, type TKey } from "@/lib/i18n";
 import { parseNumberInput } from "@/lib/numericAnswer";
 import { useProblemCompletions } from "@/lib/problemCompletions";
+import type { ProblemBankSearch } from "@/lib/problems";
 import { checkProblemAnswer, getProblemById } from "@/lib/problems.functions";
 
 export const Route = createFileRoute("/problem-bank/$id")({
@@ -42,13 +45,32 @@ export const Route = createFileRoute("/problem-bank/$id")({
   component: ProblemDetail,
 });
 
-const GOLD = "#ffc547";
-
 const mono = "font-[family-name:var(--font-mono)]";
+/** Polar Blue focus ring on every custom control (Two Temperatures). */
+const focusRing =
+  "focus-visible:ring-2 focus-visible:ring-baby-blue focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none";
+/** 44px tall below lg (TAP), compact on desktop. */
+const TAP = "min-h-11 lg:min-h-9";
+/** Mono label of the instrument layer. */
+const monoLabel = `${mono} text-[10.5px] tracking-[0.22em] text-muted-foreground uppercase`;
+/** Content that appears on request: fade plus a small rise, off under reduced motion. */
+const reveal =
+  "animate-in fade-in-0 slide-in-from-top-1 duration-300 ease-out motion-reduce:animate-none";
 
-/** Quiet text action (reveal answer, next hint, …). */
-// 44px tall below lg (TAP): these are the page's core actions on a phone.
-const textAction = `group inline-flex min-h-11 items-center gap-2 py-1 lg:min-h-0 ${mono} text-[11px] tracking-[0.16em] uppercase transition focus-visible:ring-2 focus-visible:ring-baby-blue focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none`;
+/** Hairline ghost pill: hints and the answer. */
+const ghostPill = `group inline-flex ${TAP} items-center gap-2 rounded-full border border-white/[0.1] bg-white/[0.03] px-4 text-sm text-foreground/85 transition duration-200 hover:border-white/25 hover:text-foreground disabled:pointer-events-none disabled:opacity-40 ${focusRing}`;
+/** Starlight Gold pill: the two actions that matter (check, worked solution). No halo. */
+const goldPill = `group inline-flex ${TAP} items-center gap-2 rounded-full border border-[#ffc547]/50 bg-[#ffc547]/10 px-5 text-sm font-semibold text-[#ffc547] transition duration-200 hover:border-[#ffc547]/80 hover:bg-[#ffc547]/[0.18] disabled:pointer-events-none disabled:opacity-40 ${focusRing}`;
+
+const nudge = "transition-transform duration-200 group-hover:translate-x-0.5";
+
+/** A title for tooltips and screen readers: math delimiters dropped. */
+const plain = (title: string) => title.replace(/\$+/g, "").replace(/\s+/g, " ").trim();
+
+/** Moves focus to content that replaced the button that revealed it. */
+function focusSoon(ref: RefObject<HTMLElement | null>) {
+  requestAnimationFrame(() => ref.current?.focus({ preventScroll: true }));
+}
 
 function ProblemDetail() {
   const { id } = Route.useParams();
@@ -57,6 +79,12 @@ function ProblemDetail() {
   const [hintsShown, setHintsShown] = useState(0);
   const [showAnswer, setShowAnswer] = useState(false);
   const [showSolution, setShowSolution] = useState(false);
+  // The archive link returns to the list's last filters and page (this tab).
+  const [backSearch, setBackSearch] = useState<ProblemBankSearch & { page?: number }>({});
+
+  const lastHintRef = useRef<HTMLDivElement>(null);
+  const answerRef = useRef<HTMLDivElement>(null);
+  const solutionRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setHintsShown(0);
@@ -64,290 +92,548 @@ function ProblemDetail() {
     setShowSolution(false);
   }, [id]);
 
+  useEffect(() => {
+    setBackSearch(recallListSearch() as ProblemBankSearch & { page?: number });
+  }, []);
+
+  const { signedIn, markCompleted } = useProblemCompletions();
+  const navigate = useNavigate();
+
+  const position = data ? siblings.findIndex((p) => p.id === data.id) : -1;
+  const prev = position > 0 ? siblings[position - 1] : null;
+  const next = position >= 0 && position < siblings.length - 1 ? siblings[position + 1] : null;
+
+  // ← / → move along the paper, unless the student is typing or holds a modifier.
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+      const el = e.target as HTMLElement | null;
+      if (el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) return;
+      // A formula strip scrolled sideways keeps its arrow keys.
+      if (el?.closest?.(".katex-display")) return;
+      const target = e.key === "ArrowLeft" ? prev : next;
+      if (!target) return;
+      e.preventDefault();
+      void navigate({ to: "/problem-bank/$id", params: { id: target.id } });
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [prev, next, navigate]);
+
+  // A grilă: the a)–d) options become answer rows; the stem stays as written.
+  const grila = useMemo(() => {
+    if (!data) return null;
+    const split = splitChoices(data.statement);
+    return split ? { ...split, correct: parseAnswerLetter(data.answer) } : null;
+  }, [data]);
+
+  const backLink = (
+    <Link
+      to="/problem-bank"
+      search={backSearch}
+      aria-label={t("pb.backLabel")}
+      className={`group -ml-3 inline-flex ${TAP} items-center gap-2 rounded-full px-3 ${mono} text-[11px] tracking-[0.2em] text-muted-foreground uppercase transition hover:text-foreground ${focusRing}`}
+    >
+      <ArrowLeft
+        size={14}
+        aria-hidden="true"
+        className="transition-transform duration-200 group-hover:-translate-x-0.5"
+      />
+      {t("pb.back")}
+    </Link>
+  );
+
   if (!data) {
     return (
-      <PageShell title={t("pb.notFound")}>
-        <Link
-          to="/problem-bank"
-          className="text-sm text-primary underline-offset-4 hover:underline"
-        >
+      <PageShell narrow lead={backLink} title={t("pb.notFound")}>
+        <Link to="/problem-bank" className={ghostPill}>
           {t("pb.backToBank")}
+          <ArrowRight size={14} aria-hidden="true" className={nudge} />
         </Link>
       </PageShell>
     );
   }
 
-  const position = siblings.findIndex((p) => p.id === data.id);
-  const prev = position > 0 ? siblings[position - 1] : null;
-  const next = position >= 0 && position < siblings.length - 1 ? siblings[position + 1] : null;
+  const paperName = `${data.contest}${data.year ? ` ${data.year}` : ""}`;
+  const level =
+    Number.isInteger(data.difficulty) && data.difficulty >= 1 && data.difficulty <= 5
+      ? data.difficulty
+      : 3;
 
-  // "ioaa-07-05" → #05; a sub-part id like "ioaajr-22-01-4" → #04.
-  const last = data.id.split("-").pop() ?? "";
-  const problemNumber = /^\d+$/.test(last) ? last.padStart(2, "0") : last.toUpperCase();
+  const tag = `inline-flex ${TAP} items-center rounded-full border px-2.5 ${mono} text-[10.5px] tracking-wider whitespace-nowrap transition lg:min-h-0 lg:py-0.5 ${focusRing}`;
+  // One hairline tick between groups, same height and spacing everywhere.
+  const rule = (
+    <span aria-hidden="true" className="mx-1 hidden h-3.5 w-px shrink-0 bg-white/[0.12] sm:block" />
+  );
 
-  const tag = `inline-flex items-center rounded-full border px-2.5 py-0.5 ${mono} text-[10.5px] tracking-wider whitespace-nowrap transition focus-visible:ring-2 focus-visible:ring-baby-blue focus-visible:outline-none`;
+  // Top bar: archive link on the left, position and compact prev/next on the right.
+  const lead = (
+    <div className="flex items-center justify-between gap-4">
+      {backLink}
+      {position >= 0 && siblings.length > 1 ? (
+        <nav aria-label={t("pb.problemNav")} className="flex items-center gap-1">
+          <span
+            className={`mr-2 ${mono} text-[11px] tracking-[0.18em] text-muted-foreground/70 tabular-nums`}
+            aria-label={t("pb.position", {
+              n: position + 1,
+              total: siblings.length,
+              name: paperName,
+            })}
+          >
+            <span className="text-baby-blue">{String(position + 1).padStart(2, "0")}</span>
+            <span aria-hidden="true" className="mx-1 text-muted-foreground/40">
+              /
+            </span>
+            {String(siblings.length).padStart(2, "0")}
+          </span>
+          <StepLink target={prev} label={t("pb.prev")} side="prev" />
+          <StepLink target={next} label={t("pb.next")} side="next" />
+        </nav>
+      ) : null}
+    </div>
+  );
 
-  // Prev/next along the contest-year, shown by the title and again after the
-  // solution, so a student who has read to the end can move on from there.
-  const pager = (where: "top" | "bottom") =>
-    prev || next ? (
-      <nav
-        aria-label={t("pb.problemNav")}
-        className={
-          where === "top"
-            ? "flex items-center gap-2"
-            : "flex items-center justify-end gap-2 border-t border-white/[0.06] pt-6"
-        }
+  // Instrumentation: code, contest + year, round, chapters, difficulty.
+  const meta = (
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-y border-white/[0.08] py-3">
+      <span
+        title={t("pb.code")}
+        className={`${mono} text-[11.5px] tracking-[0.14em] text-baby-blue uppercase tabular-nums`}
       >
-        {prev ? (
-          <Link
-            to="/problem-bank/$id"
-            params={{ id: prev.id }}
-            aria-label={`${t("pb.prev")}: ${prev.title}`}
-            title={`${t("pb.prev")}: ${prev.title}`}
-            className="inline-flex size-11 items-center lg:size-10 justify-center rounded-full border border-white/[0.1] text-muted-foreground transition hover:border-baby-blue/40 hover:text-foreground focus-visible:ring-2 focus-visible:ring-baby-blue focus-visible:outline-none"
-          >
-            <ArrowLeft size={15} aria-hidden="true" />
-          </Link>
-        ) : null}
-        {next ? (
-          <Link
-            to="/problem-bank/$id"
-            params={{ id: next.id }}
-            title={next.title}
-            className="group inline-flex h-11 items-center lg:h-10 gap-2 rounded-full border border-primary/35 bg-primary/[0.06] pr-3.5 pl-4 text-sm font-medium text-primary transition hover:border-primary/60 hover:bg-primary/10 focus-visible:ring-2 focus-visible:ring-baby-blue focus-visible:outline-none"
-          >
-            {t("pb.next")}
-            <ArrowRight
-              size={15}
-              aria-hidden="true"
-              className="transition-transform duration-200 group-hover:translate-x-0.5"
-            />
-          </Link>
-        ) : null}
-      </nav>
-    ) : null;
+        {data.id}
+      </span>
+      {rule}
+      <Link
+        to="/problem-bank"
+        search={{ contest: data.contest, ...(data.year ? { year: data.year } : {}) }}
+        title={t("pb.filterBy", { name: paperName })}
+        className={`${tag} ${contestStyle(data.contest).badge} hover:brightness-125`}
+      >
+        {data.contest}
+        {data.year ? <span className="ml-1.5 tabular-nums opacity-75">{data.year}</span> : null}
+      </Link>
+      {data.round ? (
+        <Link
+          to="/problem-bank"
+          search={{ round: data.round }}
+          title={t("pb.filterBy", { name: data.round })}
+          className={`${tag} border-white/[0.1] text-muted-foreground hover:border-white/25 hover:text-foreground`}
+        >
+          {data.round}
+        </Link>
+      ) : null}
+      {data.topics.length ? (
+        <>
+          {rule}
+          <span className="inline-flex flex-wrap items-center gap-x-1.5">
+            {data.topics.map((topic, i) => (
+              <span key={topic} className="inline-flex items-center gap-x-1.5">
+                {i > 0 ? (
+                  <span aria-hidden="true" className="text-muted-foreground/35">
+                    ·
+                  </span>
+                ) : null}
+                <Link
+                  to="/problem-bank"
+                  search={{ category: topic }}
+                  title={t("pb.filterBy", { name: topicLabel(t, topic) })}
+                  className={`inline-flex ${TAP} items-center rounded-full text-[13px] text-muted-foreground underline-offset-4 transition hover:text-foreground hover:underline lg:min-h-0 ${focusRing}`}
+                >
+                  {topicLabel(t, topic)}
+                </Link>
+              </span>
+            ))}
+          </span>
+        </>
+      ) : null}
+      <span className="ml-auto inline-flex items-center gap-3 sm:pl-2">
+        <span className={`${monoLabel} tracking-[0.18em]`}>{t(`pb.diff.${level}` as TKey)}</span>
+        <DifficultyStars value={data.difficulty} />
+      </span>
+    </div>
+  );
+
+  const answerLetter = grila?.correct ?? null;
 
   return (
     <PageShell
-      title={data.title}
+      narrow
+      lead={lead}
+      title={<MathInline text={data.title} />}
       titleClassName="text-foreground [overflow-wrap:anywhere]"
       titleSuffix={<CompletionToggle problemId={data.id} size="md" />}
-      titleAside={pager("top")}
-      meta={
-        <div className="flex flex-wrap items-center gap-2">
-          <span className={`${mono} mr-1 text-xs tracking-[0.12em] text-baby-blue tabular-nums`}>
-            #{problemNumber}
-          </span>
-          <Link
-            to="/problem-bank"
-            search={{ contest: data.contest, ...(data.year ? { year: data.year } : {}) }}
-            title={t("pb.filterBy", { name: `${data.contest} ${data.year || ""}`.trim() })}
-            className={`${tag} ${contestStyle(data.contest).badge} hover:brightness-125`}
-          >
-            {data.contest}
-            {data.year ? <span className="ml-1.5 opacity-75">{data.year}</span> : null}
-          </Link>
-          {data.round ? (
-            <Link
-              to="/problem-bank"
-              search={{ round: data.round }}
-              title={t("pb.filterBy", { name: data.round })}
-              className={`${tag} border-white/[0.12] text-muted-foreground hover:border-primary/40 hover:text-primary`}
-            >
-              {data.round}
-            </Link>
-          ) : null}
-        </div>
-      }
+      meta={meta}
     >
-      {/* Topics and difficulty (the stars show their label on hover) */}
-      {data.topics.length || data.difficulty ? (
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2.5 border-b border-white/[0.08] pb-4 text-xs text-muted-foreground">
-          {data.topics.map((topic) => (
-            <Link
-              key={topic}
-              to="/problem-bank"
-              search={{ category: topic }}
-              title={t("pb.filterBy", { name: topic })}
-              className={`rounded-full border border-white/[0.08] px-2 py-0.5 ${mono} text-[10px] tracking-[0.12em] uppercase transition hover:border-primary/40 hover:text-primary`}
-            >
-              {topic}
-            </Link>
-          ))}
-          <DifficultyStars value={data.difficulty} />
-        </div>
-      ) : null}
-
-      <div className="space-y-14 pt-6 md:space-y-16">
-        {/* Problem statement, framed by reticle ticks */}
+      <div className="space-y-14 md:space-y-16">
+        {/* Problem statement: open text on the sky, figures in a hairline frame */}
         <section aria-labelledby="pb-statement">
-          <SectionMark id="pb-statement" label={t("pb.statement")} />
-          <Reticle className="mt-5">
-            <div className="border-y border-white/[0.08] px-1 py-8 sm:px-6 md:py-10">
-              <MathText
-                text={data.statement}
-                className="max-w-[68ch] text-[15px] leading-7 text-foreground/90 [&_.katex-display]:my-6"
+          <SectionLabel id="pb-statement">{t("pb.statement")}</SectionLabel>
+          <MathText
+            text={grila ? grila.text : data.statement}
+            className="mt-5 text-[16px] leading-[1.8] text-foreground/90 [&_.katex]:text-[1.04em] [&_.katex-display]:my-7 [&_img]:mx-auto [&_img]:my-7 [&_img]:rounded-xl [&_img]:border [&_img]:border-white/[0.08] [&_img]:bg-white/[0.02] [&_img]:p-2 sm:[&_img]:p-3"
+          />
+          {data.images.map((src, i) => (
+            <figure
+              key={src}
+              className="mt-8 rounded-xl border border-white/[0.08] bg-white/[0.02] p-2 sm:p-3"
+            >
+              <img
+                src={src}
+                alt={t("pb.figure", { title: plain(data.title) })}
+                loading="lazy"
+                className="mx-auto max-w-full rounded-lg"
               />
-              {data.images.map((src) => (
-                <img
-                  key={src}
-                  src={src}
-                  alt={t("pb.figure", { title: data.title })}
-                  loading="lazy"
-                  className="mt-6 max-w-full rounded-lg border border-white/[0.08]"
-                />
-              ))}
+              <figcaption
+                className={`mt-2 px-1 ${mono} text-[10px] tracking-[0.22em] text-muted-foreground/60 uppercase tabular-nums`}
+              >
+                Fig. {i + 1}
+              </figcaption>
+            </figure>
+          ))}
+          {grila ? (
+            <div role="group" aria-label={t("pb.choices")} className="mt-8">
+              <ChoiceList
+                key={data.id}
+                choices={grila.choices}
+                correct={grila.correct}
+                revealed={showAnswer}
+                onCorrect={() => {
+                  if (signedIn) void markCompleted(data.id);
+                }}
+              />
             </div>
-          </Reticle>
+          ) : null}
         </section>
 
-        {data.hints.length > 0 ? (
-          <section aria-labelledby="pb-hints" className="max-w-[68ch]">
-            <h2
-              id="pb-hints"
-              className={`${mono} text-[11px] tracking-[0.18em] text-baby-blue/80 uppercase`}
-            >
-              {t("pb.hints")}
-            </h2>
-            <div className="mt-3 space-y-3">
-              {data.hints.slice(0, hintsShown).map((hint, i) => (
-                <div
-                  key={i}
-                  className="border-l border-baby-blue/30 pl-4 text-sm leading-relaxed text-muted-foreground"
-                >
-                  <span className="text-foreground">{t("pb.hintN", { n: i + 1 })} </span>
-                  <MathText text={hint} className="inline" />
-                </div>
-              ))}
-              {hintsShown < data.hints.length ? (
-                <button
-                  type="button"
-                  onClick={() => setHintsShown((n) => n + 1)}
-                  className={`${textAction} text-baby-blue hover:text-foreground`}
-                >
-                  {hintsShown === 0
-                    ? t("pb.showHint")
-                    : t("pb.showHintN", { n: hintsShown + 1, total: data.hints.length })}
-                  <ArrowRight
-                    size={13}
-                    aria-hidden="true"
-                    className="transition-transform group-hover:translate-x-0.5"
-                  />
-                </button>
-              ) : null}
-            </div>
-          </section>
-        ) : null}
-
-        {/* Numerical answer check: a baby-blue readout strip */}
-        {data.numericCheck ? (
-          <AnswerCheck key={data.id} problemId={data.id} unit={data.numericCheck.unit} />
-        ) : null}
-
-        {/* Final answer: a gold readout strip */}
-        {data.answer ? (
-          <section aria-labelledby="pb-answer" className="border-y border-white/[0.08]">
-            <div className="grid gap-x-8 gap-y-3 border-l-2 border-[#ffc547]/70 py-5 pl-5 sm:grid-cols-[14rem_1fr] sm:items-baseline sm:pl-6">
-              <h2
-                id="pb-answer"
-                className={`flex items-center gap-2.5 ${mono} text-[11px] tracking-[0.18em] text-muted-foreground uppercase`}
+        {/* Study: a log of progressive controls, one hairline row each */}
+        {data.hints.length || data.numericCheck || data.answer ? (
+          <section aria-label={t("pb.study")} className="border-t border-white/[0.08]">
+            {data.hints.length > 0 ? (
+              <LogRow
+                id="pb-hints"
+                label={t("pb.hints")}
+                readout={
+                  <span className="tabular-nums">
+                    <span className="text-baby-blue">{hintsShown}</span>/{data.hints.length}
+                  </span>
+                }
               >
-                <span
-                  aria-hidden="true"
-                  className="size-1.5 shrink-0 rounded-full bg-[#ffc547] shadow-[0_0_8px_rgba(255,197,71,0.6)]"
-                />
-                {t("pb.answer")}
-              </h2>
-              <div className="min-w-0">
+                {hintsShown > 0 ? (
+                  <ol className="mb-4 space-y-3">
+                    {data.hints.slice(0, hintsShown).map((hint, i) => (
+                      <li key={i} className={reveal}>
+                        <div
+                          ref={i === hintsShown - 1 ? lastHintRef : undefined}
+                          tabIndex={-1}
+                          className="border-l border-baby-blue/40 pl-4 text-[15px] leading-7 text-foreground/80 outline-none"
+                        >
+                          <span className={`mr-2 ${mono} text-[10.5px] tracking-[0.18em] text-baby-blue/80 uppercase`}>
+                            {t("pb.hintN", { n: i + 1 })}
+                          </span>
+                          <MathText text={hint} className="inline [&>p]:inline" />
+                        </div>
+                      </li>
+                    ))}
+                  </ol>
+                ) : null}
+                {hintsShown < data.hints.length ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setHintsShown((n) => n + 1);
+                      focusSoon(lastHintRef);
+                    }}
+                    className={ghostPill}
+                  >
+                    {hintsShown === 0
+                      ? t("pb.showHint")
+                      : t("pb.showHintN", { n: hintsShown + 1, total: data.hints.length })}
+                    <ArrowRight size={14} aria-hidden="true" className={nudge} />
+                  </button>
+                ) : null}
+              </LogRow>
+            ) : null}
+
+            {data.numericCheck ? (
+              <AnswerCheck key={data.id} problemId={data.id} unit={data.numericCheck.unit} />
+            ) : null}
+
+            {data.answer ? (
+              <LogRow id="pb-answer" label={t("pb.answer")} inline>
                 {showAnswer ? (
-                  <MathText
-                    text={data.answer}
-                    className="text-base font-medium text-[#ffc547] [text-shadow:0_0_18px_rgba(255,197,71,0.2)] [&_.katex-display]:my-2"
-                  />
+                  // A gold-edged readout right beside its label; the one lit
+                  // element of the study sheet.
+                  <div
+                    ref={answerRef}
+                    tabIndex={-1}
+                    className={`inline-flex max-w-full items-center gap-3 border border-[#ffc547]/35 bg-[#ffc547]/[0.05] px-4 py-2 outline-none ${
+                      data.answer.length > 48 ? "rounded-xl" : "rounded-full"
+                    } ${reveal}`}
+                  >
+                    {answerLetter !== null ? (
+                      <span
+                        className={`inline-flex size-6 shrink-0 items-center justify-center rounded-md border border-[#ffc547]/45 ${mono} text-[12px] text-[#ffc547]`}
+                      >
+                        {"ABCD"[answerLetter]}
+                      </span>
+                    ) : null}
+                    <MathInline
+                      text={answerLetter !== null && grila ? grila.choices[answerLetter] : data.answer}
+                      className={`min-w-0 ${mono} text-[15px] leading-snug text-[#ffc547] tabular-nums [overflow-wrap:anywhere] [text-shadow:0_0_16px_rgba(255,197,71,0.2)]`}
+                    />
+                  </div>
                 ) : (
                   <button
                     type="button"
-                    onClick={() => setShowAnswer(true)}
-                    className={`${textAction} text-[#ffc547]/90 hover:text-[#ffc547]`}
+                    onClick={() => {
+                      setShowAnswer(true);
+                      focusSoon(answerRef);
+                    }}
+                    aria-controls="pb-answer"
+                    className={ghostPill}
                   >
                     {t("pb.revealAnswer")}
-                    <ArrowRight
-                      size={13}
-                      aria-hidden="true"
-                      className="transition-transform group-hover:translate-x-0.5"
-                    />
+                    <ArrowRight size={14} aria-hidden="true" className={nudge} />
                   </button>
                 )}
-              </div>
-            </div>
+              </LogRow>
+            ) : null}
           </section>
         ) : null}
 
-        {/* Worked solution: open derivation log */}
+        {/* Worked solution: hidden until opened, then a long derivation on a gold rule */}
         {data.solution ? (
-          <section
-            aria-labelledby="pb-solution"
-            // The answer strip's bottom hairline already divides; add one only without it.
-            className={data.answer ? "" : "border-t border-white/[0.08] pt-8"}
-          >
-            <SectionMark id="pb-solution" label={t("pb.solution")} />
-            <div className="mt-6">
-              {showSolution ? (
+          <section aria-labelledby="pb-solution">
+            <SectionLabel id="pb-solution" gold>
+              {t("pb.solution")}
+            </SectionLabel>
+            {showSolution ? (
+              // A warm gold rule down the derivation, fading out towards the end.
+              <div
+                ref={solutionRef}
+                tabIndex={-1}
+                className={`relative mt-6 pl-6 outline-none before:absolute before:top-1 before:bottom-0 before:left-0 before:w-0.5 before:rounded-full before:bg-gradient-to-b before:from-[#ffc547]/60 before:via-[#ffc547]/25 before:to-[#ffc547]/5 sm:pl-8 ${reveal}`}
+              >
                 <MathText
                   text={data.solution}
-                  className="max-w-[68ch] text-[15px] leading-7 text-muted-foreground [&_.katex-display]:my-6"
+                  className="space-y-5 text-[15.5px] leading-[1.85] text-foreground/85 [&_.katex]:text-[1.04em] [&_.katex-display]:my-6 [&_.katex-display]:py-1 [&_img]:mx-auto [&_img]:my-7 [&_img]:rounded-xl [&_img]:border [&_img]:border-white/[0.08] [&_img]:bg-white/[0.02] [&_img]:p-2"
                 />
-              ) : (
+              </div>
+            ) : (
+              <div className="mt-5 flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between sm:gap-8">
+                <p className="max-w-md text-sm leading-relaxed text-muted-foreground">
+                  {t("pb.solutionHidden")}
+                </p>
                 <button
                   type="button"
-                  onClick={() => setShowSolution(true)}
-                  className={`${textAction} text-primary hover:text-foreground`}
+                  onClick={() => {
+                    setShowSolution(true);
+                    focusSoon(solutionRef);
+                  }}
+                  className={`${goldPill} shrink-0`}
                 >
                   {t("pb.revealSolution")}
-                  <ArrowRight
-                    size={13}
-                    aria-hidden="true"
-                    className="transition-transform group-hover:translate-x-0.5"
-                  />
+                  <ArrowRight size={14} aria-hidden="true" className={nudge} />
                 </button>
-              )}
-            </div>
+              </div>
+            )}
           </section>
         ) : null}
 
         {data.sourceUrl ? (
-          <p className="border-t border-white/[0.06] pt-6">
+          <p>
             <a
               href={data.sourceUrl}
               target="_blank"
               rel="noreferrer"
-              className="text-xs text-muted-foreground underline-offset-4 hover:text-primary hover:underline"
+              className={`group inline-flex ${TAP} items-center gap-1.5 rounded-full ${mono} text-[11px] tracking-[0.18em] text-muted-foreground uppercase transition hover:text-foreground ${focusRing}`}
             >
               {t("pb.source")}
+              <ArrowUpRight
+                size={13}
+                aria-hidden="true"
+                className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+              />
             </a>
           </p>
         ) : null}
 
-        {pager("bottom")}
+        {/* Bottom navigation, reachable after the solution too */}
+        {prev || next ? (
+          <nav
+            aria-label={t("pb.problemNav")}
+            className="grid grid-cols-2 gap-4 border-t border-white/[0.08] pt-6"
+          >
+            <PagerCard target={prev} side="prev" />
+            <PagerCard target={next} side="next" />
+          </nav>
+        ) : null}
       </div>
     </PageShell>
   );
 }
 
-/** "PROBLEM STATEMENT" with a small gold orbit dot. */
-function SectionMark({ id, label }: { id: string; label: ReactNode }) {
+/** "PROBLEM STATEMENT": mono label with a small orbit mark; gold for the solution. */
+function SectionLabel({
+  id,
+  gold = false,
+  children,
+}: {
+  id: string;
+  gold?: boolean;
+  children: ReactNode;
+}) {
   return (
     <h2
       id={id}
-      className={`flex items-center gap-3 ${mono} text-[11px] tracking-[0.18em] text-primary/80 uppercase`}
+      className={`flex items-center gap-3 ${mono} text-[10.5px] tracking-[0.22em] uppercase ${
+        gold ? "text-[#ffc547]/80" : "text-muted-foreground"
+      }`}
     >
-      <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4 shrink-0">
-        <circle cx={8} cy={8} r={6.5} fill="none" stroke="white" strokeOpacity={0.15} />
-        <circle cx={8} cy={8} r={1.6} fill={GOLD} />
+      <svg aria-hidden="true" viewBox="0 0 16 16" className="size-3.5 shrink-0">
+        <circle
+          cx={8}
+          cy={8}
+          r={6.5}
+          fill="none"
+          stroke={gold ? "#ffc547" : "white"}
+          strokeOpacity={gold ? 0.4 : 0.18}
+        />
+        <circle cx={8} cy={8} r={1.8} fill="currentColor" className="text-primary/80" />
       </svg>
-      {label}
+      {children}
+      {gold ? (
+        <span aria-hidden="true" className="h-px flex-1 bg-gradient-to-r from-[#ffc547]/25 to-transparent" />
+      ) : null}
     </h2>
+  );
+}
+
+/**
+ * One row of the study log. Stacked: the mono label over its control. Inline:
+ * label and value on one line (a readout such as the final answer), so there
+ * is no empty column between them.
+ */
+function LogRow({
+  id,
+  label,
+  readout,
+  inline = false,
+  children,
+}: {
+  id: string;
+  label: string;
+  readout?: ReactNode;
+  inline?: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <div
+      id={id}
+      className={`border-b border-white/[0.06] py-6 ${
+        inline ? "flex flex-wrap items-center gap-x-5 gap-y-3" : ""
+      }`}
+    >
+      <h2 className={`flex shrink-0 items-center gap-3 ${monoLabel}`}>
+        <span>{label}</span>
+        {readout ? (
+          <>
+            <span aria-hidden="true" className="h-3 w-px bg-white/[0.12]" />
+            <span className="text-muted-foreground/70">{readout}</span>
+          </>
+        ) : null}
+      </h2>
+      <div className={`min-w-0 ${inline ? "" : "mt-4"}`}>{children}</div>
+    </div>
+  );
+}
+
+type Sibling = { id: string; title: string };
+
+/** Compact round prev/next arrow for the top bar. */
+function StepLink({
+  target,
+  label,
+  side,
+}: {
+  target: Sibling | null;
+  label: string;
+  side: "prev" | "next";
+}) {
+  const Icon = side === "prev" ? ChevronLeft : ChevronRight;
+  const cls = "inline-flex size-11 items-center justify-center rounded-full border lg:size-9";
+  if (!target) {
+    return (
+      <span aria-hidden="true" className={`${cls} border-white/[0.05] text-muted-foreground/25`}>
+        <Icon size={16} />
+      </span>
+    );
+  }
+  return (
+    <Link
+      to="/problem-bank/$id"
+      params={{ id: target.id }}
+      aria-label={`${label}: ${plain(target.title)}`}
+      title={`${label}: ${plain(target.title)}`}
+      className={`${cls} border-white/[0.1] text-muted-foreground transition hover:border-white/25 hover:text-foreground ${focusRing}`}
+    >
+      <Icon size={16} aria-hidden="true" />
+    </Link>
+  );
+}
+
+/** Bottom pager: direction, then the neighbour's title and code. */
+function PagerCard({ target, side }: { target: Sibling | null; side: "prev" | "next" }) {
+  const { t } = useI18n();
+  const align = side === "next" ? "items-end text-right" : "items-start text-left";
+  if (!target) {
+    return (
+      <p className={`flex flex-col justify-center ${align} py-2 text-xs text-muted-foreground/50`}>
+        {side === "prev" ? t("pb.firstOfSet") : t("pb.lastOfSet")}
+      </p>
+    );
+  }
+  return (
+    <Link
+      to="/problem-bank/$id"
+      params={{ id: target.id }}
+      aria-label={`${side === "prev" ? t("pb.prev") : t("pb.next")}: ${plain(target.title)}`}
+      title={t("pb.keys")}
+      aria-keyshortcuts={side === "prev" ? "ArrowLeft" : "ArrowRight"}
+      className={`group -mx-3 flex min-h-11 min-w-0 flex-col ${align} gap-1.5 rounded-lg px-3 py-3 transition-colors hover:bg-white/[0.025] ${focusRing}`}
+    >
+      <span
+        className={`inline-flex items-center gap-1.5 ${mono} text-[11px] tracking-[0.2em] uppercase transition-colors ${
+          side === "next" ? "text-primary/85 group-hover:text-primary" : "text-muted-foreground group-hover:text-foreground"
+        }`}
+      >
+        {side === "prev" ? (
+          <ArrowLeft
+            size={13}
+            aria-hidden="true"
+            className="transition-transform duration-200 group-hover:-translate-x-0.5"
+          />
+        ) : null}
+        {side === "prev" ? t("pb.prevShort") : t("pb.nextShort")}
+        {side === "next" ? <ArrowRight size={13} aria-hidden="true" className={nudge} /> : null}
+        <kbd
+          aria-hidden="true"
+          className={`hidden rounded border border-white/[0.1] px-1.5 py-px text-[10px] tracking-normal text-muted-foreground/60 lg:inline ${
+            side === "prev" ? "order-first mr-1" : "ml-1"
+          }`}
+        >
+          {side === "prev" ? "←" : "→"}
+        </kbd>
+      </span>
+      <MathInline
+        text={target.title}
+        className="line-clamp-2 max-w-full font-[family-name:var(--font-display)] text-[15px] leading-snug text-foreground/90 [overflow-wrap:anywhere]"
+      />
+      <span className={`${mono} text-[10.5px] tracking-[0.14em] text-muted-foreground/55 uppercase tabular-nums`}>
+        {target.id}
+      </span>
+    </Link>
   );
 }
 
@@ -393,9 +679,11 @@ function AnswerCheck({ problemId, unit }: { problemId: string; unit: string | nu
     }
   }
 
+  // Right/wrong sit on a thin rule, like the quiz answer rows. Green matches
+  // the completion circle that a right answer fills in.
   const feedback =
     state.kind === "correct" ? (
-      <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-[#86efac]">
+      <p className={`flex flex-wrap items-center gap-x-2 gap-y-1 border-l-2 border-[#86efac]/70 pl-3 text-sm text-[#86efac] ${reveal}`}>
         <span
           aria-hidden="true"
           className="inline-flex size-[1.125rem] items-center justify-center rounded-full bg-[#a7f3c4] text-[#14532d]"
@@ -410,7 +698,7 @@ function AnswerCheck({ problemId, unit }: { problemId: string; unit: string | nu
             <Link
               to="/quiz"
               search={{ next: here }}
-              className="underline-offset-4 hover:text-foreground hover:underline"
+              className="rounded-sm underline underline-offset-4 hover:text-foreground focus-visible:ring-2 focus-visible:ring-baby-blue focus-visible:outline-none"
             >
               {t("pb.check.signIn")}
             </Link>
@@ -418,43 +706,36 @@ function AnswerCheck({ problemId, unit }: { problemId: string; unit: string | nu
         </span>
       </p>
     ) : state.kind === "incorrect" ? (
-      <p className="text-sm text-[#ffb4a8]">
-        <span className="font-medium">{t("pb.check.tryAgain")}</span>{" "}
+      <p className={`flex flex-wrap items-center gap-x-2 gap-y-1 border-l-2 border-red-300/70 bg-red-400/[0.05] py-1.5 pl-3 text-sm text-red-200 ${reveal}`}>
+        <X size={14} strokeWidth={2.5} aria-hidden="true" className="text-red-300" />
+        <span className="font-medium">{t("pb.check.tryAgain")}</span>
         <span className="text-muted-foreground">{t("pb.check.tryAgainBody")}</span>
       </p>
     ) : state.kind === "invalid" ? (
-      <p className="text-sm text-muted-foreground">{t("pb.check.invalid")}</p>
+      <p className={`border-l-2 border-white/[0.15] pl-3 text-sm text-muted-foreground ${reveal}`}>
+        {t("pb.check.invalid")}
+      </p>
     ) : state.kind === "error" ? (
-      <p className="text-sm text-muted-foreground">{t("pb.check.error")}</p>
+      <p className={`border-l-2 border-white/[0.15] pl-3 text-sm text-muted-foreground ${reveal}`}>
+        {t("pb.check.error")}
+      </p>
     ) : null;
 
-  const ring =
+  const line =
     state.kind === "correct"
       ? "border-[#86efac]/60"
       : state.kind === "incorrect"
-        ? "border-[#ffb4a8]/50"
-        : "border-white/[0.1] hover:border-white/[0.18] focus:border-baby-blue/60";
+        ? "border-red-300/60"
+        : "border-white/[0.12] hover:border-white/[0.22] focus:border-baby-blue/70";
 
   return (
-    <section aria-labelledby="pb-check" className="border-y border-white/[0.08]">
-      <div className="grid gap-x-8 gap-y-3 border-l-2 border-baby-blue/60 py-5 pl-5 sm:grid-cols-[14rem_1fr] sm:items-baseline sm:pl-6">
-        <h2
-          id="pb-check"
-          className={`flex items-center gap-2.5 ${mono} text-[11px] tracking-[0.18em] text-muted-foreground uppercase`}
-        >
-          <span
-            aria-hidden="true"
-            className="size-1.5 shrink-0 rounded-full bg-baby-blue shadow-[0_0_8px_var(--baby-blue-glow)]"
-          />
-          {t("pb.check.title")}
-        </h2>
-        <form onSubmit={submit} className="min-w-0" noValidate>
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-            <label htmlFor="pb-check-input" className="sr-only">
-              {t("pb.check.label")}
-            </label>
+    <LogRow id="pb-check" label={t("pb.check.title")}>
+      <form onSubmit={submit} noValidate>
+        <div className="flex flex-wrap items-end gap-x-4 gap-y-3">
+          <label className="flex items-baseline gap-3">
+            <span className="sr-only">{t("pb.check.label")}</span>
+            {/* Underline-only field, like a line in an observing log */}
             <input
-              id="pb-check-input"
               type="text"
               inputMode="decimal"
               autoComplete="off"
@@ -464,34 +745,33 @@ function AnswerCheck({ problemId, unit }: { problemId: string; unit: string | nu
                 setValue(e.target.value);
                 if (state.kind !== "busy") setState({ kind: "idle" });
               }}
-              placeholder="1.234e9"
+              placeholder={t("pb.check.placeholder")}
               aria-describedby="pb-check-hint pb-check-feedback"
-              className={`h-10 w-44 rounded-lg border bg-white/[0.02] px-3 ${mono} text-[14px] text-foreground tabular-nums outline-none transition duration-200 placeholder:text-muted-foreground/40 focus:bg-white/[0.035] focus:ring-2 focus:ring-baby-blue/15 ${ring}`}
+              aria-invalid={state.kind === "incorrect" || state.kind === "invalid" || undefined}
+              className={`${TAP} w-44 border-0 border-b bg-transparent px-0 py-2 ${mono} text-[15px] text-foreground tabular-nums transition-colors duration-200 outline-none placeholder:text-muted-foreground/45 focus:ring-0 ${line}`}
             />
             {unit ? (
               <MathText text={unit} className="w-auto text-sm text-muted-foreground [&_p]:inline" />
             ) : null}
-            <button
-              type="submit"
-              disabled={state.kind === "busy" || !value.trim()}
-              className={`${textAction} text-baby-blue hover:text-foreground disabled:pointer-events-none disabled:opacity-45`}
-            >
-              {t("pb.check.submit")}
-              <ArrowRight
-                size={13}
-                aria-hidden="true"
-                className="transition-transform group-hover:translate-x-0.5"
-              />
-            </button>
-          </div>
-          <p id="pb-check-hint" className="mt-2 text-xs text-muted-foreground/70">
-            {t("pb.check.hint")}
-          </p>
-          <div id="pb-check-feedback" aria-live="polite" className="mt-2 empty:hidden">
-            {feedback}
-          </div>
-        </form>
-      </div>
-    </section>
+          </label>
+          <button
+            type="submit"
+            disabled={state.kind === "busy" || !value.trim()}
+            className={goldPill}
+          >
+            {state.kind === "busy" ? t("pb.check.checking") : t("pb.check.submit")}
+            {state.kind === "busy" ? null : (
+              <ArrowRight size={14} aria-hidden="true" className={nudge} />
+            )}
+          </button>
+        </div>
+        <p id="pb-check-hint" className="mt-3 text-xs leading-relaxed text-muted-foreground/70">
+          {t("pb.check.hint")}
+        </p>
+        <div id="pb-check-feedback" aria-live="polite" className="mt-3 empty:hidden">
+          {feedback}
+        </div>
+      </form>
+    </LogRow>
   );
 }

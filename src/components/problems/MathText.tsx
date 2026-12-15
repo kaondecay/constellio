@@ -133,3 +133,12 @@ export function renderMathText(text: string) {
     .map((paragraph) => `<p>${renderSegment(paragraph)}</p>`)
     .join("");
 }
+
+/**
+ * One line of text with inline `$…$` math (and `**bold**`), rendered in a
+ * span: for titles in headings, pagers and choice rows. No paragraphs.
+ */
+export function MathInline({ text, className = "" }: { text: string; className?: string }) {
+  const html = useMemo(() => renderMath(text.replace(/\s*\n\s*/g, " ")), [text]);
+  return <span className={className} dangerouslySetInnerHTML={{ __html: html }} />;
+}
