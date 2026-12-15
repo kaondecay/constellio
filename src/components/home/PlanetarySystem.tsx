@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import {
+  memo,
   useEffect,
   useRef,
   useState,
@@ -36,6 +37,9 @@ const COMPACT_QUERY = "(max-width: 1023.98px)";
 const DESKTOP_STAGE = 550;
 const COMPACT_MIN_GAP = deg(48);
 const COMPACT_SPEED = BASE_SPEED * 1.4;
+/** Angular speed (rad/s) of planet i: Kepler-softened on desktop, one rigid turn in compact. */
+const angularSpeed = (i: number, compact: boolean) =>
+  compact ? COMPACT_SPEED : speedOf(PLANETS[i].orbit.r);
 /** Sun disc incl. its ring, as a share of the stage width (radius). */
 const SUN_R = 0.1 * 1.16;
 /** Horizontal room beside the stage: the nav's 7% padding, as a share of the stage. */
@@ -301,8 +305,13 @@ type Drag = {
 /** Placeholder angles for the server render; planets stay hidden until placed. */
 const SSR_PHASES = PLANETS.map((_, i) => (i * 2 * Math.PI) / PLANETS.length);
 
-export function PlanetarySystem() {
-  const { t } = useI18n();
+/**
+ * Memoised: it takes no props, so parent re-renders (hover elsewhere on the
+ * home page) skip it. A language switch still re-renders it through the i18n
+ * context, which only swaps label text; orbit state lives in refs.
+ */
+export const PlanetarySystem = memo(function PlanetarySystem() {
+  const { t, lang } = useI18n();
   const [hovered, setHovered] = useState<number | null>(null);
   const anchors = useRef<(HTMLAnchorElement | null)[]>([]);
   const labelRefs = useRef<(HTMLSpanElement | null)[]>([]);
@@ -324,6 +333,12 @@ export function PlanetarySystem() {
   const [dragging, setDragging] = useState<number | null>(null);
   /** Re-places the planets at the current orbit time (set by the layout effect). */
   const placeNow = useRef<(() => void) | null>(null);
+  // Orbit state that outlives the layout effect: start angles (dealt once),
+  // the layout they were dealt for, orbit time (s) and the hover-eased speed.
+  const phasesRef = useRef<number[] | null>(null);
+  const phasesMode = useRef(false);
+  const timeRef = useRef(0);
+  const speedRef = useRef(1);
 
   useEffect(() => {
     const stage = stageRef.current;
@@ -360,15 +375,34 @@ export function PlanetarySystem() {
       h: el?.offsetHeight ?? 16,
     }));
     const bound = layout.width / 2 + layout.width * SIDE_ROOM - 2;
-    const phases = layout.compact
-      ? compactPhases(layout.width, sizes, labels)
-      : randomPhases(PLANETS.length);
-    // New start angles: earlier drag offsets no longer mean anything.
-    offsets.current = PLANETS.map(() => 0);
-    let now = 0;
+    // Start angles are dealt once per mount. A resize, a language switch or a
+    // re-run of this effect keeps every planet where it is: positions are in
+    // cqw, so a new width only rescales them.
+    if (!phasesRef.current) {
+      phasesRef.current = layout.compact
+        ? compactPhases(layout.width, sizes, labels)
+        : randomPhases(PLANETS.length);
+      phasesMode.current = layout.compact;
+    } else if (phasesMode.current !== layout.compact) {
+      // Compact and desktop turn at different speeds: rebase the start angles
+      // (and fold in drag offsets) so each planet keeps its current angle.
+      const t0 = timeRef.current;
+      const was = phasesMode.current;
+      phasesRef.current = phasesRef.current.map(
+        (ph, i) =>
+          ph +
+          t0 * angularSpeed(i, was) +
+          offsets.current[i] -
+          t0 * angularSpeed(i, layout.compact),
+      );
+      offsets.current = PLANETS.map(() => 0);
+      phasesMode.current = layout.compact;
+    }
+    const phases = phasesRef.current;
+    let now = timeRef.current;
     /** Orbit angle without the drag offset: start angle plus motion so far. */
     const baseAngle = (i: number, time: number) =>
-      phases[i] + time * (layout.compact ? COMPACT_SPEED : speedOf(PLANETS[i].orbit.r));
+      phases[i] + time * angularSpeed(i, layout.compact);
     // Leaving compact mode (e.g. rotating a tablet): drop the label nudges.
     if (!layout.compact)
       labelRefs.current.forEach((el) => el?.parentElement?.style.removeProperty("transform"));
@@ -425,26 +459,38 @@ export function PlanetarySystem() {
       });
     };
     placeNow.current = () => place(now);
-    place(0);
+    place(timeRef.current);
     setPlaced(true);
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
+    // `active` stops a loop whose effect was cleaned up (StrictMode mounts
+    // effects twice in dev; a layout change restarts it), so two loops can
+    // never advance the planets at once.
+    let active = true;
     let raf = 0;
-    let last = performance.now();
-    let time = 0;
-    let speed = 1;
-    const tick = (now: number) => {
-      const dt = Math.min(0.1, (now - last) / 1000);
-      last = now;
+    // Set on the first frame (dt = 0), not before mount: a slow first paint
+    // or dev-server compile must not count as orbit time.
+    let lastTime: number | null = null;
+    /** Longest step per frame (s): a hidden tab, HMR or a stall never jumps the orbit. */
+    const MAX_DT = 0.05;
+    const tick = (timestamp: number) => {
+      if (!active) return;
+      const dt =
+        lastTime === null ? 0 : Math.min(Math.max(0, (timestamp - lastTime) / 1000), MAX_DT);
+      lastTime = timestamp;
       const target = hoveredRef.current === null ? 1 : 0;
-      speed += (target - speed) * Math.min(1, dt * 5);
-      time += dt * speed;
-      place(time);
+      speedRef.current += (target - speedRef.current) * Math.min(1, dt * 5);
+      timeRef.current += dt * speedRef.current;
+      place(timeRef.current);
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [layout]);
+    return () => {
+      active = false;
+      cancelAnimationFrame(raf);
+    };
+    // `lang`: labels change width, so re-measure them; positions are kept.
+  }, [layout, lang]);
 
   /** Pointer angle around planet i's orbit centre, in the stage's cqw space. */
   function pointerAngle(i: number, clientX: number, clientY: number) {
@@ -647,4 +693,4 @@ export function PlanetarySystem() {
       </div>
     </nav>
   );
-}
+});
