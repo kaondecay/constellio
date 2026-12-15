@@ -1,10 +1,13 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { ArrowRight } from "lucide-react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import { PageShell } from "@/components/PageShell";
 import { MathText } from "@/components/problems/MathText";
+import { btnGhost, btnPrimary, focusRing, linkBtn, mono } from "@/components/quiz/styles";
+import { contestStyle } from "@/lib/contestStyle";
 import { CONTESTS_INFO, type ContestInfo } from "@/lib/contests";
-import { useI18n } from "@/lib/i18n";
+import { useI18n, type TKey } from "@/lib/i18n";
 
 export const Route = createFileRoute("/our-contests")({
   head: () => ({
@@ -27,12 +30,27 @@ export const Route = createFileRoute("/our-contests")({
   component: OurContest,
 });
 
-/** Label above each contest, in page order. */
+/** OJAA or ONAA, read from the file name (`ojaa-sim.md` → OJAA). */
+function officialCode(contest: ContestInfo) {
+  return contest.id.split("-")[0].toUpperCase();
+}
+
+const STAGE_KEY: Record<string, TKey> = {
+  OJAA: "contests.stage.ojaa",
+  ONAA: "contests.stage.onaa",
+};
+
+const nudge = "size-4 transition-transform duration-200 group-hover:translate-x-0.5";
 
 function OurContest() {
   const { t } = useI18n();
   return (
-    <PageShell title={t("contests.title")} intro={t("contests.intro")} wide>
+    <PageShell
+      eyebrow={t("contests.eyebrow")}
+      title={t("contests.title")}
+      intro={t("contests.intro")}
+      wide
+    >
       {/* A celestial atlas: each contest is a plate on one orbital timeline. */}
       <div className="relative pt-6">
         <span
@@ -41,15 +59,17 @@ function OurContest() {
         />
         <ol className="space-y-24 md:space-y-32">
           {CONTESTS_INFO.map((contest, index) => (
-            <Plate key={contest.id} contest={contest} index={index} />
+            <Plate key={contest.id} contest={contest} index={index} total={CONTESTS_INFO.length} />
           ))}
         </ol>
       </div>
+
+      <UntilNext />
     </PageShell>
   );
 }
 
-function Plate({ contest, index }: { contest: ContestInfo; index: number }) {
+function Plate({ contest, index, total }: { contest: ContestInfo; index: number; total: number }) {
   const { t, lang } = useI18n();
   const name = contest.name[lang];
   const short = contest.short[lang];
@@ -58,6 +78,10 @@ function Plate({ contest, index }: { contest: ContestInfo; index: number }) {
   const description = contest.description[lang];
   const featured = index === 0;
   const flipped = index % 2 === 1;
+  const code = officialCode(contest);
+  const stageKey = STAGE_KEY[code];
+  const badge = contestStyle(code).badge;
+  const pad = (n: number) => String(n).padStart(2, "0");
 
   return (
     <li
@@ -66,9 +90,22 @@ function Plate({ contest, index }: { contest: ContestInfo; index: number }) {
       aria-label={name}
     >
       <OrbitNode />
-      <p className="eyebrow text-primary/80">
-        <span className="tabular-nums">#{index + 1}</span>
-        <span className="text-muted-foreground/50"> · {contest.id}</span>
+      <p className="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <span className={`${mono} text-[11px] tracking-[0.2em] text-primary/80 tabular-nums`}>
+          {pad(index + 1)}
+          <span className="text-muted-foreground/45"> / {pad(total)}</span>
+        </span>
+        <span aria-hidden="true" className="h-px w-6 bg-white/[0.12]" />
+        <span
+          className={`inline-flex items-center rounded-full border px-2 py-0.5 ${mono} text-[10.5px] tracking-[0.12em] ${badge}`}
+        >
+          {code}
+        </span>
+        {stageKey ? (
+          <span className="eyebrow text-muted-foreground">
+            {t("contests.sim")} · {t(stageKey)}
+          </span>
+        ) : null}
       </p>
 
       <div
@@ -97,39 +134,57 @@ function Plate({ contest, index }: { contest: ContestInfo; index: number }) {
             {name}
           </h2>
           {short ? (
-            <p className="mt-4 text-[15px] leading-relaxed text-muted-foreground">{short}</p>
+            <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-muted-foreground">
+              {short}
+            </p>
           ) : null}
 
-          <dl className="mt-8">
-            <div className="grid grid-cols-[5.5rem_1fr] gap-4 border-t border-white/[0.06] py-4">
-              <dt className="eyebrow pt-0.5 text-muted-foreground">{t("contests.when")}</dt>
-              <dd className="space-y-1 text-sm text-foreground/85">
-                {dates.length ? (
-                  dates.map((date) => <p key={date}>{date}</p>)
-                ) : (
-                  <p>{t("contests.tbd")}</p>
-                )}
-              </dd>
-            </div>
+          <dl className="mt-8 border-b border-white/[0.06]">
+            <Readout label={t("contests.when")}>
+              {dates.length ? (
+                dates.map((date) => (
+                  <p key={date} className="leading-relaxed">
+                    {date}
+                  </p>
+                ))
+              ) : (
+                <p>{t("contests.tbd")}</p>
+              )}
+            </Readout>
             {categories.length ? (
-              <div className="grid grid-cols-[5.5rem_1fr] gap-4 border-t border-b border-white/[0.06] py-4">
-                <dt className="eyebrow pt-0.5 text-muted-foreground">{t("contests.rounds")}</dt>
-                <dd>
-                  <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-foreground/85">
-                    {categories.map((category) => (
-                      <li key={category} className="inline-flex items-center gap-2">
-                        <span
-                          aria-hidden="true"
-                          className="size-1.5 rounded-full border border-baby-blue/60"
-                        />
-                        {category}
-                      </li>
-                    ))}
-                  </ul>
-                </dd>
-              </div>
+              <Readout label={t("contests.rounds")}>
+                <ol className="space-y-2">
+                  {categories.map((category, i) => (
+                    <li key={category} className="flex items-baseline gap-3">
+                      <span
+                        aria-hidden="true"
+                        className={`${mono} w-5 shrink-0 text-[11px] text-baby-blue/70 tabular-nums`}
+                      >
+                        {pad(i + 1)}
+                      </span>
+                      {category}
+                    </li>
+                  ))}
+                </ol>
+              </Readout>
             ) : null}
           </dl>
+
+          {stageKey ? (
+            <div className="mt-8">
+              <p className="eyebrow text-muted-foreground">{t("contests.prepare")}</p>
+              <div className="mt-4 flex flex-wrap gap-3">
+                <Link to="/problem-bank" search={{ contest: code }} className={btnPrimary}>
+                  {t("contests.pastPapers", { code })}
+                  <ArrowRight aria-hidden="true" className={nudge} />
+                </Link>
+                <Link to="/quiz" search={{ tab: "practice" }} className={btnGhost}>
+                  {t("contests.practiceTest")}
+                  <ArrowRight aria-hidden="true" className={nudge} />
+                </Link>
+              </div>
+            </div>
+          ) : null}
         </div>
       </div>
 
@@ -140,6 +195,38 @@ function Plate({ contest, index }: { contest: ContestInfo; index: number }) {
         />
       ) : null}
     </li>
+  );
+}
+
+/** One line of a plate's observing log: mono label, then the value. */
+function Readout({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="grid grid-cols-[6.5rem_1fr] gap-4 border-t border-white/[0.06] py-4">
+      <dt className="eyebrow pt-0.5 text-muted-foreground">{label}</dt>
+      <dd className="space-y-1 text-sm text-foreground/85">{children}</dd>
+    </div>
+  );
+}
+
+/** Closing: dates are still TBA, so point to the archive and to Contact. */
+function UntilNext() {
+  const { t } = useI18n();
+  return (
+    <section
+      aria-label={t("contests.next.label")}
+      className="mt-20 flex flex-wrap items-center justify-between gap-x-8 gap-y-4 border-t border-white/[0.08] pt-8 md:mt-24"
+    >
+      <p className="eyebrow text-muted-foreground">{t("contests.next.label")}</p>
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+        <Link to="/problem-bank" search={{ contest: "OJAA,ONAA" }} className={btnGhost}>
+          {t("contests.next.bank")}
+          <ArrowRight aria-hidden="true" className={nudge} />
+        </Link>
+        <Link to="/contact" className={linkBtn}>
+          {t("contests.next.contact")}
+        </Link>
+      </div>
+    </section>
   );
 }
 
