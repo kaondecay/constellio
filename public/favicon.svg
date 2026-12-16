@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- Constellio emblem (src/components/CelestialMark.tsx) in the site's gold on its night-blue,
+       with heavier connecting lines so they survive at 16 px. -->
+  <rect width="32" height="32" rx="7" fill="#0a0d1f"/>
+  <g transform="translate(16 16) scale(0.88) translate(-15.7 -17.6)" fill="#fdb438">
+    <g stroke="#fdb438" stroke-opacity="0.8" stroke-width="1.5" stroke-linecap="round">
+      <line x1="12.22" y1="19.19" x2="19.30" y2="11.81"/>
+      <line x1="23.37" y1="12.65" x2="25.27" y2="17.72"/>
+    </g>
+    <circle cx="22" cy="9" r="2.3"/>
+    <circle cx="26.5" cy="21" r="1.9"/>
+    <path d="M10 14.5Q11.4 20.1 17 21.5Q11.4 22.9 10 28.5Q8.6 22.9 3 21.5Q8.6 20.1 10 14.5Z"/>
+  </g>
+</svg>

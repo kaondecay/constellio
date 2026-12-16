@@ -75,36 +75,35 @@ function ErrorComponent({ error, reset }: { error: unknown; reset: () => void })
   );
 }
 
+const SITE_TITLE = "Constellio - Astronomy Olympiad Archive, Quizzes & Daily Puzzles";
+const SITE_DESCRIPTION =
+  "Explore Constellio's curated Astronomy & Astrophysics Olympiad archive, solve daily puzzles, and test your speed in rated Elo quizzes to track your mastery.";
+
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      {
-        title: "Constellio — a nightly star-hopping puzzle",
-      },
-      {
-        name: "description",
-        content:
-          "Hop from one constellation to another across the real night sky. Each guess must border the last. A daily observational-astronomy puzzle.",
-      },
+      { title: SITE_TITLE },
+      { name: "description", content: SITE_DESCRIPTION },
       { name: "author", content: "Constellio" },
       { name: "theme-color", content: "#0a0d1f" },
-      { property: "og:title", content: "Constellio" },
-      {
-        property: "og:description",
-        content:
-          "A travle for the night sky. Chain constellations across their IAU borders.",
-      },
+      { property: "og:site_name", content: "Constellio" },
+      { property: "og:title", content: SITE_TITLE },
+      { property: "og:description", content: SITE_DESCRIPTION },
+      { property: "og:url", content: "https://constellio.net" },
       { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
+      // No banner image yet: switch to summary_large_image with og:image once there is one.
+      { name: "twitter:card", content: "summary" },
+      { name: "twitter:title", content: SITE_TITLE },
+      { name: "twitter:description", content: SITE_DESCRIPTION },
     ],
     links: [
       {
         rel: "stylesheet",
         href: appCss,
       },
-      { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+      { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
     ],
   }),
   shellComponent: RootShell,
