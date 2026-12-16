@@ -25,7 +25,18 @@ import {
 
 export type QuizMode = QuizCategory | "all";
 
+/**
+ * Dealing rated questions still needs the service role: players can't write
+ * `quiz_sessions` (it holds the private answer) or read question ratings.
+ * Submitting answers and practice tests do not.
+ */
+const hasServiceRole = () => !!process.env["SUPABASE_SERVICE_ROLE_KEY"];
+
 async function admin() {
+  if (!hasServiceRole()) {
+    console.error("[quiz] SUPABASE_SERVICE_ROLE_KEY is not set: rated questions can't be dealt.");
+    throw new Error("The rated quiz is temporarily unavailable. Practice tests still work.");
+  }
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   return supabaseAdmin;
 }
@@ -43,7 +54,7 @@ async function userRating(db: Awaited<ReturnType<typeof admin>>, userId: string)
  * instead: one dev server is one process, and the browser's saved state
  * (`hint`) refills it after a restart. Never used in production.
  */
-const LOCAL_MODE = import.meta.env.DEV && !process.env["SUPABASE_SERVICE_ROLE_KEY"];
+const LOCAL_MODE = import.meta.env.DEV && !hasServiceRole();
 const localUsers: LocalStore = new Map();
 const localQuestionRatings = new Map<string, number>();
 
@@ -405,13 +416,17 @@ const b64url = (bytes: Uint8Array) =>
     .replace(/\//g, "_")
     .replace(/=+$/, "");
 
-// Local dev usually has no service role key (Lovable Cloud keeps it). One dev
-// server is one process, so a random per-process secret is enough there.
+// QUIZ_SIGNING_SECRET signs practice-test tokens (a long random string, set
+// as a server secret). Without it in local dev, one dev server is one
+// process, so a random per-process secret is enough there.
 const DEV_SECRET = import.meta.env.DEV ? crypto.randomUUID() : undefined;
 
 async function sign(payload: string) {
-  const secret = process.env["SUPABASE_SERVICE_ROLE_KEY"] ?? DEV_SECRET;
-  if (!secret) throw new Error("Server is missing its signing key.");
+  const secret = process.env["QUIZ_SIGNING_SECRET"] || DEV_SECRET;
+  if (!secret) {
+    console.error("[quiz] QUIZ_SIGNING_SECRET is not set: practice tests can't be signed.");
+    throw new Error("Server is missing its signing key.");
+  }
   const enc = new TextEncoder();
   const key = await crypto.subtle.importKey(
     "raw",
@@ -441,17 +456,20 @@ export const startPracticeTest = createServerFn({ method: "POST" })
   .inputValidator((input: PracticeSettings) => validateSettings(input))
   .handler(async ({ data, context }) => {
     // Keep the player's open rated questions out, so a practice test can't
-    // be used to look up its answer. Without a service role key (local dev)
-    // the lock is in the in-memory store.
+    // be used to look up its answer. Without a service role key in local dev
+    // the lock is in the in-memory store; in production the player's own
+    // client reads it (needs the "own sessions" read policy on quiz_sessions;
+    // until then it sees no rows, and no new locks are dealt without the key).
     let open = new Set<string>();
     if (LOCAL_MODE) {
       open = localOpenIds(localUsers.get(context.userId));
     } else {
-      const db = await admin();
-      const { data: sessions } = await db
+      const db = hasServiceRole() ? await admin() : context.supabase;
+      const { data: sessions, error } = await db
         .from("quiz_sessions")
         .select("question_id")
         .eq("user_id", context.userId);
+      if (error) console.warn("[quiz] Could not read open rated questions:", error.message);
       open = new Set((sessions ?? []).map((s) => s.question_id));
     }
     const matching = (await practicePool()).filter(
