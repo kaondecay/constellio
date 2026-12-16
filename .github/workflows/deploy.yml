@@ -1,0 +1,42 @@
+name: Deploy to Cloudflare Workers
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      # nitro (cloudflare preset) writes the Worker to .output/server and its
+      # config to .output/server/wrangler.json; static assets go to .output/public.
+      # VITE_* values are baked in at build time from the committed .env.
+      - name: Build
+        run: bun run build
+
+      # --name pins the Worker so dashboard secrets and the custom domain stay
+      # attached even if nitro's auto-generated name ever changes.
+      # --keep-vars leaves variables set in the Cloudflare dashboard in place.
+      - name: Deploy
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          packageManager: bun
+          wranglerVersion: "4"
+          command: deploy --config .output/server/wrangler.json --name kaondecay-constellio --keep-vars
