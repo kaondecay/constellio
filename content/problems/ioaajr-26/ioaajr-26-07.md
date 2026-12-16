@@ -17,6 +17,8 @@ Calculate the minimum and maximum horizontal distances from the base of the pole
 
 For simplicity, treat the Sun as a point source at infinity. Neglect the horizontal width of the man, the equation of time and atmospheric refraction. The azimuth of the Sun changes during this interval. The man compensates for this by walking around the pole of the canopy, always standing on the side of the pole of the canopy opposite the Sun. While doing so, he keeps his distance from the pole of the canopy constant.
 
+![first-image](/problems/ioaajr-26-07-pb-1.png)
+
 ## Hint
 
 ## Solution
@@ -34,13 +36,15 @@ $$\sin a=\sin\varphi\sin\delta+\cos\varphi\cos\delta\cos|H|$$
 On the equinox $\delta\cong0^{\circ}$, so $\sin a=\cos\varphi\cos|H|$ with $\varphi=15.229^{\circ}$ and $\cos\varphi=0.9649$:
 $$\sin a_{1}=0.9649\times \cos 30.146^{\circ}=0.8344 \implies a_{1}=56.55^{\circ}\text{ (10:00)},$$
 $$\sin a_{2}=0.9649\times \cos 15.146^{\circ}=0.9314 \implies a_{2}=68.65^{\circ}\text{ (11:00)}.$$
-
+![first-image](/problems/ioaajr-26-07-sol-1.png)
 The top of the head is $3.00-1.70=1.30$ m below the canopy. The chin is at a height of $1.70-0.20=1.50\text{ m}$ so it is $3.00-1.50=1.50$ m below the canopy. Call these vertical distances $\Delta h_{t}=1.30$ m and $\Delta h_{c}=1.50\text{ m}$. A sunray through the centre of the canopy travels downward at the angle $a$ above the horizontal. In Figure 7.3 the ray moves sideways by $x$ while it drops by $\Delta h$, so
 $$\tan a=\frac{\Delta h}{x} \implies x=\Delta h\cot a$$
 At each level the shadow of the canopy is a circle of radius $r=0.500$ m whose centre is a distance $x$ from the base of the pole:
 10:00: $x_{t1}=1.30\cot 56.55^{\circ}=0.859\text{ m}$, $x_{c1}=1.50\cot 56.55^{\circ}=0.991\text{ m}$,
 11:00: $x_{t2}=1.30\cot 68.65^{\circ}=0.508\text{ m}$, $x_{c2}=1.50\cot 68.65^{\circ}=0.586\text{ m}$,
 where $t$ means the top of the head and $c$ means the chin.
+
+![first-image](/problems/ioaajr-26-07-sol-2.png)
 
 The man always stands on the side of the pole opposite the Sun, so he follows the changing azimuth of the Sun. The centre of the shadow circle therefore always lies on the line from the pole through the man, and only the radial distance from the pole matters. The problem reduces to one dimension.
 
