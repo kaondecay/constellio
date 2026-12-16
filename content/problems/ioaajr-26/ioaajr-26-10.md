@@ -6,7 +6,8 @@ year: 2026
 round: Theory
 topics: [Celestial Navigation, Spherical Trigonometry, Coordinates]
 difficulty: 3
-answer: $(\phi, \lambda) = (8^{\circ}43^{\prime}19^{\prime\prime}, 102^{\circ}21^{\prime}31^{\prime\prime})$, $\theta = 11^{\text{h}}00^{\text{m}}48^{\text{s}}$; $a_{A} = 70^{\circ}52^{\prime}27^{\prime\prime}$, $SHA = 126^{\circ}52^{\prime}27^{\prime\prime}$; Nearest port: 14. Patani ($239.7 \text{ km}$); $\Delta a = 210^{\circ}43^{\prime}47^{\prime\prime}$, $\Delta RB = 83^{\circ}51^{\prime}20^{\prime\prime}$
+answer: |
+  $(\phi, \lambda) = (8^{\circ}43^{\prime}19^{\prime\prime}, 102^{\circ}21^{\prime}31^{\prime\prime})$, $\theta = 11^{\text{h}}00^{\text{m}}48^{\text{s}}$; $a_{A} = 70^{\circ}52^{\prime}27^{\prime\prime}$, $SHA = 126^{\circ}52^{\\prime}27^{\\prime\prime}$; Nearest port: 14. Patani ($239.7 \text{ km}$); $\Delta a = 210^{\\circ}43^{\\prime}47^{\\prime\prime}$, $\Delta RB = 83^{\\circ}51^{\\prime}20^{\\prime\prime}$
 ---
 
 ## Problem
