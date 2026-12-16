@@ -253,13 +253,20 @@ export function SiteNav() {
           : "sticky top-0 border-b border-white/[0.06] bg-background/75 backdrop-blur-md"
       }`}
     >
-      <div className="mx-auto flex h-full max-w-7xl items-center justify-between gap-4 px-5 md:px-8 xl:gap-6">
-        <Brand />
-        <nav className="hidden items-center lg:flex xl:gap-1" aria-label="Main">
-          {LINKS.map((l) => (
-            <DesktopItem key={l.to} item={l} />
-          ))}
-        </nav>
+      {/* Same container as the hero (max-w-7xl, px-5 md:px-8), so the logo and
+          the right-hand controls line up with the content edges below. */}
+      <div className="mx-auto flex h-full max-w-7xl items-center justify-between gap-4 px-5 md:px-8">
+        {/* Left group: logo flush left, links right beside it. The first link's
+            px-3 is pulled back so its text sits gap-6/8 from the wordmark. */}
+        <div className="flex min-w-0 items-center gap-6 xl:gap-8">
+          <Brand />
+          <nav className="hidden items-center lg:-ml-3 lg:flex xl:gap-1" aria-label="Main">
+            {LINKS.map((l) => (
+              <DesktopItem key={l.to} item={l} />
+            ))}
+          </nav>
+        </div>
+        {/* Right group: search, en | ro and (below lg) the menu, flush right. */}
         <div className="flex shrink-0 items-center gap-2 sm:gap-3">
           <GlobalSearch />
           <LanguageToggle />
