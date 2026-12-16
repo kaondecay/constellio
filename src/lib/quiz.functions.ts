@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { clampRating, ratingChanges, START_RATING, type QuizCategory } from "./quizRating";
 import {
@@ -226,6 +227,9 @@ export const getNextQuestion = createServerFn({ method: "POST" })
           category: chosen.category,
           round,
           served_at: servedAt,
+          answer_choice: chosen.answer,
+          choice_count: chosen.choices.length,
+          initial_rating: chosen.initialRating,
         },
         { onConflict: "user_id,mode" },
       );
@@ -235,6 +239,16 @@ export const getNextQuestion = createServerFn({ method: "POST" })
         console.error(error);
         throw new Error("Could not deal a question. Please try again.");
       }
+    }
+
+    // Upgrade pre-migration locks without resetting their timer or category.
+    if (mine && mine.answer_choice === null) {
+      const { error } = await db.from("quiz_sessions").update({
+        answer_choice: chosen.answer,
+        choice_count: chosen.choices.length,
+        initial_rating: chosen.initialRating,
+      }).eq("user_id", userId).eq("question_id", chosen.id).is("answer_choice", null);
+      if (error) throw new Error("Could not refresh your question.");
     }
 
     await db
@@ -336,51 +350,25 @@ export const submitAnswer = createServerFn({ method: "POST" })
       return { correct, answer: q.answer, seconds, ...changes };
     }
 
-    const db = await admin();
-    // The question is open in exactly one category; only that lock counts.
-    const { data: session } = await db
-      .from("quiz_sessions")
-      .select("*")
-      .eq("user_id", userId)
-      .eq("question_id", data.questionId)
-      .maybeSingle();
-    if (!session) throw new Error("This question is no longer active.");
-    const q = QUIZ_QUESTIONS.find((x) => x.id === data.questionId);
-    if (!q) throw new Error("Question not found.");
-
-    const seconds = (Date.now() - new Date(session.served_at).getTime()) / 1000;
-    const uRating = await userRating(db, userId);
-    const { data: qr } = await db
-      .from("quiz_question_ratings")
-      .select("rating")
-      .eq("question_id", q.id)
-      .single();
-    const qRating = qr?.rating ?? q.initialRating;
-    const correct = data.choice === q.answer;
-    const changes = applyRating({
-      userRating: uRating,
-      questionRating: qRating,
-      correct,
-      category: q.category,
-      seconds,
-    });
-
-    const { error } = await db.rpc("quiz_record", {
-      p_user: userId,
-      p_question: q.id,
-      p_category: q.category,
-      p_round: session.round,
-      p_correct: correct,
-      p_seconds: Math.round(seconds * 10) / 10,
-      p_user_delta: changes.userDelta,
-      p_question_delta: changes.questionDelta,
+    // Only the selected choice crosses the database boundary. PostgreSQL
+    // derives identity, correctness, elapsed time and rating changes itself.
+    const { data: result, error } = await context.supabase.rpc("quiz_record_answer", {
+      p_question: data.questionId,
+      p_choice: data.choice,
     });
     if (error) {
       console.error(error);
-      throw new Error("Could not save your answer.");
+      throw new Error("Could not save your answer. Reload your question and try again.");
     }
-
-    return { correct, answer: q.answer, seconds, ...changes };
+    return z.object({
+      correct: z.boolean(),
+      answer: z.number().int(),
+      seconds: z.number(),
+      userDelta: z.number().int(),
+      questionDelta: z.number().int(),
+      userRating: z.number().int(),
+      questionRating: z.number().int(),
+    }).parse(result);
   });
 
 /**

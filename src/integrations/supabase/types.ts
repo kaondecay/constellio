@@ -165,7 +165,10 @@ export type Database = {
       }
       quiz_sessions: {
         Row: {
+          answer_choice: number | null
           category: string
+          choice_count: number | null
+          initial_rating: number | null
           mode: string
           question_id: string
           round: number
@@ -174,7 +177,10 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          answer_choice?: number | null
           category: string
+          choice_count?: number | null
+          initial_rating?: number | null
           mode: string
           question_id: string
           round: number
@@ -182,7 +188,10 @@ export type Database = {
           user_id: string
         }
         Update: {
+          answer_choice?: number | null
           category?: string
+          choice_count?: number | null
+          initial_rating?: number | null
           mode?: string
           question_id?: string
           round?: number
@@ -208,6 +217,10 @@ export type Database = {
           p_user_delta: number
         }
         Returns: undefined
+      }
+      quiz_record_answer: {
+        Args: { p_choice: number; p_question: string }
+        Returns: Json
       }
     }
     Enums: {
