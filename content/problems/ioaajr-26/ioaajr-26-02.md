@@ -11,6 +11,8 @@ answer: $d \approx 37.4 \text{ km}$; $L_{V} = 57.7 \text{ W}$; $m_{wood} \approx
 
 ## Problem
 
+![first-image](/problems/ioaajr-26-02-pb-1.png)
+
 Based on historical texts, the Lighthouse of Alexandria (Figure 2.1) was as bright as a star and visible far offshore. Its height was approximately 110 m. Neglect atmospheric effects and use the average radius of the Earth $R_{\oplus}=6371$ km.
 
 (a) Assuming that its visibility was limited by the curvature of the Earth, how far could the lighthouse be seen? Take the light source to be at the top of the lighthouse and the observer at sea level. Ignore the height of the observer.
@@ -32,6 +34,8 @@ $$d\approx\sqrt{2R_{\oplus}h}.$$
 Therefore,
 $$d\approx\sqrt{2(6371~\text{km})(0.110~\text{km})},$$
 $$d\approx37.4~\text{km}$$
+
+![first-image](/problems/ioaajr-26-02-sol-1.png)
 
 Using the spherical distance between the observer and the lighthouse is accepted. If $\theta$ is the angle subtended at the center of the Earth between the observer and the lighthouse, then
 $$\cos\theta=\frac{R_{\oplus}}{R_{\oplus}+h}.$$
