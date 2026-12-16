@@ -96,6 +96,18 @@ separately for `g` and `p` within a paper. Examples: `onaa-25/onaa-25-j-g-03.md`
 > (contest, year) is derived; `round` comes from the frontmatter alone, so it
 > must be written by hand and match the id. Combined papers have no `round`.
 
+**USAAAO:** folder `usaaao-<yy>/`, `<yy>` = exam year. Titles and text in English.
+
+| Paper | File name | `round` field |
+| ----- | --------- | ------------- |
+| First Round (multiple choice) | `usaaao-<yy>-r1-g-<nn>.md` | `First Round` |
+| NAO multiple choice (early papers) | `usaaao-<yy>-nao-g-<nn>.md` | `NAO` |
+| NAO written problem | `usaaao-<yy>-nao-p-<nn>.md` | `NAO` |
+
+`<nn>` is the paper's question number (one running count per NAO paper).
+Choices are `a)`–`d)` or `a)`–`e)`, one per line, at the end of the statement.
+`r1-g` files are imported into the quiz automatically; `nao-g` files are not.
+
 ### Frontmatter
 
 ```yaml
@@ -220,14 +232,14 @@ console warning**, not an error. Check the dev-server log after adding questions
 
 ### Grile imported from the problem bank
 
-Every OJAA/ONAA `-g-` problem becomes the quiz question
+Every OJAA/ONAA `-g-` problem and every USAAAO `-r1-g-` problem becomes the quiz question
 `short-problems/<problem id>` automatically (`src/lib/quizChoices.ts`), unless
 a hand-written file in `content/quiz/short-problems/` already covers it
 (`<id>.md`, `<id>-a.md`, `<id>-b.md`). Don't copy grile into `content/quiz/`.
 It is imported only when the statement ends with exactly four choices
 `a)`–`d)` (also `a.`, `(a)`, or all uppercase; one per line or inline, separated by `;`)
 and `answer` is a single letter `a`–`d`. Anything else (notes in `answer`,
-`c/d`, five options, choices only in a picture) is left out and listed in one
+`c/d`, five options outside USAAAO, choices only in a picture) is left out and listed in one
 `[quiz] … grilă problems left out` log line. Topics, difficulty and
 `## Solution` feed the practice-test filters and the results page; difficulty
 1–5 sets the starting rating 600–1400.

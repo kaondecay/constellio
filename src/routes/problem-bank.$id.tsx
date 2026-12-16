@@ -124,8 +124,12 @@ function ProblemDetail() {
   // A grilă: the a)–d) options become answer rows; the stem stays as written.
   const grila = useMemo(() => {
     if (!data) return null;
-    const split = splitChoices(data.statement);
-    return split ? { ...split, correct: parseAnswerLetter(data.answer) } : null;
+    // USAAAO long questions label their parts a)–d), so only -g- files count.
+    const usaaao = data.contest === "USAAAO";
+    if (usaaao && !data.id.includes("-g-")) return null;
+    const max = usaaao ? 5 : 4;
+    const split = splitChoices(data.statement, max);
+    return split ? { ...split, correct: parseAnswerLetter(data.answer, max) } : null;
   }, [data]);
 
   const backLink = (
@@ -375,7 +379,7 @@ function ProblemDetail() {
                       <span
                         className={`inline-flex size-6 shrink-0 items-center justify-center rounded-md border border-[#ffc547]/45 ${mono} text-[12px] text-[#ffc547]`}
                       >
-                        {"ABCD"[answerLetter]}
+                        {"ABCDE"[answerLetter]}
                       </span>
                     ) : null}
                     <MathInline

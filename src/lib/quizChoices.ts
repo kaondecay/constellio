@@ -1,19 +1,24 @@
 /**
  * Turns a multiple-choice ("grilă", `-g-`) problem from the problem bank into
- * quiz parts: the question text, its a–d choices and the correct index.
+ * quiz parts: the question text, its a–d (USAAAO: up to a–e) choices and the
+ * correct index.
  *
  * Pure functions: shared by the server quiz loader and its tests. Anything that
  * doesn't parse cleanly returns `null` so the caller can skip it quietly.
  */
 
-const LETTERS = ["a", "b", "c", "d"] as const;
+const LETTERS = ["a", "b", "c", "d", "e"] as const;
 
 /**
- * Index (0–3) of a front-matter answer that is exactly one letter a–d.
+ * Index of a front-matter answer that is exactly one letter a–d (a–e with
+ * `maxChoices` 5, for USAAAO papers).
  * Answers with notes, several parts or other text (`c/d`, `A-c, B-a`) are
  * rejected on purpose: they are disputed or multi-part questions.
  */
-export function parseAnswerLetter(answer: string | null | undefined): number | null {
+export function parseAnswerLetter(
+  answer: string | null | undefined,
+  maxChoices = 4,
+): number | null {
   if (!answer) return null;
   const v = answer
     .trim()
@@ -21,7 +26,7 @@ export function parseAnswerLetter(answer: string | null | undefined): number | n
     .trim()
     .toLowerCase();
   const i = LETTERS.indexOf(v as (typeof LETTERS)[number]);
-  return i === -1 ? null : i;
+  return i === -1 || i >= maxChoices ? null : i;
 }
 
 /** Replaces math and images with spaces, keeping every index in place. */
@@ -45,15 +50,22 @@ const MARKERS = [
   /(^|\s)(?:\(([A-E])\)|([A-E])[).])(?=\s|$)/g,
 ];
 
-export function splitChoices(statement: string): { text: string; choices: string[] } | null {
+export function splitChoices(
+  statement: string,
+  maxChoices = 4,
+): { text: string; choices: string[] } | null {
   for (const marker of MARKERS) {
-    const r = splitWith(statement, marker);
+    const r = splitWith(statement, marker, maxChoices);
     if (r) return r;
   }
   return null;
 }
 
-function splitWith(statement: string, marker: RegExp): { text: string; choices: string[] } | null {
+function splitWith(
+  statement: string,
+  marker: RegExp,
+  maxChoices: number,
+): { text: string; choices: string[] } | null {
   const masked = maskNonText(statement);
   const marks: { letter: string; start: number; end: number }[] = [];
   for (const m of masked.matchAll(marker)) {
@@ -72,7 +84,7 @@ function splitWith(statement: string, marker: RegExp): { text: string; choices: 
   }
   if (first === -1) return null;
   const block = marks.slice(first);
-  if (block.length !== 4 || block.some((m, i) => m.letter !== LETTERS[i])) return null;
+  if (block.length < 4 || block.length > maxChoices || block.some((m, i) => m.letter !== LETTERS[i])) return null;
 
   const raw = block.map((m, i) =>
     statement.slice(m.end, i + 1 < block.length ? block[i + 1].start : undefined).trim(),
@@ -80,10 +92,11 @@ function splitWith(statement: string, marker: RegExp): { text: string; choices: 
   // The last choice ends at a blank line; a paragraph after the choices
   // ("Se cunosc: …") is given data and belongs to the question.
   let after = "";
-  const gap = /\n[ \t]*\n/.exec(raw[3]);
-  if (gap && raw[3].slice(0, gap.index).trim()) {
-    after = raw[3].slice(gap.index).trim();
-    raw[3] = raw[3].slice(0, gap.index).trim();
+  const end = raw.length - 1;
+  const gap = /\n[ \t]*\n/.exec(raw[end]);
+  if (gap && raw[end].slice(0, gap.index).trim()) {
+    after = raw[end].slice(gap.index).trim();
+    raw[end] = raw[end].slice(0, gap.index).trim();
   }
   const choices = raw.map((c) => c.replace(/\s*[;,.]$/, "").trim());
   const before = statement.slice(0, block[0].start).trim();

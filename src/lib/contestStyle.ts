@@ -14,6 +14,10 @@ const STYLES: Record<string, { badge: string; dot: string }> = {
     dot: "bg-amber-200/70",
   },
   ONAA: { badge: "text-sky-300/85 bg-sky-400/[0.07] border-sky-300/15", dot: "bg-sky-300/70" },
+  USAAAO: {
+    badge: "text-violet-300/85 bg-violet-400/[0.07] border-violet-300/15",
+    dot: "bg-violet-300/70",
+  },
 };
 
 const NEUTRAL = {

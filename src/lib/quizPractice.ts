@@ -6,7 +6,7 @@ import { TOPICS } from "./problems";
 
 export type Topic = (typeof TOPICS)[number];
 
-export const PRACTICE_CONTESTS = ["all", "ONAA", "OJAA"] as const;
+export const PRACTICE_CONTESTS = ["all", "ONAA", "OJAA", "USAAAO"] as const;
 export const PRACTICE_COUNTS = [5, 10, 15, 20] as const;
 /** Upper bound for a custom count; the server then deals at most what matches. */
 export const MAX_PRACTICE_COUNT = 1000;

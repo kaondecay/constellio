@@ -21,7 +21,7 @@ export type QuizQuestion = {
   choices: string[];
   answer: number; // 0-based
   initialRating: number;
-  /** Set when the question is (or copies) an OJAA/ONAA problem-bank file. */
+  /** Set when the question is (or copies) an OJAA/ONAA/USAAAO problem-bank file. */
   problem?: QuizProblemInfo;
 };
 
@@ -32,12 +32,18 @@ const files = import.meta.glob("../../content/quiz/**/*.md", {
   eager: true,
 }) as Record<string, string>;
 
-// Multiple-choice ("grilă") problems of the Romanian olympiads.
-const problemFiles = import.meta.glob("../../content/problems/{ojaa,onaa}-*/*-g-*.md", {
-  query: "?raw",
-  import: "default",
-  eager: true,
-}) as Record<string, string>;
+// Multiple-choice ("grilă") problems of the Romanian olympiads and of the
+// USAAAO First Round (its NAO multiple choice stays in the problem bank only).
+const problemFiles = import.meta.glob(
+  [
+    "../../content/problems/{ojaa,onaa}-*/*-g-*.md",
+    "../../content/problems/usaaao-*/*-r1-g-*.md",
+  ],
+  { query: "?raw", import: "default", eager: true },
+) as Record<string, string>;
+
+/** USAAAO papers have four or five options; OJAA/ONAA exactly four. */
+const maxChoices = (contest: string) => (contest === "USAAAO" ? 5 : 4);
 
 function parseChoices(value: string) {
   const v = value.trim();
@@ -104,9 +110,10 @@ export function ratingForDifficulty(difficulty: number) {
 
 /** A problem-bank grilă as a quiz question, or null if it isn't usable. */
 export function problemToQuestion(p: ParsedProblem): QuizQuestion | null {
-  const answer = parseAnswerLetter(p.answer);
-  const split = splitChoices(p.statement);
-  if (answer === null || !split) return null;
+  const max = maxChoices(p.contest);
+  const answer = parseAnswerLetter(p.answer, max);
+  const split = splitChoices(p.statement, max);
+  if (answer === null || !split || answer >= split.choices.length) return null;
   return {
     id: `short-problems/${p.id}`,
     category: "short-problems",
@@ -124,7 +131,7 @@ const PROBLEMS: ParsedProblem[] = Object.entries(problemFiles)
     const id = (path.split("/").pop() ?? path).replace(/\.md$/i, "");
     return parseProblem(raw, id, path);
   })
-  .filter((p) => p.contest === "OJAA" || p.contest === "ONAA");
+  .filter((p) => ["OJAA", "ONAA", "USAAAO"].includes(p.contest));
 const PROBLEM_BY_ID = new Map(PROBLEMS.map((p) => [p.id, p]));
 
 /** Problem-bank id behind a hand-written quiz file (`…-g-04-a` → `…-g-04`). */
@@ -161,7 +168,7 @@ for (const p of PROBLEMS) {
 SKIPPED_PROBLEM_IDS.sort();
 if (SKIPPED_PROBLEM_IDS.length) {
   console.warn(
-    `[quiz] ${SKIPPED_PROBLEM_IDS.length} grilă problems left out (need a)–d) choices and a one-letter answer): ${SKIPPED_PROBLEM_IDS.join(", ")}`,
+    `[quiz] ${SKIPPED_PROBLEM_IDS.length} grilă problems left out (need a)–d) (USAAAO: a)–e)) choices and a one-letter answer): ${SKIPPED_PROBLEM_IDS.join(", ")}`,
   );
 }
 

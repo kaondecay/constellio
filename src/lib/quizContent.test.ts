@@ -8,11 +8,13 @@ import {
   SKIPPED_PROBLEM_IDS,
 } from "./quizContent.server";
 
-const problemFiles = import.meta.glob("../../content/problems/{ojaa,onaa}-*/*.md", {
-  query: "?raw",
-  import: "default",
-  eager: true,
-}) as Record<string, string>;
+const problemFiles = import.meta.glob(
+  [
+    "../../content/problems/{ojaa,onaa}-*/*.md",
+    "../../content/problems/usaaao-*/*-r1-*.md",
+  ],
+  { query: "?raw", import: "default", eager: true },
+) as Record<string, string>;
 
 const grileIds = Object.keys(problemFiles)
   .map((path) => path.split("/").pop()?.replace(/\.md$/i, "") ?? "")

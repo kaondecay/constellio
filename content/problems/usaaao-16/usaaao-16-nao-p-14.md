@@ -1,0 +1,49 @@
+---
+id: usaaao-16-nao-p-14
+title: Energy density and history of the CMB
+contest: USAAAO
+year: 2016
+round: NAO
+topics: [Cosmology, Radiation]
+difficulty: 4
+answer: a) $u = 4.2\times10^{-14}$ J/m$^3$, $\Omega_{CMB} = 5.1\times10^{-5}h_{70}^{-2}$, c) $z_{eq} \approx 5900$, d) $t_{eq} \approx 3\times10^4$ yr
+---
+## Problem
+The energy density of blackbody radiation is given by $u = 4\sigma T^4/c$, where $\sigma$ is the Stefan-Boltzmann constant. Assume the temperature of the CMB today is $T_{CMB} = 2.73$ K and the critical density today is $\rho_{crit} = 0.921\times10^{-29}\,h_{70}^2\ \mathrm{g\,cm^{-3}}$.
+
+(a) What is the energy density of the CMB? What is the corresponding $\Omega_{CMB}$?
+
+(b) What are the typical photon energies of the CMB, and the corresponding number density of photons per cm$^3$?
+
+(c) Assuming $\Omega_{CMB} = 0.3$, what was the redshift $z_{eq}$ of the transition from the radiation dominated to the matter dominated universe?
+
+(d) Assuming the age of the universe at the epoch of decoupling to be 380,000 years, and knowing its redshift, estimate the date at $z_{eq}$. You can assume the expansion laws appropriate for an $\Omega = 1$ universe.
+
+(e) How old was the universe at the time when the temperature was comparable to the temperature in the Solar core, $T_c = 1.5\times10^7$ K?
+
+(f) What were typical photon energies then?
+
+## Solution
+(a)
+
+$$u = \frac{4\sigma T^4}{c} = 4.20\times10^{-14}\ \mathrm{J\,m^{-3}}$$
+
+The equivalent mass density is $u/c^2 = 4.68\times10^{-34}\ \mathrm{g\,cm^{-3}}$, so $\Omega_{CMB} = 5.1\times10^{-5}\,h_{70}^{-2}$.
+
+(b) A typical photon energy is $2.7k_BT = 1.0\times10^{-22}$ J $= 6.4\times10^{-4}$ eV. The number density is $n = u/(2.7k_BT) \approx 4.1\times10^8\ \mathrm{m^{-3}} \approx 410\ \mathrm{cm^{-3}}$.
+
+(c) "$\Omega_{CMB} = 0.3$" in the question is evidently a misprint for a matter density parameter $\Omega_m = 0.3$. Counting photons only,
+
+$$1 + z_{eq} = \frac{\Omega_m}{\Omega_{CMB}} = \frac{0.3}{5.08\times10^{-5}} \approx 5900$$
+
+(d) Decoupling is at $z \approx 1100$. With $a \propto t^{2/3}$ in the matter era,
+
+$$t_{eq} = 380000\left(\frac{1101}{5900}\right)^{3/2} \approx 3\times10^4\text{ yr}$$
+
+(e) At equality $T_{eq} = 2.73\times5900 = 1.61\times10^4$ K. Before that $a\propto t^{1/2}$, so $t\propto T^{-2}$:
+
+$$t = t_{eq}\left(\frac{T_{eq}}{1.5\times10^7}\right)^2 \approx 0.035\text{ yr} \approx 13\text{ days}$$
+
+This is an order-of-magnitude estimate that ignores neutrinos and other relativistic particles.
+
+(f) $E \approx 2.7k_BT_c \approx 3.5$ keV (X-rays).
