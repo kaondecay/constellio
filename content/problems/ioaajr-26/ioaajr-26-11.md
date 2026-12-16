@@ -18,6 +18,8 @@ A spacecraft initially moves in a circular orbit of radius $r_{1}$ around a plan
 - It follows this orbit to its first apoapsis, point $A_{2}$, at distance $r_{2}$ from the planet.
 - At $A_{2}$, it makes another tangential velocity change of magnitude $\Delta v_{H,2}$ to enter the final circular orbit.
 
+![first-image](/problems/ioaajr-26-11-pb-1.png)
+
 2. **Bi-Elliptic Transfer**
 - At point $A_{1}$, the spacecraft makes a tangential velocity change of magnitude $\Delta v_{B,1}$, entering the first intermediate elliptical orbit.
 - It follows this orbit to its first apoapsis, point $B$, at distance $R=\xi~r_{1}$ from the planet, where $\xi>1$.
@@ -25,6 +27,8 @@ A spacecraft initially moves in a circular orbit of radius $r_{1}$ around a plan
 - It follows this orbit to its other apsis, point $A_{2}$, at distance $r_{2}$, where a final tangential velocity change of magnitude $\Delta v_{B,2}$ places it in the final circular orbit.
 
 For an external bi-elliptic transfer, $r_{1}<r_{2}<R$. For an internal bi-elliptic transfer, $r_{1}<R<r_{2}$.
+
+![first-image](/problems/ioaajr-26-11-pb-2.png)
 
 Assume that all orbits are coplanar and traversed in the same direction. All impulses are instantaneous, the spacecraft mass is negligible, and the only force between impulses is the planet's gravity.
 
