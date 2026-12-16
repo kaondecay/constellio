@@ -57,7 +57,7 @@ const en = {
   "home.hero.headline": "A living cosmos of challenges — built to be played.",
   "home.hero.only": "only on",
   "home.hero.lede":
-    "Astronomy olympiad problems from IOAA, OJAA and ONAA, sorted by chapter and difficulty, with worked solutions.",
+    "Astronomy olympiad problems from IOAA, USAAAO, OJAA and ONAA, sorted by chapter and difficulty, with worked solutions.",
   "home.hero.ctaProblems": "Explore Problem Bank",
   "home.hero.ctaQuiz": "Start a Quiz",
   "home.hero.badge": "1000+ problems",
@@ -78,7 +78,7 @@ const en = {
   "home.web.n3.link": "Play today's puzzles",
   "home.web.n4.title": "Quiz on the clock",
   "home.web.n4.body":
-    "Timed practice tests built from OJAA and ONAA papers, plus a rated quiz that rewards harder questions and faster answers.",
+    "Timed practice tests built from OJAA, ONAA and USAAAO papers, plus a rated quiz that rewards harder questions and faster answers.",
   "home.web.n4.link": "Start a quiz",
   "home.web.n5.title": "Practice contests",
   "home.web.n5.body":
@@ -304,7 +304,7 @@ const en = {
   "quiz.eyebrow": "Training deck",
   "quiz.title": "Quiz",
   "quiz.intro":
-    "Timed practice tests from OJAA and ONAA papers, and a rated quiz that rewards harder questions and faster answers.",
+    "Timed practice tests from OJAA, ONAA and USAAAO papers, and a rated quiz that rewards harder questions and faster answers.",
   "quiz.tab.practice": "Practice test",
   "quiz.tab.rated": "Rated quiz",
   "quiz.signedIn": "Signed in",
@@ -319,7 +319,7 @@ const en = {
   "auth.back": "Back",
   "auth.aside.title": "Is your sky ready for the olympiad?",
   "auth.aside.body":
-    "Timed practice tests from OJAA and ONAA papers, and a rated quiz that rewards harder questions and faster answers.",
+    "Timed practice tests from OJAA, ONAA and USAAAO papers, and a rated quiz that rewards harder questions and faster answers.",
   "auth.title.up": "Create an account",
   "auth.title.reset": "Reset your password",
   "auth.title.set": "Set a new password",
@@ -349,11 +349,13 @@ const en = {
   "rated.mode.sp": "Short problems",
   "rated.cat.sp": "Short problem",
   "rated.category": "Category",
+  "rated.langLocked": "Answer this open question first. Your language choice applies from the next one.",
   "rated.yourRating": "Your rating",
   "rated.rating": "Rating {n}",
   "rated.tryAgain": "Try again",
   "rated.loading": "Loading…",
   "rated.empty": "No questions in this category yet.",
+  "rated.emptyLang": "No new question in this language here right now. Choose Both or another category.",
   "rated.start": "Start rated quiz",
   "rated.startLead":
     "Choose a category above, then start. The first question is dealt and its timer starts only when you press Start.",
@@ -366,10 +368,12 @@ const en = {
   "rated.local":
     "Local mode: there is no SUPABASE_SERVICE_ROLE_KEY in .env.local, so ratings are kept by this dev server and this browser only, not saved to the database.",
   "pt.lead":
-    "An unrated test of multiple-choice questions from OJAA and ONAA papers. Answer at your own pace; you see your score and every solution at the end.",
+    "An unrated test of multiple-choice questions from OJAA, ONAA and USAAAO papers. Answer at your own pace; you see your score and every solution at the end.",
   "pt.contest": "Contest",
   "pt.all": "All",
   "pt.chapter": "Chapter",
+  "pt.lang": "Language",
+  "pt.lang.both": "Both",
   "pt.allChapters": "All chapters",
   "pt.difficulty": "Difficulty",
   "pt.mixed": "Mixed",
@@ -420,9 +424,9 @@ const en = {
   "pt.showSolution": "Show solution",
   "pt.hideSolution": "Hide solution",
   "pt.noSolution": "No worked solution for this question yet.",
-  "quiz.tab.practice.desc": "Unrated tests from OJAA and ONAA grile, timed or at your own pace.",
+  "quiz.tab.practice.desc": "Unrated tests from OJAA, ONAA and USAAAO multiple-choice questions, timed or at your own pace.",
   "quiz.tab.rated.desc": "One question at a time. Every answer moves your rating.",
-  "auth.feat.practice": "Practice tests from OJAA and ONAA grile",
+  "auth.feat.practice": "Practice tests from OJAA, ONAA and USAAAO multiple-choice questions",
   "auth.feat.rated": "A rated quiz where everyone starts at 1000",
   "auth.feat.progress": "Completed problems saved to your account",
   "pt.summary": "Your test",
@@ -598,7 +602,7 @@ const ro: Record<TKey, string> = {
   "home.hero.headline": "Un cosmos viu de provocări — creat să fie jucat.",
   "home.hero.only": "doar pe",
   "home.hero.lede":
-    "Probleme de la olimpiadele de astronomie IOAA, OJAA și ONAA, pe capitole și dificultăți, cu soluții complete.",
+    "Probleme de la olimpiadele de astronomie IOAA, USAAAO, OJAA și ONAA, pe capitole și dificultăți, cu soluții complete.",
   "home.hero.ctaProblems": "Explorează arhiva de probleme",
   "home.hero.ctaQuiz": "Începe un quiz",
   "home.hero.badge": "1000+ probleme",
@@ -619,7 +623,7 @@ const ro: Record<TKey, string> = {
   "home.web.n3.link": "Joacă puzzle-urile de azi",
   "home.web.n4.title": "Quiz contra cronometru",
   "home.web.n4.body":
-    "Teste cronometrate din subiectele OJAA și ONAA, plus un quiz cu rating care răsplătește întrebările grele și răspunsurile rapide.",
+    "Teste cronometrate din subiectele OJAA, ONAA și USAAAO, plus un quiz cu rating care răsplătește întrebările grele și răspunsurile rapide.",
   "home.web.n4.link": "Începe un quiz",
   "home.web.n5.title": "Concursuri de antrenament",
   "home.web.n5.body":
@@ -846,7 +850,7 @@ const ro: Record<TKey, string> = {
   "quiz.eyebrow": "Puntea de antrenament",
   "quiz.title": "Quiz",
   "quiz.intro":
-    "Teste de antrenament cronometrate din subiectele OJAA și ONAA, plus un quiz cu rating care răsplătește întrebările grele și răspunsurile rapide.",
+    "Teste de antrenament cronometrate din subiectele OJAA, ONAA și USAAAO, plus un quiz cu rating care răsplătește întrebările grele și răspunsurile rapide.",
   "quiz.tab.practice": "Test de antrenament",
   "quiz.tab.rated": "Quiz cu rating",
   "quiz.signedIn": "Conectat",
@@ -861,7 +865,7 @@ const ro: Record<TKey, string> = {
   "auth.back": "Înapoi",
   "auth.aside.title": "Este cerul tău pregătit pentru olimpiadă?",
   "auth.aside.body":
-    "Teste de antrenament cronometrate din subiectele OJAA și ONAA, plus un quiz cu rating care răsplătește întrebările grele și răspunsurile rapide.",
+    "Teste de antrenament cronometrate din subiectele OJAA, ONAA și USAAAO, plus un quiz cu rating care răsplătește întrebările grele și răspunsurile rapide.",
   "auth.title.up": "Creează un cont",
   "auth.title.reset": "Resetează parola",
   "auth.title.set": "Setează o parolă nouă",
@@ -892,11 +896,13 @@ const ro: Record<TKey, string> = {
   "rated.mode.sp": "Probleme scurte",
   "rated.cat.sp": "Problemă scurtă",
   "rated.category": "Categorie",
+  "rated.langLocked": "Răspunde întâi la întrebarea deschisă. Limba aleasă se aplică de la următoarea.",
   "rated.yourRating": "Ratingul tău",
   "rated.rating": "Rating {n}",
   "rated.tryAgain": "Încearcă din nou",
   "rated.loading": "Se încarcă…",
   "rated.empty": "Încă nu există întrebări în această categorie.",
+  "rated.emptyLang": "Momentan nu există o întrebare nouă în această limbă. Alege Ambele sau altă categorie.",
   "rated.start": "Începe quiz-ul cu rating",
   "rated.startLead":
     "Alege o categorie mai sus, apoi începe. Prima întrebare apare și cronometrul pornește abia când apeși pe Începe.",
@@ -909,10 +915,12 @@ const ro: Record<TKey, string> = {
   "rated.local":
     "Mod local: în .env.local nu există SUPABASE_SERVICE_ROLE_KEY, așa că ratingurile sunt păstrate doar de acest server de dezvoltare și de acest browser, nu în baza de date.",
   "pt.lead":
-    "Un test fără rating cu întrebări grilă din subiectele OJAA și ONAA. Răspunde în ritmul tău; la final vezi scorul și toate soluțiile.",
+    "Un test fără rating cu întrebări grilă din subiectele OJAA, ONAA și USAAAO. Răspunde în ritmul tău; la final vezi scorul și toate soluțiile.",
   "pt.contest": "Concurs",
   "pt.all": "Toate",
   "pt.chapter": "Capitol",
+  "pt.lang": "Limbă",
+  "pt.lang.both": "Ambele",
   "pt.allChapters": "Toate capitolele",
   "pt.difficulty": "Dificultate",
   "pt.mixed": "Mixt",
@@ -963,9 +971,9 @@ const ro: Record<TKey, string> = {
   "pt.showSolution": "Arată soluția",
   "pt.hideSolution": "Ascunde soluția",
   "pt.noSolution": "Încă nu există o soluție pentru această întrebare.",
-  "quiz.tab.practice.desc": "Teste fără rating din grilele OJAA și ONAA, cu cronometru sau în ritmul tău.",
+  "quiz.tab.practice.desc": "Teste fără rating din grilele OJAA, ONAA și USAAAO, cu cronometru sau în ritmul tău.",
   "quiz.tab.rated.desc": "O întrebare pe rând. Fiecare răspuns îți mișcă ratingul.",
-  "auth.feat.practice": "Teste de antrenament din grilele OJAA și ONAA",
+  "auth.feat.practice": "Teste de antrenament din grilele OJAA, ONAA și USAAAO",
   "auth.feat.rated": "Un quiz cu rating în care toată lumea pornește de la 1000",
   "auth.feat.progress": "Problemele rezolvate, salvate în contul tău",
   "pt.summary": "Testul tău",

@@ -19,7 +19,7 @@ import {
   WRONG,
   type ChoiceState,
 } from "@/components/quiz/styles";
-import { AnswerRow, OrbitMark, Readout, WithCode } from "@/components/quiz/ui";
+import { AnswerRow, LanguageTag, OrbitMark, Readout, WithCode } from "@/components/quiz/ui";
 import { MathText } from "@/components/problems/MathText";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
@@ -35,6 +35,7 @@ import {
   selectMode,
   type RatedState,
 } from "@/lib/ratedQuizStorage";
+import { PRACTICE_LANGS, questionLanguage, type PracticeLang } from "@/lib/quizPractice";
 
 export const Route = createFileRoute("/quiz")({
   head: () => ({
@@ -43,7 +44,7 @@ export const Route = createFileRoute("/quiz")({
       {
         name: "description",
         content:
-          "Astronomy quiz: timed practice tests from OJAA and ONAA papers, and a rated quiz where your rating rises with harder questions and faster answers.",
+          "Astronomy quiz: timed practice tests from OJAA, ONAA and USAAAO papers, and a rated quiz where your rating rises with harder questions and faster answers.",
       },
       { property: "og:title", content: "Quiz · Constellio" },
       {
@@ -614,7 +615,7 @@ function Quiz({ email, userId }: { email: string; userId: string }) {
 }
 
 function RatedQuiz({ userId }: { userId: string }) {
-  const { t } = useI18n();
+  const { t, lang: uiLang } = useI18n();
   const next = useServerFn(getNextQuestion);
   const submit = useServerFn(submitAnswer);
   // Rendered only on the client (after sign-in), so localStorage is there.
@@ -622,6 +623,12 @@ function RatedQuiz({ userId }: { userId: string }) {
   const [salt] = useState(() => getOrCreateSalt(window.localStorage));
   const stateRef = useRef<RatedState>(saved);
   const [mode, setMode] = useState<QuizMode>(saved.mode);
+  const [langChoice, setLangChoice] = useState<PracticeLang | undefined>(saved.lang);
+  // Until the player picks one, new questions follow the interface language.
+  const lang: PracticeLang = langChoice ?? uiLang;
+  // A ref, so that changing language never reloads (or re-deals) by itself.
+  const langRef = useRef(lang);
+  langRef.current = lang;
   const [rating, setRating] = useState<number | null>(saved.rating);
   const [question, setQuestion] = useState<Question | null | undefined>(undefined);
   const [result, setResult] = useState<Result | null>(null);
@@ -675,7 +682,13 @@ function RatedQuiz({ userId }: { userId: string }) {
         const mode = s.mode;
         // The server keeps the locks; the hint restores them in local dev after a restart.
         const r = await next({
-          data: { mode, deal, salt, hint: { locks: s.locks, seen: s.seenIds, rating: s.rating } },
+          data: {
+            mode,
+            deal,
+            salt,
+            lang: langRef.current,
+            hint: { locks: s.locks, seen: s.seenIds, rating: s.rating },
+          },
         });
         if (request !== requestRef.current) return;
         setLocal(r.local);
@@ -684,7 +697,13 @@ function RatedQuiz({ userId }: { userId: string }) {
         if (r.question) {
           // Lock it here before anything else, so a reload shows it again.
           persist({
-            ...lockProblem(stateRef.current, mode, r.question.id, r.resetCategory),
+            ...lockProblem(
+              stateRef.current,
+              mode,
+              r.question.id,
+              r.resetCategory,
+              langRef.current,
+            ),
             rating: r.userRating,
           });
           setStarted(Date.now() - r.question.elapsed * 1000);
@@ -739,6 +758,13 @@ function RatedQuiz({ userId }: { userId: string }) {
     load(false);
   }
 
+  // The open question stays; the choice applies from the next one dealt.
+  function chooseLang(l: PracticeLang) {
+    setLangChoice(l);
+    setEmpty(false);
+    persist({ ...fresh(), lang: l });
+  }
+
   const seconds = result ? result.seconds : Math.max(0, (now - started) / 1000);
 
   const deltaTone = (n: number) => (n > 0 ? RIGHT : n < 0 ? WRONG : "text-muted-foreground");
@@ -759,6 +785,24 @@ function RatedQuiz({ userId }: { userId: string }) {
                 className={chip(mode === m.id)}
               >
                 {t(m.label)}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div>
+          <p className={monoLabel}>{t("pt.lang")}</p>
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            {PRACTICE_LANGS.map((l) => (
+              <button
+                key={l}
+                type="button"
+                onClick={() => chooseLang(l)}
+                aria-pressed={lang === l}
+                className={chip(lang === l)}
+              >
+                <span className={`${mono} text-[12.5px] tracking-wider`}>
+                  {l === "both" ? t("pt.lang.both") : l.toUpperCase()}
+                </span>
               </button>
             ))}
           </div>
@@ -799,7 +843,7 @@ function RatedQuiz({ userId }: { userId: string }) {
           <div className="flex max-w-xl items-start gap-4">
             <OrbitMark className="mt-0.5" />
             <p className="text-[15px] leading-relaxed text-muted-foreground">
-              {empty ? t("rated.empty") : t("rated.startLead")}
+              {empty ? t(lang === "both" ? "rated.empty" : "rated.emptyLang") : t("rated.startLead")}
             </p>
           </div>
           <button onClick={() => load(true)} className={`${btnPrimary} shrink-0 self-start sm:self-auto`}>
@@ -826,6 +870,7 @@ function RatedQuiz({ userId }: { userId: string }) {
               <span className={`${mono} text-[11px] tracking-[0.14em] text-muted-foreground uppercase tabular-nums`}>
                 {t("rated.rating", { n: result ? result.questionRating : question.rating })}
               </span>
+              <LanguageTag lang={questionLanguage(question.id)} />
             </p>
             <div className="text-right">
               <p className={monoLabel}>{t("rated.time")}</p>
@@ -838,6 +883,11 @@ function RatedQuiz({ userId }: { userId: string }) {
               </p>
             </div>
           </div>
+          {!result && lang !== "both" && questionLanguage(question.id) !== lang ? (
+            <p role="status" className="mt-4 text-[13px] leading-relaxed text-muted-foreground">
+              {t("rated.langLocked")}
+            </p>
+          ) : null}
           <MathText
             text={question.text}
             className="mt-6 text-[16px] leading-[1.8] text-foreground/90 [&_.katex]:text-[1.04em] [&_.katex-display]:my-6 [&_img]:mx-auto [&_img]:my-6 [&_img]:rounded-xl [&_img]:border [&_img]:border-white/[0.08] [&_img]:bg-white/[0.02] [&_img]:p-2"

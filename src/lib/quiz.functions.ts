@@ -2,8 +2,12 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { clampRating, ratingChanges, START_RATING, type QuizCategory } from "./quizRating";
 import {
+  inLanguage,
   matchesFilters,
+  PRACTICE_LANGS,
   validateSettings,
+  withoutImmediateRepeat,
+  type PracticeLang,
   type PoolEntry,
   type PracticeSettings,
 } from "./quizPractice";
@@ -50,6 +54,8 @@ type NextInput = {
    * (the page opening). Leaving it out deals, as before.
    */
   deal?: boolean;
+  /** Narrows which new question is dealt; an open question stays whatever it is. */
+  lang?: PracticeLang;
   salt?: string;
   /** The open question of each category, as this browser remembers it. */
   hint?: { locks?: Partial<Record<QuizMode, string>>; seen?: string[]; rating?: number | null };
@@ -58,6 +64,8 @@ type NextInput = {
 function validateNext(input: NextInput) {
   if (!["all", "general-knowledge", "short-problems"].includes(input?.mode))
     throw new Error("Bad mode");
+  const lang = input.lang ?? "both";
+  if (!PRACTICE_LANGS.includes(lang)) throw new Error("Bad language");
   const salt = typeof input.salt === "string" ? input.salt.slice(0, 100) : "";
   const h = input.hint ?? {};
   const rawLocks: Record<string, unknown> = h.locks && typeof h.locks === "object" ? h.locks : {};
@@ -68,6 +76,7 @@ function validateNext(input: NextInput) {
   }
   return {
     mode: input.mode,
+    lang,
     deal: input.deal !== false,
     salt,
     hint: {
@@ -151,7 +160,9 @@ export const getNextQuestion = createServerFn({ method: "POST" })
       const elsewhere = new Set(
         (sessions ?? []).filter((s) => s.mode !== data.mode).map((s) => s.question_id),
       );
-      const available = pool.filter((q) => !elsewhere.has(q.id));
+      // The language narrows new deals only, never the lock looked up above:
+      // switching language must not skip an open question.
+      const available = pool.filter((q) => !elsewhere.has(q.id) && inLanguage(q.id, data.lang));
       if (available.length === 0)
         return {
           question: null,
@@ -195,7 +206,13 @@ export const getNextQuestion = createServerFn({ method: "POST" })
         else catQs.forEach((q) => restart.push({ q, round: r + 1 }));
       }
       const others = restart.filter((c) => c.q.id !== lastId);
-      const candidates = fresh.length ? fresh : others.length ? others : restart;
+      const candidates = withoutImmediateRepeat(
+        fresh.length ? fresh : others.length ? others : restart,
+        data.lang,
+        (c) => c.q.id === lastId,
+      );
+      if (candidates.length === 0)
+        return { question: null, userRating: rating, resetCategory: null, local: false, idle: false };
       const pick = candidates[pickIndex(candidates.length, seedFor(data.salt))];
       chosen = pick.q;
       round = pick.round;
@@ -256,7 +273,11 @@ function localNext(
   data: ReturnType<typeof validateNext>,
 ): NextResult {
   const user = localUser(localUsers, userId, data.hint, questions, START_RATING);
-  const pool = poolFor(questions, data.mode).pool;
+  const pool = withoutImmediateRepeat(
+    poolFor(questions, data.mode).pool.filter((q) => inLanguage(q.id, data.lang)),
+    data.lang,
+    (q) => q.id === user.lastId,
+  );
   const r = localDeal(user, questions, data.mode, pool, data.deal, seedFor(data.salt));
   if (r.kind !== "question")
     return {

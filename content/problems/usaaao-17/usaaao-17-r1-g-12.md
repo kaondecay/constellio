@@ -9,7 +9,9 @@ difficulty: 2
 answer: d
 ---
 ## Problem
-A series of photos was taken on March 17 around noon time (each photo taken about 3 minutes apart from the previous one). In each photo there is a white vertical pole (about 1 foot high) and a piece of paper at the base of the pole. The very short shadow cast by the pole on the piece of paper is slowly disappearing. (The photographs are not reproduced here.) Based on the date and time, and the length of the pole's shadow, where were the photos taken?
+A series of photos was taken on March 17 around noon time (each photo taken about 3 minutes apart from the previous one). In each photo there is a white vertical pole (about 1 foot high) and a piece of paper at the base of the pole. The very short shadow cast by the pole on the piece of paper is slowly disappearing. Based on the date and time, and the length of the pole's shadow, where were the photos taken?
+
+![Schematic of the three photos: the shadow of the pole shrinks almost to nothing](/problems/usaaao-17-r1-g-12-pole.svg)
 
 a) Seattle, USA ($47.61^\circ$ N, $122.33^\circ$ W)
 b) Cancun, Mexico ($21.16^\circ$ N, $86.85^\circ$ W)

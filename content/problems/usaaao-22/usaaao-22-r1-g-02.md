@@ -25,4 +25,4 @@ Since $r_a = a(1+e)$, $a = r_a/(1+e) \approx 2.51\times10^4$ AU. The vis-viva eq
 
 $$v_a = \sqrt{GM_S\left(\frac{2}{r_a} - \frac{1}{a}\right)} = \sqrt{\frac{GM_S(1-e)}{r_a}} \approx 9.4\ \text{m/s}$$
 
-The closest choice is 9.19 m/s (the value quoted by the official solution).
+The official solution quotes $9.19$ m/s, about 2% lower than this because of its arithmetic. Choice e is still clearly the intended one: the next nearest choice is $20.57$ m/s.

@@ -14,7 +14,7 @@ From a binary system with a neutron star (N) and a "normal" star A, two differen
 
 Calculate the orbital velocity ($v_A$) of the star A with respect to the center of mass.
 
-Note: the two graphs referred to here are not printed in the exam paper, and the question was cancelled.
+**USAAAO cancelled this question.** The two graphs it refers to were never printed in the exam paper, so it cannot be solved.
 
 a) $\tau_1$
 b) $\tau_2$

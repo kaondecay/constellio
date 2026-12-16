@@ -25,4 +25,6 @@ e) $70^\circ$ N
 
 ## Solution
 
-The latitude of the observer equals the altitude of the celestial pole above the horizon. The picture shows the region around the North Celestial Pole (close to Polaris) above the horizon, so the observer is in the Northern hemisphere. Polaris is clearly much higher than $2^\circ$ above the horizon but much lower than $70^\circ$, so the only possible answer is $20^\circ$ N.
+The picture shows the northern circumpolar sky: the W of Cassiopeia, the Pointers of the Big Dipper, and **Polaris** near the middle.
+
+The latitude of the observer equals the altitude of the celestial pole above the horizon. Scaling with the Pointers (Dubhe to Polaris is about $29^\circ$), Polaris stands about $20^\circ$ above the drawn horizon, so the latitude is $20^\circ$ N.

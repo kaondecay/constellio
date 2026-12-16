@@ -104,14 +104,9 @@ Checked on 2026-12-12 while importing `content/problems/onaa-14`, `onaa-15` and 
 
 # USAAAO problems (2014–2026)
 
-Added 2026-12-16. All other figures the statements need were cropped from the PDFs into `public/problems/usaaao-*`. These are the only ones not extracted.
+Updated 2026-12-16. Figures the statements need are in `public/problems/usaaao-*`: PNGs from the source PDFs, and original SVG schematics for `usaaao-17-r1-g-12` (the source photo asks for its author's permission) and `usaaao-17-nao-p-09` (third-party textbook figures). Only these cannot be recovered:
 
 | Problem id | Year | Round | No. | What the diagram depicts |
 |---|---|---|---|---|
-| usaaao-17-r1-g-12 | 2017 | First Round | 12 | Three photos of a vertical pole (about 1 ft) with a paper at its base showing a tiny, vanishing shadow. Not extracted: the paper marks it "Copyright Ana-Roxana Pop, ask for author's permission before using". Question remains answerable from the text. |
-| usaaao-17-nao-p-09 | 2017 | NAO | 9 | Galaxy sketch of clouds A, B, C along a sight line, and 21 cm spectrum with peaks X, Y, Z (textbook figures from Goldsmith, The Evolving Universe), plus a near/far kinematic distance diagram (from Roman-Duval 2009). Not extracted (third-party figures); described in the statement. |
-| usaaao-20-r1-g-16 | 2020 | First Round | 16 | Graph 1 (pulsar time delay tau vs time) and Graph 2 (Doppler velocity vs time) of a neutron star binary; not printed in the exam paper, question cancelled |
-| usaaao-20-r1-g-17 | 2020 | First Round | 17 | Same two graphs as Q16; not printed in the exam paper, question cancelled |
-
-- `usaaao-17-r1-g-12`, `usaaao-17-nao-p-09`: third-party or permission-restricted pictures, described in words in the statement; both are answerable as written.
-- `usaaao-20-r1-g-16`, `-g-17`: the graphs were never printed in the source paper and the questions were cancelled, so they are not in the quiz.
+| `usaaao-20-r1-g-16` | 2020 | First Round | 16 | Graph 1 (pulsar time delay against time) and Graph 2 (Doppler velocity against time) of a neutron star binary. Never printed in the exam paper; USAAAO cancelled the question. |
+| `usaaao-20-r1-g-17` | 2020 | First Round | 17 | Same two graphs as question 16; also cancelled. |

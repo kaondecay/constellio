@@ -33,7 +33,39 @@ export function clampCount(text: string, max: number, fallback: number) {
   return Math.max(1, Math.min(Math.max(1, max), v));
 }
 
+/** Question language: USAAAO papers are in English, OJAA and ONAA in Romanian. */
+export const PRACTICE_LANGS = ["en", "ro", "both"] as const;
+export type PracticeLang = (typeof PRACTICE_LANGS)[number];
+
+export function contestLanguage(contest: string): "en" | "ro" {
+  return contest === "OJAA" || contest === "ONAA" ? "ro" : "en";
+}
+
+/** Language of a quiz question, from its id (`<category>/<name>`). */
+export function questionLanguage(id: string): "en" | "ro" {
+  return /\/(ojaa|onaa)-/.test(id) ? "ro" : "en";
+}
+
+export function inLanguage(id: string, lang: PracticeLang) {
+  return lang === "both" || questionLanguage(id) === lang;
+}
+
+/**
+ * A language filter can leave a category with a single question (English
+ * general knowledge). Re-dealing the one just answered would let a player
+ * farm rating, so then there is nothing to deal.
+ */
+export function withoutImmediateRepeat<T>(
+  candidates: T[],
+  lang: PracticeLang,
+  isLast: (c: T) => boolean,
+) {
+  return lang !== "both" && candidates.every(isLast) ? [] : candidates;
+}
+
 export type PracticeFilters = {
+  /** Narrows the "all" contest filter only; a chosen contest has one language. */
+  lang?: PracticeLang;
   contest: (typeof PRACTICE_CONTESTS)[number];
   topic: Topic | "all";
   difficulty: number | "mixed"; // 1–5
@@ -51,7 +83,9 @@ export type PoolEntry = { contest: string; topics: string[]; difficulty: number 
 
 export function matchesFilters(q: PoolEntry, f: PracticeFilters) {
   return (
-    (f.contest === "all" || q.contest === f.contest) &&
+    (f.contest === "all"
+      ? !f.lang || f.lang === "both" || contestLanguage(q.contest) === f.lang
+      : q.contest === f.contest) &&
     (f.topic === "all" || q.topics.includes(f.topic)) &&
     (f.difficulty === "mixed" || q.difficulty === f.difficulty)
   );
@@ -59,7 +93,15 @@ export function matchesFilters(q: PoolEntry, f: PracticeFilters) {
 
 /** Throws on anything a hand-edited request could send that the UI can't. */
 export function validateSettings(input: PracticeSettings): PracticeSettings {
-  const { contest, topic, difficulty, count, minutes } = input ?? ({} as PracticeSettings);
+  const {
+    contest,
+    topic,
+    difficulty,
+    count,
+    minutes,
+    lang = "both",
+  } = input ?? ({} as PracticeSettings);
+  if (!PRACTICE_LANGS.includes(lang)) throw new Error("Bad language");
   if (!PRACTICE_CONTESTS.includes(contest)) throw new Error("Bad contest");
   if (topic !== "all" && !(TOPICS as readonly string[]).includes(topic))
     throw new Error("Bad topic");
@@ -70,5 +112,5 @@ export function validateSettings(input: PracticeSettings): PracticeSettings {
     throw new Error("Bad difficulty");
   if (!isValidCount(count)) throw new Error("Bad count");
   if (!isValidMinutes(minutes)) throw new Error("Bad timer");
-  return { contest, topic, difficulty, count, minutes };
+  return { contest, topic, difficulty, count, minutes, lang };
 }

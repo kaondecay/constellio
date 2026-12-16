@@ -6,7 +6,7 @@ year: 2022
 round: First Round
 topics: [Stellar physics]
 difficulty: 3
-answer: a
+answer: a or e (official key: a)
 ---
 
 ## Problem
@@ -24,3 +24,5 @@ e) None of the above
 The available energy is $0.007\,(0.5M)c^2$, so the lifetime is $t = 0.0035Mc^2/L$. Using the mass-luminosity relation $L/L_\odot = (M/M_\odot)^3$ (not stated in the question),
 
 $$t = \frac{0.0035\,M_\odot c^2}{L_\odot}\left(\frac{M}{M_\odot}\right)^{-2} \approx 1.6\times10^{18}\,\text{s}\left(\frac{M}{M_\odot}\right)^{-2}$$
+
+The question does not give a mass-luminosity relation. The official key a assumes $L \propto M^3$; with another common exponent (3.5 or 4) none of a to d is right and e would be correct. It is therefore left out of the Quiz.

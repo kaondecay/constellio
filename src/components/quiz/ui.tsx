@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Check, Minus, X } from "lucide-react";
 
+import { contestLanguage } from "@/lib/quizPractice";
 import { MathText } from "@/components/problems/MathText";
 import { ContestBadge } from "@/components/problems/ContestBadge";
 import { DifficultyStars } from "@/components/problems/Stars";
@@ -125,6 +126,18 @@ export function QuestionStatus({
   );
 }
 
+/** Small EN / RO tag: which language a question is written in. */
+export function LanguageTag({ lang }: { lang: "en" | "ro" }) {
+  return (
+    <span
+      title={lang === "en" ? "Question in English" : "Întrebare în română"}
+      className={`${mono} rounded border border-white/[0.14] px-1.5 py-0.5 text-[10px] leading-none tracking-[0.12em] text-muted-foreground uppercase`}
+    >
+      {lang}
+    </span>
+  );
+}
+
 /** Contest badge, round and difficulty above a question. */
 export function QuestionMeta({
   contest,
@@ -140,6 +153,7 @@ export function QuestionMeta({
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
       <ContestBadge contest={contest} year={year || undefined} />
+      <LanguageTag lang={contestLanguage(contest)} />
       {round ? (
         <>
           <span aria-hidden="true" className="h-3.5 w-px bg-white/[0.12]" />

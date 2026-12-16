@@ -23,4 +23,6 @@ e) Corona Borealis
 
 ## Solution
 
-Corona Borealis is the only constellation among the options that does not appear on the map.
+The map (colours inverted) shows the Southern Cross, Centaurus and Lupus, the head and tail of Scorpius with Antares, Libra, Spica in Virgo, and Arcturus near the lower left.
+
+Corona Borealis lies further north than Arcturus, outside the frame, so it is the constellation that is **not** on the map.

@@ -6,7 +6,7 @@ year: 2021
 round: First Round
 topics: [Exoplanets, Data analysis]
 difficulty: 2
-answer: d
+answer: d or c (official key: d)
 ---
 
 ## Problem
@@ -24,8 +24,12 @@ The predicted time is
 
 $$t = 2139.1 + 23 \times 4.756 = 2248.488$$
 
-The official solution adds the uncertainties linearly (a maximum-error estimate): the error on the last observation plus 23 times the error on the period,
+The official solution adds the uncertainties linearly, a maximum-error estimate, which gives choice d:
 
 $$\sigma = 0.0027008 + 23 \times 0.000023 = 0.0032298$$
 
-(Adding independent errors in quadrature would give about $0.00275$, which is not among the choices.)
+For independent errors the standard rule is to add them in quadrature:
+
+$$\sigma = \sqrt{0.0027008^2 + (23 \times 0.000023)^2} \approx 0.00275$$
+
+That value is not offered, and the choice closest to it is c. The key is therefore disputed, and the question is left out of the Quiz.

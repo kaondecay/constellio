@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="485" viewBox="0 0 540 485" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<title>Clouds A, B and C along one line of sight from the Sun; A lies on the solar circle on the far side</title>
+<circle cx="250.0" cy="260.0" r="190" fill="none" fill-opacity="1" stroke="#8a8779" stroke-width="1.2" stroke-dasharray="5 6"/>
+<circle cx="250.0" cy="260.0" r="5" fill="#f3ead8" fill-opacity="1" stroke="none" stroke-width="1.5"/>
+<text x="238.0" y="265.0" fill="#f3ead8" text-anchor="end" font-size="14">GC</text>
+<circle cx="250.0" cy="70.0" r="7" fill="#ffc547" fill-opacity="1" stroke="none" stroke-width="1.5"/>
+<text x="238.0" y="60.0" fill="#ffc547" text-anchor="end" font-size="14">Sun</text>
+<line x1="250.0" y1="70.0" x2="320.0" y2="70.0" stroke="#9fd3ff" stroke-width="1.5"/><path d="M320.0 70.0 L311.9 66.1 L311.9 73.9 Z" fill="#9fd3ff"/>
+<text x="328.0" y="64.0" fill="#9fd3ff" text-anchor="start" font-size="14">V₀</text>
+<line x1="250.0" y1="70.0" x2="445.7" y2="349.6" stroke="#f3ead8" stroke-width="1.3"/>
+<ellipse cx="285.7" cy="121.0" rx="30" ry="12" transform="rotate(-35 285.7 121.0)" fill="#9fd3ff" fill-opacity="0.45" stroke="#9fd3ff" stroke-width="1.2"/>
+<text x="323.7" y="122.0" fill="#f3ead8" text-anchor="start" font-size="14">Cloud C</text>
+<ellipse cx="326.8" cy="179.6" rx="15" ry="8" transform="rotate(-35 326.8 179.6)" fill="#9fd3ff" fill-opacity="0.45" stroke="#9fd3ff" stroke-width="1.2"/>
+<text x="349.8" y="180.6" fill="#f3ead8" text-anchor="start" font-size="14">Cloud B</text>
+<ellipse cx="428.5" cy="325.0" rx="26" ry="10" transform="rotate(-35 428.5 325.0)" fill="#9fd3ff" fill-opacity="0.45" stroke="#9fd3ff" stroke-width="1.2"/>
+<text x="462.5" y="326.0" fill="#f3ead8" text-anchor="start" font-size="14">Cloud A</text>
+<polyline points="69.9,364.0 61.5,347.9 54.5,331.1 49.1,313.8 45.2,296.1 42.8,278.1 42.0,260.0 42.8,241.9 45.2,223.9 49.1,206.2 54.5,188.9" stroke="#8a8779" stroke-width="1.5"/>
+<line x1="54.5" y1="188.9" x2="61.5" y2="172.1" stroke="#8a8779" stroke-width="1.5"/><path d="M61.5 172.1 L54.8 178.1 L62.0 181.1 Z" fill="#8a8779"/>
+<text x="20.0" y="470.0" fill="#8a8779" text-anchor="start" font-size="12">rotation: clockwise · dashed circle: the Sun’s orbit</text>
+</svg>

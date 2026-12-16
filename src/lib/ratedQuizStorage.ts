@@ -10,6 +10,7 @@
  * Only question ids are stored here, never answers.
  */
 import type { QuizMode } from "./quiz.functions";
+import { inLanguage, PRACTICE_LANGS, type PracticeLang } from "./quizPractice";
 
 export type StorageLike = Pick<Storage, "getItem" | "setItem">;
 
@@ -20,6 +21,8 @@ export type RatedState = {
   /** Served and not yet answered, per category: shown again until answered. */
   locks: RatedLocks;
   mode: QuizMode;
+  /** The player's language choice; absent = follow the interface language. */
+  lang?: PracticeLang;
   /** Answered in the current round (ids are `<category>/<name>`). */
   seenIds: string[];
   streak: number;
@@ -89,6 +92,7 @@ export function loadRatedState(storage: StorageLike, userId: string): RatedState
     return {
       locks: parseLocks(v),
       mode: MODES.includes(v.mode as QuizMode) ? (v.mode as QuizMode) : "all",
+      ...(PRACTICE_LANGS.includes(v.lang as PracticeLang) ? { lang: v.lang as PracticeLang } : {}),
       seenIds: Array.isArray(v.seenIds)
         ? v.seenIds.filter((s): s is string => typeof s === "string")
         : [],
@@ -136,9 +140,10 @@ export function lockProblem(
   mode: QuizMode,
   id: string,
   resetCategory?: string | null,
+  lang: PracticeLang = "both",
 ): RatedState {
   const seenIds = resetCategory
-    ? state.seenIds.filter((s) => !s.startsWith(`${resetCategory}/`))
+    ? state.seenIds.filter((s) => !s.startsWith(`${resetCategory}/`) || !inLanguage(s, lang))
     : state.seenIds;
   // One question is open in one category only.
   const locks: RatedLocks = {};

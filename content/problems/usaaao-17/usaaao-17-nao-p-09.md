@@ -15,13 +15,21 @@ The Milky Way is virtually optically thin to 21 cm radiation, which makes this w
 
 (ii) Explain how spectroscopy can be used to determine the radial velocity along the line of sight (1-2 sentences).
 
-(iii) Match the clouds A, B, C to the X, Y, Z peaks. The two figures of the original paper are not reproduced here; they are described as follows. Three clouds lie along one line of sight from the Solar system. Cloud A is the farthest, on the same circular orbit about the Galactic centre as the Sun. Clouds B and C are inside that orbit; C is nearer to the Sun and much larger than B, and B is nearer to the point where the line of sight passes closest to the centre. The spectrum of photon count against wavelength shows three peaks: X at about 21.110 cm, Y (the tallest) at about 21.115 cm, and Z (the smallest) at about 21.117 cm.
+(iii) Match the clouds A, B, C to the X, Y, Z peaks.
+
+![Clouds A, B and C along one line of sight from the Sun](/problems/usaaao-17-nao-p-09-clouds.svg)
+
+Cloud A is the farthest, on the same circular orbit about the Galactic centre as the Sun. Clouds B and C are inside that orbit; C is nearer to the Sun and much larger than B, and B is nearer to the point where the line of sight passes closest to the centre.
+
+![21 cm spectrum with peaks X, Y and Z](/problems/usaaao-17-nao-p-09-spectrum.svg)
 
 (iv) Describe the procedure and show the calculations by which you can determine the galactic rotation curve. By "galactic rotation curve" we mean the rotational speed of the galaxy $V(R)$ as a function of the distance from its center, $R$. You can consider your known variables to be $V_{r,max}$ (the maximum radial velocity along the line of sight), $R_0$ (distance from Sun to center of Galaxy), $V_0$ (the orbital velocity of the Sun around the Galactic center), and $l$, the galactic longitude.
 
 (v) From here on, you can consider that we know the galactic rotation curve $V(R)$ from previous studies of 21 cm radiation. A new study now looks at a dense molecular cloud, and studies its $^{13}$CO emission. Stars are expected to form in molecular clouds of spiral galaxies, and as a result, molecular clouds can be used to trace the spiral structure of the Milky Way. Measuring the rotation curve was key to understanding the gas distribution in the Galaxy, since it was then possible to relate the spectroscopically observed radial velocity of a cloud to its galactocentric radius and distance. For a given cloud with galactic longitude $l$ and radial velocity $V_r$, there is a unique solution for its galactocentric radius $R$. Find $R$ as a function of $R_0$, $V_0$, $V(R)$, and $V_r$. You can consider $V(R)$ is known in this case even though $R$ is not known, coming from the studies of the galactic rotation curve that have determined the speed of the cloud at other points. The line of sight from the Sun at longitude $l$ crosses the circle of radius $R$ at a near point and a far point, on either side of the tangent point.
 
 (vi) Find the solution of the distance to the cloud $d$ as a function of the galactocentric radius of the cloud $R$, galactic longitude $l$, and galactocentric radius of Sun $R_0$.
+
+![Near and far points on the line of sight at galactic longitude l](/problems/usaaao-17-nao-p-09-distance.svg)
 
 ## Solution
 (i) The line comes from the hyperfine transition of neutral hydrogen: the electron spin flips from parallel to antiparallel to the proton spin, releasing a low-energy photon of wavelength about 21 cm. (The official solution only refers to a reference page.)

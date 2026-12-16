@@ -3,7 +3,10 @@ import { describe, expect, it } from "vitest";
 import {
   clampCount,
   MAX_PRACTICE_COUNT,
+  inLanguage,
+  matchesFilters,
   validateSettings,
+  withoutImmediateRepeat,
   type PracticeSettings,
 } from "./quizPractice";
 
@@ -40,5 +43,43 @@ describe("custom question count", () => {
     expect(validateSettings({ ...base, count: MAX_PRACTICE_COUNT }).count).toBe(MAX_PRACTICE_COUNT);
     for (const count of [0, -1, 2.5, MAX_PRACTICE_COUNT + 1, NaN])
       expect(() => validateSettings({ ...base, count })).toThrow("Bad count");
+  });
+});
+
+describe("practice language filter", () => {
+  const q = (contest: string) => ({ contest, topics: [], difficulty: 3 });
+  const all = { contest: "all", topic: "all", difficulty: "mixed" } as const;
+
+  it("narrows 'all' to one language", () => {
+    expect(matchesFilters(q("USAAAO"), { ...all, lang: "en" })).toBe(true);
+    expect(matchesFilters(q("OJAA"), { ...all, lang: "en" })).toBe(false);
+    expect(matchesFilters(q("ONAA"), { ...all, lang: "ro" })).toBe(true);
+    expect(matchesFilters(q("USAAAO"), { ...all, lang: "ro" })).toBe(false);
+    expect(matchesFilters(q("USAAAO"), { ...all, lang: "both" })).toBe(true);
+  });
+
+  it("ignores the language when a contest is chosen", () => {
+    expect(matchesFilters(q("OJAA"), { ...all, contest: "OJAA", lang: "en" })).toBe(true);
+  });
+});
+
+describe("question language", () => {
+  it("reads it from the question id", () => {
+    expect(inLanguage("short-problems/ojaa-20-j-g-01", "ro")).toBe(true);
+    expect(inLanguage("general-knowledge/onaa-18-g-05", "en")).toBe(false);
+    expect(inLanguage("short-problems/usaaao-15-r1-g-01", "en")).toBe(true);
+    expect(inLanguage("general-knowledge/brightest-star", "ro")).toBe(false);
+    expect(inLanguage("general-knowledge/brightest-star", "both")).toBe(true);
+  });
+});
+
+describe("single-question language pools", () => {
+  const isLast = (id: string) => id === "a";
+
+  it("never re-deals the question just answered under a language filter", () => {
+    expect(withoutImmediateRepeat(["a"], "en", isLast)).toEqual([]);
+    expect(withoutImmediateRepeat(["a", "b"], "en", isLast)).toEqual(["a", "b"]);
+    expect(withoutImmediateRepeat(["b"], "en", isLast)).toEqual(["b"]);
+    expect(withoutImmediateRepeat(["a"], "both", isLast)).toEqual(["a"]);
   });
 });

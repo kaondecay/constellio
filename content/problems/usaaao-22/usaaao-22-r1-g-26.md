@@ -23,4 +23,8 @@ e) Taurus
 
 ## Solution
 
-The constellations above the horizon include Scorpius, Sagittarius, Libra, Capricornus, Aquarius and Pisces. The ecliptic constellations closest to the centre of the image are Capricornus and Sagittarius. At midnight the Sun is on the opposite side of the sky, in Cancer or Gemini. Gemini is not offered, so the answer is Cancer.
+Recognise the sky first. The brightest star near the middle is **Vega**, and with **Altair** and **Deneb** it forms the Summer Triangle. **Arcturus** is on one side and **Antares** is low beside the bright part of the Milky Way.
+
+So around midnight the meridian is near right ascension $19^h$. The Sun is then on the opposite side of the celestial sphere, near right ascension $7^h$ to $9^h$, in the direction of Gemini and Cancer. Gemini is not offered, so the answer is **Cancer**.
+
+The two bright planets in the picture (Jupiter and Saturn) match early August 2022, when the Sun was indeed in Cancer.

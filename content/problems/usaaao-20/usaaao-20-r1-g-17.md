@@ -14,7 +14,7 @@ From a binary system with a neutron star (N) and a "normal" star A, two differen
 
 Calculate the ratio between the two masses, the mass of the neutron star to that of star A $\left(\frac{M_N}{M_A}\right)$, where the speed of light is $c$ and the speed of the neutron star is $v_O$.
 
-Note: the two graphs referred to here are not printed in the exam paper, and the question was cancelled.
+**USAAAO cancelled this question.** The two graphs it refers to were never printed in the exam paper, so it cannot be solved.
 
 a) $\frac{2v_At}{3\pi c(\tau_2 - \tau_1)}$
 b) $\frac{2\pi v_Ot}{3ic(\tau_2 + \tau_1)}$

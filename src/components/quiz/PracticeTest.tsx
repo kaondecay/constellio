@@ -36,6 +36,7 @@ import {
   matchesFilters,
   PRACTICE_CONTESTS,
   PRACTICE_COUNTS,
+  PRACTICE_LANGS,
   PRACTICE_TIMERS,
   isValidMinutes,
   MAX_PRACTICE_COUNT,
@@ -62,8 +63,10 @@ const reveal =
   "animate-in fade-in-0 slide-in-from-top-1 duration-300 ease-out motion-reduce:animate-none";
 
 export function PracticeTest() {
-  const { t } = useI18n();
-  const [settings, setSettings] = useState<PracticeSettings>(DEFAULTS);
+  const { t, lang } = useI18n();
+  const [chosen, setSettings] = useState<PracticeSettings>(DEFAULTS);
+  // Until the player picks a language, "all" follows the interface language.
+  const settings: PracticeSettings = { ...chosen, lang: chosen.lang ?? lang };
   const [test, setTest] = useState<Test | null>(null);
   const [graded, setGraded] = useState<Graded | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -71,8 +74,13 @@ export function PracticeTest() {
   const start = useServerFn(startPracticeTest);
 
   // Setup passes its settings with the custom count already clamped.
+  // Keeps the language unpinned unless the player actually switches it.
+  function update(next: PracticeSettings) {
+    setSettings({ ...next, lang: next.lang === settings.lang ? chosen.lang : next.lang });
+  }
+
   async function begin(next: PracticeSettings = settings) {
-    setSettings(next);
+    update(next);
     setBusy(true);
     setError(null);
     try {
@@ -98,7 +106,7 @@ export function PracticeTest() {
         </p>
       ) : null}
       {!test ? (
-        <Setup settings={settings} onChange={setSettings} onStart={begin} busy={busy} />
+        <Setup settings={settings} onChange={update} onStart={begin} busy={busy} />
       ) : !graded ? (
         <Running test={test} onGraded={setGraded} onQuit={reset} />
       ) : (
@@ -181,6 +189,9 @@ function Setup({
   const plan = [
     `${testSize} ${t("pt.questionUnit")}`,
     settings.contest === "all" ? t("pt.all") : settings.contest,
+    ...(settings.contest === "all" && settings.lang !== "both"
+      ? [String(settings.lang).toUpperCase()]
+      : []),
     settings.topic === "all" ? t("pt.allChapters") : topicLabel(settings.topic, lang),
     settings.difficulty === "mixed" ? t("pt.mixed") : `${settings.difficulty}★`,
     settings.minutes === 0 ? t("pt.untimed") : t("pt.minutes", { n: settings.minutes }),
@@ -223,6 +234,29 @@ function Setup({
             </button>
           ))}
         </Field>
+
+        {settings.contest === "all" ? (
+          <Field label={t("pt.lang")}>
+            {PRACTICE_LANGS.map((l) => (
+              <button
+                key={l}
+                type="button"
+                aria-pressed={settings.lang === l}
+                onClick={() => set("lang", l)}
+                className={chip(settings.lang === l)}
+              >
+                <span className={`${mono} text-[12.5px] tracking-wider`}>
+                  {l === "both" ? t("pt.lang.both") : l.toUpperCase()}
+                </span>
+                {pool ? (
+                  <span className={`${mono} text-[10.5px] tabular-nums opacity-60`}>
+                    {count({ lang: l })}
+                  </span>
+                ) : null}
+              </button>
+            ))}
+          </Field>
+        ) : null}
 
         <Field label={t("pt.chapter")}>
           <ChapterPicker

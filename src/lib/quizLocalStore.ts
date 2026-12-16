@@ -100,7 +100,8 @@ export function localDeal<T extends Q>(
   let resetCategory: QuizCategory | null = null;
   if (next.reset) {
     resetCategory = next.question.category;
-    for (const id of user.seen) if (id.startsWith(`${resetCategory}/`)) user.seen.delete(id);
+    // Only what could be dealt: a language filter leaves the other language's history alone.
+    for (const q of available) if (q.category === resetCategory) user.seen.delete(q.id);
   }
   user.sessions.set(mode, { questionId: next.question.id, servedAt: now });
   return { kind: "question", question: next.question, resetCategory, servedAt: now };
