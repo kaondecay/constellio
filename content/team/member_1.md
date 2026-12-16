@@ -1,7 +1,7 @@
 ---
 name: Alexandru Kelemen
-role: Founder, Lead Developer and Lead of Daily Puzzles
-role_ro: Fondare, dezvoltare principală și coordonarea puzzle-urilor zilnice
+role: Founder, Lead Developer
+role_ro: Fondare, dezvoltare principală
 photo:
 ---
 
