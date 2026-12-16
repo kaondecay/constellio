@@ -6,9 +6,8 @@ year: 2026
 round: Theory
 topics: [Exoplanets, Transits, Geometry]
 difficulty: 3
-answer: Case A: $0.646\%$; Case B: $1.52\%$
+answer: "Case A: $0.646\\%$; Case B: $1.52\\%$"
 ---
-
 ## Problem
 
 Consider a Saturn-like exoplanet surrounded by an opaque ring that is concentric with the planet and has negligible geometric thickness. The host star has radius $R_{*}=1.00~R_{\odot}$, and the planet has radius $R_{p}=0.800~R_{J}$, where $R_{J}$ is Jupiter's radius. The ring extends uniformly from $R_{in}=1.20~R_{p}$ to $R_{out}=2.20~R_{p}$. The planet undergoes a central transit; i.e., the orbital plane is edge-on to the observer $(i=90^{\circ})$. Both $i$ and $i_{ring}$ are defined as the angle between the orbital plane or the ring plane, respectively, and the plane perpendicular to the line of sight (Figure 8.1A). Assume that the stellar disk has uniform surface brightness as seen by the observer.
@@ -42,6 +41,8 @@ $$\delta_{A}=\frac{\pi R_{p}^{2}}{\pi R_{*}^{2}}=\left(\frac{R_{p}}{R_{*}}\right
 Case B: Tilted Ring Plane $(i_{ring}=60^{\circ})$
 
 When the ring plane is inclined at an angle of $i_{ring}=60^{\circ}$ its circular boundaries project onto the sky plane as concentric ellipses.
+
+
 
 The semi-major axes are $R_{out}$ and $R_{in}$, and the projected semi-minor axes are:
 $$b_{out}=R_{out}\cos i_{ring}=2.20~R_{p}\cos(60.0^{\circ})=1.10~R_{p},$$
