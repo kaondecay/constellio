@@ -39,13 +39,13 @@ import { PRACTICE_LANGS, questionLanguage, type PracticeLang } from "@/lib/quizP
 export const Route = createFileRoute("/quiz")({
   head: () => ({
     meta: [
-      { title: "Quiz · Constellio" },
+      { title: "Quizzes · Constellio" },
       {
         name: "description",
         content:
           "Astronomy quiz: timed practice tests from OJAA, ONAA and USAAAO papers, and a rated quiz where your rating rises with harder questions and faster answers.",
       },
-      { property: "og:title", content: "Quiz · Constellio" },
+      { property: "og:title", content: "Quizzes · Constellio" },
       {
         property: "og:description",
         content: "A rated astronomy quiz with general knowledge and short problems.",

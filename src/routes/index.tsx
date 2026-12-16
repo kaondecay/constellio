@@ -20,7 +20,7 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "A dynamic archive of 1,000+ astronomy olympiad problems, organized by chapter and difficulty with worked solutions, plus timed quizzes and daily astronomy games.",
+          "A dynamic archive of 1,500+ astronomy olympiad problems, organized by chapter and difficulty with worked solutions, plus timed quizzes and daily astronomy games.",
       },
       { property: "og:title", content: "Constellio" },
       {
