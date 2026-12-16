@@ -68,6 +68,8 @@ Take the Earth's equatorial radius to be $R_{E}=6378.1\text{ km}$.
 | 19 | Malacca | Melaka, Malaysia | $2^{\circ} 11^{\prime}23^{\prime\prime}$ | $102^{\circ}15^{\prime}00^{\prime\prime}$ |
 | 20 | Singapore | Singapore | $1^{\circ}17^{\prime}23^{\prime\prime}$ | $103^{\circ}51^{\prime}00^{\prime\prime}$ |
 
+
+![first-image](/problems/ioaajr-26-10-pb-1.png)
 ## Hint
 
 ## Solution
@@ -76,6 +78,8 @@ Take the Earth's equatorial radius to be $R_{E}=6378.1\text{ km}$.
 $$\sin h=\sin\delta\sin\phi+\cos\phi\cos\delta\cos(\theta-\alpha)$$
 $$=\sin\delta\sin\phi+\cos\delta\cos\phi(\sin\theta\sin\alpha+\cos\theta\cos\alpha)$$
 $$=(\sin\delta)[\sin\phi]+(\sin\alpha\cos\delta)[\cos\phi\sin\theta]+(\cos\alpha\cos\delta)[\cos\phi\cos\theta].$$
+
+![first-image](/problems/ioaajr-26-10-sol-1.png)
 
 This equation can be rearranged to form a system of three linear equations of three unknowns:
 $$\begin{cases}\sin h_{P}=\sin\delta_{P}\cdot(\sin\phi)+\sin\alpha_{P}\cos\delta_{P}\cdot(\cos\phi\sin\theta)+\cos\alpha_{P}\cos\delta_{P}\cdot(\cos\phi\cos\theta),\\ \sin h_{R}=\sin\delta_{R}\cdot(\sin\phi)+\sin\alpha_{R}\cos\delta_{R}\cdot(\cos\phi\sin\theta)+\cos\alpha_{R}\cos\delta_{R}\cdot(\cos\phi\cos\theta),\\ \sin h_{A}=\sin\delta_{A}\cdot(\sin\phi)+\sin\alpha_{A}\cos\delta_{A}\cdot(\cos\phi\sin\theta)+\cos\alpha_{A}\cos\delta_{A}\cdot(\cos\phi\cos\theta).\end{cases}$$
@@ -91,6 +95,7 @@ The ship's position is thus $(\phi,\lambda)=(8^{\circ}43^{\prime}19^{\prime\prim
 (b) From Arcturus's declination $\delta_{A}$, observed altitude $h_{A}$, and the ship's latitude $\phi$ as seen in Figure 10.7, its true azimuth $a_{A}$ can be obtained from the spherical law of cosines:
 $$\sin\delta_{A}=\sin\phi\sin h_{A}+\cos\phi\cos h_{A}\cos a_{A},$$
 $$\cos a_{A}=\frac{\sin\delta_{A}-\sin\phi\sin h_{A}}{\cos\phi\cos h_{A}}\Rightarrow a_{A}=70^{\circ}52^{\prime}27^{\prime\prime}$$
+![first-image](/problems/ioaajr-26-10-sol-2.png)
 
 Since relative bearing is measured clockwise from the ship's bow, the true azimuth of ship's heading $SHA$ can be determined by
 $$SHA=a_{A}-RB_{A}=-233^{\circ}07^{\prime}33^{\prime\prime}\equiv 126^{\circ}52^{\prime}27^{\prime\prime}$$
@@ -98,6 +103,8 @@ $$SHA=a_{A}-RB_{A}=-233^{\circ}07^{\prime}33^{\prime\prime}\equiv 126^{\circ}52^
 (c) Using the ship's coordinates $(\phi,\lambda)=(8^{\circ}43^{\prime}19^{\prime\prime},102^{\circ}21^{\prime}31^{\prime\prime})$ and the port coordinates listed in the Table 10.2, we can approximately mark the ship's location on the map as shown in Figure 10.10. The set of candidate nearest ports can be roughly determined and then the distance $D$ from the ship to a specific port can be calculated by the following equations where $d$ is the angular distance on the Earth as shown in Table 10.9. From the table, the nearest port is 14. Patani at 239.7 km from the ship. To calculate the distances, we use
 $$\cos d=\sin\phi\sin\phi_{port}+\cos\phi\cos\phi_{port}\cos(\lambda-\lambda_{port}),$$
 $$D=R_{E}\times d^{rad}$$
+
+![first-image](/problems/ioaajr-26-10-sol-3.png)
 
 | No. | Port Name | Distance $D$ (km) |
 | :---: | :--- | :---: |
@@ -114,3 +121,5 @@ $$\cos\Delta a^{\prime}=\frac{\sin\phi_{port}-\sin\phi\cos d}{\cos\phi\sin d}\Ri
 The initial azimuth from the ship to the port is $\Delta a=360^{\circ}-\Delta a^{\prime}=210^{\circ}43^{\prime}47^{\prime\prime}$.
 The required course alteration $\Delta RB$ is therefore
 $$\Delta RB=\Delta a-SHA=210^{\circ}43^{\prime}47^{\prime\prime}-126^{\circ}52^{\prime}27^{\prime\prime}=83^{\circ}51^{\prime}20^{\prime\prime}.$$
+
+![first-image](/problems/ioaajr-26-10-sol-4.png)
