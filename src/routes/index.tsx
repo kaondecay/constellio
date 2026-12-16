@@ -1,9 +1,13 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
-import type { CSSProperties } from "react";
+import { useCallback, useEffect, useState, type CSSProperties } from "react";
 
 import { IdeaWeb } from "@/components/home/IdeaWeb";
-import { PlanetarySystem } from "@/components/home/PlanetarySystem";
+import {
+  HERO_FADE_MS,
+  PlanetarySystem,
+  type IntroLanding,
+} from "@/components/home/PlanetarySystem";
 import { Starfield } from "@/components/Starfield";
 import { Wordmark } from "@/components/Wordmark";
 import { useAuthUser } from "@/hooks/use-auth-user";
@@ -60,17 +64,41 @@ function Home() {
   // "A living cosmos of challenges — built to be played." The clause after the
   // dash glows warm starlight gold.
   const [lead, echo] = t("home.hero.headline").split(" — ");
+  // The hero stays invisible while the large sun sweeps up past the left
+  // column and fades in as the sun settles, from t = 0.58 to 1 of the 3.1 s
+  // entrance (~1.3 s). "static": no entrance (reduced motion).
+  const [hero, setHero] = useState<"hold" | IntroLanding>("hold");
+  // Stable, so the memoised PlanetarySystem never re-renders because of it.
+  const onLanded = useCallback((how: IntroLanding) => setHero(how), []);
+  // Server HTML: `intro-hold` (CSS failsafe if JS never runs). Mounted:
+  // `intro-wait`, lifted by PlanetarySystem once the page has settled.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  const heroClass =
+    hero === "hold"
+      ? mounted
+        ? "intro-wait"
+        : "intro-hold"
+      : hero === "settle"
+        ? "opacity-100 transition-opacity ease-out"
+        : "";
 
   return (
     // The home nav is out of flow (floating below lg, fixed from lg; see
     // SiteNav), so pt-16 keeps the headline and solar system clear of it.
-    <main className="relative overflow-x-hidden pt-16">
+    // overflow-clip (both axes, no scroll container): the entrance starts
+    // the sun and planets far off-screen, and overflow-x-hidden would make
+    // overflow-y compute to auto, so main itself could flash a scrollbar.
+    <main className="relative overflow-clip pt-16">
       <Starfield variant="home" />
 
       <section className="relative mx-auto grid min-h-[calc(100vh-4rem)] w-full max-w-7xl grid-cols-1 items-center gap-10 px-5 py-14 md:px-8 lg:grid-cols-[45fr_55fr] lg:gap-6 xl:grid-cols-[47fr_53fr] lg:py-10">
         {/* Left: headline, signature, one-line lede, actions. Everything sits
             on one left edge so the lede and the buttons line up. */}
-        <div className="fade-up max-w-xl">
+        <div
+          className={`${heroClass} max-w-xl`}
+          style={hero === "settle" ? { transitionDuration: `${HERO_FADE_MS}ms` } : undefined}
+        >
           <h1 className="text-[2.6rem] leading-[1.04] font-semibold tracking-[-0.035em] text-balance text-foreground sm:text-[3.4rem] xl:text-[3.9rem]">
             {lead}
             {echo ? (
@@ -142,8 +170,9 @@ function Home() {
         </div>
 
         {/* Right: the site as a planetary system */}
-        <div className="fade-up [animation-delay:150ms]">
-          <PlanetarySystem />
+        {/* No fade here: the entrance in PlanetarySystem reveals it. */}
+        <div>
+          <PlanetarySystem onLanded={onLanded} />
         </div>
       </section>
 

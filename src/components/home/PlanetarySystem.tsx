@@ -305,13 +305,151 @@ type Drag = {
 /** Placeholder angles for the server render; planets stay hidden until placed. */
 const SSR_PHASES = PLANETS.map((_, i) => (i * 2 * Math.PI) / PLANETS.length);
 
+/*
+ * Entrance: one clock, t = 0 → 1 over INTRO_MS, driven by the orbit's own
+ * requestAnimationFrame loop (no separate timer that StrictMode's dev
+ * unmount could cancel). The sun starts large in the bottom-left corner,
+ * sweeps up through a loop near the centre-top and eases into its place;
+ * each planet spirals in from a wide outer loop onto its live orbit
+ * position, so at t = 1 it is exactly where the orbit puts it and simply
+ * carries on.
+ */
+const INTRO_MS = 3100;
+/**
+ * The entrance waits for the window `load` event (or readyState "complete")
+ * and `document.fonts.ready`, then SETTLE_MS more, so hydration, fonts and the
+ * stage size are final before the first transform is written. READY_CAP_MS
+ * after mount it starts anyway, so a slow image can never stall it.
+ */
+const SETTLE_MS = 250;
+const READY_CAP_MS = 3000;
+/**
+ * Backup clock (ms): if no animation frame has run for this long while the
+ * entrance plays, a timer steps it instead. Browsers may hold frames back
+ * (a busy dev-server load, a background or embedded tab) until the next
+ * input, which used to freeze the page on t = 0 until a click.
+ */
+const STALL_MS = 120;
+/** t at which the hero copy starts fading in (the large sun has swept clear of it). */
+export const HERO_AT = 0.58;
+/** The hero's fade, from HERO_AT to the end of the entrance (ms). */
+export const HERO_FADE_MS = Math.round((1 - HERO_AT) * INTRO_MS);
+
+/*
+ * Planets: polar capture. Each one is already circling far outside the
+ * viewport and spirals in onto its own ring: its radius shrinks from
+ * `ring + extra` to the ring, and an extra sweep (rad) unwinds to 0, both
+ * with zero slope at p = 1, so it joins its live orbit without a snap.
+ */
+/** Planet start times (t), staggered within 0–0.25; each one still lands at t = 1. */
+const STAGGER = [0.1, 0, 0.18, 0.05, 0.14, 0.22];
+/** Extra angular sweep (rad), 1.2π–2.4π, alternating direction. */
+const SWEEP = [1.6, -2.1, 1.3, -2.4, 1.9, -1.5].map((k) => k * Math.PI);
+/** Extra start radius (cqw) beyond the ring; raised further if that is still on-screen. */
+const EXTRA_R = [72, 86, 64, 90, 60, 78];
+/**
+ * Two non-harmonic wobbles (3.3π and 5.7π per flight) on the radius (cqw)
+ * and the angle (rad), with per-planet phases, so every path is eccentric
+ * and a little chaotic, and no two planets move in step.
+ */
+const WOBBLE_R = [12, 15, 10, 16, 11, 14];
+const WOBBLE_A = [0.32, 0.38, 0.28, 0.42, 0.3, 0.36];
+const WOBBLE_PHI = [0, 1.3, 2.1, 0.7, 2.8, 1.8];
+const WOBBLE_PSI = [2.4, 0.4, 1.6, 2.9, 0.9, 2.2];
+/** Wobble envelope: strictly 0 at p = 0 and p = 1, largest early in the flight. */
+const wobbleEnvelope = (p: number) => (1 - p) * (1 - p) * Math.sin(Math.PI * p);
+const wobble = (i: number, p: number, mix: number) =>
+  Math.sin(3.3 * Math.PI * p + WOBBLE_PHI[i]) + mix * Math.cos(5.7 * Math.PI * p + WOBBLE_PSI[i]);
+
+const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
+const easeOut = (p: number) => 1 - Math.pow(1 - p, 3);
+/** Smoothstep: 0 → 1 with zero slope at both ends. */
+const smooth = (p: number) => p * p * (3 - 2 * p);
+
+/*
+ * Sun: from the lower-left of the viewport, mostly left to right and rising
+ * gently, along a shallow cubic Bezier straight towards its place, with one
+ * wide, unhurried loop on the way. All offsets are px from the sun's resting
+ * centre; the path ends exactly at (0, 0) with scale 1.
+ */
+/** Sun start scale (× resting size), clamped to this range. */
+const SUN_SCALE_MIN = 2.4;
+const SUN_SCALE_MAX = 3;
+/**
+ * Visible reach of the sun's aura, in sun radii: the entrance aura spans
+ * -160% insets (4.2 r) and its gradient ends at 68%, so ≈ 2.86 r. The sun
+ * starts with its centre this far left of the viewport, disc and aura
+ * entirely off-screen.
+ */
+const SUN_AURA = 2.9;
+/** Entrance time (t) spent in the loop: the middle of the journey. */
+const LOOP_FROM = 0.2;
+const LOOP_TO = 0.65;
+/**
+ * Gentle ease-in-out for the sun's travel and scale: a sine in-out on
+ * t^0.7, so it starts and lands at rest but is past the hero column by
+ * HERO_AT (e ≈ 0.77 there).
+ */
+const sunEase = (t: number) => (1 - Math.cos(Math.PI * Math.pow(t, 0.7))) / 2;
+
+type Point = { x: number; y: number };
+
+type IntroGeometry = {
+  /** Sun path (px from its resting centre): start, two Bezier controls, start scale. */
+  start: Point;
+  c1: Point;
+  c2: Point;
+  /** Loop radius (px), and the unit travel direction and its upward normal. */
+  loop: number;
+  dir: Point;
+  up: Point;
+  scale: number;
+  /** Distance (cqw) from the stage centre that is beyond every viewport corner. */
+  reach: number;
+};
+
+/** Cubic Bezier from p0 to the resting centre (0, 0). */
+function bezierToRest(p0: Point, c1: Point, c2: Point, e: number): Point {
+  const u = 1 - e;
+  const a = u * u * u;
+  const b = 3 * u * u * e;
+  const c = 3 * u * e * e;
+  return { x: a * p0.x + b * c1.x + c * c2.x, y: a * p0.y + b * c1.y + c * c2.y };
+}
+
+/** How the page should reveal the hero: fade it in, or show it as is. */
+export type IntroLanding = "settle" | "static";
+
 /**
  * Memoised: it takes no props, so parent re-renders (hover elsewhere on the
  * home page) skip it. A language switch still re-renders it through the i18n
  * context, which only swaps label text; orbit state lives in refs.
  */
-export const PlanetarySystem = memo(function PlanetarySystem() {
+export const PlanetarySystem = memo(function PlanetarySystem({
+  onLanded,
+}: {
+  /** Called once: as the sun settles (t = HERO_AT ≈ 0.58), or at once when there is no entrance. */
+  onLanded?: (how: IntroLanding) => void;
+}) {
   const { t, lang } = useI18n();
+  const onLandedRef = useRef(onLanded);
+  onLandedRef.current = onLanded;
+  const sunRef = useRef<HTMLDivElement | null>(null);
+  const flashRef = useRef<HTMLDivElement | null>(null);
+  // Entrance state that must outlive an effect re-run (StrictMode, a
+  // resize or a language switch mid-entrance): progress so far (t), whether
+  // it has finished, the measured start geometry, and whether the hero was told.
+  const introProgress = useRef(0);
+  const introDone = useRef(false);
+  const introGeo = useRef<IntroGeometry | null>(null);
+  const heroTold = useRef(false);
+  // Sun and orbit rings are held hidden until the entrance starts, so the
+  // resting sun never flashes first: `intro-hold` in the server HTML (with a
+  // CSS failsafe, see styles.css), `intro-wait` once mounted (JS-owned).
+  const [introStarted, setIntroStarted] = useState(false);
+  // True once the page has loaded and settled (see SETTLE_MS): the entrance
+  // starts only then.
+  const [ready, setReady] = useState(false);
   const [hovered, setHovered] = useState<number | null>(null);
   const anchors = useRef<(HTMLAnchorElement | null)[]>([]);
   const labelRefs = useRef<(HTMLSpanElement | null)[]>([]);
@@ -365,10 +503,48 @@ export const PlanetarySystem = memo(function PlanetarySystem() {
     };
   }, []);
 
+  // Page readiness: load (or already complete) → fonts → visible tab →
+  // SETTLE_MS. Capped at READY_CAP_MS after mount.
+  useEffect(() => {
+    let cancelled = false;
+    let settleTimer = 0;
+    const settle = () => {
+      if (cancelled || settleTimer) return;
+      if (document.visibilityState === "hidden") {
+        // A tab opened in the background plays its entrance when it is shown.
+        document.addEventListener("visibilitychange", settle, { once: true });
+        return;
+      }
+      settleTimer = window.setTimeout(() => {
+        if (!cancelled) setReady(true);
+      }, SETTLE_MS);
+    };
+    const afterLoad = () => {
+      window.removeEventListener("load", afterLoad);
+      const fonts = document.fonts?.ready ?? Promise.resolve();
+      void fonts.then(settle, settle);
+    };
+    if (document.readyState === "complete") afterLoad();
+    else window.addEventListener("load", afterLoad);
+    const cap = window.setTimeout(settle, READY_CAP_MS);
+    return () => {
+      cancelled = true;
+      window.removeEventListener("load", afterLoad);
+      document.removeEventListener("visibilitychange", settle);
+      window.clearTimeout(settleTimer);
+      window.clearTimeout(cap);
+    };
+  }, []);
+
   // Move planets by writing styles directly (no React re-render per frame).
   // Speed eases to 0 on hover and back to 1, so the orbit pauses smoothly.
   useEffect(() => {
     if (!layout) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // Hold everything (sun, rings, planets, hero) until the page has settled
+    // and the stage has a real width; reduced motion shows the resting state
+    // at once. Nothing is written before then, so hydration can't undo it.
+    if (!introDone.current && !reduced && (!ready || layout.width <= 0)) return;
     const sizes = PLANETS.map((p) => p.size * layout.scale);
     const labels = labelRefs.current.map((el) => ({
       w: el?.offsetWidth ?? 80,
@@ -400,6 +576,8 @@ export const PlanetarySystem = memo(function PlanetarySystem() {
     }
     const phases = phasesRef.current;
     let now = timeRef.current;
+    /** Entrance progress for this run: 0 → 1 while it plays, null otherwise. */
+    let introT: number | null = null;
     /** Orbit angle without the drag offset: start angle plus motion so far. */
     const baseAngle = (i: number, time: number) =>
       phases[i] + time * angularSpeed(i, layout.compact);
@@ -417,19 +595,37 @@ export const PlanetarySystem = memo(function PlanetarySystem() {
       // offset that puts it there at this moment of its orbit.
       if (drag?.moved && drag.theta !== null)
         offsets.current[drag.i] = drag.theta - baseAngle(drag.i, time);
+      const geo = introGeo.current;
       PLANETS.forEach((p, i) => {
         const el = anchors.current[i];
         if (!el) return;
-        if (!layout.compact) {
-          el.style.transform = transform(p, phases[i] + offsets.current[i], time);
-          return;
-        }
-        // Rigid turn: every planet shares one angular speed (plus its drag offset).
+        // Desktop: Kepler-softened speeds; compact: one rigid turn. Either
+        // way, start angle + motion so far + drag offset, on the planet's orbit.
         const a = baseAngle(i, time) + offsets.current[i];
-        const o = orbitOf(p, true);
+        const o = orbitOf(p, layout.compact);
         const x = o.cx + o.r * Math.cos(a);
         const y = o.cy + o.r * Math.sin(a);
-        el.style.transform = `translate3d(${x.toFixed(3)}cqw, ${y.toFixed(3)}cqw, 0)`;
+        let fx = x;
+        let fy = y;
+        if (introT !== null && geo) {
+          // Spiral capture around the planet's orbit centre: a wide, wobbling
+          // outer loop that unwinds onto the live orbit angle `a` and shrinks
+          // onto the ring. Every extra term is 0 (with zero slope for the
+          // sweep and the radius) at p = 1, so the hand-off has no snap.
+          const pr = clamp01((introT - STAGGER[i]) / (1 - STAGGER[i]));
+          const f = easeOut(pr);
+          const env = wobbleEnvelope(pr);
+          const extra = Math.max(EXTRA_R[i], geo.reach - o.r);
+          const radius = o.r + extra * (1 - f) + WOBBLE_R[i] * env * wobble(i, pr, 0.6);
+          const angle = a + SWEEP[i] * (1 - f) + WOBBLE_A[i] * env * wobble(i, pr + 0.21, -0.8);
+          fx = o.cx + radius * Math.cos(angle);
+          fy = o.cy + radius * Math.sin(angle);
+          const label = labelRefs.current[i];
+          if (label) label.style.opacity = clamp01((f - 0.7) / 0.3).toFixed(3);
+        }
+        el.style.transform = `translate3d(${fx.toFixed(3)}cqw, ${fy.toFixed(3)}cqw, 0)`;
+        if (!layout.compact) return;
+        // Compact labels follow the live orbit spot, not the gliding planet.
         const label = labelRefs.current[i]?.parentElement;
         if (label) {
           const px = (x * layout.width) / 100;
@@ -458,10 +654,121 @@ export const PlanetarySystem = memo(function PlanetarySystem() {
         }
       });
     };
+    /**
+     * The sun at entrance time t: large, bright and haloed in Starlight Gold
+     * at the viewport centre, easing into its place. At t = 1 every inline
+     * style is removed, so the resting sun is exactly as before.
+     */
+    const paintSun = (t: number) => {
+      const sun = sunRef.current;
+      const flash = flashRef.current;
+      const geo = introGeo.current;
+      if (!sun) return;
+      if (t >= 1 || !geo) {
+        sun.style.removeProperty("transform");
+        sun.style.removeProperty("filter");
+        flash?.style.removeProperty("opacity");
+        return;
+      }
+      // Path progress: eases out of the corner and into its place.
+      const e = sunEase(t);
+      const base = bezierToRest(geo.start, geo.c1, geo.c2, e);
+      // One loop in the path's own frame (forward, up and back over the
+      // top, down, on), spread over t = 0.20–0.65. Smoothstep timing: its
+      // speed rises and falls smoothly, with no spike at either end.
+      const u = smooth(clamp01((t - LOOP_FROM) / (LOOP_TO - LOOP_FROM)));
+      const along = geo.loop * Math.sin(2 * Math.PI * u);
+      const lift = geo.loop * (1 - Math.cos(2 * Math.PI * u));
+      const lx = along * geo.dir.x + lift * geo.up.x;
+      const ly = along * geo.dir.y + lift * geo.up.y;
+      // Scales down on the same gentle curve as it travels.
+      const k = 1 - e;
+      const s = 1 + (geo.scale - 1) * k;
+      sun.style.transform = `translate3d(${(base.x + lx).toFixed(1)}px, ${(base.y + ly).toFixed(1)}px, 0) scale(${s.toFixed(4)})`;
+      // No brightness filter: a warm aura instead, so the gold surface and
+      // the wordmark stay readable.
+      if (flash) flash.style.opacity = (0.8 * k).toFixed(3);
+    };
+    const finishIntro = (how: IntroLanding) => {
+      introDone.current = true;
+      introT = null;
+      paintSun(1);
+      labelRefs.current.forEach((el) => el?.style.removeProperty("opacity"));
+      if (!heroTold.current) {
+        heroTold.current = true;
+        onLandedRef.current?.(how);
+      }
+    };
+
+    if (!introDone.current) {
+      const stage = stageRef.current;
+      // Plays on every fresh load, once the page has settled: the clock
+      // starts on the loop's first step, below. Only reduced motion (or a
+      // stage that never got a width) jumps straight to rest (t = 1).
+      const skip = reduced || !stage || stage.getBoundingClientRect().width <= 0;
+      if (skip) {
+        // Write the resting state explicitly: sun styles cleared, labels
+        // shown, planets on their live orbit spots (place() below), hero shown.
+        finishIntro("static");
+      } else {
+        if (!introGeo.current) {
+          // Measured once, at the resting layout.
+          const rect = stage.getBoundingClientRect();
+          const cx = rect.left + rect.width / 2;
+          const cy = rect.top + rect.height / 2;
+          const vw = window.innerWidth;
+          const vh = window.innerHeight;
+          const far = Math.max(
+            Math.hypot(cx, cy),
+            Math.hypot(vw - cx, cy),
+            Math.hypot(cx, vh - cy),
+            Math.hypot(vw - cx, vh - cy),
+          );
+          const scale = Math.min(
+            SUN_SCALE_MAX,
+            Math.max(SUN_SCALE_MIN, (0.42 * Math.min(vw, vh)) / (rect.width * 0.2)),
+          );
+          // Start-size sun radius (px). It starts low on the left, disc and
+          // aura wholly beyond the left edge, and never above its resting
+          // height (stacked phone layouts put that near the bottom).
+          const r = rect.width * 0.1 * scale;
+          const start = {
+            x: -SUN_AURA * r - cx,
+            y: Math.max(vh * 0.84, cy + 0.1 * vh) - cy,
+          };
+          // Travel direction (towards the resting spot) and its upward
+          // normal, the frame the loop is drawn in.
+          const len = Math.hypot(start.x, start.y) || 1;
+          const dir = { x: -start.x / len, y: -start.y / len };
+          const up = dir.x >= 0 ? { x: dir.y, y: -dir.x } : { x: -dir.y, y: dir.x };
+          introGeo.current = {
+            start,
+            // Shallow controls, a little low so it rises gently. Most of the
+            // horizontal travel comes early, so the loop (t 0.20–0.65) lands
+            // well inside the frame even on a 375 px phone, where the start
+            // is far to the left compared with the trip to the resting spot.
+            c1: { x: start.x * 0.25, y: start.y * 0.75 },
+            c2: { x: start.x * 0.05, y: start.y * 0.25 },
+            // Wide but bounded: at most a fifth of the viewport width, so a
+            // portrait screen keeps the whole loop in frame.
+            loop: Math.min(Math.max(0.16 * Math.min(vw, vh), 0.7 * r), 0.2 * vw),
+            dir,
+            up,
+            scale,
+            // Farthest viewport corner plus a margin: every start is off-screen.
+            reach: ((far + 120) / rect.width) * 100,
+          };
+        }
+        introT = introProgress.current;
+        paintSun(introT);
+      }
+    }
+    setIntroStarted(true);
+
     placeNow.current = () => place(now);
     place(timeRef.current);
     setPlaced(true);
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (reduced) return;
 
     // `active` stops a loop whose effect was cleaned up (StrictMode mounts
     // effects twice in dev; a layout change restarts it), so two loops can
@@ -471,26 +778,63 @@ export const PlanetarySystem = memo(function PlanetarySystem() {
     // Set on the first frame (dt = 0), not before mount: a slow first paint
     // or dev-server compile must not count as orbit time.
     let lastTime: number | null = null;
+    // Entrance clock: set on this loop's first step, cleared in cleanup. A
+    // re-run resumes from the progress already made instead of restarting.
+    let introStartTime: number | null = null;
     /** Longest step per frame (s): a hidden tab, HMR or a stall never jumps the orbit. */
     const MAX_DT = 0.05;
-    const tick = (timestamp: number) => {
+    /**
+     * One step at wall-clock time (performance.now), called by the frame
+     * loop and, while the entrance plays, by the backup timer below. Both
+     * share one clock, so a step never runs twice for the same moment.
+     */
+    const step = () => {
       if (!active) return;
+      const timestamp = performance.now();
       const dt =
         lastTime === null ? 0 : Math.min(Math.max(0, (timestamp - lastTime) / 1000), MAX_DT);
       lastTime = timestamp;
       const target = hoveredRef.current === null ? 1 : 0;
       speedRef.current += (target - speedRef.current) * Math.min(1, dt * 5);
       timeRef.current += dt * speedRef.current;
+      if (introT !== null) {
+        if (introStartTime === null) introStartTime = timestamp - introProgress.current * INTRO_MS;
+        introT = clamp01((timestamp - introStartTime) / INTRO_MS);
+        introProgress.current = introT;
+        if (introT >= HERO_AT && !heroTold.current) {
+          heroTold.current = true;
+          onLandedRef.current?.("settle");
+        }
+        if (introT >= 1) finishIntro("settle");
+        else paintSun(introT);
+      }
       place(timeRef.current);
-      raf = requestAnimationFrame(tick);
     };
-    raf = requestAnimationFrame(tick);
+    const frame = () => {
+      step();
+      if (active) raf = requestAnimationFrame(frame);
+    };
+    raf = requestAnimationFrame(frame);
+    // Backup clock while the entrance plays: if frames are held back, step
+    // from a timer so the entrance still lands instead of waiting for input.
+    const backup =
+      introT === null
+        ? 0
+        : window.setInterval(() => {
+            if (introT === null) {
+              window.clearInterval(backup);
+              return;
+            }
+            if (lastTime === null || performance.now() - lastTime > STALL_MS) step();
+          }, STALL_MS);
     return () => {
       active = false;
       cancelAnimationFrame(raf);
+      window.clearInterval(backup);
+      introStartTime = null;
     };
     // `lang`: labels change width, so re-measure them; positions are kept.
-  }, [layout, lang]);
+  }, [layout, lang, ready]);
 
   /** Pointer angle around planet i's orbit centre, in the stage's cqw space. */
   function pointerAngle(i: number, clientX: number, clientY: number) {
@@ -564,7 +908,9 @@ export const PlanetarySystem = memo(function PlanetarySystem() {
             <div
               key={p.to}
               aria-hidden="true"
-              className="absolute -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/[0.07]"
+              className={`absolute -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/[0.07] transition-opacity duration-700 ${
+                introStarted ? "" : layout ? "intro-wait" : "intro-hold"
+              }`}
               style={{
                 left: `${50 + orbit.cx}%`,
                 top: `${50 + orbit.cy}%`,
@@ -576,10 +922,21 @@ export const PlanetarySystem = memo(function PlanetarySystem() {
         })}
 
         {/* Sun with the Constellio signature */}
+        {/* The entrance writes transform here; at rest it carries no
+            inline style. */}
         <div
+          ref={sunRef}
           aria-hidden="true"
-          className="@container absolute top-1/2 left-1/2 aspect-square w-[20%] -translate-x-1/2 -translate-y-1/2"
+          className={`@container absolute top-1/2 left-1/2 aspect-square w-[20%] -translate-x-1/2 -translate-y-1/2 ${
+            introStarted ? "" : layout ? "intro-wait" : "intro-hold"
+          }`}
         >
+          {/* Entrance aura: warm Starlight Gold around the sun, only
+              visible while it is still large (never a white glare). */}
+          <div
+            ref={flashRef}
+            className="pointer-events-none absolute -inset-[160%] rounded-full bg-[radial-gradient(circle,rgba(255,206,110,0.5)_0%,rgba(255,184,64,0.32)_24%,rgba(240,150,40,0.12)_46%,transparent_68%)] opacity-0"
+          />
           <div className="absolute -inset-[70%] rounded-full bg-[radial-gradient(circle,oklch(0.84_0.15_76/0.22)_0%,oklch(0.84_0.15_76/0.06)_40%,transparent_70%)]" />
           <div className="absolute -inset-[16%] rounded-full border border-primary/20" />
           <div
@@ -631,7 +988,7 @@ export const PlanetarySystem = memo(function PlanetarySystem() {
             >
               <span
                 className={`absolute top-0 left-0 transition-opacity duration-500 ${
-                  !placed ? "opacity-0" : dimmed ? "opacity-45" : "opacity-100"
+                  !placed ? (layout ? "opacity-0" : "intro-hold") : dimmed ? "opacity-45" : "opacity-100"
                 }`}
               >
                 <span
