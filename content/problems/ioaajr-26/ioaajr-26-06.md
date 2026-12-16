@@ -11,6 +11,8 @@ answer: $D = 50.6 \text{ AU}$; $M_{Odin} = 1.12 \times 10^{26} \text{ kg}$ (gas 
 
 ## Problem
 
+![first-image](/problems/ioaajr-26-06-pb-1.png)
+
 A new Solar System planet is discovered by a space telescope orbiting near the Sun. The image above is a sketch of the planet, which you name 'Odin'. The planet has an angular radius of 0.850 arcsec and is surrounded by a ring, with a moon located beyond the ring. The system is face-on, as shown in Figure 6.1.
 
 The moon, named 'Loki', has an angular radius of 0.100 arcsec and is 10.0 arcsec away from the center of the planet. The ring, named 'Thor', extends from 1.60 arcsec to 1.80 arcsec from the center of the planet.
