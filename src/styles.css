@@ -390,6 +390,21 @@
   }
 }
 
+/*
+ * The hero's hold: the same, but only side by side (lg and up). Stacked,
+ * the hero is on top and the system below waits for a scroll, so the hero
+ * is never held (matches COMPACT_QUERY in PlanetarySystem.tsx).
+ */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-width: 1024px) {
+  .intro-hold-lg {
+    opacity: 0;
+    animation: intro-failsafe 0.6s ease-out 4s forwards;
+  }
+  .intro-wait-lg {
+    opacity: 0;
+  }
+}
+
 @keyframes intro-failsafe {
   to {
     opacity: 1;

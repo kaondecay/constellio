@@ -70,15 +70,17 @@ function Home() {
   const [hero, setHero] = useState<"hold" | IntroLanding>("hold");
   // Stable, so the memoised PlanetarySystem never re-renders because of it.
   const onLanded = useCallback((how: IntroLanding) => setHero(how), []);
-  // Server HTML: `intro-hold` (CSS failsafe if JS never runs). Mounted:
-  // `intro-wait`, lifted by PlanetarySystem once the page has settled.
+  // Server HTML: `intro-hold-lg` (CSS failsafe if JS never runs). Mounted:
+  // `intro-wait-lg`, lifted by PlanetarySystem once the page has settled.
+  // Both hide the hero from lg up only: on stacked layouts the hero sits
+  // above the (scroll-gated) system and shows at once.
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
   const heroClass =
     hero === "hold"
       ? mounted
-        ? "intro-wait"
-        : "intro-hold"
+        ? "intro-wait-lg"
+        : "intro-hold-lg"
       : hero === "settle"
         ? "opacity-100 transition-opacity ease-out"
         : "";

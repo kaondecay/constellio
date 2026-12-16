@@ -330,6 +330,14 @@ const READY_CAP_MS = 3000;
  * input, which used to freeze the page on t = 0 until a click.
  */
 const STALL_MS = 120;
+/**
+ * Stacked layouts (< lg, COMPACT_QUERY: the system sits below the hero)
+ * are scroll-gated: once the page has loaded, the system stays parked at
+ * t = 0 (hidden) until the first scroll past this many px, then plays at
+ * once. A page that loads already scrolled past it (restored scroll) plays
+ * after the usual settle. No READY_CAP_MS auto-start there.
+ */
+const SCROLL_START_PX = 4;
 /** t at which the hero copy starts fading in (the large sun has swept clear of it). */
 export const HERO_AT = 0.58;
 /** The hero's fade, from HERO_AT to the end of the entrance (ms). */
@@ -512,10 +520,23 @@ export const PlanetarySystem = memo(function PlanetarySystem({
   }, []);
 
   // Page readiness: load (or already complete) → fonts → visible tab →
-  // SETTLE_MS. Capped at READY_CAP_MS after mount.
+  // SETTLE_MS; the load wait is capped at READY_CAP_MS after mount. Stacked
+  // layouts then also wait for the first scroll (see SCROLL_START_PX).
   useEffect(() => {
     let cancelled = false;
     let settleTimer = 0;
+    let loaded = false;
+    const stacked = window.matchMedia(COMPACT_QUERY);
+    const scrollGated = stacked.matches;
+    if (scrollGated && !heroTold.current) {
+      // The hero is on top and never waits for the system below it: show
+      // it as is (its CSS hold only applies from lg up, see styles.css).
+      heroTold.current = true;
+      onLandedRef.current?.("static");
+    }
+    const start = () => {
+      if (!cancelled) setReady(true);
+    };
     const settle = () => {
       if (cancelled || settleTimer) return;
       if (document.visibilityState === "hidden") {
@@ -523,20 +544,46 @@ export const PlanetarySystem = memo(function PlanetarySystem({
         document.addEventListener("visibilitychange", settle, { once: true });
         return;
       }
-      settleTimer = window.setTimeout(() => {
-        if (!cancelled) setReady(true);
-      }, SETTLE_MS);
+      settleTimer = window.setTimeout(start, SETTLE_MS);
+    };
+    const stopWaiting = () => {
+      window.removeEventListener("scroll", onScroll);
+      stacked.removeEventListener("change", onLayoutChange);
+    };
+    // The smallest scroll starts it at once (the page has long settled).
+    function onScroll() {
+      if (window.scrollY <= SCROLL_START_PX) return;
+      stopWaiting();
+      start();
+    }
+    // Turned or widened into the side-by-side layout while parked: play now.
+    function onLayoutChange() {
+      if (stacked.matches) return;
+      stopWaiting();
+      settle();
+    }
+    /** Page loaded and fonts ready (or the cap): start, or wait for a scroll. */
+    const loadedNow = () => {
+      if (cancelled || loaded) return;
+      loaded = true;
+      if (!scrollGated || window.scrollY > SCROLL_START_PX) {
+        settle();
+        return;
+      }
+      window.addEventListener("scroll", onScroll, { passive: true });
+      stacked.addEventListener("change", onLayoutChange);
     };
     const afterLoad = () => {
       window.removeEventListener("load", afterLoad);
       const fonts = document.fonts?.ready ?? Promise.resolve();
-      void fonts.then(settle, settle);
+      void fonts.then(loadedNow, loadedNow);
     };
     if (document.readyState === "complete") afterLoad();
     else window.addEventListener("load", afterLoad);
-    const cap = window.setTimeout(settle, READY_CAP_MS);
+    const cap = window.setTimeout(loadedNow, READY_CAP_MS);
     return () => {
       cancelled = true;
+      stopWaiting();
       window.removeEventListener("load", afterLoad);
       document.removeEventListener("visibilitychange", settle);
       window.clearTimeout(settleTimer);
