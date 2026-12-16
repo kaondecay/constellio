@@ -20,6 +20,8 @@ The expanding-photosphere method (EPM), developed by Robert Kirshner and John Kw
 - The layer containing the photosphere at time $t$ expands at speed $v_{t}$;
 - The progenitor's radius is negligible.
 
+![first-image](/problems/ioaajr-26-09-pb-1.png)
+
 As the ejecta expand, their density decreases and each layer cools, causing hydrogen to recombine. The decreasing density and free-electron fraction reduce the optical depth, so the outer layers become transparent and radiation escapes from progressively deeper, slower-moving layers. Thus, the photosphere recedes to a layer closer to the core, as the ejecta expand, even though the photosphere's radius may still increase.
 
 Near-infrared JHK photometry was used to infer the angular radius $\theta$ of the layer containing the photosphere. The wavelengths $\lambda_{1}$ and $\lambda_{2}$ of two Fe II absorption lines, with laboratory-frame wavelengths $\lambda_{1}^{lab}=5169.0\text{ \AA}$ and $\lambda_{2}^{lab}=5018.4\text{ \AA}$, were measured.
@@ -86,6 +88,8 @@ We create the data table below.
 | 21.4 | 0.896 | 3644 | $2.459\times10^{-4}$ | 0.4257 |
 | 32.4 | 1.074 | 2819 | $3.810\times10^{-4}$ | 0.6597 |
 | 42.5 | 1.217 | 2444 | $4.980\times10^{-4}$ | 0.8622 |
+
+![first-image](/problems/ioaajr-26-09-sol-1.png)
 
 A linear least-squares fit gives
 $$t\approx(48.01\text{ kpc})\left(\frac{\psi(\theta,v_{t})}{1\text{ d/kpc}}\right)+(1.00\text{ d}).$$
