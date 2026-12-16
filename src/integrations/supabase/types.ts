@@ -218,6 +218,20 @@ export type Database = {
         }
         Returns: undefined
       }
+      quiz_deal_question: {
+        Args: {
+          p_answer: number
+          p_category: string
+          p_choice_count: number
+          p_initial_rating: number
+          p_issued_at: number
+          p_mode: string
+          p_question: string
+          p_round: number
+          p_signature: string
+        }
+        Returns: Json
+      }
       quiz_record_answer: {
         Args: { p_choice: number; p_question: string }
         Returns: Json

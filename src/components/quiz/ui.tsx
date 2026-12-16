@@ -263,7 +263,7 @@ export function OrbitMark({ className = "" }: { className?: string }) {
 export function WithCode({ text }: { text: string }) {
   return (
     <>
-      {text.split(/(\.env(?:\.local)?|SUPABASE_SERVICE_ROLE_KEY)/).map((part, i) =>
+      {text.split(/(\.env(?:\.local)?|QUIZ_SIGNING_SECRET)/).map((part, i) =>
         i % 2 ? (
           <code
             key={i}

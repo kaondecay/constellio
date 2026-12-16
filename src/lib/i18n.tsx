@@ -342,8 +342,6 @@ const en = {
   "auth.exists":
     "This email already has an account (perhaps through Google). Sign in, or use “Forgot password?” to set a password.",
   "auth.confirm": "Check your email and click the confirmation link, then sign in here.",
-  "auth.googleLocal":
-    "Google sign-in only works on the published or Lovable preview site. On localhost, use email and password.",
   "rated.mode.all": "Both",
   "rated.mode.gk": "General knowledge",
   "rated.mode.sp": "Short problems",
@@ -366,7 +364,7 @@ const en = {
   "rated.sr.yours": "your answer",
   "rated.next": "Next question",
   "rated.local":
-    "Local mode: there is no SUPABASE_SERVICE_ROLE_KEY in .env.local, so ratings are kept by this dev server and this browser only, not saved to the database.",
+    "Local mode: there is no QUIZ_SIGNING_SECRET in .env.local, so ratings are kept by this dev server and this browser only, not saved to the database.",
   "pt.lead":
     "An unrated test of multiple-choice questions from OJAA, ONAA and USAAAO papers. Answer at your own pace; you see your score and every solution at the end.",
   "pt.contest": "Contest",
@@ -889,8 +887,6 @@ const ro: Record<TKey, string> = {
   "auth.exists":
     "Acest email are deja un cont (poate prin Google). Autentifică-te sau folosește „Ai uitat parola?” ca să setezi o parolă.",
   "auth.confirm": "Verifică-ți emailul și apasă pe linkul de confirmare, apoi autentifică-te aici.",
-  "auth.googleLocal":
-    "Autentificarea cu Google funcționează doar pe site-ul publicat sau în previzualizarea Lovable. Pe localhost, folosește email și parolă.",
   "rated.mode.all": "Ambele",
   "rated.mode.gk": "Cultură generală",
   "rated.mode.sp": "Probleme scurte",
@@ -913,7 +909,7 @@ const ro: Record<TKey, string> = {
   "rated.sr.yours": "răspunsul tău",
   "rated.next": "Următoarea întrebare",
   "rated.local":
-    "Mod local: în .env.local nu există SUPABASE_SERVICE_ROLE_KEY, așa că ratingurile sunt păstrate doar de acest server de dezvoltare și de acest browser, nu în baza de date.",
+    "Mod local: în .env.local nu există QUIZ_SIGNING_SECRET, așa că ratingurile sunt păstrate doar de acest server de dezvoltare și de acest browser, nu în baza de date.",
   "pt.lead":
     "Un test fără rating cu întrebări grilă din subiectele OJAA, ONAA și USAAAO. Răspunde în ritmul tău; la final vezi scorul și toate soluțiile.",
   "pt.contest": "Concurs",

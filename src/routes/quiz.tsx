@@ -22,7 +22,6 @@ import {
 import { AnswerRow, LanguageTag, OrbitMark, Readout, WithCode } from "@/components/quiz/ui";
 import { MathText } from "@/components/problems/MathText";
 import { supabase } from "@/integrations/supabase/client";
-import { lovable } from "@/integrations/lovable/index";
 import { useI18n, type TKey } from "@/lib/i18n";
 import { getNextQuestion, submitAnswer, type QuizMode } from "@/lib/quiz.functions";
 import {
@@ -323,10 +322,6 @@ function SetPassword({ onDone }: { onDone: () => void }) {
 }
 
 /** Google goes through Lovable's `/~oauth` broker, which only exists on Lovable-hosted domains. */
-function isLocalhost() {
-  return ["localhost", "127.0.0.1", "[::1]"].includes(window.location.hostname);
-}
-
 /** Messages are stored as keys (or raw server text) so they follow the language toggle. */
 type Message = { key: TKey } | { text: string };
 
@@ -372,14 +367,12 @@ function SignIn() {
   }
 
   async function google() {
-    if (isLocalhost()) {
-      setMsg({ key: "auth.googleLocal" });
-      return;
-    }
-    const r = await lovable.auth.signInWithOAuth("google", {
-      redirect_uri: `${window.location.origin}${returnPath}`,
+    // Redirects to Google; the return URL must be in Supabase Auth's redirect allow list.
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: `${window.location.origin}${returnPath}` },
     });
-    if (r.error) setMsg({ text: String(r.error.message ?? r.error) });
+    if (error) setMsg({ text: error.message });
   }
 
   const title =

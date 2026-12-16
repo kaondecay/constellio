@@ -57,6 +57,13 @@
       "when": 1797444298575,
       "tag": "0007_authenticated_quiz_recording",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797448847547,
+      "tag": "0008_quiz_deal_question",
+      "breakpoints": true
     }
   ]
 }

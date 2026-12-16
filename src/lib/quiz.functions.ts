@@ -1,6 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import type { Database } from "@/integrations/supabase/types";
 import { clampRating, ratingChanges, START_RATING, type QuizCategory } from "./quizRating";
 import {
   inLanguage,
@@ -25,36 +27,101 @@ import {
 
 export type QuizMode = QuizCategory | "all";
 
-/**
- * Dealing rated questions still needs the service role: players can't write
- * `quiz_sessions` (it holds the private answer) or read question ratings.
- * Submitting answers and practice tests do not.
- */
-const hasServiceRole = () => !!process.env["SUPABASE_SERVICE_ROLE_KEY"];
+/** Every database call runs as the signed-in player (RLS applies). */
+type Db = SupabaseClient<Database>;
+type QuizQuestion = QuizQuestions[number];
 
-async function admin() {
-  if (!hasServiceRole()) {
-    console.error("[quiz] SUPABASE_SERVICE_ROLE_KEY is not set: rated questions can't be dealt.");
-    throw new Error("The rated quiz is temporarily unavailable. Practice tests still work.");
-  }
-  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  return supabaseAdmin;
+/**
+ * QUIZ_SIGNING_SECRET signs rated deals (quiz_deal_question checks them
+ * against the same value in Supabase Vault, `quiz_signing_secret`) and
+ * practice-test tokens. Never sent to the browser.
+ */
+const signingSecret = () => process.env["QUIZ_SIGNING_SECRET"] || undefined;
+
+async function hmac(secret: string, message: string) {
+  const enc = new TextEncoder();
+  const key = await crypto.subtle.importKey(
+    "raw",
+    enc.encode(secret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"],
+  );
+  return new Uint8Array(await crypto.subtle.sign("HMAC", key, enc.encode(message)));
 }
 
-async function userRating(db: Awaited<ReturnType<typeof admin>>, userId: string) {
+const hex = (bytes: Uint8Array) =>
+  Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+
+async function userRating(db: Db, userId: string) {
   const { data } = await db.from("profiles").select("rating").eq("id", userId).maybeSingle();
-  if (data) return data.rating;
-  await db.from("profiles").insert({ id: userId });
-  return START_RATING;
+  return data?.rating ?? START_RATING;
 }
 
 /**
- * Local dev usually has no service role key (Lovable Cloud keeps it), so the
- * rated quiz can't use the database there. It runs on this in-memory store
- * instead: one dev server is one process, and the browser's saved state
- * (`hint`) refills it after a restart. Never used in production.
+ * Locks `q` as the player's open question in `mode` through
+ * quiz_deal_question, which stores the private answer that
+ * quiz_record_answer grades against. Players can't write quiz_sessions or
+ * read question ratings, so every question served, also a reopened one, goes
+ * through it: re-serving the open question keeps its timer and round.
  */
-const LOCAL_MODE = import.meta.env.DEV && !hasServiceRole();
+async function dealQuestion(db: Db, userId: string, mode: QuizMode, q: QuizQuestion, round: number) {
+  const secret = signingSecret();
+  if (!secret) {
+    console.error("[quiz] QUIZ_SIGNING_SECRET is not set: rated questions can't be dealt.");
+    throw new Error("The rated quiz is temporarily unavailable.");
+  }
+  const issuedAt = Date.now();
+  const fields = {
+    p_mode: mode,
+    p_question: q.id,
+    p_category: q.category,
+    p_round: round,
+    p_answer: q.answer,
+    p_choice_count: q.choices.length,
+    p_initial_rating: q.initialRating,
+    p_issued_at: issuedAt,
+  };
+  // Field order and separator must match quiz_deal_question (0008).
+  const message = [
+    "quiz_deal_question:v1",
+    userId,
+    mode,
+    q.id,
+    q.category,
+    round,
+    q.answer,
+    q.choices.length,
+    q.initialRating,
+    issuedAt,
+  ].join("|");
+  const { data, error } = await db.rpc("quiz_deal_question", {
+    ...fields,
+    p_signature: hex(await hmac(secret, message)),
+  });
+  if (error) {
+    // Most likely another tab locked this question in another category at
+    // the same moment (quiz_sessions_user_question_key).
+    console.error(error);
+    throw new Error("Could not deal a question. Please try again.");
+  }
+  return z
+    .object({
+      round: z.number().int(),
+      elapsed: z.number(),
+      questionRating: z.number().int(),
+      userRating: z.number().int(),
+    })
+    .parse(data);
+}
+
+/**
+ * Without QUIZ_SIGNING_SECRET in local dev the rated quiz can't use the
+ * database. It runs on this in-memory store instead: one dev server is one
+ * process, and the browser's saved state (`hint`) refills it after a
+ * restart. Never used in production.
+ */
+const LOCAL_MODE = import.meta.env.DEV && !signingSecret();
 const localUsers: LocalStore = new Map();
 const localQuestionRatings = new Map<string, number>();
 
@@ -135,7 +202,7 @@ export const getNextQuestion = createServerFn({ method: "POST" })
     const { QUIZ_QUESTIONS } = await import("./quizContent.server");
     if (LOCAL_MODE) return localNext(QUIZ_QUESTIONS, context.userId, data);
 
-    const db = await admin();
+    const db = context.supabase;
     const userId = context.userId;
     const { cats, pool } = poolFor(QUIZ_QUESTIONS, data.mode);
     const rating = await userRating(db, userId);
@@ -143,9 +210,10 @@ export const getNextQuestion = createServerFn({ method: "POST" })
     // Each category has its own open question (quiz_sessions, one row per
     // mode), locked until answered: reloading, leaving or switching category
     // can't skip it or reset its timer. Same rules as quizLocalStore.ts.
+    // Players may read these columns of their own rows, never the answer.
     const { data: sessions, error: sessionsError } = await db
       .from("quiz_sessions")
-      .select("*")
+      .select("mode, question_id, category, round")
       .eq("user_id", userId);
     if (sessionsError) {
       console.error(sessionsError);
@@ -156,14 +224,10 @@ export const getNextQuestion = createServerFn({ method: "POST" })
       ? pool.find((q) => q.id === mine.question_id && q.category === mine.category)
       : undefined;
     let round = mine?.round ?? 1;
-    let servedAt = mine?.served_at ?? new Date().toISOString();
     let resetCategory: QuizCategory | null = null;
 
-    if (mine && !chosen) {
-      // A lock on a question that no longer exists.
-      await db.from("quiz_sessions").delete().eq("user_id", userId).eq("mode", data.mode);
-    }
-
+    // A lock on a question that no longer exists is replaced by the next deal
+    // (quiz_deal_question upserts on user and mode).
     if (!chosen && !data.deal)
       return { question: null, userRating: rating, resetCategory: null, local: false, idle: true };
 
@@ -229,53 +293,11 @@ export const getNextQuestion = createServerFn({ method: "POST" })
       chosen = pick.q;
       round = pick.round;
       if (!fresh.length) resetCategory = chosen.category;
-      servedAt = new Date().toISOString();
-      const { error } = await db.from("quiz_sessions").upsert(
-        {
-          user_id: userId,
-          mode: data.mode,
-          question_id: chosen.id,
-          category: chosen.category,
-          round,
-          served_at: servedAt,
-          answer_choice: chosen.answer,
-          choice_count: chosen.choices.length,
-          initial_rating: chosen.initialRating,
-        },
-        { onConflict: "user_id,mode" },
-      );
-      if (error) {
-        // Most likely another tab locked this question in another category
-        // at the same moment (quiz_sessions_user_question_key).
-        console.error(error);
-        throw new Error("Could not deal a question. Please try again.");
-      }
     }
 
-    // Upgrade pre-migration locks without resetting their timer or category.
-    if (mine && mine.answer_choice === null) {
-      const { error } = await db.from("quiz_sessions").update({
-        answer_choice: chosen.answer,
-        choice_count: chosen.choices.length,
-        initial_rating: chosen.initialRating,
-      }).eq("user_id", userId).eq("question_id", chosen.id).is("answer_choice", null);
-      if (error) throw new Error("Could not refresh your question.");
-    }
-
-    await db
-      .from("quiz_question_ratings")
-      .upsert(
-        { question_id: chosen.id, category: chosen.category, rating: chosen.initialRating },
-        { onConflict: "question_id", ignoreDuplicates: true },
-      );
-    const { data: qr } = await db
-      .from("quiz_question_ratings")
-      .select("rating")
-      .eq("question_id", chosen.id)
-      .single();
-
+    const served = await dealQuestion(db, userId, data.mode, chosen, round);
     return {
-      userRating: rating,
+      userRating: served.userRating,
       resetCategory,
       local: false,
       idle: false,
@@ -284,8 +306,8 @@ export const getNextQuestion = createServerFn({ method: "POST" })
         category: chosen.category,
         text: chosen.text,
         choices: chosen.choices,
-        rating: qr?.rating ?? chosen.initialRating,
-        elapsed: Math.max(0, (Date.now() - new Date(servedAt).getTime()) / 1000),
+        rating: served.questionRating,
+        elapsed: served.elapsed,
       },
     };
   });
@@ -416,26 +438,19 @@ const b64url = (bytes: Uint8Array) =>
     .replace(/\//g, "_")
     .replace(/=+$/, "");
 
-// QUIZ_SIGNING_SECRET signs practice-test tokens (a long random string, set
-// as a server secret). Without it in local dev, one dev server is one
-// process, so a random per-process secret is enough there.
+// Practice-test tokens are signed with QUIZ_SIGNING_SECRET too. Without it in
+// local dev, one dev server is one process, so a random per-process secret is
+// enough there. (A token is base64 with no "|", so it can never pass for a
+// signed deal.)
 const DEV_SECRET = import.meta.env.DEV ? crypto.randomUUID() : undefined;
 
 async function sign(payload: string) {
-  const secret = process.env["QUIZ_SIGNING_SECRET"] || DEV_SECRET;
+  const secret = signingSecret() ?? DEV_SECRET;
   if (!secret) {
     console.error("[quiz] QUIZ_SIGNING_SECRET is not set: practice tests can't be signed.");
     throw new Error("Server is missing its signing key.");
   }
-  const enc = new TextEncoder();
-  const key = await crypto.subtle.importKey(
-    "raw",
-    enc.encode(secret),
-    { name: "HMAC", hash: "SHA-256" },
-    false,
-    ["sign"],
-  );
-  return b64url(new Uint8Array(await crypto.subtle.sign("HMAC", key, enc.encode(payload))));
+  return b64url(await hmac(secret, payload));
 }
 
 type TestToken = { u: string; q: string[]; t: number; m: number };
@@ -456,20 +471,20 @@ export const startPracticeTest = createServerFn({ method: "POST" })
   .inputValidator((input: PracticeSettings) => validateSettings(input))
   .handler(async ({ data, context }) => {
     // Keep the player's open rated questions out, so a practice test can't
-    // be used to look up its answer. Without a service role key in local dev
-    // the lock is in the in-memory store; in production the player's own
-    // client reads it (needs the "own sessions" read policy on quiz_sessions;
-    // until then it sees no rows, and no new locks are dealt without the key).
+    // be used to look up its answer. In local mode the lock is in the
+    // in-memory store; otherwise the player reads their own (0008 policy).
     let open = new Set<string>();
     if (LOCAL_MODE) {
       open = localOpenIds(localUsers.get(context.userId));
     } else {
-      const db = hasServiceRole() ? await admin() : context.supabase;
-      const { data: sessions, error } = await db
+      const { data: sessions, error } = await context.supabase
         .from("quiz_sessions")
         .select("question_id")
         .eq("user_id", context.userId);
-      if (error) console.warn("[quiz] Could not read open rated questions:", error.message);
+      if (error) {
+        console.error(error);
+        throw new Error("Could not start a practice test. Please try again.");
+      }
       open = new Set((sessions ?? []).map((s) => s.question_id));
     }
     const matching = (await practicePool()).filter(
