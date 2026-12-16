@@ -1,7 +1,7 @@
 ---
 name: Tiana Lițcanu
-role: Lead of ONAA Archive & Quiz Bank
-role_ro: Coordonarea arhivei ONAA și a băncii de grile
+role: Lead of Quizzes & ONAA Archive (Coming soon!)
+role_ro: Coordonarea chestionarelor și a Arhivei ONAA (În curând!)
 photo:
 ---
 
