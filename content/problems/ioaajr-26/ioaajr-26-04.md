@@ -10,7 +10,7 @@ answer: $T(\theta) \approx T_{0}(1 - \beta\cos\theta)$; $v_{MW} = 620 \text{ km/
 ---
 
 ## Problem
-
+![first-image](/problems/ioaajr-26-04-pb-1.png)
 The Cosmic Microwave Background (CMB) is the relic thermal radiation from the early Universe. In the CMB rest frame, it has an effective blackbody temperature of $T_{0}=2.725~00~\text{K}$.
 
 (a) Due to the observer's motion relative to the CMB rest frame, the observed temperature $T_{obs}$ is Doppler-shifted. Suppose the observer moves with speed $v$ relative to the CMB, and let $\theta$ be the angle between the observer's velocity and the photon propagation direction. The observed frequency is
