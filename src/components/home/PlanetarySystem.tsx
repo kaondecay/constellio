@@ -343,6 +343,12 @@ export const HERO_FADE_MS = Math.round((1 - HERO_AT) * INTRO_MS);
  */
 /** Planet start times (t), staggered within 0–0.25; each one still lands at t = 1. */
 const STAGGER = [0.1, 0, 0.18, 0.05, 0.14, 0.22];
+/**
+ * A planet's orbit ring stays invisible while it spirals in and fades in
+ * over the last stretch of its capture, p = RING_FROM → 1, reaching its
+ * resting opacity exactly as the planet locks onto it.
+ */
+const RING_FROM = 0.78;
 /** Extra angular sweep (rad), 1.2π–2.4π, alternating direction. */
 const SWEEP = [1.6, -2.1, 1.3, -2.4, 1.9, -1.5].map((k) => k * Math.PI);
 /** Extra start radius (cqw) beyond the ring; raised further if that is still on-screen. */
@@ -453,6 +459,8 @@ export const PlanetarySystem = memo(function PlanetarySystem({
   const [hovered, setHovered] = useState<number | null>(null);
   const anchors = useRef<(HTMLAnchorElement | null)[]>([]);
   const labelRefs = useRef<(HTMLSpanElement | null)[]>([]);
+  // Orbit rings, by planet index: the entrance writes their opacity.
+  const ringRefs = useRef<(HTMLDivElement | null)[]>([]);
   const stageRef = useRef<HTMLDivElement | null>(null);
   const hoveredRef = useRef<number | null>(null);
   hoveredRef.current = hovered;
@@ -622,6 +630,11 @@ export const PlanetarySystem = memo(function PlanetarySystem({
           fy = o.cy + radius * Math.sin(angle);
           const label = labelRefs.current[i];
           if (label) label.style.opacity = clamp01((f - 0.7) / 0.3).toFixed(3);
+          // Its ring: 0 until p = RING_FROM, then eased in to exactly 1 (the
+          // resting value) at p = 1, so removing it at the end changes nothing.
+          const ring = ringRefs.current[i];
+          if (ring)
+            ring.style.opacity = smooth(clamp01((pr - RING_FROM) / (1 - RING_FROM))).toFixed(3);
         }
         el.style.transform = `translate3d(${fx.toFixed(3)}cqw, ${fy.toFixed(3)}cqw, 0)`;
         if (!layout.compact) return;
@@ -694,6 +707,8 @@ export const PlanetarySystem = memo(function PlanetarySystem({
       introT = null;
       paintSun(1);
       labelRefs.current.forEach((el) => el?.style.removeProperty("opacity"));
+      // Rings back to their resting style (no inline opacity at rest).
+      ringRefs.current.forEach((el) => el?.style.removeProperty("opacity"));
       if (!heroTold.current) {
         heroTold.current = true;
         onLandedRef.current?.(how);
@@ -902,13 +917,19 @@ export const PlanetarySystem = memo(function PlanetarySystem({
       {/* A size container, so planet transforms can use cqw (stage %) units. */}
       <div ref={stageRef} className="@container relative aspect-square w-full">
         {/* Orbits: one per planet, uneven spacing, a few slightly off-centre */}
-        {PLANETS.map((p) => {
+        {/* No CSS opacity transition: the entrance sets each ring's opacity
+            every frame from its planet's capture progress, and clears it at
+            the end (resting opacity is the class's own). */}
+        {PLANETS.map((p, i) => {
           const orbit = orbitOf(p, compact);
           return (
             <div
               key={p.to}
+              ref={(el) => {
+                ringRefs.current[i] = el;
+              }}
               aria-hidden="true"
-              className={`absolute -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/[0.07] transition-opacity duration-700 ${
+              className={`absolute -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/[0.07] ${
                 introStarted ? "" : layout ? "intro-wait" : "intro-hold"
               }`}
               style={{
