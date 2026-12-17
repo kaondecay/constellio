@@ -5,10 +5,13 @@ import { PageShell } from "@/components/PageShell";
 import { MathText } from "@/components/problems/MathText";
 import { useI18n } from "@/lib/i18n";
 import { TEAM_MEMBERS, type TeamMember } from "@/lib/team";
+import { canonicalUrl } from "@/lib/seo";
 
 export const Route = createFileRoute("/meet-the-team")({
   head: () => ({
+    links: [{ rel: "canonical", href: canonicalUrl("/meet-the-team") }],
     meta: [
+      { property: "og:url", content: canonicalUrl("/meet-the-team") },
       { title: "Meet the team · Constellio" },
       {
         name: "description",

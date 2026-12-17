@@ -35,10 +35,13 @@ import {
   type RatedState,
 } from "@/lib/ratedQuizStorage";
 import { PRACTICE_LANGS, questionLanguage, type PracticeLang } from "@/lib/quizPractice";
+import { canonicalUrl } from "@/lib/seo";
 
 export const Route = createFileRoute("/quiz")({
   head: () => ({
+    links: [{ rel: "canonical", href: canonicalUrl("/quiz") }],
     meta: [
+      { property: "og:url", content: canonicalUrl("/quiz") },
       { title: "Quizzes · Constellio" },
       {
         name: "description",

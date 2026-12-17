@@ -5,10 +5,13 @@ import { CelestialMark } from "@/components/CelestialMark";
 import { PageShell } from "@/components/PageShell";
 import { CHANNELS, type Channel } from "@/lib/contactChannels";
 import { useI18n } from "@/lib/i18n";
+import { canonicalUrl } from "@/lib/seo";
 
 export const Route = createFileRoute("/contact")({
   head: () => ({
+    links: [{ rel: "canonical", href: canonicalUrl("/contact") }],
     meta: [
+      { property: "og:url", content: canonicalUrl("/contact") },
       { title: "Contact · Constellio" },
       {
         name: "description",

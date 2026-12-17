@@ -23,6 +23,7 @@ import {
   type ProblemListItem,
 } from "@/lib/problems";
 import { useI18n, type TKey } from "@/lib/i18n";
+import { canonicalUrl } from "@/lib/seo";
 
 export const Route = createFileRoute("/problem-bank/")({
   /**
@@ -41,7 +42,9 @@ export const Route = createFileRoute("/problem-bank/")({
   },
   loader: () => getProblemIndex(),
   head: () => ({
+    links: [{ rel: "canonical", href: canonicalUrl("/problem-bank") }],
     meta: [
+      { property: "og:url", content: canonicalUrl("/problem-bank") },
       { title: "Problem bank · Constellio" },
       {
         name: "description",

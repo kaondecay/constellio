@@ -12,10 +12,13 @@ import { Starfield } from "@/components/Starfield";
 import { Wordmark } from "@/components/Wordmark";
 import { useAuthUser } from "@/hooks/use-auth-user";
 import { useI18n } from "@/lib/i18n";
+import { canonicalUrl } from "@/lib/seo";
 
 export const Route = createFileRoute("/")({
   head: () => ({
+    links: [{ rel: "canonical", href: canonicalUrl("/") }],
     meta: [
+      { property: "og:url", content: canonicalUrl("/") },
       { title: "Constellio — astronomy olympiad archive, quizzes & daily puzzles" },
       {
         name: "description",

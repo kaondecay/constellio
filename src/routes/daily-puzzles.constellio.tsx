@@ -32,10 +32,13 @@ import {
 } from "@/components/daily/PuzzleControls";
 import { ResultPlate, Trail, type ResultRow } from "@/components/daily/ResultPlate";
 import { useI18n } from "@/lib/i18n";
+import { canonicalUrl } from "@/lib/seo";
 
 export const Route = createFileRoute("/daily-puzzles/constellio")({
   head: () => ({
+    links: [{ rel: "canonical", href: canonicalUrl("/daily-puzzles/constellio") }],
     meta: [
+      { property: "og:url", content: canonicalUrl("/daily-puzzles/constellio") },
       { title: "Constellio — a nightly star-hopping puzzle" },
       {
         name: "description",

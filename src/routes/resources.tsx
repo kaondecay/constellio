@@ -13,12 +13,15 @@ import {
   type Resource,
   type ResourceSectionSlug,
 } from "@/lib/resources";
+import { canonicalUrl } from "@/lib/seo";
 
 type ResourcesSearch = { section?: ResourceSectionSlug };
 
 export const Route = createFileRoute("/resources")({
   head: () => ({
+    links: [{ rel: "canonical", href: canonicalUrl("/resources") }],
     meta: [
+      { property: "og:url", content: canonicalUrl("/resources") },
       { title: "Resources · Constellio" },
       {
         name: "description",

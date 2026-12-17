@@ -14,10 +14,13 @@ import {
 import { DAILY_PUZZLES } from "@/lib/dailyPuzzles";
 import { useI18n, type TKey } from "@/lib/i18n";
 import { useSkyClock } from "@/lib/skyClock";
+import { canonicalUrl } from "@/lib/seo";
 
 export const Route = createFileRoute("/daily-puzzles/")({
   head: () => ({
+    links: [{ rel: "canonical", href: canonicalUrl("/daily-puzzles") }],
     meta: [
+      { property: "og:url", content: canonicalUrl("/daily-puzzles") },
       { title: "Daily Puzzles · Constellio" },
       {
         name: "description",

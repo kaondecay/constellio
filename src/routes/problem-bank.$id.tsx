@@ -16,6 +16,7 @@ import { parseNumberInput } from "@/lib/numericAnswer";
 import { useProblemCompletions } from "@/lib/problemCompletions";
 import type { ProblemBankSearch } from "@/lib/problems";
 import { checkProblemAnswer, getProblemById } from "@/lib/problems.functions";
+import { canonicalUrl } from "@/lib/seo";
 
 export const Route = createFileRoute("/problem-bank/$id")({
   loader: ({ params }) => getProblemById({ data: params.id }),
@@ -25,8 +26,12 @@ export const Route = createFileRoute("/problem-bank/$id")({
     const title = p
       ? `${p.title} · ${p.contest}${p.year ? ` ${p.year}` : ""} · Constellio`
       : "Problem · Constellio problem bank";
+    // Only a problem that exists gets a canonical address.
+    const canonical = p ? canonicalUrl(`/problem-bank/${encodeURIComponent(p.id)}`) : null;
     return {
+      links: canonical ? [{ rel: "canonical", href: canonical }] : [],
       meta: [
+        ...(canonical ? [{ property: "og:url", content: canonical }] : []),
         { title },
         {
           name: "description",

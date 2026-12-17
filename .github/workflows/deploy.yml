@@ -16,7 +16,11 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
+      # Full history: the sitemap's <lastmod> for each problem is the date of
+      # the last commit that touched its file (omitted in a shallow clone).
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - uses: oven-sh/setup-bun@v2
 

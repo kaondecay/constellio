@@ -25,10 +25,13 @@ import {
   type MessierObject as M,
 } from "@/lib/dailyGames";
 import { useI18n } from "@/lib/i18n";
+import { canonicalUrl } from "@/lib/seo";
 
 export const Route = createFileRoute("/daily-puzzles/messier-of-the-day")({
   head: () => ({
+    links: [{ rel: "canonical", href: canonicalUrl("/daily-puzzles/messier-of-the-day") }],
     meta: [
+      { property: "og:url", content: canonicalUrl("/daily-puzzles/messier-of-the-day") },
       { title: "Messier of the Day · Constellio" },
       {
         name: "description",

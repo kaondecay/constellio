@@ -8,10 +8,13 @@ import { btnGhost, btnPrimary, focusRing, linkBtn, mono } from "@/components/qui
 import { contestStyle } from "@/lib/contestStyle";
 import { CONTESTS_INFO, type ContestInfo } from "@/lib/contests";
 import { useI18n, type TKey } from "@/lib/i18n";
+import { canonicalUrl } from "@/lib/seo";
 
 export const Route = createFileRoute("/our-contests")({
   head: () => ({
+    links: [{ rel: "canonical", href: canonicalUrl("/our-contests") }],
     meta: [
+      { property: "og:url", content: canonicalUrl("/our-contests") },
       { title: "Our contests · Constellio" },
       {
         name: "description",
