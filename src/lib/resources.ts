@@ -41,6 +41,12 @@ export const SECTIONS: ResourceSection[] = [
     intro: "res.s1.intro",
     items: [
       {
+        title: "aoXiv",
+        href: "https://aoxiv.aoguide.app/",
+        note: "res.note.aoxiv",
+        kind: "archive",
+      },
+      {
         title: "Astroarena Olympiads Archive",
         href: "https://astroarena.github.io/astroarena/olympiads/ioaa.html",
         note: "res.note.astroarena",
@@ -106,6 +112,8 @@ export const SECTIONS: ResourceSection[] = [
       { title: "Fundamental Astronomy — H. Karttunen et al.", kind: "textbook" },
       { title: "An Introduction to Modern Astrophysics — Caroll & Ostlie", kind: "textbook" },
       { title: "Foundations of Astrophysics — Ryden & Peterson", kind: "textbook" },
+      { title: "Introduction to Cosmology — Barbara Ryden", kind: "textbook" },
+      { title: "An Introduction to Error Analysis — John R. Taylor", kind: "textbook" }
     ],
   },
 ];
