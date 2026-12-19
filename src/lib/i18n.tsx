@@ -707,6 +707,7 @@ const ro: Record<TKey, string> = {
   "res.note.sandu":
     "Probleme de la județeană, națională, baraj și internațional din majoritatea ultimilor 20 de ani: singurul loc unde găsești barajele de selecție din trecut.",
   "res.note.romanian": "În limba română.",
+  "res.note.aoxiv": "Arhivă foarte cuprinzătoare"
   "res.more.title": "Urmează mai multe",
   "res.more.body":
     "Vom extinde lista cu note, etichete de dificultate și linkuri directe. Dacă ai o resursă preferată pe care ar trebui s-o includem, spune-ne prin pagina de Contact.",
