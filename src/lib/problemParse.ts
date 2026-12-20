@@ -11,6 +11,10 @@ import { resolveNumericAnswer, type NumericAnswer } from "./numericAnswer";
 export type ParsedProblem = {
   id: string;
   title: string;
+  /** Romanian versions; absent when the file has none (the page shows English). */
+  titleRo?: string;
+  statementRo?: string;
+  solutionRo?: string;
   contest: string;
   year: number;
   round: string | null;
@@ -31,7 +35,7 @@ export type ParsedProblem = {
 
 export type ProblemSummary = Pick<
   ParsedProblem,
-  "id" | "title" | "contest" | "year" | "round" | "topics" | "difficulty"
+  "id" | "title" | "titleRo" | "contest" | "year" | "round" | "topics" | "difficulty"
 >;
 
 function stripQuotes(value: string) {
@@ -170,6 +174,14 @@ export function contestAndYearFromPath(
   return null;
 }
 
+function joinSections(blocks: ReturnType<typeof sections>, names: string[]) {
+  return blocks
+    .filter((b) => names.includes(b.name))
+    .map((b) => b.content.trim())
+    .filter(Boolean)
+    .join("\n\n");
+}
+
 export function parseProblem(
   raw: string,
   fallbackId: string,
@@ -198,6 +210,10 @@ export function parseProblem(
       .map((b) => b.content.trim())
       .join("\n\n") || null;
 
+  const titleRo = stripQuotes(meta["title_ro"] ?? "");
+  const statementRo = joinSections(blocks, ["problem ro", "statement ro"]);
+  const solutionRo = joinSections(blocks, ["solution ro"]);
+
   const answerSection =
     blocks
       .filter((b) => b.name === "answer" || b.name === "final answer")
@@ -217,6 +233,9 @@ export function parseProblem(
   return {
     id,
     title: stripQuotes(meta["title"] ?? fallbackId),
+    ...(titleRo && { titleRo }),
+    ...(statementRo && { statementRo }),
+    ...(solutionRo && { solutionRo }),
     contest,
     year: fromFolder?.year ?? (Number.isFinite(parsedYear) ? parsedYear : 0),
     round: meta["round"] ? stripQuotes(meta["round"]) : null,
@@ -276,6 +295,7 @@ export function toSummary(p: ParsedProblem): ProblemSummary {
   return {
     id: p.id,
     title: p.title,
+    ...(p.titleRo && { titleRo: p.titleRo }),
     contest: p.contest,
     year: p.year,
     round: p.round,

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { contestAndYearFromPath, parseProblem } from "./problemParse";
+import { contestAndYearFromPath, parseProblem, toSummary } from "./problemParse";
 
 describe("folder-based contest and year", () => {
   it("treats every file inside ojaa-15 as OJAA 2015", () => {
@@ -57,5 +57,47 @@ year: 2018
     expect(parsed.title).toBe("Temperature of the Earth");
     expect(parsed.contest).toBe("IOAA");
     expect(parsed.year).toBe(2021);
+  });
+});
+
+describe("Romanian text", () => {
+  const english = `---
+title: Pressure of Light
+---
+
+## Problem
+Find the diameter.
+
+## Solution
+Balance the forces.
+`;
+
+  it("reads title_ro, Problem ro and Solution ro without touching the English", () => {
+    const raw = `${english.replace("title:", 'title_ro: "Presiunea luminii"\ntitle:')}
+## Problem ro
+Calculați diametrul $d$.
+
+## Solution ro
+Egalăm forțele.
+`;
+    const p = parseProblem(raw, "ioaa-14-07", "ioaa-14/ioaa-14-07.md");
+    expect(p.titleRo).toBe("Presiunea luminii");
+    expect(p.statementRo).toBe("Calculați diametrul $d$.");
+    expect(p.solutionRo).toBe("Egalăm forțele.");
+    expect(p.title).toBe("Pressure of Light");
+    expect(p.statement).toBe("Find the diameter.");
+    expect(p.solution).toBe("Balance the forces.");
+    expect(toSummary(p).titleRo).toBe("Presiunea luminii");
+  });
+
+  it("leaves the Romanian fields out when missing or empty, so the page falls back to English", () => {
+    for (const raw of [english, `${english}\n## Problem ro\n\n## Solution ro\n`]) {
+      const p = parseProblem(raw, "ioaa-14-07", "ioaa-14/ioaa-14-07.md");
+      expect(p).not.toHaveProperty("titleRo");
+      expect(p).not.toHaveProperty("statementRo");
+      expect(p).not.toHaveProperty("solutionRo");
+      expect(toSummary(p)).not.toHaveProperty("titleRo");
+      expect(p.statement).toBe("Find the diameter.");
+    }
   });
 });

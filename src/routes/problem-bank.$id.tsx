@@ -11,7 +11,7 @@ import { parseAnswerLetter, splitChoices } from "@/lib/quizChoices";
 import { DifficultyStars } from "@/components/problems/Stars";
 import { recallListSearch, topicLabel } from "@/components/problems/bankContext";
 import { contestStyle } from "@/lib/contestStyle";
-import { useI18n, type TKey } from "@/lib/i18n";
+import { useI18n, type Lang, type TKey } from "@/lib/i18n";
 import { parseNumberInput } from "@/lib/numericAnswer";
 import { useProblemCompletions } from "@/lib/problemCompletions";
 import type { ProblemBankSearch } from "@/lib/problems";
@@ -72,6 +72,10 @@ const nudge = "transition-transform duration-200 group-hover:translate-x-0.5";
 /** A title for tooltips and screen readers: math delimiters dropped. */
 const plain = (title: string) => title.replace(/\$+/g, "").replace(/\s+/g, " ").trim();
 
+/** The title in the chosen language; English when there is no translation. */
+const titleIn = (lang: Lang, p: { title: string; titleRo?: string }) =>
+  (lang === "ro" && p.titleRo) || p.title;
+
 /** Moves focus to content that replaced the button that revealed it. */
 function focusSoon(ref: RefObject<HTMLElement | null>) {
   requestAnimationFrame(() => ref.current?.focus({ preventScroll: true }));
@@ -80,7 +84,11 @@ function focusSoon(ref: RefObject<HTMLElement | null>) {
 function ProblemDetail() {
   const { id } = Route.useParams();
   const { problem: data, siblings } = Route.useLoaderData();
-  const { t } = useI18n();
+  // "en" on the server and on first paint; a saved "ro" applies after mount.
+  const { t, lang } = useI18n();
+  const title = data ? titleIn(lang, data) : "";
+  const statement = (lang === "ro" && data?.statementRo) || data?.statement || "";
+  const solution = (lang === "ro" && data?.solutionRo) || data?.solution;
   const [hintsShown, setHintsShown] = useState(0);
   const [showAnswer, setShowAnswer] = useState(false);
   const [showSolution, setShowSolution] = useState(false);
@@ -133,9 +141,9 @@ function ProblemDetail() {
     const usaaao = data.contest === "USAAAO";
     if (usaaao && !data.id.includes("-g-")) return null;
     const max = usaaao ? 5 : 4;
-    const split = splitChoices(data.statement, max);
+    const split = splitChoices(statement, max);
     return split ? { ...split, correct: parseAnswerLetter(data.answer, max) } : null;
-  }, [data]);
+  }, [data, statement]);
 
   const backLink = (
     <Link
@@ -269,7 +277,7 @@ function ProblemDetail() {
     <PageShell
       narrow
       lead={lead}
-      title={<MathInline text={data.title} />}
+      title={<MathInline text={title} />}
       titleClassName="text-foreground [overflow-wrap:anywhere]"
       titleSuffix={<CompletionToggle problemId={data.id} size="md" />}
       meta={meta}
@@ -279,7 +287,7 @@ function ProblemDetail() {
         <section aria-labelledby="pb-statement">
           <SectionLabel id="pb-statement">{t("pb.statement")}</SectionLabel>
           <MathText
-            text={grila ? grila.text : data.statement}
+            text={grila ? grila.text : statement}
             className="mt-5 text-[16px] leading-[1.8] text-foreground/90 [&_.katex]:text-[1.04em] [&_.katex-display]:my-7 [&_img]:mx-auto [&_img]:my-7 [&_img]:rounded-xl [&_img]:border [&_img]:border-white/[0.08] [&_img]:bg-white/[0.02] [&_img]:p-2 sm:[&_img]:p-3"
           />
           {data.images.map((src, i) => (
@@ -289,7 +297,7 @@ function ProblemDetail() {
             >
               <img
                 src={src}
-                alt={t("pb.figure", { title: plain(data.title) })}
+                alt={t("pb.figure", { title: plain(title) })}
                 loading="lazy"
                 className="mx-auto max-w-full rounded-lg"
               />
@@ -412,7 +420,7 @@ function ProblemDetail() {
         ) : null}
 
         {/* Worked solution: hidden until opened, then a long derivation on a gold rule */}
-        {data.solution ? (
+        {solution ? (
           <section aria-labelledby="pb-solution">
             <SectionLabel id="pb-solution" gold>
               {t("pb.solution")}
@@ -425,7 +433,7 @@ function ProblemDetail() {
                 className={`relative mt-6 pl-6 outline-none before:absolute before:top-1 before:bottom-0 before:left-0 before:w-0.5 before:rounded-full before:bg-gradient-to-b before:from-[#ffc547]/60 before:via-[#ffc547]/25 before:to-[#ffc547]/5 sm:pl-8 ${reveal}`}
               >
                 <MathText
-                  text={data.solution}
+                  text={solution}
                   className="space-y-5 text-[15.5px] leading-[1.85] text-foreground/85 [&_.katex]:text-[1.04em] [&_.katex-display]:my-6 [&_.katex-display]:py-1 [&_img]:mx-auto [&_img]:my-7 [&_img]:rounded-xl [&_img]:border [&_img]:border-white/[0.08] [&_img]:bg-white/[0.02] [&_img]:p-2"
                 />
               </div>
@@ -558,7 +566,7 @@ function LogRow({
   );
 }
 
-type Sibling = { id: string; title: string };
+type Sibling = { id: string; title: string; titleRo?: string };
 
 /** Compact round prev/next arrow for the top bar. */
 function StepLink({
@@ -570,6 +578,7 @@ function StepLink({
   label: string;
   side: "prev" | "next";
 }) {
+  const { lang } = useI18n();
   const Icon = side === "prev" ? ChevronLeft : ChevronRight;
   const cls = "inline-flex size-11 items-center justify-center rounded-full border lg:size-9";
   if (!target) {
@@ -583,8 +592,8 @@ function StepLink({
     <Link
       to="/problem-bank/$id"
       params={{ id: target.id }}
-      aria-label={`${label}: ${plain(target.title)}`}
-      title={`${label}: ${plain(target.title)}`}
+      aria-label={`${label}: ${plain(titleIn(lang, target))}`}
+      title={`${label}: ${plain(titleIn(lang, target))}`}
       className={`${cls} border-white/[0.1] text-muted-foreground transition hover:border-white/25 hover:text-foreground ${focusRing}`}
     >
       <Icon size={16} aria-hidden="true" />
@@ -594,7 +603,7 @@ function StepLink({
 
 /** Bottom pager: direction, then the neighbour's title and code. */
 function PagerCard({ target, side }: { target: Sibling | null; side: "prev" | "next" }) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const align = side === "next" ? "items-end text-right" : "items-start text-left";
   if (!target) {
     return (
@@ -607,7 +616,7 @@ function PagerCard({ target, side }: { target: Sibling | null; side: "prev" | "n
     <Link
       to="/problem-bank/$id"
       params={{ id: target.id }}
-      aria-label={`${side === "prev" ? t("pb.prev") : t("pb.next")}: ${plain(target.title)}`}
+      aria-label={`${side === "prev" ? t("pb.prev") : t("pb.next")}: ${plain(titleIn(lang, target))}`}
       title={t("pb.keys")}
       aria-keyshortcuts={side === "prev" ? "ArrowLeft" : "ArrowRight"}
       className={`group -mx-3 flex min-h-11 min-w-0 flex-col ${align} gap-1.5 rounded-lg px-3 py-3 transition-colors hover:bg-white/[0.025] ${focusRing}`}
@@ -636,7 +645,7 @@ function PagerCard({ target, side }: { target: Sibling | null; side: "prev" | "n
         </kbd>
       </span>
       <MathInline
-        text={target.title}
+        text={titleIn(lang, target)}
         className="line-clamp-2 max-w-full font-[family-name:var(--font-display)] text-[15px] leading-snug text-foreground/90 [overflow-wrap:anywhere]"
       />
       <span className={`${mono} text-[10.5px] tracking-[0.14em] text-muted-foreground/55 uppercase tabular-nums`}>
