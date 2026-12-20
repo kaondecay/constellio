@@ -1,11 +1,18 @@
 import fs from "node:fs";
 import path from "node:path";
-import type { Plugin, ViteDevServer } from "vite";
+import { runnerImport, type Plugin, type ViteDevServer } from "vite";
 
 import { isProblemFile, parseProblem, toSummary } from "../src/lib/problemParse";
+import { plainStatement, type ProblemSearchDoc } from "../src/lib/siteSearch";
 
 const VIRTUAL_ID = "virtual:problem-index";
 const RESOLVED_ID = "\0" + VIRTUAL_ID;
+
+/** Quiz questions parsed at build time (production only; holds the answers). */
+const QUIZ_ID = "virtual:quiz-questions";
+const RESOLVED_QUIZ_ID = "\0" + QUIZ_ID;
+
+const SEARCH_FILE = "problem-search.json";
 
 /**
  * Builds a lightweight index (id, title, contest, year, topics, difficulty)
@@ -14,6 +21,7 @@ const RESOLVED_ID = "\0" + VIRTUAL_ID;
  */
 export function problemIndexPlugin(): Plugin {
   let dir = "";
+  let root = "";
 
   function collectFiles() {
     if (!fs.existsSync(dir)) return [];
@@ -22,12 +30,12 @@ export function problemIndexPlugin(): Plugin {
       .filter(isProblemFile);
   }
 
-  function buildIndex(files: string[]) {
+  function parseAll(files: string[]) {
     return files
       .map((file) => {
         const raw = fs.readFileSync(path.join(dir, file), "utf8");
         const fallbackId = path.basename(file).replace(/\.md$/i, "");
-        return toSummary(parseProblem(raw, fallbackId, file));
+        return parseProblem(raw, fallbackId, file);
       })
       .sort((a, b) => a.id.localeCompare(b.id))
       .filter((p, i, all) => {
@@ -37,6 +45,21 @@ export function problemIndexPlugin(): Plugin {
         }
         return true;
       });
+  }
+
+  /** Searchable text for the header search. No answers, hints or solutions. */
+  function searchJson() {
+    const docs = parseAll(collectFiles()).map(
+      (p): ProblemSearchDoc => ({
+        id: p.id,
+        title: p.title,
+        contest: p.contest,
+        year: p.year,
+        topics: p.topics,
+        text: plainStatement(p.statement),
+      }),
+    );
+    return JSON.stringify(docs);
   }
 
   function invalidateIndex(server: ViteDevServer) {
@@ -64,13 +87,23 @@ export function problemIndexPlugin(): Plugin {
   return {
     name: "constellio:problem-index",
     configResolved(config) {
-      dir = path.resolve(config.root, "content/problems");
+      root = config.root;
+      dir = path.resolve(root, "content/problems");
     },
     resolveId(id) {
       if (id === VIRTUAL_ID) return RESOLVED_ID;
+      if (id === QUIZ_ID) return RESOLVED_QUIZ_ID;
       return null;
     },
-    load(id) {
+    async load(id) {
+      if (id === RESOLVED_QUIZ_ID) {
+        if (this.environment.name === "client") this.error("Quiz answers must stay on the server.");
+        const { module } = await runnerImport<typeof import("../src/lib/quizContent.server")>(
+          path.join(root, "src/lib/quizContent.server.ts"),
+        );
+        // A JSON string parses much faster than the same data as code.
+        return `export default JSON.parse(${JSON.stringify(JSON.stringify(module.QUIZ_QUESTIONS))});`;
+      }
       if (id !== RESOLVED_ID) return null;
       const files = collectFiles();
       if (fs.existsSync(dir)) {
@@ -79,9 +112,17 @@ export function problemIndexPlugin(): Plugin {
           this.addWatchFile(path.join(dir, file));
         }
       }
-      return `export default ${JSON.stringify(buildIndex(files))};`;
+      return `export default ${JSON.stringify(parseAll(files).map(toSummary))};`;
+    },
+    generateBundle() {
+      if (this.environment.name !== "client") return;
+      this.emitFile({ type: "asset", fileName: SEARCH_FILE, source: searchJson() });
     },
     configureServer(server) {
+      server.middlewares.use(`/${SEARCH_FILE}`, (_req, res) => {
+        res.setHeader("content-type", "application/json");
+        res.end(searchJson());
+      });
       server.watcher.add(dir);
       const onFsChange = (file: string) => {
         const resolved = path.resolve(file);

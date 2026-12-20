@@ -46,3 +46,79 @@ export function snippet(text: string, terms: string[], width = 140) {
   const end = Math.min(text.length, start + width);
   return `${start > 0 ? "…" : ""}${text.slice(start, end).trim()}${end < text.length ? "…" : ""}`;
 }
+
+/** One problem in `/problem-search.json` (built by vite-plugins/problem-index.ts). */
+export type ProblemSearchDoc = {
+  id: string;
+  title: string;
+  contest: string;
+  year: number;
+  topics: string[];
+  /** Statement with Markdown/LaTeX noise removed. Never the answer or solution. */
+  text: string;
+};
+
+export type ProblemSearchHit = {
+  id: string;
+  title: string;
+  contest: string;
+  year: number;
+  /** Statement excerpt around the match. */
+  snippet: string;
+};
+
+/** Strips images, links, emphasis and math delimiters so snippets read as prose. */
+export function plainStatement(markdown: string) {
+  return markdown
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, " ")
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/^#+\s*/gm, "")
+    .replace(/[*_`]+/g, "")
+    .replace(/\$\$?/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/** Best matches over problem ids, titles, topics and statements. */
+export function rankProblems(query: string, docs: ProblemSearchDoc[]): ProblemSearchHit[] {
+  const terms = searchTerms(query);
+  if (!terms.length || query.trim().length < 2) return [];
+  return docs
+    .map((doc) => ({
+      doc,
+      score: scoreFields(terms, [
+        { text: doc.id, weight: 12 },
+        { text: doc.title, weight: 10 },
+        { text: `${doc.contest} ${doc.year || ""}`, weight: 6 },
+        { text: doc.topics.join(" · "), weight: 5 },
+        { text: doc.text, weight: 2 },
+      ]),
+    }))
+    .filter((r) => r.score > 0)
+    .sort((a, b) => b.score - a.score || a.doc.id.localeCompare(b.doc.id))
+    .slice(0, 8)
+    .map(({ doc }) => ({
+      id: doc.id,
+      title: doc.title,
+      contest: doc.contest,
+      year: doc.year,
+      snippet: snippet(doc.text, terms),
+    }));
+}
+
+let problemDocs: Promise<ProblemSearchDoc[]> | null = null;
+
+/** The search file, fetched once per visit; a failed download is retried. */
+export function loadProblemDocs(): Promise<ProblemSearchDoc[]> {
+  problemDocs ??= fetch("/problem-search.json")
+    .then((res) => {
+      if (!res.ok) throw new Error(`problem-search.json: ${res.status}`);
+      return res.json() as Promise<ProblemSearchDoc[]>;
+    })
+    .catch((error) => {
+      problemDocs = null;
+      throw error;
+    });
+  return problemDocs;
+}

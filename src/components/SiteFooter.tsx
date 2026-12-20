@@ -60,7 +60,7 @@ export function SiteFooter() {
               );
             })}
           </ul>
-          <p className="mt-5 font-[family-name:var(--font-mono)] text-[11px] tracking-[0.14em] text-muted-foreground/50 uppercase md:text-right">
+          <p className="mt-5 font-[family-name:var(--font-mono)] text-[11px] tracking-[0.14em] text-muted-foreground/50 uppercase md:text-right" suppressHydrationWarning>
             {t("footer.rights", { year: new Date().getFullYear() })}
           </p>
         </div>

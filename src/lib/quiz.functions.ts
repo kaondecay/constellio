@@ -199,7 +199,7 @@ export const getNextQuestion = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator(validateNext)
   .handler(async ({ data, context }): Promise<NextResult> => {
-    const { QUIZ_QUESTIONS } = await import("./quizContent.server");
+    const QUIZ_QUESTIONS = await loadQuizQuestions();
     if (LOCAL_MODE) return localNext(QUIZ_QUESTIONS, context.userId, data);
 
     const db = context.supabase;
@@ -314,6 +314,12 @@ export const getNextQuestion = createServerFn({ method: "POST" })
 
 type QuizQuestions = (typeof import("./quizContent.server"))["QUIZ_QUESTIONS"];
 
+/** Live files in dev; in production the list parsed at build time (Worker CPU limit). */
+async function loadQuizQuestions(): Promise<QuizQuestions> {
+  if (import.meta.env.DEV) return (await import("./quizContent.server")).QUIZ_QUESTIONS;
+  return (await import("virtual:quiz-questions")).default;
+}
+
 function localNext(
   questions: QuizQuestions,
   userId: string,
@@ -359,7 +365,7 @@ export const submitAnswer = createServerFn({ method: "POST" })
     return input;
   })
   .handler(async ({ data, context }) => {
-    const { QUIZ_QUESTIONS } = await import("./quizContent.server");
+    const QUIZ_QUESTIONS = await loadQuizQuestions();
     const userId = context.userId;
 
     if (LOCAL_MODE) {
@@ -428,7 +434,7 @@ function applyRating(input: Parameters<typeof ratingChanges>[0]) {
 // the questions a signed token says were served to this user.
 
 async function practicePool() {
-  const { QUIZ_QUESTIONS } = await import("./quizContent.server");
+  const QUIZ_QUESTIONS = await loadQuizQuestions();
   return QUIZ_QUESTIONS.filter((q) => q.category === "short-problems" && q.problem);
 }
 

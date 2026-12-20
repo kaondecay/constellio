@@ -8,9 +8,15 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/compone
 import { CONTESTS_INFO } from "@/lib/contests";
 import { DAILY_PUZZLES } from "@/lib/dailyPuzzles";
 import { useI18n, type TKey } from "@/lib/i18n";
-import { searchProblems, type ProblemSearchHit } from "@/lib/problems.functions";
 import { SECTIONS, type ResourceSectionSlug } from "@/lib/resources";
-import { scoreFields, searchTerms, type Field } from "@/lib/siteSearch";
+import {
+  loadProblemDocs,
+  rankProblems,
+  scoreFields,
+  searchTerms,
+  type Field,
+  type ProblemSearchHit,
+} from "@/lib/siteSearch";
 
 /** A result from the pages bundled with the site (contests, resources, daily puzzles). */
 type StaticHit = {
@@ -116,7 +122,7 @@ function Palette({ onDone }: { onDone: () => void }) {
   const trimmed = query.trim();
   const terms = useMemo(() => searchTerms(trimmed), [trimmed]);
 
-  // Problems are searched on the server (statements stay out of the bundle).
+  // Problems are searched in the browser, over a static file fetched on first use.
   useEffect(() => {
     if (trimmed.length < 2) {
       setProblems([]);
@@ -126,8 +132,8 @@ function Palette({ onDone }: { onDone: () => void }) {
     let live = true;
     setLoading(true);
     const timer = window.setTimeout(() => {
-      searchProblems({ data: trimmed })
-        .then((hits) => live && setProblems(hits))
+      loadProblemDocs()
+        .then((docs) => live && setProblems(rankProblems(trimmed, docs)))
         .catch(() => live && setProblems([]))
         .finally(() => live && setLoading(false));
     }, 140);

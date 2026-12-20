@@ -3,3 +3,9 @@ declare module "virtual:problem-index" {
   const index: ProblemSummary[];
   export default index;
 }
+
+declare module "virtual:quiz-questions" {
+  import type { QuizQuestion } from "@/lib/quizContent.server";
+  const questions: QuizQuestion[];
+  export default questions;
+}
