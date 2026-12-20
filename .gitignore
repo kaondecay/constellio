@@ -34,3 +34,8 @@ dist-ssr
 # Raw contest PDFs (never tracked)
 _raw_onaa/
 _raw_ojaa/
+
+# Raw IOAA PDFs and staging area (never tracked)
+_raw_ioaa/
+_raw_usaaao/
+tmp/
