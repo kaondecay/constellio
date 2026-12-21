@@ -70,19 +70,19 @@ const en = {
     "Past olympiad problems sit in rigid PDFs spread across dozens of sites. Students deserve one place to learn from them.",
   "home.web.n2.title": "A living archive",
   "home.web.n2.body":
-    "The first dynamic archive of the world's biggest astronomy olympiads, sorted by chapter and difficulty, with solutions.",
+    "The first dynamic archive of astro olympiads, sorted by chapter and difficulty, with an answer check and solutions.",
   "home.web.n2.link": "Browse problems",
   "home.web.n3.title": "Daily observing",
   "home.web.n3.body":
     "Train for the observational rounds the way you'd play Wordle: a new constellation and Messier puzzle every day.",
   "home.web.n3.link": "Play today's puzzles",
-  "home.web.n4.title": "Quiz on the clock",
+  "home.web.n4.title": "Practice Tests",
   "home.web.n4.body":
-    "Timed practice tests built from OJAA, ONAA and USAAAO papers, plus a rated quiz that rewards harder questions and faster answers.",
+    "Timed practice tests of multiple-choice questions, compiled from past olympiad subjects, plus a rated infinite version.",
   "home.web.n4.link": "Start a quiz",
   "home.web.n5.title": "Practice contests",
   "home.web.n5.body":
-    "OJAA-Sim. and ONAA-Sim.: timed online rounds 1–2 weeks before the olympiad, in the real format and under exam conditions.",
+    "OJAA-Sim. and ONAA-Sim.: timed online rounds held before official olympiads, but emulating their exact format.",
   "home.web.n5.link": "Meet the contests",
   "home.account.title": "Save your progress",
   "home.account.titleIn": "Your progress",
@@ -189,7 +189,7 @@ const en = {
   "contests.next.contact": "Questions? Write to us",
   "pb.title": "Problem bank",
   "pb.intro":
-    "Problems from past astronomy olympiads — IOAA, IOAAjr., USAAAO, ONAA and OJAA (more contests coming soon!).\nFilter by contest, year, topic and difficulty, then open a problem for the final answer and a worked solution.",
+    "Problems from past astronomy olympiads — IOAA, IOAAjr., USAAAO, ONAA and OJAA (more contests coming soon!). Filter by contest, year, topic and difficulty, then open a problem for the final answer and a worked solution.",
   "pb.note":
     "Note: Some problems may contain transcription errors or be missing an image, and official olympiad keys occasionally contain minor discrepancies (self-derived solutions and known errors are noted inline). If you spot a mistake, please let us know via Contact.",
   "pb.prev": "Previous problem",
@@ -616,19 +616,19 @@ const ro: Record<TKey, string> = {
     "Problemele din edițiile trecute stau în pdf-uri rigide, risipite pe zeci de site-uri. Elevii merită un singur loc din care să învețe.",
   "home.web.n2.title": "O arhivă vie",
   "home.web.n2.body":
-    "Prima arhivă dinamică a celor mai mari olimpiade de astronomie din lume, pe capitole și dificultăți, cu soluții complete.",
+    "Prima arhivă dinamică a olimpiadelor de astronomie, pe capitole și dificultăți, cu verificarea răspunsului și soluții.",
   "home.web.n2.link": "Vezi problemele",
   "home.web.n3.title": "Observații zilnice",
   "home.web.n3.body":
     "Antrenează-te pentru probele observaționale cum ai juca Wordle: un nou puzzle cu constelații și obiecte Messier în fiecare zi.",
   "home.web.n3.link": "Joacă puzzle-urile de azi",
-  "home.web.n4.title": "Quiz contra cronometru",
+  "home.web.n4.title": "Teste de antrenament",
   "home.web.n4.body":
-    "Teste cronometrate din subiectele OJAA, ONAA și USAAAO, plus un quiz cu rating care răsplătește întrebările grele și răspunsurile rapide.",
+    "Teste cronometrate cu întrebări grilă, alcătuite din subiectele olimpiadelor trecute, plus o versiune infinită cu rating.",
   "home.web.n4.link": "Începe un quiz",
   "home.web.n5.title": "Concursuri de antrenament",
   "home.web.n5.body":
-    "OJAA-Sim. și ONAA-Sim.: runde online cronometrate, cu 1–2 săptămâni înainte de olimpiadă, în formatul și condițiile reale.",
+    "OJAA-Sim. și ONAA-Sim.: runde online cronometrate, ținute înaintea olimpiadelor oficiale, în exact formatul acestora.",
   "home.web.n5.link": "Vezi concursurile",
   "home.account.title": "Salvează-ți progresul",
   "home.account.titleIn": "Progresul tău",
@@ -736,7 +736,7 @@ const ro: Record<TKey, string> = {
   "contests.next.contact": "Întrebări? Scrie-ne",
   "pb.title": "Arhiva de probleme",
   "pb.intro":
-    "Probleme de la olimpiadele trecute de astronomie — IOAA, IOAAjr., USAAAO, ONAA și OJAA (mai multe concursuri în curând!).\nFiltrează după concurs, an, subiect și dificultate, apoi deschide o problemă pentru răspunsul final și rezolvarea completă.",
+    "Probleme de la olimpiadele trecute de astronomie — IOAA, IOAAjr., USAAAO, ONAA și OJAA (mai multe concursuri în curând!). Filtrează după concurs, an, subiect și dificultate, apoi deschide o problemă pentru răspunsul final și rezolvarea completă.",
   "pb.note":
     "Notă: Unele probleme pot conține erori de transcriere sau pot avea o imagine lipsă, iar baremele oficiale ale olimpiadelor conțin uneori mici discrepanțe (soluțiile proprii și erorile cunoscute sunt semnalate în text). Dacă observi o greșeală, scrie-ne prin pagina de Contact.",
   "pb.prev": "Problema anterioară",

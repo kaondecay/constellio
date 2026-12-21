@@ -7,6 +7,7 @@ export function PageShell({
   subtitle,
   intro,
   note,
+  smallIntro = false,
   titleClassName,
   titleAside,
   titleSuffix,
@@ -19,10 +20,11 @@ export function PageShell({
   eyebrow?: string;
   title: ReactNode;
   subtitle?: string;
-  /** Lead paragraph; a "\n" in it starts a new line. */
   intro?: string;
   /** Right under the intro, in the same type (e.g. a disclaimer). */
   note?: string;
+  /** Set the intro and note one size smaller (text-sm instead of text-base). */
+  smallIntro?: boolean;
   titleClassName?: string;
   /** Shown on the title's line, aligned right (e.g. a "Next" button). */
   titleAside?: ReactNode;
@@ -81,12 +83,16 @@ export function PageShell({
           </p>
         ) : null}
         {intro ? (
-          <p className="mt-4 max-w-2xl text-base leading-relaxed whitespace-pre-line text-muted-foreground">
+          <p
+            className={`mt-4 max-w-2xl ${smallIntro ? "text-sm" : "text-base"} leading-relaxed text-muted-foreground`}
+          >
             {intro}
           </p>
         ) : null}
         {note ? (
-          <p className="mt-3 max-w-2xl text-base leading-relaxed text-pretty text-muted-foreground">
+          <p
+            className={`mt-3 max-w-2xl ${smallIntro ? "text-sm" : "text-base"} leading-relaxed text-pretty text-muted-foreground`}
+          >
             {note}
           </p>
         ) : null}
