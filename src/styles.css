@@ -342,28 +342,24 @@
 }
 
 /*
- * Phones: the sky layer is one screen tall and only ~390px wide, so the
- * laptop nebulae (sized in % of the box, centred near the edges) shrink to
- * slivers. Here they sit inside the screen, reach across most of its width
- * and are brighter: gold glowing up the left side, starry blue down the
- * right, each with a faint echo on the opposite side. Text stays on a dark
- * centre, so contrast is unchanged.
+ * Phones, inner pages (`.sky-tiled`): the sky scrolls with the page, which
+ * can be one screen or dozens tall, so the washes are not placed in % of it.
+ * They use the home page's lifted base and soft four-stop washes, but repeat
+ * every 1200px: blue from the right and gold from the left, one of each per
+ * tile, 600px apart. Each wash is exactly one tile tall (vertical radius 50%
+ * of 1200px) and fades to transparent at the tile edge, so the repeats meet
+ * with no seam. The indigo top glow is sized in px for the same reason.
  */
 @media (max-width: 767.98px) {
-  .sky-base {
+  .sky-base.sky-tiled {
     background:
-      /* gold, lower left */
-      radial-gradient(95% 42% at 14% 74%, oklch(0.6 0.12 68 / 0.24), transparent 72%),
-      /* starry blue, upper right */
-      radial-gradient(95% 42% at 86% 24%, oklch(0.5 0.12 250 / 0.32), transparent 72%),
-      /* echoes: blue upper left, gold lower right */
-      radial-gradient(70% 32% at 10% 22%, oklch(0.48 0.1 245 / 0.16), transparent 72%),
-      radial-gradient(70% 32% at 90% 82%, oklch(0.58 0.11 70 / 0.12), transparent 72%),
-      var(--sky-focus, linear-gradient(transparent, transparent)),
-      linear-gradient(180deg, oklch(0.13 0.045 264) 0%, oklch(0.105 0.04 262) 55%, oklch(0.09 0.035 258) 100%);
+      radial-gradient(160% 50% at 100% 50%, oklch(0.55 0.12 248 / 0.29) 0%, oklch(0.55 0.12 248 / 0.165) 35%, oklch(0.55 0.12 248 / 0.05) 70%, transparent 100%) 0 -450px / 100% 1200px repeat-y,
+      radial-gradient(150% 50% at 0% 50%, oklch(0.65 0.13 68 / 0.26) 0%, oklch(0.65 0.13 68 / 0.15) 35%, oklch(0.65 0.13 68 / 0.045) 70%, transparent 100%) 0 150px / 100% 1200px repeat-y,
+      radial-gradient(90% 420px at 50% 0%, oklch(0.28 0.07 262 / 0.45), transparent 75%) 0 0 / 100% 100% no-repeat,
+      linear-gradient(180deg, oklch(0.15 0.045 264) 0%, oklch(0.125 0.04 262) 55%, oklch(0.11 0.035 258) 100%) 0 0 / 100% 100% no-repeat;
   }
 
-  /* A lighter vignette, so it does not swallow the narrow side glows. */
+  /* A lighter vignette, so it does not swallow the side washes. */
   .sky-vignette {
     background: radial-gradient(ellipse at center, transparent 70%, oklch(0.06 0.03 262 / 0.35) 100%);
   }

@@ -1,4 +1,4 @@
-import { useMemo, type CSSProperties } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 
 /**
  * Atmospheric observatory sky, shared by every page. Back to front:
@@ -9,13 +9,13 @@ import { useMemo, type CSSProperties } from "react";
  *  4. crisp pinprick stars that twinkle (a few brighter ones with a halo).
  * Positions come from a seeded hash, so server and client render the same sky.
  *
- * Phones (< 768px): on inner pages the sky is pinned to the screen (a fixed
- * layer one large viewport tall, since mobile browsers ignore
- * background-attachment: fixed), so gradients and stars are sized to what is
- * visible rather than stretched down a long page. The home page is not
- * pinned: its sky scrolls with the page, as on laptops (`.sky-home` in
- * styles.css spaces its gradients down the page). Every other star is hidden
- * on phones to keep laptop-like density.
+ * Phones (< 768px): the sky scrolls with the page on every route, as on
+ * laptops. The home page has a known height, so `.sky-home` (styles.css)
+ * spaces its washes in % down the page and keeps every other star. Inner pages
+ * range from one screen to dozens, so their washes repeat every
+ * SKY_TILE px (`.sky-tiled`) and their stars are drawn in SKY_TILE-tall
+ * bands, as many as the page needs (measured on the client), so density
+ * stays even from top to bottom and no dot is stretched.
  */
 type StarfieldProps = {
   variant?: "home" | "uniform";
@@ -27,6 +27,42 @@ function random(index: number, salt: number) {
 }
 
 const r3 = (n: number) => Number(n.toFixed(3));
+
+/** Phone star band height in px (inner pages). */
+const SKY_TILE = 900;
+const PHONE_QUERY = "(max-width: 767.98px)";
+
+/** Stars for one phone band: as dense as one screen of the old pinned sky. */
+function phoneBand(tile: number) {
+  const o = tile * 997;
+  const crisp = Array.from({ length: 80 }, (_, j) => {
+    const i = j + o;
+    const size = 0.6 + Math.pow(random(i, 45.164), 3) * 1.9;
+    return {
+      left: r3(random(i, 12.9898) * 100),
+      top: r3(tile * SKY_TILE + random(i, 78.233) * SKY_TILE),
+      size: r3(size),
+      opacity: r3(0.35 + random(i, 3.14159) * 0.6),
+      warm: random(i, 9.71) > 0.82,
+      bright: size > 2.1,
+      duration: r3(3.5 + random(i, 27.7) * 6),
+      delay: r3(random(i, 62.31) * -9),
+    };
+  });
+  const soft = Array.from({ length: 15 }, (_, j) => {
+    const i = j + o;
+    return {
+      left: r3(random(i, 7.31) * 100),
+      top: r3(tile * SKY_TILE + random(i, 19.07) * SKY_TILE),
+      size: r3(3 + random(i, 33.3) * 7),
+      opacity: r3(0.08 + random(i, 5.55) * 0.18),
+      warm: random(i, 2.22) > 0.6,
+      duration: r3(9 + random(i, 41.1) * 10),
+      delay: r3(random(i, 88.8) * -14),
+    };
+  });
+  return { crisp, soft };
+}
 
 export function Starfield({ variant = "uniform" }: StarfieldProps) {
   const home = variant === "home";
@@ -63,16 +99,50 @@ export function Starfield({ variant = "uniform" }: StarfieldProps) {
     return { crisp, soft };
   }, [home]);
 
+  // Inner pages on phones: how many SKY_TILE bands of stars cover the page.
+  // Server and first client render agree on 2; the observer then fits it
+  // (0 on laptops, where the % stars above are used instead).
+  const rootRef = useRef<HTMLDivElement>(null);
+  const [bands, setBands] = useState(home ? 0 : 2);
+  useEffect(() => {
+    if (home) return;
+    const el = rootRef.current;
+    if (!el) return;
+    const mq = window.matchMedia(PHONE_QUERY);
+    const fit = () =>
+      setBands(mq.matches ? Math.max(1, Math.ceil(el.offsetHeight / SKY_TILE)) : 0);
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(el);
+    mq.addEventListener("change", fit);
+    return () => {
+      ro.disconnect();
+      mq.removeEventListener("change", fit);
+    };
+  }, [home]);
+  const phone = useMemo(() => {
+    const out: ReturnType<typeof phoneBand> = { crisp: [], soft: [] };
+    for (let t = 0; t < bands; t++) {
+      const b = phoneBand(t);
+      out.crisp.push(...b.crisp);
+      out.soft.push(...b.soft);
+    }
+    return out;
+  }, [bands]);
+
+  // Laptop % stars: on phones the home page keeps every other one, inner
+  // pages hide them all and use the banded stars below.
+  const phoneHide = (i: number) => (home ? (i % 2 ? "max-md:hidden" : "") : "max-md:hidden");
+
   return (
     <div
+      ref={rootRef}
       aria-hidden="true"
-      className={`pointer-events-none absolute inset-0 overflow-hidden ${
-        home ? "" : "max-md:fixed max-md:inset-x-0 max-md:top-0 max-md:bottom-auto max-md:h-lvh"
-      }`}
+      className="pointer-events-none absolute inset-0 overflow-hidden"
     >
       {/* 1. Base sky and nebulae (gradients in styles.css, `.sky-base`) */}
       <div
-        className={`sky-base absolute inset-0 ${home ? "sky-home" : ""}`}
+        className={`sky-base absolute inset-0 ${home ? "sky-home" : "sky-tiled"}`}
         style={
           {
             // indigo glow behind the centre of interest
@@ -84,8 +154,10 @@ export function Starfield({ variant = "uniform" }: StarfieldProps) {
       />
 
       {/* 2. Celestial coordinate grid, vignetted */}
+      {/* On inner phone pages it covers the first screen only, so a long
+          page does not blow the arcs (and their stroke) up to its height. */}
       <svg
-        className="absolute inset-0 h-full w-full"
+        className={`absolute inset-0 h-full w-full ${home ? "" : "max-md:bottom-auto max-md:h-lvh"}`}
         viewBox="0 0 1000 1000"
         preserveAspectRatio="xMidYMid slice"
         style={{
@@ -135,7 +207,7 @@ export function Starfield({ variant = "uniform" }: StarfieldProps) {
       {soft.map((s, i) => (
         <span
           key={`s${i}`}
-          className={`breathe absolute rounded-full ${i % 2 ? "max-md:hidden" : ""}`}
+          className={`breathe absolute rounded-full ${phoneHide(i)}`}
           style={
             {
               left: `${s.left}%`,
@@ -159,11 +231,57 @@ export function Starfield({ variant = "uniform" }: StarfieldProps) {
       {crisp.map((s, i) => (
         <span
           key={`c${i}`}
-          className={`twinkle absolute rounded-full ${i % 2 ? "max-md:hidden" : ""}`}
+          className={`twinkle absolute rounded-full ${phoneHide(i)}`}
           style={
             {
               left: `${s.left}%`,
               top: `${s.top}%`,
+              width: s.size,
+              height: s.size,
+              "--o": s.opacity,
+              "--d": `${s.duration}s`,
+              "--delay": `${s.delay}s`,
+              opacity: s.opacity,
+              background: s.warm ? "oklch(0.93 0.07 85)" : "oklch(0.97 0.02 230)",
+              boxShadow: s.bright
+                ? `0 0 6px 1px ${s.warm ? "oklch(0.85 0.12 78 / 0.55)" : "oklch(0.9 0.06 230 / 0.5)"}`
+                : undefined,
+            } as CSSProperties
+          }
+        />
+      ))}
+
+      {/* Inner pages on phones: banded stars, positioned in px down the page */}
+      {phone.soft.map((s, i) => (
+        <span
+          key={`ps${i}`}
+          className="breathe absolute rounded-full md:hidden"
+          style={
+            {
+              left: `${s.left}%`,
+              top: s.top,
+              width: s.size,
+              height: s.size,
+              "--o": s.opacity,
+              "--d": `${s.duration}s`,
+              "--delay": `${s.delay}s`,
+              opacity: s.opacity,
+              filter: "blur(1.5px)",
+              background: s.warm
+                ? "radial-gradient(circle, oklch(0.9 0.08 80), transparent 70%)"
+                : "radial-gradient(circle, oklch(0.92 0.04 230), transparent 70%)",
+            } as CSSProperties
+          }
+        />
+      ))}
+      {phone.crisp.map((s, i) => (
+        <span
+          key={`pc${i}`}
+          className="twinkle absolute rounded-full md:hidden"
+          style={
+            {
+              left: `${s.left}%`,
+              top: s.top,
               width: s.size,
               height: s.size,
               "--o": s.opacity,
