@@ -97,15 +97,23 @@ type Planet = {
   desc: TKey;
   /** Every planet has its own orbit; a few are slightly off-centre. */
   orbit: Orbit;
-  size: number; // px
-  sphere: CSSProperties;
-  ringed?: boolean;
+  size: number; // px: the planet's disc (hit box and label offset follow it)
+  /** Planet art in public/home/ (512px square, transparent). */
+  image: string;
+  /**
+   * Drawn width of the art relative to `size`: art whose disc does not fill
+   * its square (padding, or rings reaching the corners) is drawn larger, so
+   * the disc itself still measures `size`.
+   */
+  art: number;
+  /** Soft outer glow, tinted to the art. */
+  glow: string;
   moon?: boolean;
 };
 
-// Each destination gets its own world: a banded gold giant, a ringed ice
-// planet, a violet world with a moon, a rust planet, a teal ocean world and a
-// small cratered moon.
+// Each destination gets its own world (art in public/home/): a banded gold
+// giant, a ringed ice planet, a cratered violet world with a moon, a red
+// planet, a banded teal world and a small grey moon.
 const PLANETS: Planet[] = [
   {
     to: "/problem-bank",
@@ -113,11 +121,9 @@ const PLANETS: Planet[] = [
     desc: "home.orbit.desc.problems",
     orbit: { r: 46.5, cx: 0.8, cy: -0.6 },
     size: 56,
-    sphere: {
-      background:
-        "radial-gradient(circle at 30% 28%, oklch(1 0 0 / 0.4), transparent 38%), repeating-linear-gradient(14deg, oklch(0.45 0.09 55 / 0.28) 0 3px, transparent 3px 8px), radial-gradient(circle at 36% 34%, oklch(0.92 0.12 85), oklch(0.78 0.15 70) 52%, oklch(0.45 0.11 55))",
-      boxShadow: "inset -8px -10px 16px oklch(0 0 0 / 0.45), 0 0 28px oklch(0.82 0.15 76 / 0.35)",
-    },
+    image: "/home/planet-jupiter.png",
+    art: 1,
+    glow: "0 0 28px oklch(0.8 0.12 75 / 0.35)",
   },
   {
     to: "/quiz",
@@ -125,12 +131,10 @@ const PLANETS: Planet[] = [
     desc: "home.orbit.desc.quiz",
     orbit: { r: 31.5, cx: 0, cy: 0 },
     size: 40,
-    ringed: true,
-    sphere: {
-      background:
-        "radial-gradient(circle at 32% 30%, oklch(1 0 0 / 0.5), transparent 40%), radial-gradient(circle at 38% 36%, oklch(0.93 0.06 215), oklch(0.75 0.1 220) 55%, oklch(0.4 0.08 240))",
-      boxShadow: "inset -6px -8px 12px oklch(0 0 0 / 0.45), 0 0 22px oklch(0.86 0.07 227 / 0.35)",
-    },
+    image: "/home/planet-bluerings.png",
+    // The disc is ~83% of the square; the rings reach its corners.
+    art: 1.2,
+    glow: "0 0 22px oklch(0.78 0.11 230 / 0.35)",
   },
   {
     to: "/daily-puzzles",
@@ -138,12 +142,10 @@ const PLANETS: Planet[] = [
     desc: "home.orbit.desc.daily",
     orbit: { r: 21.5, cx: 0, cy: 0 },
     size: 30,
+    image: "/home/planet-purple.png",
+    art: 1.11,
+    glow: "0 0 20px oklch(0.6 0.17 315 / 0.38)",
     moon: true,
-    sphere: {
-      background:
-        "radial-gradient(circle at 32% 30%, oklch(1 0 0 / 0.4), transparent 42%), radial-gradient(circle at 38% 36%, oklch(0.8 0.1 305), oklch(0.58 0.15 300) 55%, oklch(0.3 0.09 290))",
-      boxShadow: "inset -5px -7px 10px oklch(0 0 0 / 0.45), 0 0 20px oklch(0.6 0.15 300 / 0.35)",
-    },
   },
   {
     to: "/our-contests",
@@ -151,11 +153,9 @@ const PLANETS: Planet[] = [
     desc: "home.orbit.desc.contest",
     orbit: { r: 41, cx: -1, cy: 0.7 },
     size: 42,
-    sphere: {
-      background:
-        "radial-gradient(circle at 32% 30%, oklch(1 0 0 / 0.35), transparent 40%), radial-gradient(circle at 70% 65%, oklch(0.4 0.1 35 / 0.6), transparent 30%), radial-gradient(circle at 38% 36%, oklch(0.78 0.13 50), oklch(0.6 0.16 38) 55%, oklch(0.33 0.1 30))",
-      boxShadow: "inset -6px -8px 12px oklch(0 0 0 / 0.45), 0 0 20px oklch(0.62 0.16 40 / 0.3)",
-    },
+    image: "/home/planet-mars.png",
+    art: 1.03,
+    glow: "0 0 20px oklch(0.62 0.19 28 / 0.32)",
   },
   {
     to: "/resources",
@@ -163,11 +163,10 @@ const PLANETS: Planet[] = [
     desc: "home.orbit.desc.resources",
     orbit: { r: 36, cx: 0.6, cy: 0.9 },
     size: 34,
-    sphere: {
-      background:
-        "radial-gradient(circle at 32% 30%, oklch(1 0 0 / 0.4), transparent 40%), radial-gradient(ellipse at 60% 40%, oklch(0.75 0.12 150 / 0.55), transparent 35%), radial-gradient(circle at 38% 36%, oklch(0.78 0.09 190), oklch(0.55 0.1 200) 55%, oklch(0.28 0.06 220))",
-      boxShadow: "inset -6px -8px 12px oklch(0 0 0 / 0.45), 0 0 20px oklch(0.7 0.1 190 / 0.3)",
-    },
+    image: "/home/planet-teal.png",
+    // The disc is ~91% of the square.
+    art: 1.1,
+    glow: "0 0 20px oklch(0.68 0.11 215 / 0.34)",
   },
   {
     to: "/contact",
@@ -175,11 +174,9 @@ const PLANETS: Planet[] = [
     desc: "home.orbit.desc.contact",
     orbit: { r: 27, cx: -0.4, cy: -0.3 },
     size: 22,
-    sphere: {
-      background:
-        "radial-gradient(circle at 62% 58%, oklch(0.55 0.01 260 / 0.7) 0 9%, transparent 11%), radial-gradient(circle at 34% 64%, oklch(0.55 0.01 260 / 0.6) 0 6%, transparent 8%), radial-gradient(circle at 38% 36%, oklch(0.93 0.01 260), oklch(0.72 0.015 260) 55%, oklch(0.38 0.02 265))",
-      boxShadow: "inset -4px -5px 8px oklch(0 0 0 / 0.45), 0 0 14px oklch(1 0 0 / 0.15)",
-    },
+    image: "/home/planet-mercury.png",
+    art: 1,
+    glow: "0 0 14px oklch(0.8 0.03 275 / 0.22)",
   },
 ];
 
@@ -1063,20 +1060,25 @@ export const PlanetarySystem = memo(function PlanetarySystem({
                   className={`absolute top-0 left-0 block -translate-x-1/2 -translate-y-1/2 rounded-full transition-transform duration-300 group-focus-visible:ring-2 group-focus-visible:ring-baby-blue group-focus-visible:ring-offset-2 group-focus-visible:ring-offset-background ${
                     active ? "scale-[1.14]" : "scale-100"
                   }`}
-                  style={{ width: size, height: size, ...p.sphere }}
+                  style={{ width: size, height: size, boxShadow: p.glow }}
                 >
+                  <img
+                    src={p.image}
+                    alt=""
+                    aria-hidden="true"
+                    draggable={false}
+                    decoding="async"
+                    width={512}
+                    height={512}
+                    className="pointer-events-none absolute top-1/2 left-1/2 block max-w-none -translate-x-1/2 -translate-y-1/2"
+                    style={{ width: size * p.art, height: size * p.art }}
+                  />
                   {/* Invisible hit pad: the smallest planets are ~17px on phones,
                       so the touch target reaches at least 44px. */}
                   <span
                     aria-hidden="true"
                     className="absolute top-1/2 left-1/2 block size-11 min-h-full min-w-full -translate-x-1/2 -translate-y-1/2 rounded-full"
                   />
-                  {p.ringed ? (
-                    <span
-                      aria-hidden="true"
-                      className="absolute top-1/2 left-1/2 h-[42%] w-[190%] -translate-x-1/2 -translate-y-1/2 -rotate-[18deg] rounded-[50%] border-[1.5px] border-baby-blue/55"
-                    />
-                  ) : null}
                   {p.moon ? (
                     <span
                       aria-hidden="true"

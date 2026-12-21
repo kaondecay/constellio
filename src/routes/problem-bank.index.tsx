@@ -253,7 +253,7 @@ function ProblemBank() {
   ];
 
   return (
-    <PageShell title={t("pb.title")} intro={t("pb.intro")}>
+    <PageShell title={t("pb.title")} intro={t("pb.intro")} note={t("pb.note")}>
       {/* Filters: one instrument strip between hairlines. Menus float above
           the page, so opening one never pushes the list down. */}
       <div role="search" aria-label={t("pb.f.searchLabel")} className="border-y border-white/[0.08]">

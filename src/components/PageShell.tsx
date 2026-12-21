@@ -6,6 +6,7 @@ export function PageShell({
   title,
   subtitle,
   intro,
+  note,
   titleClassName,
   titleAside,
   titleSuffix,
@@ -18,7 +19,10 @@ export function PageShell({
   eyebrow?: string;
   title: ReactNode;
   subtitle?: string;
+  /** Lead paragraph; a "\n" in it starts a new line. */
   intro?: string;
+  /** Right under the intro, in the same type (e.g. a disclaimer). */
+  note?: string;
   titleClassName?: string;
   /** Shown on the title's line, aligned right (e.g. a "Next" button). */
   titleAside?: ReactNode;
@@ -77,7 +81,14 @@ export function PageShell({
           </p>
         ) : null}
         {intro ? (
-          <p className="mt-4 max-w-2xl text-base leading-relaxed text-muted-foreground">{intro}</p>
+          <p className="mt-4 max-w-2xl text-base leading-relaxed whitespace-pre-line text-muted-foreground">
+            {intro}
+          </p>
+        ) : null}
+        {note ? (
+          <p className="mt-3 max-w-2xl text-base leading-relaxed text-pretty text-muted-foreground">
+            {note}
+          </p>
         ) : null}
         <div className="mt-8 space-y-6">{children}</div>
       </div>

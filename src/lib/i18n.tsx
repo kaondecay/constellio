@@ -189,7 +189,9 @@ const en = {
   "contests.next.contact": "Questions? Write to us",
   "pb.title": "Problem bank",
   "pb.intro":
-    "Problems from past astronomy olympiads — IOAA, IAO, USAAAO, ONAA and more. Filter by contest, year, topic and difficulty, then open a problem for the final answer and a worked solution.",
+    "Problems from past astronomy olympiads — IOAA, IOAAjr., USAAAO, ONAA and OJAA (more contests coming soon!).\nFilter by contest, year, topic and difficulty, then open a problem for the final answer and a worked solution.",
+  "pb.note":
+    "Note: Some problems may contain transcription errors or be missing an image, and official olympiad keys occasionally contain minor discrepancies (self-derived solutions and known errors are noted inline). If you spot a mistake, please let us know via Contact.",
   "pb.prev": "Previous problem",
   "pb.filterBy": "Show all problems tagged {name}",
   "pb.clearRound": "Remove this filter",
@@ -734,7 +736,9 @@ const ro: Record<TKey, string> = {
   "contests.next.contact": "Întrebări? Scrie-ne",
   "pb.title": "Arhiva de probleme",
   "pb.intro":
-    "Probleme din olimpiadele de astronomie din anii trecuți — IOAA, IAO, USAAAO, ONAA și altele. Filtrează după concurs, an, temă și dificultate, apoi deschide o problemă pentru răspunsul final și soluția completă.",
+    "Probleme de la olimpiadele trecute de astronomie — IOAA, IOAAjr., USAAAO, ONAA și OJAA (mai multe concursuri în curând!).\nFiltrează după concurs, an, subiect și dificultate, apoi deschide o problemă pentru răspunsul final și rezolvarea completă.",
+  "pb.note":
+    "Notă: Unele probleme pot conține erori de transcriere sau pot avea o imagine lipsă, iar baremele oficiale ale olimpiadelor conțin uneori mici discrepanțe (soluțiile proprii și erorile cunoscute sunt semnalate în text). Dacă observi o greșeală, scrie-ne prin pagina de Contact.",
   "pb.prev": "Problema anterioară",
   "pb.filterBy": "Arată toate problemele cu eticheta {name}",
   "pb.clearRound": "Elimină acest filtru",

@@ -370,6 +370,48 @@
 }
 
 /*
+ * Home page sky (Starfield variant="home"). Laptops: same nebula positions as
+ * `.sky-base`, but a slightly lifted base (so it does not crush to black on an
+ * ordinary laptop panel) and slightly stronger nebulae.
+ */
+.sky-base.sky-home {
+  background:
+    radial-gradient(60% 45% at 12% 78%, oklch(0.6 0.12 62 / 0.16), transparent 70%),
+    radial-gradient(50% 40% at 85% 18%, oklch(0.5 0.13 300 / 0.16), transparent 70%),
+    var(--sky-focus, linear-gradient(transparent, transparent)),
+    linear-gradient(180deg, oklch(0.15 0.045 264) 0%, oklch(0.125 0.04 262) 55%, oklch(0.11 0.035 258) 100%);
+}
+
+.sky-vignette.sky-home {
+  background: radial-gradient(ellipse at center, transparent 55%, oklch(0.06 0.03 262 / 0.45) 100%);
+}
+
+/*
+ * Phones: the home sky is not pinned, it scrolls with the page (~3.5 screens
+ * tall). Blue (from the right) and gold (from the left) alternate down its
+ * whole height as wide, soft washes: each is wider than the screen, centred
+ * on its edge, and fades over four stops, so neighbours overlap and melt into
+ * the base with no round edge or bright core. Text stays on a dark centre.
+ */
+@media (max-width: 767.98px) {
+  .sky-base.sky-home {
+    background:
+      radial-gradient(160% 24% at 100% 6%, oklch(0.55 0.12 248 / 0.3) 0%, oklch(0.55 0.12 248 / 0.17) 35%, oklch(0.55 0.12 248 / 0.05) 70%, transparent 100%),
+      radial-gradient(150% 24% at 0% 24%, oklch(0.65 0.13 68 / 0.26) 0%, oklch(0.65 0.13 68 / 0.15) 35%, oklch(0.65 0.13 68 / 0.045) 70%, transparent 100%),
+      radial-gradient(160% 24% at 100% 42%, oklch(0.55 0.12 248 / 0.28) 0%, oklch(0.55 0.12 248 / 0.16) 35%, oklch(0.55 0.12 248 / 0.05) 70%, transparent 100%),
+      radial-gradient(150% 24% at 0% 60%, oklch(0.65 0.13 68 / 0.26) 0%, oklch(0.65 0.13 68 / 0.15) 35%, oklch(0.65 0.13 68 / 0.045) 70%, transparent 100%),
+      radial-gradient(160% 24% at 100% 78%, oklch(0.55 0.12 248 / 0.28) 0%, oklch(0.55 0.12 248 / 0.16) 35%, oklch(0.55 0.12 248 / 0.05) 70%, transparent 100%),
+      radial-gradient(150% 24% at 0% 96%, oklch(0.65 0.13 68 / 0.28) 0%, oklch(0.65 0.13 68 / 0.16) 35%, oklch(0.65 0.13 68 / 0.05) 70%, transparent 100%),
+      var(--sky-focus, linear-gradient(transparent, transparent)),
+      linear-gradient(180deg, oklch(0.15 0.045 264) 0%, oklch(0.125 0.04 262) 55%, oklch(0.11 0.035 258) 100%);
+  }
+
+  .sky-vignette.sky-home {
+    background: radial-gradient(ellipse at center, transparent 70%, oklch(0.06 0.03 262 / 0.35) 100%);
+  }
+}
+
+/*
  * Home entrance (PlanetarySystem): the sun, the orbit rings, the planets and
  * the hero are held hidden until the client starts the entrance, so their
  * resting state never shows first. Only with scripting on (without JS they
