@@ -11,6 +11,9 @@ const RESOLVED_ID = "\0" + VIRTUAL_ID;
 /** Quiz questions parsed at build time (production only; holds the answers). */
 const QUIZ_ID = "virtual:quiz-questions";
 const RESOLVED_QUIZ_ID = "\0" + QUIZ_ID;
+/** Their worked solutions, apart: only grading a practice test needs them. */
+const QUIZ_SOLUTIONS_ID = "virtual:quiz-solutions";
+const RESOLVED_QUIZ_SOLUTIONS_ID = "\0" + QUIZ_SOLUTIONS_ID;
 
 const SEARCH_FILE = "problem-search.json";
 
@@ -22,6 +25,7 @@ const SEARCH_FILE = "problem-search.json";
 export function problemIndexPlugin(): Plugin {
   let dir = "";
   let root = "";
+  let quizSplit: Promise<ReturnType<typeof import("../src/lib/quizContent.server")["splitSolutions"]>> | null = null;
 
   function collectFiles() {
     if (!fs.existsSync(dir)) return [];
@@ -93,16 +97,19 @@ export function problemIndexPlugin(): Plugin {
     resolveId(id) {
       if (id === VIRTUAL_ID) return RESOLVED_ID;
       if (id === QUIZ_ID) return RESOLVED_QUIZ_ID;
+      if (id === QUIZ_SOLUTIONS_ID) return RESOLVED_QUIZ_SOLUTIONS_ID;
       return null;
     },
     async load(id) {
-      if (id === RESOLVED_QUIZ_ID) {
+      if (id === RESOLVED_QUIZ_ID || id === RESOLVED_QUIZ_SOLUTIONS_ID) {
         if (this.environment.name === "client") this.error("Quiz answers must stay on the server.");
-        const { module } = await runnerImport<typeof import("../src/lib/quizContent.server")>(
+        quizSplit ??= runnerImport<typeof import("../src/lib/quizContent.server")>(
           path.join(root, "src/lib/quizContent.server.ts"),
-        );
+        ).then(({ module }) => module.splitSolutions(module.QUIZ_QUESTIONS));
+        const split = await quizSplit;
+        const data = id === RESOLVED_QUIZ_ID ? split.questions : split.solutions;
         // A JSON string parses much faster than the same data as code.
-        return `export default JSON.parse(${JSON.stringify(JSON.stringify(module.QUIZ_QUESTIONS))});`;
+        return `export default JSON.parse(${JSON.stringify(JSON.stringify(data))});`;
       }
       if (id !== RESOLVED_ID) return null;
       const files = collectFiles();

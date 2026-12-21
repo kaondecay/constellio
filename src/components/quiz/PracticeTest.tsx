@@ -39,6 +39,7 @@ import {
   PRACTICE_LANGS,
   PRACTICE_TIMERS,
   isValidMinutes,
+  shownVersion,
   MAX_PRACTICE_COUNT,
   MAX_PRACTICE_MINUTES,
   type PoolEntry,
@@ -645,6 +646,7 @@ function Running({
   }, [n]);
 
   const q = test.questions[index];
+  const v = shownVersion(q, test.lang);
 
   function pick(i: number) {
     if (remaining === 0) return; // time's up: answers are locked
@@ -723,13 +725,19 @@ function Running({
 
       {/* The question: same typography and answer rows as the problem page */}
       <article key={index} aria-label={t("pt.questionOf", { i: index + 1, n })} className={reveal}>
-        <QuestionMeta contest={q.contest} year={q.year} round={q.round} difficulty={q.difficulty} />
+        <QuestionMeta
+          contest={q.contest}
+          year={q.year}
+          round={q.round}
+          difficulty={q.difficulty}
+          lang={v.lang}
+        />
         <MathText
-          text={q.text}
+          text={v.text}
           className="mt-6 text-[16px] leading-[1.8] text-foreground/90 [&_.katex]:text-[1.04em] [&_.katex-display]:my-6 [&_img]:mx-auto [&_img]:my-6 [&_img]:rounded-xl [&_img]:border [&_img]:border-white/[0.08] [&_img]:bg-white/[0.02] [&_img]:p-2"
         />
         <ol className="mt-8 border-t border-white/[0.06]">
-          {q.choices.map((c, i) => {
+          {v.choices.map((c, i) => {
             const selected = choices[index] === i;
             return (
               <AnswerRow
@@ -993,6 +1001,8 @@ function Results({
           {shown.map(({ q, i }) => {
             const r = graded.results[i];
             const status = statusOf(i);
+            const v = shownVersion(q, test.lang);
+            const solution = v.lang === q.lang ? r.solution : (r.solutionAlt ?? r.solution);
             return (
               <li
                 key={q.id}
@@ -1031,14 +1041,15 @@ function Results({
                       year={q.year}
                       round={q.round}
                       difficulty={q.difficulty}
+                      lang={v.lang}
                     />
                   </div>
                   <MathText
-                    text={q.text}
+                    text={v.text}
                     className="mt-5 text-[15px] leading-[1.75] text-foreground/85 [&_.katex-display]:my-5 [&_img]:mx-auto [&_img]:my-5 [&_img]:rounded-xl [&_img]:border [&_img]:border-white/[0.08] [&_img]:bg-white/[0.02] [&_img]:p-2"
                   />
                   <ul className="mt-5 border-t border-white/[0.06]">
-                    {q.choices.map((c, k) => {
+                    {v.choices.map((c, k) => {
                       const state: ChoiceState =
                         k === r.answer ? "answer" : k === r.choice && !r.correct ? "wrong" : "idle";
                       return (
@@ -1072,13 +1083,13 @@ function Results({
                     {open.has(i) ? t("pt.hideSolution") : t("pt.showSolution")}
                   </button>
                   {open.has(i) ? (
-                    r.solution ? (
+                    solution ? (
                       // Same warm rule as the worked solution on the problem page.
                       <div
                         className={`relative mt-4 pl-6 before:absolute before:top-1 before:bottom-0 before:left-0 before:w-0.5 before:rounded-full before:bg-gradient-to-b before:from-[#ffc547]/55 before:via-[#ffc547]/25 before:to-[#ffc547]/5 ${reveal}`}
                       >
                         <MathText
-                          text={r.solution}
+                          text={solution}
                           className="space-y-4 text-[14.5px] leading-[1.8] text-foreground/80 [&_.katex-display]:my-5"
                         />
                       </div>

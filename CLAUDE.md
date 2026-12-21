@@ -230,6 +230,27 @@ section with one `- item` per line instead.
 A file with fewer than 2 choices or an invalid `answer` is **skipped with a
 console warning**, not an error. Check the dev-server log after adding questions.
 
+### Translations: `content/quiz/translations/<en|ro>/<group>.md`
+
+Parser: `src/lib/quizTranslations.ts`, merged in `quizContent.server.ts`. Every
+quiz question has an English and a Romanian version (a test enforces it).
+One file holds many entries; each starts with `=== <name>` (the quiz id
+without its category, e.g. `=== ojaa-16-j-g-02`), then the text, a
+`## Choices` list in the **original order** (the answer index carries over),
+and an optional `## Solution`.
+
+- An entry in the other language than the paper's (OJAA/ONAA are Romanian,
+  the rest English) is its translation.
+- An entry in the paper's own language replaces its wording (typo or
+  punctuation fixes) without touching the problem-bank file.
+- Same number of choices and same image paths as the original, or the
+  entry is rejected and logged. Keep numbers, units and LaTeX; Romanian uses
+  a decimal comma (`{,}` inside math).
+
+Wrong or indefensible keys are listed, with the reason, in
+`EXCLUDED_PROBLEMS` in `quizContent.server.ts`; the problem-bank file keeps
+the official key.
+
 ### Grile imported from the problem bank
 
 Every OJAA/ONAA `-g-` problem and every USAAAO `-r1-g-` problem becomes the quiz question

@@ -50,6 +50,30 @@ export function inLanguage(id: string, lang: PracticeLang) {
   return lang === "both" || questionLanguage(id) === lang;
 }
 
+/** A question as the browser gets it: its own language plus, if translated, the other. */
+export type Bilingual = {
+  lang: "en" | "ro";
+  text: string;
+  choices: string[];
+  alt?: { text: string; choices: string[] };
+};
+
+/** Whether a question can be shown in `lang` (in its own language or translated). */
+export function readableIn(q: { lang: "en" | "ro"; alt?: unknown }, lang: PracticeLang) {
+  return lang === "both" || q.lang === lang || !!q.alt;
+}
+
+/**
+ * The wording to show for the player's choice: EN or RO when the question has
+ * it, the original otherwise; "both" keeps every question in its original.
+ * The choices keep their order, so answer indices are the same in both.
+ */
+export function shownVersion(q: Bilingual, lang: PracticeLang) {
+  const want = lang === "both" ? q.lang : lang;
+  if (want === q.lang || !q.alt) return { lang: q.lang, text: q.text, choices: q.choices };
+  return { lang: want, text: q.alt.text, choices: q.alt.choices };
+}
+
 /**
  * A language filter can leave a category with a single question (English
  * general knowledge). Re-dealing the one just answered would let a player
@@ -64,7 +88,10 @@ export function withoutImmediateRepeat<T>(
 }
 
 export type PracticeFilters = {
-  /** Narrows the "all" contest filter only; a chosen contest has one language. */
+  /**
+   * Language the questions are shown in. With "all" contests it also keeps
+   * out questions not yet translated into it; "both" shows each as written.
+   */
   lang?: PracticeLang;
   contest: (typeof PRACTICE_CONTESTS)[number];
   topic: Topic | "all";
@@ -79,12 +106,19 @@ export type PracticeSettings = PracticeFilters & {
 };
 
 /** What the setup screen needs to count matches: no ids, no answers. */
-export type PoolEntry = { contest: string; topics: string[]; difficulty: number };
+export type PoolEntry = {
+  contest: string;
+  topics: string[];
+  difficulty: number;
+  /** Languages the question can be shown in; absent = its contest's only. */
+  langs?: ("en" | "ro")[];
+};
 
 export function matchesFilters(q: PoolEntry, f: PracticeFilters) {
+  const langs = q.langs ?? [contestLanguage(q.contest)];
   return (
     (f.contest === "all"
-      ? !f.lang || f.lang === "both" || contestLanguage(q.contest) === f.lang
+      ? !f.lang || f.lang === "both" || langs.includes(f.lang)
       : q.contest === f.contest) &&
     (f.topic === "all" || q.topics.includes(f.topic)) &&
     (f.difficulty === "mixed" || q.difficulty === f.difficulty)

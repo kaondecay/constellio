@@ -144,16 +144,19 @@ export function QuestionMeta({
   year,
   round,
   difficulty,
+  lang,
 }: {
   contest: string;
   year: number;
   round?: string | null;
   difficulty: number;
+  /** Language the question is shown in; defaults to its contest's. */
+  lang?: "en" | "ro";
 }) {
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
       <ContestBadge contest={contest} year={year || undefined} />
-      <LanguageTag lang={contestLanguage(contest)} />
+      <LanguageTag lang={lang ?? contestLanguage(contest)} />
       {round ? (
         <>
           <span aria-hidden="true" className="h-3.5 w-px bg-white/[0.12]" />

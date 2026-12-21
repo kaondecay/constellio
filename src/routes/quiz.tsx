@@ -33,7 +33,7 @@ import {
   saveRatedState,
   type RatedState,
 } from "@/lib/ratedQuizStorage";
-import { PRACTICE_LANGS, questionLanguage, type PracticeLang } from "@/lib/quizPractice";
+import { PRACTICE_LANGS, shownVersion, type PracticeLang } from "@/lib/quizPractice";
 import { canonicalUrl } from "@/lib/seo";
 
 export const Route = createFileRoute("/quiz")({
@@ -84,8 +84,10 @@ function safeNext(value: unknown): string | undefined {
 type Question = {
   id: string;
   category: string;
+  lang: "en" | "ro";
   text: string;
   choices: string[];
+  alt?: { text: string; choices: string[] };
   rating: number;
   elapsed: number;
 };
@@ -739,6 +741,10 @@ function RatedQuiz({ userId }: { userId: string }) {
   }
 
   const seconds = result ? result.seconds : Math.max(0, (now - started) / 1000);
+  // Translated questions switch language at once; the choices keep their order.
+  const shown = question
+    ? shownVersion(question, lang)
+    : { lang: uiLang, text: "", choices: [] as string[] };
 
   const deltaTone = (n: number) => (n > 0 ? RIGHT : n < 0 ? WRONG : "text-muted-foreground");
 
@@ -827,7 +833,7 @@ function RatedQuiz({ userId }: { userId: string }) {
               <span className={`${mono} text-[11px] tracking-[0.14em] text-muted-foreground uppercase tabular-nums`}>
                 {t("rated.rating", { n: result ? result.questionRating : question.rating })}
               </span>
-              <LanguageTag lang={questionLanguage(question.id)} />
+              <LanguageTag lang={shown.lang} />
             </p>
             <div className="text-right">
               <p className={monoLabel}>{t("rated.time")}</p>
@@ -840,17 +846,17 @@ function RatedQuiz({ userId }: { userId: string }) {
               </p>
             </div>
           </div>
-          {!result && lang !== "both" && questionLanguage(question.id) !== lang ? (
+          {!result && lang !== "both" && shown.lang !== lang ? (
             <p role="status" className="mt-4 text-[13px] leading-relaxed text-muted-foreground">
               {t("rated.langLocked")}
             </p>
           ) : null}
           <MathText
-            text={question.text}
+            text={shown.text}
             className="mt-6 text-[16px] leading-[1.8] text-foreground/90 [&_.katex]:text-[1.04em] [&_.katex-display]:my-6 [&_img]:mx-auto [&_img]:my-6 [&_img]:rounded-xl [&_img]:border [&_img]:border-white/[0.08] [&_img]:bg-white/[0.02] [&_img]:p-2"
           />
           <ol className="mt-8 border-t border-white/[0.06]">
-            {question.choices.map((c, i) => {
+            {shown.choices.map((c, i) => {
               const state: ChoiceState =
                 result && i === result.answer
                   ? "answer"

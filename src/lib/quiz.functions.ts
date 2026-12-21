@@ -5,8 +5,8 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { Database } from "@/integrations/supabase/types";
 import { clampRating, ratingChanges, START_RATING, type QuizCategory } from "./quizRating";
 import {
-  inLanguage,
   matchesFilters,
+  readableIn,
   PRACTICE_LANGS,
   validateSettings,
   withoutImmediateRepeat,
@@ -179,11 +179,22 @@ function poolFor<T extends { category: QuizCategory }>(questions: T[], mode: Qui
 type ServedQuestion = {
   id: string;
   category: QuizCategory;
+  /** Language of text and choices; `alt` is the other one, if translated. */
+  lang: "en" | "ro";
   text: string;
   choices: string[];
+  alt?: { text: string; choices: string[] };
   rating: number;
   elapsed: number;
 };
+
+/** Both wordings, never the answer or the solution. */
+const wording = (q: QuizQuestion) => ({
+  lang: q.lang,
+  text: q.text,
+  choices: q.choices,
+  ...(q.alt && { alt: { text: q.alt.text, choices: q.alt.choices } }),
+});
 type NextResult = {
   question: ServedQuestion | null;
   userRating: number;
@@ -245,7 +256,7 @@ export const getNextQuestion = createServerFn({ method: "POST" })
       );
       // The language narrows new deals only, never the lock looked up above:
       // switching language must not skip an open question.
-      const available = pool.filter((q) => !elsewhere.has(q.id) && inLanguage(q.id, data.lang));
+      const available = pool.filter((q) => !elsewhere.has(q.id) && readableIn(q, data.lang));
       if (available.length === 0)
         return {
           question: null,
@@ -311,8 +322,7 @@ export const getNextQuestion = createServerFn({ method: "POST" })
       question: {
         id: chosen.id,
         category: chosen.category,
-        text: chosen.text,
-        choices: chosen.choices,
+        ...wording(chosen),
         rating: served.questionRating,
         elapsed: served.elapsed,
       },
@@ -327,6 +337,15 @@ async function loadQuizQuestions(): Promise<QuizQuestions> {
   return (await import("virtual:quiz-questions")).default;
 }
 
+/** Worked solutions, loaded only to grade a practice test. */
+async function loadQuizSolutions() {
+  if (import.meta.env.DEV) {
+    const m = await import("./quizContent.server");
+    return m.splitSolutions(m.QUIZ_QUESTIONS).solutions;
+  }
+  return (await import("virtual:quiz-solutions")).default;
+}
+
 function localNext(
   questions: QuizQuestions,
   userId: string,
@@ -334,7 +353,7 @@ function localNext(
 ): NextResult {
   const user = localUser(localUsers, userId, data.hint, questions, START_RATING);
   const pool = withoutImmediateRepeat(
-    poolFor(questions, data.mode).pool.filter((q) => inLanguage(q.id, data.lang)),
+    poolFor(questions, data.mode).pool.filter((q) => readableIn(q, data.lang)),
     data.lang,
     (q) => q.id === user.lastId,
   );
@@ -356,8 +375,7 @@ function localNext(
     question: {
       id: chosen.id,
       category: chosen.category,
-      text: chosen.text,
-      choices: chosen.choices,
+      ...wording(chosen),
       rating: localQuestionRatings.get(chosen.id) ?? chosen.initialRating,
       elapsed: Math.max(0, (Date.now() - r.servedAt) / 1000),
     },
@@ -476,6 +494,7 @@ export const getPracticePool = createServerFn({ method: "POST" })
       contest: q.problem!.contest,
       topics: q.problem!.topics,
       difficulty: q.problem!.difficulty,
+      langs: q.alt ? ["en", "ro"] : [q.lang],
     }));
   });
 
@@ -508,6 +527,7 @@ export const startPracticeTest = createServerFn({ method: "POST" })
             contest: q.problem!.contest,
             topics: q.problem!.topics,
             difficulty: q.problem!.difficulty,
+            langs: q.alt ? ["en", "ro"] : [q.lang],
           },
           data,
         ),
@@ -532,10 +552,10 @@ export const startPracticeTest = createServerFn({ method: "POST" })
     return {
       token: `${payload}.${await sign(payload)}`,
       minutes: data.minutes,
+      lang: data.lang ?? "both",
       questions: picked.map((q) => ({
         id: q.id,
-        text: q.text,
-        choices: q.choices,
+        ...wording(q),
         problemId: q.problem!.id,
         title: q.problem!.title,
         contest: q.problem!.contest,
@@ -562,7 +582,7 @@ export const gradePracticeTest = createServerFn({ method: "POST" })
     if (token.u !== context.userId) throw new Error("This test is not valid.");
     if (data.choices.length !== token.q.length) throw new Error("Bad input");
 
-    const pool = await practicePool();
+    const [pool, solutions] = await Promise.all([practicePool(), loadQuizSolutions()]);
     const elapsed = (Date.now() - token.t) / 1000;
     // With a timer, time taken stops at the limit (auto-submit lands a moment late).
     const seconds = token.m ? Math.min(elapsed, token.m * 60) : elapsed;
@@ -577,7 +597,9 @@ export const gradePracticeTest = createServerFn({ method: "POST" })
         choice,
         answer: q?.answer ?? null,
         correct: !!q && choice === q.answer,
-        solution: q?.problem?.solution ?? null,
+        solution: (q && solutions[id]?.solution) ?? null,
+        /** The solution in the other language, when translated. */
+        solutionAlt: (q && solutions[id]?.solutionAlt) ?? null,
       };
     });
     return {

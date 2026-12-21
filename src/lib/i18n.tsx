@@ -899,7 +899,7 @@ const ro: Record<TKey, string> = {
   "rated.loading": "Se încarcă…",
   "rated.empty": "Încă nu există întrebări disponibile.",
   "rated.emptyLang": "Momentan nu există o întrebare nouă în această limbă. Alege Ambele.",
-  "rated.start": "Începe quiz-ul cu rating",
+  "rated.start": "Începe quizul cu rating",
   "rated.startLead":
     "Întrebările combină cultura generală și problemele scurte. Prima întrebare apare și cronometrul pornește abia când apeși pe Începe.",
   "rated.correct": "Corect!",
@@ -939,7 +939,7 @@ const ro: Record<TKey, string> = {
   "pt.preparing": "Se pregătește…",
   "pt.loadError": "Nu s-au putut încărca întrebările.",
   "pt.questionOf": "Întrebarea {i} / {n}",
-  "pt.answered": "{n} răspunse",
+  "pt.answered": "{n} cu răspuns",
   "pt.timeLeft": "Timp rămas",
   "pt.timeElapsed": "Timp scurs",
   "pt.prev": "Înapoi",

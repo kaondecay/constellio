@@ -9,10 +9,15 @@ import {
   hasMissingImage,
   MISSING_IMAGE_IDS,
   DUPLICATE_PROBLEM_IDS,
+  EXCLUDED_IDS,
   QUIZ_QUESTIONS,
   questionKey,
   SKIPPED_PROBLEM_IDS,
+  splitSolutions,
+  TRANSLATION_PROBLEMS,
 } from "./quizContent.server";
+import { readableIn, shownVersion } from "./quizPractice";
+import { punctuationDashes } from "./quizTranslations";
 
 const problemFiles = import.meta.glob(
   [
@@ -40,7 +45,9 @@ describe("multiple-choice problem bank imports", () => {
       const skipped =
         SKIPPED_PROBLEM_IDS.includes(id) ||
         MISSING_IMAGE_IDS.includes(`short-problems/${id}`) ||
-        id in EXCLUDED_PROBLEMS;
+        id in EXCLUDED_PROBLEMS ||
+        // A copy of an excluded question (e.g. ojaa-18-s-g-10 = ojaa-18-j-g-06) goes with it.
+        EXCLUDED_IDS.includes(`short-problems/${id}`);
       expect(imported !== skipped, id).toBe(true);
     }
   });
@@ -73,10 +80,11 @@ describe("multiple-choice problem bank imports", () => {
   it("gives auto-imported problems exactly four choices and their metadata", () => {
     const q = QUIZ_QUESTIONS.find((x) => x.id === "short-problems/ojaa-20-j-g-01");
     expect(q?.choices).toEqual([
-      "1-Saturn",
-      "3-Saturn, Uranus, Neptun",
-      "4-Jupiter, Saturn, Uranus, Neptun",
-      "2-Jupiter, Saturn",
+      // Cleaned up by translations/ro/ojaa-20.md ("1-Saturn" in the paper).
+      "1: Saturn",
+      "3: Saturn, Uranus, Neptun",
+      "4: Jupiter, Saturn, Uranus, Neptun",
+      "2: Jupiter, Saturn",
     ]);
     expect(q?.answer).toBe(2);
     expect(q?.problem?.contest).toBe("OJAA");
@@ -138,10 +146,10 @@ describe("questions with missing images", () => {
     expect(QUIZ_QUESTIONS.some((q) => q.problem?.id === "ojaa-10-j-s-g-01")).toBe(false);
   });
 
-  it("links only images that exist in public/", () => {
+  it("links only images that exist in public/ (translations included)", () => {
     const missing: string[] = [];
     for (const q of QUIZ_QUESTIONS) {
-      for (const s of [q.text, ...q.choices]) {
+      for (const s of [q.text, ...q.choices, ...(q.alt ? [q.alt.text, ...q.alt.choices] : [])]) {
         for (const m of s.matchAll(/!\[[^\]]*\]\(([^)\s]*)/g)) {
           const src = m[1];
           if (!src || (!/^https?:/.test(src) && !fs.existsSync(path.join("public", decodeURI(src)))))
@@ -150,5 +158,95 @@ describe("questions with missing images", () => {
       }
     }
     expect(missing).toEqual([]);
+  });
+});
+
+describe("questions with a wrong or indefensible key", () => {
+  it("documents every exclusion with a reason", () => {
+    for (const [id, why] of Object.entries(EXCLUDED_PROBLEMS)) {
+      expect(id).toMatch(/^(ojaa|onaa|usaaao)-\d{2}-[a-z0-9-]+-g-\d{2}$/);
+      expect(why.length).toBeGreaterThan(20);
+    }
+  });
+
+  it("never deals an excluded problem, under any id or as a copy", () => {
+    const excluded = new Set(Object.keys(EXCLUDED_PROBLEMS));
+    const leaked = QUIZ_QUESTIONS.filter(
+      (q) => excluded.has(q.id.slice(q.id.indexOf("/") + 1)) || (q.problem && excluded.has(q.problem.id)),
+    ).map((q) => q.id);
+    expect(leaked).toEqual([]);
+    const pool = new Set(QUIZ_QUESTIONS.map((q) => q.id));
+    expect(EXCLUDED_IDS.filter((id) => pool.has(id))).toEqual([]);
+  });
+});
+
+describe("English and Romanian versions", () => {
+  it("uses every translation entry", () => {
+    expect(TRANSLATION_PROBLEMS).toEqual([]);
+  });
+
+  it("gives every active question both languages, with matching choices", () => {
+    const missing = QUIZ_QUESTIONS.filter((q) => !q.alt).map((q) => q.id);
+    expect(missing).toEqual([]);
+    for (const q of QUIZ_QUESTIONS) {
+      expect(q.alt!.choices.length, q.id).toBe(q.choices.length);
+      expect(q.alt!.text.trim(), q.id).not.toBe("");
+    }
+  });
+
+  it("translates the worked solution wherever the original has one", () => {
+    const missing = QUIZ_QUESTIONS.filter((q) => q.problem?.solution && !q.alt?.solution).map((q) => q.id);
+    expect(missing).toEqual([]);
+  });
+
+  it("leaves no punctuation dashes in question text or choices", () => {
+    const bad: string[] = [];
+    for (const q of QUIZ_QUESTIONS)
+      for (const s of [q.text, ...q.choices, q.alt!.text, ...q.alt!.choices])
+        if (punctuationDashes(s).length) bad.push(`${q.id}: ${s.slice(0, 80)}`);
+    expect(bad).toEqual([]);
+  });
+
+  it("ends no choice with list punctuation", () => {
+    const bad = QUIZ_QUESTIONS.flatMap((q) => [...q.choices, ...q.alt!.choices].filter((c) => /;\s*$/.test(c)).map((c) => `${q.id}: ${c}`));
+    expect(bad).toEqual([]);
+  });
+});
+
+describe("serving the chosen language", () => {
+  it("can deal every active question in English, in Romanian and as written", () => {
+    for (const lang of ["en", "ro", "both"] as const)
+      expect(QUIZ_QUESTIONS.filter((q) => readableIn(q, lang)).length, lang).toBe(QUIZ_QUESTIONS.length);
+  });
+
+  it("shows each question in the language picked", () => {
+    for (const q of QUIZ_QUESTIONS) {
+      for (const lang of ["en", "ro"] as const) {
+        const v = shownVersion(q, lang);
+        expect(v.lang, q.id).toBe(lang);
+        expect(v.choices.length, q.id).toBe(q.choices.length);
+      }
+      expect(shownVersion(q, "both").text, q.id).toBe(q.text);
+    }
+  });
+});
+
+describe("solutions apart from the questions", () => {
+  const { questions, solutions } = splitSolutions(QUIZ_QUESTIONS);
+
+  it("keeps every question and drops only the solutions", () => {
+    expect(questions.map((q) => q.id)).toEqual(QUIZ_QUESTIONS.map((q) => q.id));
+    for (const q of questions) {
+      expect(q.problem?.solution ?? null).toBeNull();
+      expect(q.alt && "solution" in q.alt).toBeFalsy();
+    }
+    expect(QUIZ_QUESTIONS.some((q) => q.problem?.solution)).toBe(true);
+  });
+
+  it("files both languages' solutions under the quiz id", () => {
+    for (const q of QUIZ_QUESTIONS) {
+      if (!q.problem?.solution && !q.alt?.solution) continue;
+      expect(solutions[q.id]).toEqual({ solution: q.problem?.solution ?? null, solutionAlt: q.alt?.solution ?? null });
+    }
   });
 });
