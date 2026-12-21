@@ -1,4 +1,4 @@
-import { createServerFn } from "@tanstack/react-start";
+import { createIsomorphicFn, createServerFn } from "@tanstack/react-start";
 import type { NumericCheck } from "./numericAnswer";
 import type { ParsedProblem, ProblemSummary } from "./problemParse";
 
@@ -10,12 +10,32 @@ import type { ParsedProblem, ProblemSummary } from "./problemParse";
  */
 export const PROBLEM_STALE_TIME = import.meta.env.DEV ? 0 : Infinity;
 
+/**
+ * The problem list as a static file, built by vite-plugins/problem-index.ts
+ * (and served live by its dev middleware). Same fields as ProblemSummary.
+ */
+export const PROBLEM_INDEX_URL = "/problem-index.json";
+
 export const getProblemIndex = createServerFn({ method: "GET" }).handler(
   async (): Promise<ProblemSummary[]> => {
     const { getProblemsIndex } = await import("./problemContent.server");
     return getProblemsIndex();
   },
 );
+
+/**
+ * The /problem-bank list. Server rendering (and prerendering) reads it in
+ * process; the browser downloads the static PROBLEM_INDEX_URL, which
+ * Cloudflare serves from its assets without running the Worker. Asset
+ * responses are revalidated by ETag, so a new deploy is picked up at once.
+ */
+export const loadProblemIndex = createIsomorphicFn()
+  .server(() => getProblemIndex())
+  .client(async (): Promise<ProblemSummary[]> => {
+    const res = await fetch(PROBLEM_INDEX_URL);
+    if (!res.ok) throw new Error(`${PROBLEM_INDEX_URL}: ${res.status}`);
+    return (await res.json()) as ProblemSummary[];
+  });
 
 /**
  * A problem as the page receives it: the numerical checker's target stays on

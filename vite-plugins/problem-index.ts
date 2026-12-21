@@ -16,6 +16,13 @@ const QUIZ_SOLUTIONS_ID = "virtual:quiz-solutions";
 const RESOLVED_QUIZ_SOLUTIONS_ID = "\0" + QUIZ_SOLUTIONS_ID;
 
 const SEARCH_FILE = "problem-search.json";
+/**
+ * The /problem-bank list (ProblemSummary[]) as a static file. Cloudflare serves
+ * it from the assets without starting the Worker (whose server-function
+ * encoding of this list cost ~15 ms CPU per request). Keep in step with
+ * PROBLEM_INDEX_URL in src/lib/problems.functions.ts.
+ */
+const INDEX_FILE = "problem-index.json";
 
 /**
  * Builds a lightweight index (id, title, contest, year, topics, difficulty)
@@ -49,6 +56,15 @@ export function problemIndexPlugin(): Plugin {
         }
         return true;
       });
+  }
+
+  /**
+   * The list page's catalogue fields only (toSummary: id, titles, contest,
+   * year, round, topics, difficulty). Both the server's `virtual:problem-index`
+   * and the static INDEX_FILE come from here, so they never differ.
+   */
+  function summaries(files = collectFiles()) {
+    return parseAll(files).map(toSummary);
   }
 
   /** Searchable text for the header search. No answers, hints or solutions. */
@@ -119,16 +135,23 @@ export function problemIndexPlugin(): Plugin {
           this.addWatchFile(path.join(dir, file));
         }
       }
-      return `export default ${JSON.stringify(parseAll(files).map(toSummary))};`;
+      return `export default ${JSON.stringify(summaries(files))};`;
     },
     generateBundle() {
       if (this.environment.name !== "client") return;
       this.emitFile({ type: "asset", fileName: SEARCH_FILE, source: searchJson() });
+      this.emitFile({ type: "asset", fileName: INDEX_FILE, source: JSON.stringify(summaries()) });
     },
     configureServer(server) {
       server.middlewares.use(`/${SEARCH_FILE}`, (_req, res) => {
         res.setHeader("content-type", "application/json");
         res.end(searchJson());
+      });
+      // Dev: built from content/problems/ on every request, so edits show at once.
+      server.middlewares.use(`/${INDEX_FILE}`, (_req, res) => {
+        res.setHeader("content-type", "application/json");
+        res.setHeader("cache-control", "no-store");
+        res.end(JSON.stringify(summaries()));
       });
       server.watcher.add(dir);
       const onFsChange = (file: string) => {
