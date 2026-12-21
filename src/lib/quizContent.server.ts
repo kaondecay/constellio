@@ -142,9 +142,30 @@ function problemIdOf(q: QuizQuestion) {
   return PROBLEM_BY_ID.has(base) ? base : null;
 }
 
+/**
+ * A figure placeholder such as `(imagine lipsă)` or `(missing image)` in the
+ * text or any choice: the question can't be answered, so it never reaches
+ * players. Image paths are checked against `public/` by quizContent.test.ts.
+ */
+const MISSING_IMAGE = /imagine\s+lips[ăa]|missing\s+image|image\s+missing/i;
+export function hasMissingImage(q: Pick<QuizQuestion, "text" | "choices">) {
+  return [q.text, ...q.choices].some((s) => MISSING_IMAGE.test(s));
+}
+
+/** Ids left out because a figure is missing (hand-written and imported). */
+export const MISSING_IMAGE_IDS: string[] = [];
+const keepAnswerable = (q: QuizQuestion) => {
+  if (!hasMissingImage(q)) return true;
+  MISSING_IMAGE_IDS.push(q.id);
+  return false;
+};
+
 const HANDWRITTEN = Object.entries(files)
   .map(([p, raw]) => parse(p, raw))
   .filter((q): q is QuizQuestion => q !== null)
+  // Before COVERED: a broken copy must not block the problem-bank grilă,
+  // which may carry the figure.
+  .filter(keepAnswerable)
   .map((q) => {
     // Either folder: a conceptual grilă moved to general-knowledge must still
     // block its auto-import, or it would come back under short-problems.
@@ -156,14 +177,28 @@ const HANDWRITTEN = Object.entries(files)
 // Hand-written quiz files win: their problems are not imported a second time.
 const COVERED = new Set(HANDWRITTEN.map((q) => q.problem?.id).filter(Boolean));
 
+/**
+ * Problem-bank grile kept out of the quiz on purpose, with the reason. The
+ * problem-bank page still shows them.
+ */
+export const EXCLUDED_PROBLEMS: Record<string, string> = {
+  // Barem key is D, but picture D shows a ~7-day (first-quarter) Moon, not 25 days.
+  "ojaa-10-j-s-g-01": "official key contradicts the figure",
+};
+
 const AUTO: QuizQuestion[] = [];
 /** Grilă problems left out because their choices or answer don't parse. */
 export const SKIPPED_PROBLEM_IDS: string[] = [];
 for (const p of PROBLEMS) {
-  if (COVERED.has(p.id)) continue;
+  if (COVERED.has(p.id) || p.id in EXCLUDED_PROBLEMS) continue;
   const q = problemToQuestion(p);
-  if (q) AUTO.push(q);
-  else SKIPPED_PROBLEM_IDS.push(p.id);
+  if (!q) SKIPPED_PROBLEM_IDS.push(p.id);
+  else if (keepAnswerable(q)) AUTO.push(q);
+}
+if (MISSING_IMAGE_IDS.length) {
+  console.warn(
+    `[quiz] ${MISSING_IMAGE_IDS.length} questions left out (missing image): ${MISSING_IMAGE_IDS.join(", ")}`,
+  );
 }
 SKIPPED_PROBLEM_IDS.sort();
 if (SKIPPED_PROBLEM_IDS.length) {

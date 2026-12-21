@@ -219,10 +219,17 @@ export const getNextQuestion = createServerFn({ method: "POST" })
       console.error(sessionsError);
       throw new Error("Could not load your quiz.");
     }
-    const mine = (sessions ?? []).find((s) => s.mode === data.mode);
+    // The rated quiz now deals from one pool ("all"). A question still open
+    // in a former per-category mode is served first, under its own mode, so
+    // it isn't stranded (quiz_record_answer grades by question, not mode).
+    const rows = sessions ?? [];
+    const mine =
+      rows.find((s) => s.mode === data.mode) ??
+      (data.mode === "all" ? rows.find((s) => s.mode !== "all") : undefined);
     let chosen = mine
       ? pool.find((q) => q.id === mine.question_id && q.category === mine.category)
       : undefined;
+    const dealMode = (chosen && mine ? mine.mode : data.mode) as QuizMode;
     let round = mine?.round ?? 1;
     let resetCategory: QuizCategory | null = null;
 
@@ -295,7 +302,7 @@ export const getNextQuestion = createServerFn({ method: "POST" })
       if (!fresh.length) resetCategory = chosen.category;
     }
 
-    const served = await dealQuestion(db, userId, data.mode, chosen, round);
+    const served = await dealQuestion(db, userId, dealMode, chosen, round);
     return {
       userRating: served.userRating,
       resetCategory,

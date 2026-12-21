@@ -1,7 +1,13 @@
 import { describe, expect, it } from "vitest";
 
+import fs from "node:fs";
+import path from "node:path";
+
 import {
   DUPLICATE_IDS,
+  EXCLUDED_PROBLEMS,
+  hasMissingImage,
+  MISSING_IMAGE_IDS,
   DUPLICATE_PROBLEM_IDS,
   QUIZ_QUESTIONS,
   questionKey,
@@ -31,7 +37,10 @@ describe("multiple-choice problem bank imports", () => {
     for (const id of grileIds) {
       // A copy of a question already dealt (e.g. Seniori 2 = Seniori 1) counts as imported.
       const imported = importedProblemIds.has(id) || DUPLICATE_PROBLEM_IDS.has(id);
-      const skipped = SKIPPED_PROBLEM_IDS.includes(id);
+      const skipped =
+        SKIPPED_PROBLEM_IDS.includes(id) ||
+        MISSING_IMAGE_IDS.includes(`short-problems/${id}`) ||
+        id in EXCLUDED_PROBLEMS;
       expect(imported !== skipped, id).toBe(true);
     }
   });
@@ -82,10 +91,10 @@ describe("multiple-choice problem bank imports", () => {
   });
 
   it("does not re-import a grilă moved to general-knowledge", () => {
-    const q = QUIZ_QUESTIONS.find((x) => x.id === "general-knowledge/ojaa-10-j-s-g-01");
+    const q = QUIZ_QUESTIONS.find((x) => x.id === "general-knowledge/ojaa-10-j-s-g-03");
     expect(q?.category).toBe("general-knowledge");
-    expect(q?.problem?.id).toBe("ojaa-10-j-s-g-01");
-    expect(QUIZ_QUESTIONS.filter((x) => x.problem?.id === "ojaa-10-j-s-g-01")).toHaveLength(1);
+    expect(q?.problem?.id).toBe("ojaa-10-j-s-g-03");
+    expect(QUIZ_QUESTIONS.filter((x) => x.problem?.id === "ojaa-10-j-s-g-03")).toHaveLength(1);
   });
 
   it("deals each question once, in one category only", () => {
@@ -104,5 +113,42 @@ describe("multiple-choice problem bank imports", () => {
     expect(ids).toContain("general-knowledge/ojaa-14-j-s-g-01"); // azimuth of South
     expect(ids).not.toContain("short-problems/onaa-23-j2-g-06");
     expect(DUPLICATE_IDS).toContain("short-problems/ojaa-26-j-g-05");
+  });
+});
+
+describe("questions with missing images", () => {
+  it("spots figure placeholders in the text or a choice", () => {
+    expect(hasMissingImage({ text: "Care imagine?", choices: ["(imagine lipsă)", "B"] })).toBe(true);
+    expect(hasMissingImage({ text: "Which one? (missing image)", choices: ["A", "B"] })).toBe(true);
+    expect(hasMissingImage({ text: "Imaginea formată de lentilă este:", choices: ["reală", "virtuală"] })).toBe(false);
+  });
+
+  it("never deals a question with a placeholder", () => {
+    expect(QUIZ_QUESTIONS.filter(hasMissingImage).map((q) => q.id)).toEqual([]);
+    // The two OJAA 2010 copies whose pictures were lost; the problem-bank
+    // grilă, which carries the recovered figure, is imported instead.
+    expect(MISSING_IMAGE_IDS).toContain("general-knowledge/ojaa-10-j-s-g-01");
+    expect(MISSING_IMAGE_IDS).toContain("general-knowledge/ojaa-10-j-s-g-02");
+    expect(QUIZ_QUESTIONS.some((q) => q.id === "short-problems/ojaa-10-j-s-g-02")).toBe(true);
+  });
+
+  it("keeps ojaa-10-j-s-g-01 out: its official key contradicts the figure", () => {
+    expect(EXCLUDED_PROBLEMS).toHaveProperty("ojaa-10-j-s-g-01");
+    expect(QUIZ_QUESTIONS.filter((q) => q.id.endsWith("/ojaa-10-j-s-g-01"))).toEqual([]);
+    expect(QUIZ_QUESTIONS.some((q) => q.problem?.id === "ojaa-10-j-s-g-01")).toBe(false);
+  });
+
+  it("links only images that exist in public/", () => {
+    const missing: string[] = [];
+    for (const q of QUIZ_QUESTIONS) {
+      for (const s of [q.text, ...q.choices]) {
+        for (const m of s.matchAll(/!\[[^\]]*\]\(([^)\s]*)/g)) {
+          const src = m[1];
+          if (!src || (!/^https?:/.test(src) && !fs.existsSync(path.join("public", decodeURI(src)))))
+            missing.push(`${q.id}: ${src || "(empty)"}`);
+        }
+      }
+    }
+    expect(missing).toEqual([]);
   });
 });

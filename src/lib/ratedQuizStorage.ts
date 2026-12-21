@@ -4,8 +4,9 @@
  * before the server answers, and carries the locks in local development,
  * where the server keeps them only in memory.
  *
- * Each category (Both, General knowledge, Short problems) has its own open
- * question, so switching shows that category's question, never another's.
+ * The rated quiz deals from one pool ("all"). Locks saved under the former
+ * per-category modes (general-knowledge, short-problems) are still read, so a
+ * question left open there is restored and answered, never stranded.
  *
  * Only question ids are stored here, never answers.
  */
@@ -18,8 +19,9 @@ export type StorageLike = Pick<Storage, "getItem" | "setItem">;
 export type RatedLocks = Partial<Record<QuizMode, string>>;
 
 export type RatedState = {
-  /** Served and not yet answered, per category: shown again until answered. */
+  /** Served and not yet answered: shown again until answered. */
   locks: RatedLocks;
+  /** Always "all" since categories were merged; a saved category is ignored. */
   mode: QuizMode;
   /** The player's language choice; absent = follow the interface language. */
   lang?: PracticeLang;
@@ -91,7 +93,7 @@ export function loadRatedState(storage: StorageLike, userId: string): RatedState
     const v = JSON.parse(raw) as Record<string, unknown>;
     return {
       locks: parseLocks(v),
-      mode: MODES.includes(v.mode as QuizMode) ? (v.mode as QuizMode) : "all",
+      mode: "all",
       ...(PRACTICE_LANGS.includes(v.lang as PracticeLang) ? { lang: v.lang as PracticeLang } : {}),
       seenIds: Array.isArray(v.seenIds)
         ? v.seenIds.filter((s): s is string => typeof s === "string")
@@ -110,14 +112,6 @@ export function saveRatedState(storage: StorageLike, userId: string, state: Rate
   } catch {
     // Storage full or blocked: the server still holds the locks.
   }
-}
-
-/**
- * The player picked a category. Only the preference changes: every
- * category's open question stays locked until it is answered.
- */
-export function selectMode(state: RatedState, mode: QuizMode): RatedState {
-  return { ...state, mode };
 }
 
 /**

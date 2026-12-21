@@ -185,6 +185,17 @@ describe("deal and answer cycle (local store)", () => {
     const user = localUser(new Map(), "u", noHint, all, 1000);
     expect(deal(user, "general-knowledge").kind).toBe("question");
     expect(deal(user, "short-problems", false).kind).toBe("idle");
+  });
+
+  // One pool since categories were merged: a question left open in a former
+  // category is served in "all" until it is answered, never stranded.
+  it("serves a legacy category lock in the one pool", () => {
+    const user = localUser(new Map(), "u", noHint, all, 1000);
+    const r = deal(user, "general-knowledge");
+    if (r.kind !== "question") throw new Error(r.kind);
+    const again = deal(user, "all", false);
+    expect(again.kind === "question" && again.question.id).toBe(r.question.id);
+    localAnswer(user, r.question.id);
     expect(deal(user, "all", false).kind).toBe("idle");
   });
 
@@ -229,7 +240,8 @@ describe("deal and answer cycle (local store)", () => {
     const s = deal(user, "short-problems", false);
     expect(g.kind === "question" && g.question.id).toBe(gk[2].id);
     expect(s.kind === "question" && s.question.id).toBe(sp[1].id);
-    expect(deal(user, "all", false).kind).toBe("idle");
+    // "all" has none of its own, so it serves a legacy one.
+    expect(deal(user, "all", false).kind).toBe("question");
     expect(user.rating).toBe(1100);
   });
 

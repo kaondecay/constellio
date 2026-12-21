@@ -91,6 +91,15 @@ export function localDeal<T extends Q>(
   if (session && open && fits(open, mode))
     return { kind: "question", question: open, resetCategory: null, servedAt: session.servedAt };
   user.sessions.delete(mode); // a lock on a question that no longer exists
+  if (mode === "all") {
+    // One pool now: a question still open in a former category comes first.
+    for (const [m, s] of user.sessions) {
+      const q = questions.find((x) => x.id === s.questionId);
+      if (q && fits(q, m))
+        return { kind: "question", question: q, resetCategory: null, servedAt: s.servedAt };
+      user.sessions.delete(m);
+    }
+  }
   if (!deal) return { kind: "idle" };
 
   const elsewhere = new Set([...user.sessions.values()].map((s) => s.questionId));

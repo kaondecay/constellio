@@ -23,7 +23,7 @@ import { AnswerRow, LanguageTag, OrbitMark, Readout, WithCode } from "@/componen
 import { MathText } from "@/components/problems/MathText";
 import { supabase } from "@/integrations/supabase/client";
 import { useI18n, type TKey } from "@/lib/i18n";
-import { getNextQuestion, submitAnswer, type QuizMode } from "@/lib/quiz.functions";
+import { getNextQuestion, submitAnswer } from "@/lib/quiz.functions";
 import {
   clearLock,
   getOrCreateSalt,
@@ -31,7 +31,6 @@ import {
   lockProblem,
   recordAnswer,
   saveRatedState,
-  selectMode,
   type RatedState,
 } from "@/lib/ratedQuizStorage";
 import { PRACTICE_LANGS, questionLanguage, type PracticeLang } from "@/lib/quizPractice";
@@ -91,12 +90,6 @@ type Question = {
   elapsed: number;
 };
 type Result = Awaited<ReturnType<typeof submitAnswer>>;
-
-const MODES: { id: QuizMode; label: TKey }[] = [
-  { id: "all", label: "rated.mode.all" },
-  { id: "general-knowledge", label: "rated.mode.gk" },
-  { id: "short-problems", label: "rated.mode.sp" },
-];
 
 function QuizPage() {
   const { t } = useI18n();
@@ -618,7 +611,6 @@ function RatedQuiz({ userId }: { userId: string }) {
   const [saved] = useState(() => loadRatedState(window.localStorage, userId));
   const [salt] = useState(() => getOrCreateSalt(window.localStorage));
   const stateRef = useRef<RatedState>(saved);
-  const [mode, setMode] = useState<QuizMode>(saved.mode);
   const [langChoice, setLangChoice] = useState<PracticeLang | undefined>(saved.lang);
   // Until the player picks one, new questions follow the interface language.
   const lang: PracticeLang = langChoice ?? uiLang;
@@ -634,10 +626,10 @@ function RatedQuiz({ userId }: { userId: string }) {
   const [error, setError] = useState<string | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
   const [local, setLocal] = useState(false);
-  /** The last deal found no question in the chosen category. */
+  /** The last deal found no question. */
   const [empty, setEmpty] = useState(false);
   const lastDealRef = useRef(false);
-  /** Bumped by every request: a reply to an older one (an earlier category) is dropped. */
+  /** Bumped by every request: a reply to an older one is dropped. */
   const requestRef = useRef(0);
 
   const persist = useCallback(
@@ -650,19 +642,15 @@ function RatedQuiz({ userId }: { userId: string }) {
 
   /**
    * The latest saved state, which another tab may have changed (answering
-   * there unlocks the question here too), keeping this tab's category.
+   * there unlocks the question here too).
    */
   const fresh = useCallback(() => {
-    stateRef.current = {
-      ...loadRatedState(window.localStorage, userId),
-      mode: stateRef.current.mode,
-    };
+    stateRef.current = loadRatedState(window.localStorage, userId);
     return stateRef.current;
   }, [userId]);
 
-  // `deal: false` (page opening, category switch) only restores the chosen
-  // category's open question; its start screen shows otherwise. Each category
-  // has its own lock, so it never shows another category's question.
+  // `deal: false` (page opening) only restores the open question; the start
+  // screen shows otherwise. One pool: general knowledge and short problems.
   const load = useCallback(
     async (deal: boolean) => {
       const request = ++requestRef.current;
@@ -675,7 +663,7 @@ function RatedQuiz({ userId }: { userId: string }) {
       setQuestion(undefined);
       try {
         const s = fresh();
-        const mode = s.mode;
+        const mode = "all" as const; // one pool for every question
         // The server keeps the locks; the hint restores them in local dev after a restart.
         const r = await next({
           data: {
@@ -743,17 +731,6 @@ function RatedQuiz({ userId }: { userId: string }) {
     }
   }
 
-  // Each category keeps its own open question, locked until it is answered:
-  // switching shows that category's question (or its start screen), and
-  // switching back shows the one left there, timer still running.
-  function chooseMode(m: QuizMode) {
-    if (m === stateRef.current.mode) return;
-    if (picked !== null && !result) return; // an answer is being sent
-    setMode(m);
-    persist(selectMode(stateRef.current, m));
-    load(false);
-  }
-
   // The open question stays; the choice applies from the next one dealt.
   function chooseLang(l: PracticeLang) {
     setLangChoice(l);
@@ -767,24 +744,8 @@ function RatedQuiz({ userId }: { userId: string }) {
 
   return (
     <div className="space-y-8">
-      {/* Category on the left, the rating readout on the right */}
+      {/* Language on the left, the rating readout on the right */}
       <div className="flex flex-wrap items-end justify-between gap-6 border-b border-white/[0.08] pb-6">
-        <div>
-          <p className={monoLabel}>{t("rated.category")}</p>
-          <div className="mt-3 flex flex-wrap items-center gap-2">
-            {MODES.map((m) => (
-              <button
-                key={m.id}
-                type="button"
-                onClick={() => chooseMode(m.id)}
-                aria-pressed={mode === m.id}
-                className={chip(mode === m.id)}
-              >
-                {t(m.label)}
-              </button>
-            ))}
-          </div>
-        </div>
         <div>
           <p className={monoLabel}>{t("pt.lang")}</p>
           <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -860,7 +821,7 @@ function RatedQuiz({ userId }: { userId: string }) {
           <div className="flex items-end justify-between gap-4 border-b border-white/[0.06] pb-4">
             <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
               <span className={monoLabel}>
-                {question.category === "short-problems" ? t("rated.cat.sp") : t("rated.mode.gk")}
+                {question.category === "short-problems" ? t("rated.cat.sp") : t("rated.cat.gk")}
               </span>
               <span aria-hidden="true" className="h-3.5 w-px bg-white/[0.12]" />
               <span className={`${mono} text-[11px] tracking-[0.14em] text-muted-foreground uppercase tabular-nums`}>

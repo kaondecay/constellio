@@ -8,7 +8,6 @@ import {
   lockProblem,
   recordAnswer,
   saveRatedState,
-  selectMode,
   SALT_KEY,
   type StorageLike,
 } from "./ratedQuizStorage";
@@ -87,32 +86,31 @@ describe("refresh lock", () => {
 
 // Regression: one lock was shared by all categories, so every category
 // showed the same question.
-describe("category switch", () => {
-  it("keeps a separate open question per category", () => {
+describe("one pool, legacy category locks", () => {
+  it("keeps legacy per-category locks apart", () => {
     let s = lockProblem(emptyState(), "all", "short-problems/x");
-    s = lockProblem(selectMode(s, "general-knowledge"), "general-knowledge", "general-knowledge/y");
-    s = lockProblem(selectMode(s, "short-problems"), "short-problems", "short-problems/z");
-    expect(s.locks).toEqual({
-      all: "short-problems/x",
-      "general-knowledge": "general-knowledge/y",
-      "short-problems": "short-problems/z",
-    });
-    expect(new Set(Object.values(s.locks)).size).toBe(3);
+    s = lockProblem(s, "general-knowledge", "general-knowledge/y");
+    expect(s.locks).toEqual({ all: "short-problems/x", "general-knowledge": "general-knowledge/y" });
   });
 
-  it("switching changes only the category; every lock survives a reload", () => {
+  it("forgets a saved category: every player deals from the one pool", () => {
     const storage = memoryStorage();
     const open = lockProblem(
       { ...emptyState(), mode: "short-problems" },
       "short-problems",
       "short-problems/a",
     );
-    saveRatedState(storage, "u1", selectMode(open, "general-knowledge"));
+    saveRatedState(storage, "u1", open);
     const reloaded = loadRatedState(storage, "u1");
-    expect(reloaded.mode).toBe("general-knowledge");
+    expect(reloaded.mode).toBe("all");
+    // The question left open in the old category survives, to be answered.
     expect(reloaded.locks).toEqual({ "short-problems": "short-problems/a" });
-    // Nothing is open in the new category: its start screen shows.
-    expect(reloaded.locks["general-knowledge"]).toBeUndefined();
+  });
+
+  it("moves a legacy lock to the pool when it is served there", () => {
+    let s = lockProblem(emptyState(), "short-problems", "short-problems/a");
+    s = lockProblem(s, "all", "short-problems/a");
+    expect(s.locks).toEqual({ all: "short-problems/a" });
   });
 
   it("answering one category's question leaves the others locked", () => {
