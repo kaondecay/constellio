@@ -15,7 +15,8 @@ export function MathText({ text, className = "" }: { text: string; className?: s
     <div
       // `math-text` (src/styles.css) makes wide display equations scroll inside
       // their own strip with a thin dark scrollbar, never widening the page.
-      className={`math-text max-w-full min-w-0 space-y-3 leading-relaxed [&_.katex-display]:my-4 [&_img]:mt-3 [&_img]:max-w-full [&_img]:rounded-xl [&_img]:border [&_img]:border-border/50 ${className}`}
+      // No common ligatures: Manrope draws "(c)" as "©", garbling part labels.
+      className={`math-text max-w-full [font-variant-ligatures:no-common-ligatures] min-w-0 space-y-3 leading-relaxed [&_.katex-display]:my-4 [&_img]:mt-3 [&_img]:max-w-full [&_img]:rounded-xl [&_img]:border [&_img]:border-border/50 ${className}`}
       dangerouslySetInnerHTML={{ __html: html }}
     />
   );
@@ -140,5 +141,10 @@ export function renderMathText(text: string) {
  */
 export function MathInline({ text, className = "" }: { text: string; className?: string }) {
   const html = useMemo(() => renderMath(text.replace(/\s*\n\s*/g, " ")), [text]);
-  return <span className={className} dangerouslySetInnerHTML={{ __html: html }} />;
+  return (
+    <span
+      className={`[font-variant-ligatures:no-common-ligatures] ${className}`}
+      dangerouslySetInnerHTML={{ __html: html }}
+    />
+  );
 }

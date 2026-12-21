@@ -29,6 +29,33 @@ export function parseAnswerLetter(
   return i === -1 || i >= maxChoices ? null : i;
 }
 
+/**
+ * A multiple-choice ("grilă") problem id has a standalone `g` segment
+ * (`ojaa-22-s1-g-07`, `usaaao-23-r1-g-05`). Theory problems (`ioaa-18-08`,
+ * `ojaa-22-s1-p-01`) never do, even when their parts are labelled (a)–(d).
+ */
+export function isGrilaId(id: string): boolean {
+  return /(?:^|-)g(?:-|$)/i.test(id);
+}
+
+/**
+ * Answer rows for a problem-bank page: only for a grilă id whose statement
+ * ends in a clean a)–d) list (USAAAO: up to a–e). Anything else is `null` and
+ * the statement is shown exactly as written. `correct` is null when the key
+ * is disputed or has notes; the rows still work, without a verdict.
+ */
+export function problemChoices(
+  id: string,
+  contest: string,
+  statement: string | null | undefined,
+  answer: string | null | undefined,
+): { text: string; choices: string[]; correct: number | null } | null {
+  if (!statement || !isGrilaId(id)) return null;
+  const max = contest === "USAAAO" ? 5 : 4;
+  const split = splitChoices(statement, max);
+  return split ? { ...split, correct: parseAnswerLetter(answer, max) } : null;
+}
+
 /** Replaces math and images with spaces, keeping every index in place. */
 function maskNonText(text: string) {
   const blank = (m: string) => m.replace(/[^\n]/g, " ");

@@ -5,7 +5,7 @@ import { MathInline } from "@/components/problems/MathText";
 import { useI18n } from "@/lib/i18n";
 
 const mono = "font-[family-name:var(--font-mono)]";
-const LETTERS = ["A", "B", "C", "D"];
+const LETTERS = ["A", "B", "C", "D", "E"];
 
 type RowState = "idle" | "picked" | "correct" | "wrong";
 
@@ -23,7 +23,7 @@ export function ChoiceList({
   onCorrect,
 }: {
   choices: string[];
-  /** Index 0–3 of the right option, or null when the answer isn't one letter. */
+  /** Index 0–4 (USAAAO has an e) of the right option, or null when the answer isn't one letter. */
   correct: number | null;
   /** The final answer has been revealed: show the right row. */
   revealed: boolean;

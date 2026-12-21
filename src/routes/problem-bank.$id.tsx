@@ -7,7 +7,7 @@ import { PageShell } from "@/components/PageShell";
 import { ChoiceList } from "@/components/problems/ChoiceList";
 import { CompletionToggle } from "@/components/problems/CompletionToggle";
 import { MathInline, MathText } from "@/components/problems/MathText";
-import { parseAnswerLetter, splitChoices } from "@/lib/quizChoices";
+import { problemChoices } from "@/lib/quizChoices";
 import { DifficultyStars } from "@/components/problems/Stars";
 import { recallListSearch, topicLabel } from "@/components/problems/bankContext";
 import { contestStyle } from "@/lib/contestStyle";
@@ -136,15 +136,11 @@ function ProblemDetail() {
   }, [prev, next, navigate]);
 
   // A grilă: the a)–d) options become answer rows; the stem stays as written.
-  const grila = useMemo(() => {
-    if (!data) return null;
-    // USAAAO long questions label their parts a)–d), so only -g- files count.
-    const usaaao = data.contest === "USAAAO";
-    if (usaaao && !data.id.includes("-g-")) return null;
-    const max = usaaao ? 5 : 4;
-    const split = splitChoices(statement, max);
-    return split ? { ...split, correct: parseAnswerLetter(data.answer, max) } : null;
-  }, [data, statement]);
+  // Only -g- files are grile: theory problems also label their parts (a)–(d).
+  const grila = useMemo(
+    () => (data ? problemChoices(data.id, data.contest, statement, data.answer) : null),
+    [data, statement],
+  );
 
   const backLink = (
     <Link
