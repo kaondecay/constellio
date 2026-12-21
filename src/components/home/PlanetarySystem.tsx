@@ -112,8 +112,8 @@ type Planet = {
 };
 
 // Each destination gets its own world (art in public/home/): a banded gold
-// giant, a ringed ice planet, a cratered violet world with a moon, a red
-// planet, a banded teal world and a small grey moon.
+// giant, a pale blue ice world, a cratered violet world with a moon, a red
+// planet, a ringed teal world and a small grey moon.
 const PLANETS: Planet[] = [
   {
     to: "/problem-bank",
@@ -131,10 +131,10 @@ const PLANETS: Planet[] = [
     desc: "home.orbit.desc.quiz",
     orbit: { r: 31.5, cx: 0, cy: 0 },
     size: 40,
-    image: "/home/planet-bluerings.png",
-    // The disc is ~83% of the square; the rings reach its corners.
-    art: 1.2,
-    glow: "0 0 22px oklch(0.78 0.11 230 / 0.35)",
+    image: "/home/planet-light-blue.png",
+    // The disc is ~98% of the square.
+    art: 1.02,
+    glow: "0 0 22px oklch(0.84 0.08 235 / 0.36)",
   },
   {
     to: "/daily-puzzles",
@@ -163,10 +163,10 @@ const PLANETS: Planet[] = [
     desc: "home.orbit.desc.resources",
     orbit: { r: 36, cx: 0.6, cy: 0.9 },
     size: 34,
-    image: "/home/planet-teal.png",
-    // The disc is ~91% of the square.
-    art: 1.1,
-    glow: "0 0 20px oklch(0.68 0.11 215 / 0.34)",
+    image: "/home/planet-teal-rings.png",
+    // The disc is ~87% of the square; the ring reaches its corners.
+    art: 1.14,
+    glow: "0 0 20px oklch(0.74 0.09 185 / 0.34)",
   },
   {
     to: "/contact",
