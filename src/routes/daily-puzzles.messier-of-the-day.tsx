@@ -503,11 +503,11 @@ function MessierHelp({ onClose }: { onClose: () => void }) {
         {t("messier.help.modes")}
         <ul className="mt-2 list-[circle] space-y-2 pl-5">
           <li>
-            <span className="text-foreground">{t("game.easy").toUpperCase()}</span> —{" "}
+            <span className="text-foreground">{t("game.easy").toUpperCase()}</span>:{" "}
             {t("messier.help.easy", { n: EASY_MESSIERS.length })}
           </li>
           <li>
-            <span className="text-foreground">{t("game.hard").toUpperCase()}</span> —{" "}
+            <span className="text-foreground">{t("game.hard").toUpperCase()}</span>:{" "}
             {t("messier.help.hard", { n: HARD_GUESS_LIMIT })}
           </li>
         </ul>

@@ -2,6 +2,14 @@ import { createServerFn } from "@tanstack/react-start";
 import type { NumericCheck } from "./numericAnswer";
 import type { ParsedProblem, ProblemSummary } from "./problemParse";
 
+/**
+ * Problem files change only with a deploy, so in production a loaded index or
+ * problem stays fresh for the whole visit: returning to the bank, changing a
+ * filter or going back to a problem reuses it instead of calling the Worker
+ * again. Dev refetches every time, so edits to content/ show on the next click.
+ */
+export const PROBLEM_STALE_TIME = import.meta.env.DEV ? 0 : Infinity;
+
 export const getProblemIndex = createServerFn({ method: "GET" }).handler(
   async (): Promise<ProblemSummary[]> => {
     const { getProblemsIndex } = await import("./problemContent.server");

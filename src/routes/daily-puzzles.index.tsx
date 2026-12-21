@@ -29,7 +29,7 @@ export const Route = createFileRoute("/daily-puzzles/")({
       { property: "og:title", content: "Daily Puzzles · Constellio" },
       {
         property: "og:description",
-        content: "Play Constellio or find the Messier of the Day — new puzzles every UTC day.",
+        content: "Play Constellio or find the Messier of the Day. New puzzles every UTC day.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

@@ -7,13 +7,14 @@ import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "@/com
 import { Wordmark } from "@/components/Wordmark";
 import { useI18n, type TKey } from "@/lib/i18n";
 
-type SubLink = { key: TKey; to: string; search?: Record<string, string> };
+/** `hash` jumps to that element id on the page (the router scrolls it into view). */
+type SubLink = { key: TKey; to: string; search?: Record<string, string>; hash?: string };
 type NavLink = { to: string; key: TKey; items?: SubLink[] };
 
 /**
  * Header links. Contact and Meet the team live in the footer (SiteFooter).
  * Sub-links open a page pre-set by its URL: a daily puzzle, a quiz tab, a
- * contest filter on the problem bank, or a resources section.
+ * contest filter on the problem bank, or a resources section (by anchor).
  */
 const LINKS: NavLink[] = [
   {
@@ -46,21 +47,9 @@ const LINKS: NavLink[] = [
     to: "/resources",
     key: "nav.resources",
     items: [
-      {
-        key: "nav.res.materials",
-        to: "/resources",
-        search: { section: "olympiad-materials" },
-      },
-      {
-        key: "nav.res.olympiadBooks",
-        to: "/resources",
-        search: { section: "olympiad-books" },
-      },
-      {
-        key: "nav.res.otherBooks",
-        to: "/resources",
-        search: { section: "other-books" },
-      },
+      { key: "nav.res.tools", to: "/resources", hash: "online-tools" },
+      { key: "nav.res.materials", to: "/resources", hash: "online-materials" },
+      { key: "nav.res.books", to: "/resources", hash: "books" },
     ],
   },
 ];
@@ -160,8 +149,9 @@ function DesktopItem({ item }: { item: NavLink }) {
               <Link
                 to={sub.to}
                 search={sub.search}
+                hash={sub.hash}
                 onClick={blurActive}
-                activeOptions={{ includeSearch: true }}
+                activeOptions={{ includeSearch: true, includeHash: Boolean(sub.hash) }}
                 activeProps={{ className: "text-primary" }}
                 inactiveProps={{ className: "text-muted-foreground" }}
                 className="block px-4 py-2.5 text-[13px] whitespace-nowrap transition-colors duration-200 ease-in-out hover:text-foreground focus-visible:text-foreground focus-visible:outline-none"
@@ -219,7 +209,8 @@ function MobileMenu() {
                         <Link
                           to={sub.to}
                           search={sub.search}
-                          activeOptions={{ includeSearch: true }}
+                          hash={sub.hash}
+                          activeOptions={{ includeSearch: true, includeHash: Boolean(sub.hash) }}
                           activeProps={{ className: "text-primary" }}
                           inactiveProps={{ className: "text-muted-foreground/80" }}
                           className="flex min-h-9 items-center text-[13.5px] transition hover:text-foreground focus-visible:text-foreground focus-visible:outline-none"

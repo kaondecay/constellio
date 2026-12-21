@@ -39,13 +39,13 @@ export const Route = createFileRoute("/daily-puzzles/constellio")({
     links: [{ rel: "canonical", href: canonicalUrl("/daily-puzzles/constellio") }],
     meta: [
       { property: "og:url", content: canonicalUrl("/daily-puzzles/constellio") },
-      { title: "Constellio — a nightly star-hopping puzzle" },
+      { title: "Constellio: a nightly star-hopping puzzle" },
       {
         name: "description",
         content:
           "Hop from one constellation to another across the real night sky. Each guess must border the last. A daily observational-astronomy puzzle.",
       },
-      { property: "og:title", content: "Constellio — a nightly star-hopping puzzle" },
+      { property: "og:title", content: "Constellio: a nightly star-hopping puzzle" },
       {
         property: "og:description",
         content: "A travle for the night sky. Chain constellations across their IAU borders.",
@@ -587,10 +587,10 @@ function ConstellioHelp({ onClose }: { onClose: () => void }) {
         {t("help.b5")}
         <ul className="mt-2 list-[circle] space-y-2 pl-5">
           <li>
-            <span className="text-foreground">{t("help.easyName")}</span> {t("help.easyText")}
+            <span className="text-foreground">{t("help.easyName")}</span>: {t("help.easyText")}
           </li>
           <li>
-            <span className="text-foreground">{t("help.hardName")}</span> {t("help.hardText")}
+            <span className="text-foreground">{t("help.hardName")}</span>: {t("help.hardText")}
           </li>
         </ul>
       </li>

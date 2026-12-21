@@ -321,6 +321,12 @@ const INTRO_MS = 3100;
 const SETTLE_MS = 250;
 const READY_CAP_MS = 3000;
 /**
+ * The entrance plays once per page load. Coming back to the home page by an
+ * in-app link shows the resting system and the hero at once, instead of
+ * hiding the headline for ~2 s again. Module state: a full reload resets it.
+ */
+let entranceDone = false;
+/**
  * Backup clock (ms): if no animation frame has run for this long while the
  * entrance plays, a timer steps it instead. Browsers may hold frames back
  * (a busy dev-server load, a background or embedded tab) until the next
@@ -596,7 +602,7 @@ export const PlanetarySystem = memo(function PlanetarySystem({
     // Hold everything (sun, rings, planets, hero) until the page has settled
     // and the stage has a real width; reduced motion shows the resting state
     // at once. Nothing is written before then, so hydration can't undo it.
-    if (!introDone.current && !reduced && (!ready || layout.width <= 0)) return;
+    if (!introDone.current && !reduced && !entranceDone && (!ready || layout.width <= 0)) return;
     const sizes = PLANETS.map((p) => p.size * layout.scale);
     const labels = labelRefs.current.map((el) => ({
       w: el?.offsetWidth ?? 80,
@@ -748,6 +754,7 @@ export const PlanetarySystem = memo(function PlanetarySystem({
     };
     const finishIntro = (how: IntroLanding) => {
       introDone.current = true;
+      entranceDone = true;
       introT = null;
       paintSun(1);
       labelRefs.current.forEach((el) => el?.style.removeProperty("opacity"));
@@ -761,10 +768,12 @@ export const PlanetarySystem = memo(function PlanetarySystem({
 
     if (!introDone.current) {
       const stage = stageRef.current;
-      // Plays on every fresh load, once the page has settled: the clock
-      // starts on the loop's first step, below. Only reduced motion (or a
-      // stage that never got a width) jumps straight to rest (t = 1).
-      const skip = reduced || !stage || stage.getBoundingClientRect().width <= 0;
+      // Plays once per page load, once the page has settled: the clock
+      // starts on the loop's first step, below. Reduced motion, a return
+      // visit in the same load (entranceDone) or a stage that never got a
+      // width jumps straight to rest (t = 1).
+      const skip =
+        reduced || entranceDone || !stage || stage.getBoundingClientRect().width <= 0;
       if (skip) {
         // Write the resting state explicitly: sun styles cleared, labels
         // shown, planets on their live orbit spots (place() below), hero shown.

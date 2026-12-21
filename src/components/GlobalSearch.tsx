@@ -235,7 +235,7 @@ function Palette({ onDone }: { onDone: () => void }) {
         void navigate({ to: "/our-contests", hash: `contest-${target.id}` });
         break;
       case "resources":
-        void navigate({ to: "/resources", search: { section: target.section } });
+        void navigate({ to: "/resources", hash: target.section });
         break;
       case "external":
         window.open(target.href, "_blank", "noopener,noreferrer");

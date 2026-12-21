@@ -9,7 +9,7 @@ import { ContestBadge } from "@/components/problems/ContestBadge";
 import { DifficultyStars } from "@/components/problems/Stars";
 import { countWord, rememberListSearch, topicLabel } from "@/components/problems/bankContext";
 import { contestStyle } from "@/lib/contestStyle";
-import { getProblemIndex } from "@/lib/problems.functions";
+import { getProblemIndex, PROBLEM_STALE_TIME } from "@/lib/problems.functions";
 import {
   CONTESTS,
   PAGE_SIZE,
@@ -41,6 +41,8 @@ export const Route = createFileRoute("/problem-bank/")({
     };
   },
   loader: () => getProblemIndex(),
+  // The index does not depend on the filters: no refetch when they change.
+  staleTime: PROBLEM_STALE_TIME,
   head: () => ({
     links: [{ rel: "canonical", href: canonicalUrl("/problem-bank") }],
     meta: [

@@ -15,11 +15,12 @@ import { useI18n, type Lang, type TKey } from "@/lib/i18n";
 import { parseNumberInput } from "@/lib/numericAnswer";
 import { useProblemCompletions } from "@/lib/problemCompletions";
 import type { ProblemBankSearch } from "@/lib/problems";
-import { checkProblemAnswer, getProblemById } from "@/lib/problems.functions";
+import { checkProblemAnswer, getProblemById, PROBLEM_STALE_TIME } from "@/lib/problems.functions";
 import { canonicalUrl } from "@/lib/seo";
 
 export const Route = createFileRoute("/problem-bank/$id")({
   loader: ({ params }) => getProblemById({ data: params.id }),
+  staleTime: PROBLEM_STALE_TIME,
   // Each problem gets its own tab title, so tabs, history and shares differ.
   head: ({ loaderData }) => {
     const p = loaderData?.problem;

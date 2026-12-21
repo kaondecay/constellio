@@ -19,7 +19,7 @@ export const Route = createFileRoute("/")({
     links: [{ rel: "canonical", href: canonicalUrl("/") }],
     meta: [
       { property: "og:url", content: canonicalUrl("/") },
-      { title: "Constellio — astronomy olympiad archive, quizzes & daily puzzles" },
+      { title: "Constellio: astronomy olympiad archive, quizzes & daily puzzles" },
       {
         name: "description",
         content:
@@ -66,7 +66,11 @@ function Home() {
   const { t } = useI18n();
   // "A living cosmos of challenges — built to be played." The clause after the
   // dash glows warm starlight gold.
-  const [lead, echo] = t("home.hero.headline").split(" — ");
+  // "Lead, echo.": the part after the first comma is set in gold.
+  const headline = t("home.hero.headline");
+  const cut = headline.indexOf(", ");
+  const lead = cut < 0 ? headline : headline.slice(0, cut + 1);
+  const echo = cut < 0 ? "" : headline.slice(cut + 2);
   // The hero stays invisible while the large sun sweeps up past the left
   // column and fades in as the sun settles, from t = 0.58 to 1 of the 3.1 s
   // entrance (~1.3 s). "static": no entrance (reduced motion).
@@ -110,7 +114,7 @@ function Home() {
               <>
                 {" "}
                 <span className="text-[#ffc547] [text-shadow:0_0_18px_rgba(255,197,71,0.38),0_0_52px_rgba(255,170,40,0.2)]">
-                  <span className="text-[#ffc547]/55">—</span> {echo}
+                  {echo}
                 </span>
               </>
             ) : null}

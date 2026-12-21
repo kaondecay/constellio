@@ -21,9 +21,9 @@ const en = {
   "nav.daily.messier": "Messier of the Day",
   "nav.quiz.practice": "Practice",
   "nav.quiz.rated": "Rated",
-  "nav.res.materials": "Olympiad materials",
-  "nav.res.olympiadBooks": "Olympiad-oriented books",
-  "nav.res.otherBooks": "Other books",
+  "nav.res.tools": "Online tools",
+  "nav.res.materials": "Online materials",
+  "nav.res.books": "Books",
   "footer.team": "Meet the team!",
   "footer.tagline": "Solve real olympiad problems. Play daily puzzles. Climb the rating.",
   "footer.contact": "Get in touch",
@@ -54,7 +54,7 @@ const en = {
   "home.orbit.desc.contest": "Olympiad-style online contests run by our team",
   "home.orbit.desc.resources": "Books and links we recommend, chapter by chapter",
   "home.orbit.desc.contact": "Questions, corrections or ideas? Write to us",
-  "home.hero.headline": "A living cosmos of challenges — built to be played.",
+  "home.hero.headline": "A living cosmos of challenges, built to be played.",
   "home.hero.only": "only on",
   "home.hero.lede":
     "Dive into our dynamic astronomy olympiad archive, practice multiple-choice questions on quizzes, or try our daily observational puzzles!",
@@ -143,15 +143,15 @@ const en = {
   "res.empty.section": "Nothing in this section matches.",
   "res.empty.title": "No resource matches",
   "res.empty.body": "Try a shorter word, or reset the filters.",
-  "res.s1.title": "Strictly olympiad-related",
+  "res.s1.title": "Online tools",
   "res.s1.intro":
-    "The go-to places for real competition problems: past IOAA, IAO, USAAAO and ONAA papers, plus the legendary collections most Romanian students grow up with.",
-  "res.s2.title": "Made for olympiad preparation",
+    "Interactive sites for browsing and searching real olympiad problems.",
+  "res.s2.title": "Online materials",
   "res.s2.intro":
-    "Curated books and problem sets written specifically to help students prepare for astronomy olympiads.",
-  "res.s3.title": "Other useful books",
+    "Past IOAA, IAO, USAAAO and ONAA papers, free to read online.",
+  "res.s3.title": "Books",
   "res.s3.intro":
-    "Classic undergraduate texts that build the conceptual foundation behind the competition problems.",
+    "The problem collections and textbooks we recommend: olympiad problem books first, then the classic undergraduate texts that build the foundation behind them. Look for them at a library or bookshop.",
   "res.tag.archive": "Archive",
   "res.tag.problems": "Problem book",
   "res.tag.textbook": "Textbook",
@@ -172,7 +172,7 @@ const en = {
   "team.intro": "The people behind Constellio.",
   "contests.title": "Our contests",
   "contests.intro":
-    "Two simulated astronomy olympiads, hosted by Constellio — independent, student-run, and not affiliated with the official OJAA or ONAA organisers.",
+    "Two simulated astronomy olympiads, hosted by Constellio. They are independent, student-run, and not affiliated with the official OJAA or ONAA organisers.",
   "contests.when": "When",
   "contests.rounds": "Rounds",
   "contests.tbd": "TBD",
@@ -189,7 +189,7 @@ const en = {
   "contests.next.contact": "Questions? Write to us",
   "pb.title": "Problem bank",
   "pb.intro":
-    "Problems from past astronomy olympiads — IOAA, IOAAjr., USAAAO, ONAA and OJAA (more contests coming soon!). Filter by contest, year, topic and difficulty, then open a problem for the final answer and a worked solution.",
+    "Problems from past astronomy olympiads: IOAA, IOAAjr., USAAAO, ONAA and OJAA (more contests coming soon!). Filter by contest, year, topic and difficulty, then open a problem for the final answer and a worked solution.",
   "pb.note":
     "Note: Some problems may contain transcription errors or be missing an image, and official olympiad keys occasionally contain minor discrepancies (self-derived solutions and known errors are noted inline). If you spot a mistake, please let us know via Contact.",
   "pb.prev": "Previous problem",
@@ -538,10 +538,10 @@ const en = {
   "help.b5": "The puzzle has 2 difficulties:",
   "help.easyName": "EASY",
   "help.easyText":
-    "— only uses constellations visible from 45° N latitude, and no required chain may be bigger than 3 steps, not counting the start and end constellations.",
+    "only uses constellations visible from 45° N latitude, and no required chain may be bigger than 3 steps, not counting the start and end constellations.",
   "help.hardName": "HARD",
   "help.hardText":
-    "— all constellations may be used and there is no upper limit for required steps.",
+    "all constellations may be used and there is no upper limit for required steps.",
   "help.b6": "A new easy and hard puzzle appears every day at midnight.",
 } as const;
 
@@ -564,9 +564,9 @@ const ro: Record<TKey, string> = {
   "nav.daily.messier": "Messier-ul zilei",
   "nav.quiz.practice": "Antrenament",
   "nav.quiz.rated": "Cu rating",
-  "nav.res.materials": "Materiale de olimpiadă",
-  "nav.res.olympiadBooks": "Cărți pentru olimpiadă",
-  "nav.res.otherBooks": "Alte cărți",
+  "nav.res.tools": "Instrumente online",
+  "nav.res.materials": "Materiale online",
+  "nav.res.books": "Cărți",
   "footer.team": "Cunoaște echipa!",
   "footer.tagline": "Rezolvă probleme reale de olimpiadă. Joacă puzzle-uri zilnice. Urcă în clasament.",
   "footer.contact": "Contactează-ne",
@@ -597,7 +597,7 @@ const ro: Record<TKey, string> = {
   "home.orbit.desc.contest": "Concursuri online în stilul olimpiadelor, organizate de noi",
   "home.orbit.desc.resources": "Cărți și resurse recomandate, pe capitole",
   "home.orbit.desc.contact": "Întrebări, corecturi sau idei? Scrie-ne",
-  "home.hero.headline": "Un cosmos viu de provocări — creat să fie jucat.",
+  "home.hero.headline": "Un cosmos viu de provocări, creat să fie jucat.",
   "home.hero.only": "doar pe",
   "home.hero.lede":
     "Explorează arhiva noastră dinamică de olimpiade de astronomie, exersează întrebări grilă în quizuri sau încearcă puzzle-urile noastre zilnice de observație!",
@@ -687,15 +687,15 @@ const ro: Record<TKey, string> = {
   "res.empty.section": "Nimic din această secțiune nu se potrivește.",
   "res.empty.title": "Nicio resursă nu se potrivește",
   "res.empty.body": "Încearcă un cuvânt mai scurt sau resetează filtrele.",
-  "res.s1.title": "Strict pentru olimpiadă",
+  "res.s1.title": "Instrumente online",
   "res.s1.intro":
-    "Locurile de bază pentru probleme reale de concurs: subiecte IOAA, IAO, USAAAO și ONAA din anii trecuți, plus culegerile legendare cu care cresc majoritatea elevilor din România.",
-  "res.s2.title": "Create pentru pregătirea de olimpiadă",
+    "Site-uri interactive în care răsfoiești și cauți probleme reale de olimpiadă.",
+  "res.s2.title": "Materiale online",
   "res.s2.intro":
-    "Cărți și culegeri scrise special pentru a-i ajuta pe elevi să se pregătească pentru olimpiadele de astronomie.",
-  "res.s3.title": "Alte cărți utile",
+    "Subiecte IOAA, IAO, USAAAO și ONAA din anii trecuți, gratuite și disponibile online.",
+  "res.s3.title": "Cărți",
   "res.s3.intro":
-    "Manuale universitare clasice care construiesc fundamentul conceptual din spatele problemelor de concurs.",
+    "Culegerile și manualele pe care le recomandăm: întâi culegerile de olimpiadă, apoi manualele universitare clasice care construiesc fundamentul din spatele lor. Le găsești la bibliotecă sau în librării.",
   "res.tag.archive": "Arhivă",
   "res.tag.problems": "Culegere",
   "res.tag.textbook": "Manual",
@@ -716,7 +716,7 @@ const ro: Record<TKey, string> = {
   "team.intro": "Oamenii din spatele Constellio.",
   "contests.title": "Concursurile noastre",
   "contests.intro":
-    "Două olimpiade de astronomie simulate, găzduite de Constellio — independente, organizate de elevi și neafiliate organizatorilor oficiali ai OJAA sau ONAA.",
+    "Două olimpiade de astronomie simulate, găzduite de Constellio. Sunt independente, organizate de elevi și neafiliate organizatorilor oficiali ai OJAA sau ONAA.",
   "contests.when": "Când",
   "contests.rounds": "Probe",
   "contests.tbd": "De stabilit",
@@ -733,7 +733,7 @@ const ro: Record<TKey, string> = {
   "contests.next.contact": "Întrebări? Scrie-ne",
   "pb.title": "Arhiva de probleme",
   "pb.intro":
-    "Probleme de la olimpiadele trecute de astronomie — IOAA, IOAAjr., USAAAO, ONAA și OJAA (mai multe concursuri în curând!). Filtrează după concurs, an, subiect și dificultate, apoi deschide o problemă pentru răspunsul final și rezolvarea completă.",
+    "Probleme de la olimpiadele trecute de astronomie: IOAA, IOAAjr., USAAAO, ONAA și OJAA (mai multe concursuri în curând!). Filtrează după concurs, an, subiect și dificultate, apoi deschide o problemă pentru răspunsul final și rezolvarea completă.",
   "pb.note":
     "Notă: Unele probleme pot conține erori de transcriere sau pot avea o imagine lipsă, iar baremele oficiale ale olimpiadelor conțin uneori mici discrepanțe (soluțiile proprii și erorile cunoscute sunt semnalate în text). Dacă observi o greșeală, scrie-ne prin pagina de Contact.",
   "pb.prev": "Problema anterioară",
@@ -1084,10 +1084,10 @@ const ro: Record<TKey, string> = {
   "help.b5": "Puzzle-ul are 2 dificultăți:",
   "help.easyName": "UȘOR",
   "help.easyText":
-    "— folosește doar constelații vizibile de la latitudinea de 45° N, iar lanțul necesar nu poate depăși 3 pași, fără a număra constelațiile de start și de final.",
+    "folosește doar constelații vizibile de la latitudinea de 45° N, iar lanțul necesar nu poate depăși 3 pași, fără a număra constelațiile de start și de final.",
   "help.hardName": "GREU",
   "help.hardText":
-    "— pot fi folosite toate constelațiile și nu există o limită superioară de pași.",
+    "pot fi folosite toate constelațiile și nu există o limită superioară de pași.",
   "help.b6": "Un nou puzzle ușor și unul greu apar în fiecare zi la miezul nopții.",
 };
 

@@ -7,6 +7,7 @@ import { chip, focusRing, mono, monoLabel, textBtn } from "@/components/quiz/sty
 import { useI18n } from "@/lib/i18n";
 import {
   KIND_LABEL,
+  LEGACY_SECTION,
   RESOURCE_SECTION_SLUGS,
   SECTIONS,
   type Kind,
@@ -15,6 +16,7 @@ import {
 } from "@/lib/resources";
 import { canonicalUrl } from "@/lib/seo";
 
+/** Only old links carry `section`; it is swapped for the `#<slug>` anchor on arrival. */
 type ResourcesSearch = { section?: ResourceSectionSlug };
 
 export const Route = createFileRoute("/resources")({
@@ -37,12 +39,16 @@ export const Route = createFileRoute("/resources")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  /** `?section=olympiad-materials|olympiad-books|other-books` scrolls to that section. */
+  /**
+   * Sections are reached by anchor (`/resources#books`). `?section=` is kept so
+   * links shared before Dec 2026 (and its old slugs) still land on a section.
+   */
   validateSearch: (search: Record<string, unknown>): ResourcesSearch => {
-    const section = search.section;
-    return RESOURCE_SECTION_SLUGS.includes(section as ResourceSectionSlug)
-      ? { section: section as ResourceSectionSlug }
-      : {};
+    const raw = typeof search.section === "string" ? search.section : "";
+    const section = RESOURCE_SECTION_SLUGS.includes(raw as ResourceSectionSlug)
+      ? (raw as ResourceSectionSlug)
+      : LEGACY_SECTION[raw];
+    return section ? { section } : {};
   },
   component: Resources,
 });
@@ -84,19 +90,18 @@ function scrollToSection(slug: string) {
 function Resources() {
   const { t } = useI18n();
   const navigate = useNavigate();
-  const { section: target } = Route.useSearch();
+  const { section: legacy } = Route.useSearch();
 
   const [query, setQuery] = useState("");
   const [kind, setKind] = useState<Kind | "all">("all");
   const [roOnly, setRoOnly] = useState(false);
   const [active, setActive] = useState<ResourceSectionSlug>(SECTIONS[0].slug);
 
-  // Glide to the section picked in the header menu or global search.
+  // An old `?section=` link: swap it for the anchor; the router scrolls there.
   useEffect(() => {
-    if (!target) return;
-    const frame = requestAnimationFrame(() => scrollToSection(target));
-    return () => cancelAnimationFrame(frame);
-  }, [target]);
+    if (!legacy) return;
+    void navigate({ to: "/resources", search: {}, hash: legacy, replace: true });
+  }, [legacy, navigate]);
 
   // Light up the rail entry of the section being read.
   useEffect(() => {
@@ -151,24 +156,29 @@ function Resources() {
     setRoOnly(false);
   };
 
+  /** Rail click: one smooth scroll here; the router only records the anchor. */
   const jump = (slug: ResourceSectionSlug) => {
     setActive(slug);
     scrollToSection(slug);
     void navigate({
       to: "/resources",
-      search: { section: slug },
+      hash: slug,
       replace: true,
       resetScroll: false,
+      hashScrollIntoView: false,
     });
   };
 
   return (
     <PageShell title={t("res.title")} intro={t("res.intro")} wide>
-      <div className="grid gap-10 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-14">
+      {/* minmax(0,1fr), not the implicit auto column: on phones the section
+          chips scroll sideways, and an auto track grew to their full width,
+          making the whole page ~2x the screen. */}
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-14">
         {/* ── Index rail: search, sections, type ───────────────────────── */}
         <aside
           aria-label={t("res.rail.label")}
-          className="space-y-7 lg:sticky lg:top-24 lg:self-start"
+          className="min-w-0 space-y-7 lg:sticky lg:top-24 lg:self-start"
         >
           <SearchField value={query} onChange={setQuery} />
 
@@ -181,7 +191,7 @@ function Resources() {
                 return (
                   <li key={section.slug} className="shrink-0">
                     <a
-                      href={`/resources?section=${section.slug}`}
+                      href={`/resources#${section.slug}`}
                       aria-current={on ? "location" : undefined}
                       onClick={(e) => {
                         e.preventDefault();
@@ -198,7 +208,9 @@ function Resources() {
                           on ? "text-baby-blue/80" : "text-muted-foreground/55"
                         }`}
                       >
-                        {pad(OFFSETS[s] + 1)}–{pad(OFFSETS[s] + section.items.length)}
+                        {section.items.length === 1
+                          ? pad(OFFSETS[s] + 1)
+                          : `${pad(OFFSETS[s] + 1)}–${pad(OFFSETS[s] + section.items.length)}`}
                       </span>
                       <span className="leading-snug">{t(section.title)}</span>
                     </a>
@@ -281,7 +293,7 @@ function Resources() {
                   key={section.slug}
                   id={section.slug}
                   aria-labelledby={`res-${s}`}
-                  className="scroll-mt-24"
+                  className="scroll-mt-24 lg:scroll-mt-28"
                 >
                   <header className={rows.length === 0 ? "opacity-50" : ""}>
                     <div className="flex items-center gap-3">

@@ -75,7 +75,7 @@ function ErrorComponent({ error, reset }: { error: unknown; reset: () => void })
   );
 }
 
-const SITE_TITLE = "Constellio - Astronomy Olympiad Archive, Quizzes & Daily Puzzles";
+const SITE_TITLE = "Constellio: Astronomy Olympiad Archive, Quizzes & Daily Puzzles";
 const SITE_DESCRIPTION =
   "Explore Constellio's curated Astronomy & Astrophysics Olympiad archive, solve daily puzzles, and test your speed in rated Elo quizzes to track your mastery.";
 
