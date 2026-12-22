@@ -5,6 +5,7 @@ import {
   coerceLang,
   MAX_PRACTICE_COUNT,
   matchesFilters,
+  practiceEligible,
   questionLanguage,
   QUIZ_LANGS,
   quizLang,
@@ -116,5 +117,16 @@ describe("single-question language pools", () => {
     expect(withoutImmediateRepeat(["a"], isLast)).toEqual([]);
     expect(withoutImmediateRepeat(["a", "b"], isLast)).toEqual(["a", "b"]);
     expect(withoutImmediateRepeat(["b"], isLast)).toEqual(["b"]);
+  });
+});
+
+describe("practice pool", () => {
+  const problem = { id: "ojaa-20-j-g-01", contest: "OJAA", topics: [], difficulty: 1 };
+  it("takes questions with problem-bank details from either category", () => {
+    expect(practiceEligible({ problem })).toBe(true);
+  });
+  it("leaves out hand-written questions without them", () => {
+    expect(practiceEligible({})).toBe(false);
+    expect(practiceEligible({ problem: undefined })).toBe(false);
   });
 });

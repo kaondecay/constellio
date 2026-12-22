@@ -129,6 +129,17 @@ export type PoolEntry = {
   langs?: ("en" | "ro")[];
 };
 
+/**
+ * Whether a quiz question can be in a practice test. Both categories count:
+ * a grilă moved to general-knowledge is still a contest question. Only
+ * questions with problem-bank details (contest, chapters, difficulty) can be
+ * filtered, so hand-written ones without them stay out. Missing-image and
+ * wrong-key questions are dropped earlier, when the quiz is loaded.
+ */
+export function practiceEligible(q: { problem?: unknown }) {
+  return !!q.problem;
+}
+
 export function matchesFilters(q: PoolEntry, f: PracticeFilters) {
   const langs = q.langs ?? [contestLanguage(q.contest)];
   return (

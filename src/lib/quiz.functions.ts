@@ -6,6 +6,7 @@ import type { Database } from "@/integrations/supabase/types";
 import { clampRating, ratingChanges, START_RATING, type QuizCategory } from "./quizRating";
 import {
   matchesFilters,
+  practiceEligible,
   readableIn,
   coerceLang,
   validateSettings,
@@ -459,13 +460,13 @@ function applyRating(input: Parameters<typeof ratingChanges>[0]) {
 }
 
 // ---------------------------------------------------------------------------
-// Practice tests: unrated, a filtered set of OJAA/ONAA grile answered in one
-// go. Answers and solutions are sent only by gradePracticeTest, and only for
-// the questions a signed token says were served to this user.
+// Practice tests: unrated, a filtered set of OJAA/ONAA/USAAAO grile answered
+// in one go. Answers and solutions are sent only by gradePracticeTest, and only
+// for the questions a signed token says were served to this user.
 
 async function practicePool() {
   const QUIZ_QUESTIONS = await loadQuizQuestions();
-  return QUIZ_QUESTIONS.filter((q) => q.category === "short-problems" && q.problem);
+  return QUIZ_QUESTIONS.filter(practiceEligible);
 }
 
 const b64url = (bytes: Uint8Array) =>

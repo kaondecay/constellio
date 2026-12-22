@@ -16,7 +16,15 @@ import {
   splitSolutions,
   TRANSLATION_PROBLEMS,
 } from "./quizContent.server";
-import { readableIn, shownVersion } from "./quizPractice";
+import { TOPICS } from "./problems";
+import {
+  matchesFilters,
+  practiceEligible,
+  readableIn,
+  shownVersion,
+  type PoolEntry,
+  type PracticeFilters,
+} from "./quizPractice";
 import { punctuationDashes } from "./quizTranslations";
 
 const problemFiles = import.meta.glob(
@@ -217,15 +225,77 @@ describe("English and Romanian versions", () => {
 });
 
 describe("practice tests", () => {
-  // Practice tests deal contest grile (short problems with a source problem)
-  // and offer EN or RO only, so each needs both versions.
+  // Practice tests deal contest grile (any question with a source problem,
+  // in either category) and offer EN or RO only, so each needs both versions.
+  const eligible = QUIZ_QUESTIONS.filter(practiceEligible);
+  const entry = (q: (typeof QUIZ_QUESTIONS)[number]): PoolEntry => ({
+    contest: q.problem!.contest,
+    topics: q.problem!.topics,
+    difficulty: q.problem!.difficulty,
+    langs: q.alt ? ["en", "ro"] : [q.lang],
+  });
+  const count = (qs: typeof QUIZ_QUESTIONS, f: PracticeFilters) =>
+    qs.filter((q) => matchesFilters(entry(q), f)).length;
+
   it("has every practice-eligible question in English and Romanian", () => {
-    const eligible = QUIZ_QUESTIONS.filter((q) => q.category === "short-problems" && q.problem);
     expect(eligible.length).toBeGreaterThan(0);
     expect(eligible.filter((q) => !q.alt).map((q) => q.id)).toEqual([]);
     for (const q of eligible)
       for (const lang of ["en", "ro"] as const)
         expect(shownVersion(q, lang).lang, `${q.id} ${lang}`).toBe(lang);
+  });
+
+  it("draws from both General knowledge and Short problems", () => {
+    const gk = eligible.filter((q) => q.category === "general-knowledge");
+    const sp = eligible.filter((q) => q.category === "short-problems");
+    expect(gk.length).toBeGreaterThan(0);
+    expect(sp.length).toBeGreaterThan(0);
+    expect(gk.length + sp.length).toBe(eligible.length);
+    // Grile moved to General knowledge in d334595, one per contest.
+    const ids = new Set(eligible.map((q) => q.id));
+    for (const id of [
+      "general-knowledge/ojaa-20-j-g-01",
+      "general-knowledge/onaa-16-s-g-01",
+      "general-knowledge/usaaao-15-r1-g-02",
+    ])
+      expect(ids.has(id), id).toBe(true);
+  });
+
+  it("leaves out only questions without problem-bank details", () => {
+    const out = QUIZ_QUESTIONS.filter((q) => !practiceEligible(q));
+    expect(out.every((q) => !q.problem)).toBe(true);
+    expect(eligible.length + out.length).toBe(QUIZ_QUESTIONS.length);
+  });
+
+  it("counts each filter as the sum of both categories", () => {
+    const gk = eligible.filter((q) => q.category === "general-knowledge");
+    const sp = eligible.filter((q) => q.category === "short-problems");
+    const all: PracticeFilters = { contest: "all", topic: "all", difficulty: "mixed" };
+    const filters: PracticeFilters[] = [
+      all,
+      ...(["en", "ro"] as const).map((lang) => ({ ...all, lang })),
+      ...(["ONAA", "OJAA", "USAAAO"] as const).map((contest) => ({ ...all, contest })),
+      ...TOPICS.map((topic) => ({ ...all, topic })),
+      ...[1, 2, 3, 4, 5].map((difficulty) => ({ ...all, difficulty })),
+    ];
+    for (const f of filters)
+      expect(count(eligible, f), JSON.stringify(f)).toBe(count(gk, f) + count(sp, f));
+    // Every question has both languages, so EN and RO each count the whole pool.
+    expect(count(eligible, { ...all, lang: "en" })).toBe(eligible.length);
+    expect(count(eligible, { ...all, lang: "ro" })).toBe(eligible.length);
+    const byContest = (["ONAA", "OJAA", "USAAAO"] as const).map((contest) =>
+      count(eligible, { ...all, contest }),
+    );
+    expect(byContest.reduce((a, b) => a + b, 0)).toBe(eligible.length);
+  });
+
+  it("keeps missing-image and wrong-key questions out", () => {
+    const ids = new Set(eligible.map((q) => q.id));
+    for (const id of [...MISSING_IMAGE_IDS, ...EXCLUDED_IDS]) expect(ids.has(id), id).toBe(false);
+    for (const q of eligible) {
+      expect(hasMissingImage(q), q.id).toBe(false);
+      expect(q.problem!.id in EXCLUDED_PROBLEMS, q.id).toBe(false);
+    }
   });
 });
 
