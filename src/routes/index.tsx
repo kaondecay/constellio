@@ -64,13 +64,9 @@ function Glint({ className = "" }: { className?: string }) {
 
 function Home() {
   const { t } = useI18n();
-  // "A living cosmos of challenges — built to be played." The clause after the
-  // dash glows warm starlight gold.
-  // "Lead, echo.": the part after the first comma is set in gold.
-  const headline = t("home.hero.headline");
-  const cut = headline.indexOf(", ");
-  const lead = cut < 0 ? headline : headline.slice(0, cut + 1);
-  const echo = cut < 0 ? "" : headline.slice(cut + 2);
+  // Two i18n keys: the lead stays white, the accent glows warm starlight gold.
+  const lead = t("home.hero.headline");
+  const echo = t("home.hero.headlineAccent");
   // The hero stays invisible while the large sun sweeps up past the left
   // column and fades in as the sun settles, from t = 0.58 to 1 of the 3.1 s
   // entrance (~1.3 s). "static": no entrance (reduced motion).

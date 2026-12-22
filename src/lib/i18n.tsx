@@ -53,7 +53,8 @@ const en = {
   "home.orbit.desc.contest": "Olympiad-style online contests run by our team",
   "home.orbit.desc.resources": "Books and links we recommend, chapter by chapter",
   "home.orbit.desc.contact": "Questions, corrections or ideas? Write to us",
-  "home.hero.headline": "A living cosmos of challenges, built to be played.",
+  "home.hero.headline": "Astronomy, reimagined to be",
+  "home.hero.headlineAccent": "modern, dynamic, and gamified.",
   "home.hero.only": "only on",
   "home.hero.lede":
     "Dive into our dynamic astronomy olympiad archive, practice multiple-choice questions on quizzes, or try our daily observational puzzles!",
@@ -673,7 +674,8 @@ const ro: Record<TKey, string> = {
   "home.orbit.desc.contest": "Concursuri online în stilul olimpiadelor, organizate de noi",
   "home.orbit.desc.resources": "Cărți și resurse recomandate, pe capitole",
   "home.orbit.desc.contact": "Întrebări, corecturi sau idei? Scrie-ne",
-  "home.hero.headline": "Un cosmos viu de provocări, creat să fie jucat.",
+  "home.hero.headline": "Astronomia, reimaginată să fie",
+  "home.hero.headlineAccent": "modernă, dinamică și gamificată.",
   "home.hero.only": "doar pe",
   "home.hero.lede":
     "Explorează arhiva noastră dinamică de olimpiade de astronomie, exersează întrebări grilă în quizuri sau încearcă puzzle-urile noastre zilnice de observație!",
