@@ -1,18 +1,12 @@
 ---
 name: Alexandru Kelemen
 role: Founder, Lead Developer
-role_ro: Fondare, dezvoltare principală
+role_ro: Fondator, dezvoltare principală
 photo:
 ---
 
-Write something about this person here. Everything you type below the line
-with the three dashes shows up in their card on the Meet the team page.
-
-You can use blank lines to make new paragraphs, just like the problem files.
+Hi, I'm Alex! My main passions are astrophysics, physics, programming and playing the piano. At IOAA Jr. 2024, I won a Silver Medal, and I was the Absolute Winner of IOAA Jr. 2025, earning a Gold Medal along with Best Theory and Best Blind Map. I started Constellio together with my friends as I noticed a real need for modern, dynamic and gamified ways of learning astronomy. Hope you enjoy!
 
 <!-- ro -->
 
-Scrie aici ceva despre această persoană. Tot ce scrii sub linia cu cele trei
-liniuțe apare în cardul ei de pe pagina Echipa.
-
-Poți folosi rânduri goale pentru paragrafe noi, la fel ca în fișierele cu probleme.
+Salut, sunt Alex! Principalele mele pasiuni sunt astrofizica, fizica, programarea și cântatul la pian. La IOAA Jr. 2024 am câștigat o medalie de argint, iar la IOAA Jr. 2025 am fost câștigătorul absolut, obținând o medalie de aur, precum și premiile pentru cea mai bună probă teoretică și cea mai bună probă de identificare a obiectelor cerești (blind map). Am creat Constellio împreună cu prietenii mei, observând o nevoie reală de metode moderne, dinamice și gamificate de a învăța astronomie. Sper să vă placă!
