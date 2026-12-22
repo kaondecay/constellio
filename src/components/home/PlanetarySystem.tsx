@@ -480,6 +480,8 @@ export const PlanetarySystem = memo(function PlanetarySystem({
   const [placed, setPlaced] = useState(false);
   // Measured on the client: compact (< lg) or not, and the stage width.
   const [layout, setLayout] = useState<Layout | null>(null);
+  /** The layout last passed to setLayout (see measure). */
+  const layoutRef = useRef<Layout | null>(null);
   const scale = layout?.scale ?? 1;
   const compact = layout?.compact ?? false;
   // Dragging: each planet's angle offset (rad) on top of its orbital motion,
@@ -505,11 +507,14 @@ export const PlanetarySystem = memo(function PlanetarySystem({
       const width = Math.round(stage.clientWidth);
       const isCompact = query.matches;
       const next = isCompact ? Math.min(1, Math.max(0.55, width / DESKTOP_STAGE)) : 1;
-      setLayout((prev) =>
-        prev && prev.width === width && prev.compact === isCompact
-          ? prev
-          : { compact: isCompact, width, scale: next },
-      );
+      // Compare with the last value set, not an updater's `prev`: React can
+      // re-run a queued updater from stale state on later renders, and a new
+      // object each time re-ran the orbit effect in a loop.
+      const prev = layoutRef.current;
+      if (prev && prev.width === width && prev.compact === isCompact && prev.scale === next) return;
+      const fresh = { compact: isCompact, width, scale: next };
+      layoutRef.current = fresh;
+      setLayout(fresh);
     };
     measure();
     // Width only: a phone's URL bar changing the height must not re-deal planets.
