@@ -17,6 +17,7 @@ import { Route as MeetTheTeamRouteImport } from './routes/meet-the-team'
 import { Route as OnaaArchiveRouteImport } from './routes/onaa-archive'
 import { Route as OurContestRouteImport } from './routes/our-contest'
 import { Route as OurContestsRouteImport } from './routes/our-contests'
+import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ProblemBankRouteImport } from './routes/problem-bank'
 import { Route as QuizRouteImport } from './routes/quiz'
 import { Route as ResourcesRouteImport } from './routes/resources'
@@ -64,6 +65,11 @@ const OurContestRoute = OurContestRouteImport.update({
 const OurContestsRoute = OurContestsRouteImport.update({
   id: '/our-contests',
   path: '/our-contests',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProblemBankRoute = ProblemBankRouteImport.update({
@@ -117,6 +123,7 @@ export interface FileRoutesByFullPath {
   '/onaa-archive': typeof OnaaArchiveRoute
   '/our-contest': typeof OurContestRoute
   '/our-contests': typeof OurContestsRoute
+  '/privacy': typeof PrivacyRoute
   '/problem-bank': typeof ProblemBankRouteWithChildren
   '/quiz': typeof QuizRoute
   '/resources': typeof ResourcesRoute
@@ -135,6 +142,7 @@ export interface FileRoutesByTo {
   '/onaa-archive': typeof OnaaArchiveRoute
   '/our-contest': typeof OurContestRoute
   '/our-contests': typeof OurContestsRoute
+  '/privacy': typeof PrivacyRoute
   '/quiz': typeof QuizRoute
   '/resources': typeof ResourcesRoute
   '/daily-puzzles/constellio': typeof DailyPuzzlesConstellioRoute
@@ -153,6 +161,7 @@ export interface FileRoutesById {
   '/onaa-archive': typeof OnaaArchiveRoute
   '/our-contest': typeof OurContestRoute
   '/our-contests': typeof OurContestsRoute
+  '/privacy': typeof PrivacyRoute
   '/problem-bank': typeof ProblemBankRouteWithChildren
   '/quiz': typeof QuizRoute
   '/resources': typeof ResourcesRoute
@@ -173,6 +182,7 @@ export interface FileRouteTypes {
     | '/onaa-archive'
     | '/our-contest'
     | '/our-contests'
+    | '/privacy'
     | '/problem-bank'
     | '/quiz'
     | '/resources'
@@ -191,6 +201,7 @@ export interface FileRouteTypes {
     | '/onaa-archive'
     | '/our-contest'
     | '/our-contests'
+    | '/privacy'
     | '/quiz'
     | '/resources'
     | '/daily-puzzles/constellio'
@@ -208,6 +219,7 @@ export interface FileRouteTypes {
     | '/onaa-archive'
     | '/our-contest'
     | '/our-contests'
+    | '/privacy'
     | '/problem-bank'
     | '/quiz'
     | '/resources'
@@ -227,6 +239,7 @@ export interface RootRouteChildren {
   OnaaArchiveRoute: typeof OnaaArchiveRoute
   OurContestRoute: typeof OurContestRoute
   OurContestsRoute: typeof OurContestsRoute
+  PrivacyRoute: typeof PrivacyRoute
   ProblemBankRoute: typeof ProblemBankRouteWithChildren
   QuizRoute: typeof QuizRoute
   ResourcesRoute: typeof ResourcesRoute
@@ -291,6 +304,13 @@ declare module '@tanstack/react-router' {
       path: '/our-contests'
       fullPath: '/our-contests'
       preLoaderRoute: typeof OurContestsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/problem-bank': {
@@ -375,6 +395,7 @@ const rootRouteChildren: RootRouteChildren = {
   OnaaArchiveRoute: OnaaArchiveRoute,
   OurContestRoute: OurContestRoute,
   OurContestsRoute: OurContestsRoute,
+  PrivacyRoute: PrivacyRoute,
   ProblemBankRoute: ProblemBankRouteWithChildren,
   QuizRoute: QuizRoute,
   ResourcesRoute: ResourcesRoute,

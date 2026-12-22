@@ -304,6 +304,60 @@ const en = {
   "contact.email.label": "Email",
   "contact.instagram.label": "Instagram",
   "contact.phone.label": "Phone",
+  "footer.privacy": "Privacy Policy",
+  "privacy.title": "Privacy Policy",
+  "privacy.updated": "Last updated: December 22, 2026",
+  "privacy.intro":
+    "Constellio is a free astronomy platform built by students. This page explains, in plain words, what we store about you and why. In short: we keep only what the site needs to work, and we never sell your data.",
+  "privacy.who.title": "Who runs Constellio",
+  "privacy.who.body":
+    "Constellio is a free, non-commercial project run by a small team of students and founded by Alexandru Kelemen. You can meet everyone on the Meet the team page.",
+  "privacy.who.link": "Meet the team",
+  "privacy.account.title": "If you create an account",
+  "privacy.account.lead":
+    "Most of Constellio works without an account. Signing in is only needed for features that remember your progress, like the rated quiz and marking problems as solved. When you sign in, we store:",
+  "privacy.account.email":
+    "Your email address. If you sign up with email and a password, the password is stored only as a secure hash, never in plain text.",
+  "privacy.account.google":
+    "If you use Sign in with Google: the email address, name and profile picture that Google shares when you sign in. They are kept with your account by our sign-in service; we use them only to sign you in and do not show them on the site.",
+  "privacy.account.quiz":
+    "Your rated quiz rating and history: which questions you answered, whether you were right, how long you took and how your rating changed.",
+  "privacy.account.solved": "The problems you mark as solved in the problem bank, with the date.",
+  "privacy.account.meta": "Basic account records, such as when your account was created and when you last signed in.",
+  "privacy.browser.title": "Stored in your browser",
+  "privacy.browser.lead":
+    "We don't use advertising or tracking cookies, and we don't run analytics. A few things are saved in your browser's storage so the site remembers them. They stay on your device:",
+  "privacy.browser.lang": "Your language choice (English or Română).",
+  "privacy.browser.daily": "Your daily puzzle difficulty and today's game progress.",
+  "privacy.browser.session":
+    "If you are signed in: your sign-in session, plus your rated quiz settings and progress in the current round.",
+  "privacy.browser.salt":
+    "A random code that varies the order of quiz questions. It is not linked to your name or email.",
+  "privacy.browser.search": "Your last problem bank search and filters, kept only until you close the tab.",
+  "privacy.browser.clear": "You can clear all of this at any time from your browser settings.",
+  "privacy.services.title": "Services we use",
+  "privacy.services.lead":
+    "Constellio runs on a few services that handle data only to make the site work:",
+  "privacy.services.supabase":
+    "Supabase: sign-in and our database (accounts, quiz ratings and solved problems).",
+  "privacy.services.cloudflare":
+    "Cloudflare: hosting and delivering the website. Like any web server, it processes your IP address and basic request details to serve pages and keep the site secure.",
+  "privacy.services.google": "Google: only if you choose Sign in with Google.",
+  "privacy.sharing.title": "We don't sell your data",
+  "privacy.sharing.body":
+    "We never sell, rent or share your personal data with advertisers or data brokers, and there are no ads on Constellio. Data reaches the services above only so the site can work.",
+  "privacy.students.title": "Made for students",
+  "privacy.students.body":
+    "Constellio is open to students of every age, so we collect only what the features need and nothing more. If you are younger, we encourage you to read this page with a parent or guardian. Either of you can contact us at any time.",
+  "privacy.rights.title": "Your data, your choice",
+  "privacy.rights.body":
+    "You can ask us at any time to see the data we hold about you, to correct it, or to delete your account and everything linked to it. Email us from the address you signed in with and we will take care of it as soon as we can.",
+  "privacy.contact.title": "Questions",
+  "privacy.contact.body":
+    "If you have any question about your privacy or this policy, write to us. We are happy to help.",
+  "privacy.contact.page": "All contact options",
+  "privacy.changes":
+    "If we change this policy, we will update this page and the date at the top.",
   "quiz.eyebrow": "Training deck",
   "quiz.title": "Quizzes",
   "quiz.intro":
@@ -848,6 +902,60 @@ const ro: Record<TKey, string> = {
   "contact.email.label": "Email",
   "contact.instagram.label": "Instagram",
   "contact.phone.label": "Telefon",
+  "footer.privacy": "Politica de confidențialitate",
+  "privacy.title": "Politica de confidențialitate",
+  "privacy.updated": "Ultima actualizare: 22 decembrie 2026",
+  "privacy.intro":
+    "Constellio este o platformă gratuită de astronomie, construită de elevi. Pagina aceasta explică, pe înțelesul tuturor, ce date păstrăm despre tine și de ce. Pe scurt: păstrăm doar ce e necesar ca site-ul să funcționeze și nu îți vindem niciodată datele.",
+  "privacy.who.title": "Cine se ocupă de Constellio",
+  "privacy.who.body":
+    "Constellio este un proiect gratuit și necomercial, realizat de o echipă mică de elevi și fondat de Alexandru Kelemen. Îi poți cunoaște pe toți pe pagina Cunoaște echipa.",
+  "privacy.who.link": "Cunoaște echipa",
+  "privacy.account.title": "Dacă îți creezi un cont",
+  "privacy.account.lead":
+    "Cea mai mare parte din Constellio funcționează fără cont. Autentificarea e necesară doar pentru funcțiile care îți rețin progresul, cum ar fi quiz-ul cu rating și marcarea problemelor rezolvate. Când te autentifici, păstrăm:",
+  "privacy.account.email":
+    "Adresa ta de email. Dacă te înregistrezi cu email și parolă, parola este păstrată doar sub formă de hash securizat, niciodată în clar.",
+  "privacy.account.google":
+    "Dacă folosești Conectare cu Google: adresa de email, numele și poza de profil pe care Google le transmite la conectare. Serviciul nostru de autentificare le păstrează împreună cu contul tău; le folosim doar pentru conectare și nu le afișăm pe site.",
+  "privacy.account.quiz":
+    "Ratingul și istoricul tău la quiz-ul cu rating: la ce întrebări ai răspuns, dacă ai răspuns corect, cât timp ți-a luat și cum s-a schimbat ratingul.",
+  "privacy.account.solved": "Problemele pe care le marchezi ca rezolvate în banca de probleme, cu data.",
+  "privacy.account.meta": "Informații de bază despre cont, cum ar fi data creării și data ultimei conectări.",
+  "privacy.browser.title": "Salvate în browserul tău",
+  "privacy.browser.lead":
+    "Nu folosim cookie-uri de publicitate sau de urmărire și nu folosim servicii de analiză a traficului. Câteva lucruri sunt salvate în memoria browserului, ca site-ul să și le amintească. Ele rămân pe dispozitivul tău:",
+  "privacy.browser.lang": "Limba aleasă (English sau Română).",
+  "privacy.browser.daily": "Dificultatea aleasă la puzzle-urile zilnice și progresul jocului de azi.",
+  "privacy.browser.session":
+    "Dacă ești autentificat: sesiunea de conectare, plus setările și progresul din runda curentă a quiz-ului cu rating.",
+  "privacy.browser.salt":
+    "Un cod aleator care variază ordinea întrebărilor din quiz. Nu este legat de numele sau emailul tău.",
+  "privacy.browser.search": "Ultima căutare și filtrele din banca de probleme, păstrate doar până închizi fila.",
+  "privacy.browser.clear": "Le poți șterge oricând din setările browserului.",
+  "privacy.services.title": "Servicii pe care le folosim",
+  "privacy.services.lead":
+    "Constellio folosește câteva servicii care prelucrează date doar ca site-ul să funcționeze:",
+  "privacy.services.supabase":
+    "Supabase: autentificarea și baza noastră de date (conturi, ratinguri la quiz și probleme rezolvate).",
+  "privacy.services.cloudflare":
+    "Cloudflare: găzduirea și livrarea site-ului. Ca orice server web, prelucrează adresa ta IP și detalii de bază despre cereri, pentru a afișa paginile și a menține site-ul în siguranță.",
+  "privacy.services.google": "Google: doar dacă alegi Conectare cu Google.",
+  "privacy.sharing.title": "Nu îți vindem datele",
+  "privacy.sharing.body":
+    "Nu vindem, nu închiriem și nu împărtășim niciodată datele tale personale cu agenții de publicitate sau brokeri de date, iar pe Constellio nu există reclame. Datele ajung la serviciile de mai sus doar ca site-ul să funcționeze.",
+  "privacy.students.title": "Făcut pentru elevi",
+  "privacy.students.body":
+    "Constellio este deschis elevilor de orice vârstă, așa că păstrăm doar ce e necesar funcțiilor și nimic în plus. Dacă ești mai mic, te încurajăm să citești pagina aceasta împreună cu un părinte sau tutore. Oricare dintre voi ne poate contacta oricând.",
+  "privacy.rights.title": "Datele tale, decizia ta",
+  "privacy.rights.body":
+    "Ne poți cere oricând să vezi datele pe care le avem despre tine, să le corectăm sau să îți ștergem contul împreună cu tot ce ține de el. Scrie-ne de pe adresa cu care te-ai autentificat și ne ocupăm cât de repede putem.",
+  "privacy.contact.title": "Întrebări",
+  "privacy.contact.body":
+    "Dacă ai orice întrebare despre confidențialitate sau despre această politică, scrie-ne. Te ajutăm cu drag.",
+  "privacy.contact.page": "Toate modalitățile de contact",
+  "privacy.changes":
+    "Dacă modificăm această politică, vom actualiza pagina și data de sus.",
   "quiz.eyebrow": "Puntea de antrenament",
   "quiz.title": "Quizuri",
   "quiz.intro":

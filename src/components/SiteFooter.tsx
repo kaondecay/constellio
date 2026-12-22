@@ -60,9 +60,17 @@ export function SiteFooter() {
               );
             })}
           </ul>
-          <p className="mt-5 font-[family-name:var(--font-mono)] text-[11px] tracking-[0.14em] text-muted-foreground/50 uppercase md:text-right" suppressHydrationWarning>
-            {t("footer.rights", { year: new Date().getFullYear() })}
-          </p>
+          <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 font-[family-name:var(--font-mono)] text-[11px] tracking-[0.14em] uppercase md:justify-end">
+            <Link
+              to="/privacy"
+              className="text-muted-foreground/80 underline decoration-white/15 underline-offset-4 transition hover:text-primary hover:decoration-primary/40 focus-visible:ring-2 focus-visible:ring-baby-blue focus-visible:outline-none"
+            >
+              {t("footer.privacy")}
+            </Link>
+            <p className="text-muted-foreground/50" suppressHydrationWarning>
+              {t("footer.rights", { year: new Date().getFullYear() })}
+            </p>
+          </div>
         </div>
       </div>
     </footer>
