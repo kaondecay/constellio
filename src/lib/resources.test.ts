@@ -3,8 +3,8 @@ import { describe, expect, it } from "vitest";
 import { LEGACY_SECTION, RESOURCE_SECTION_SLUGS, SECTIONS } from "@/lib/resources";
 
 describe("resources catalogue", () => {
-  it("has the three sections in order, books last", () => {
-    expect(SECTIONS.map((s) => s.slug)).toEqual(["online-tools", "online-materials", "books"]);
+  it("has exactly two sections, online first and books last", () => {
+    expect(SECTIONS.map((s) => s.slug)).toEqual(["online-tools", "books"]);
     expect(RESOURCE_SECTION_SLUGS).toEqual(SECTIONS.map((s) => s.slug));
   });
 
@@ -31,7 +31,12 @@ describe("resources catalogue", () => {
     expect(new Set(titles).size).toBe(titles.length);
   });
 
-  it("maps every old ?section= slug to a current one", () => {
+  it("keeps every item that was listed before the merge", () => {
+    expect(SECTIONS.flatMap((s) => s.items).length).toBe(15);
+  });
+
+  it("maps every old section slug to a current one", () => {
+    expect(LEGACY_SECTION["online-materials"]).toBe("online-tools");
     for (const slug of Object.values(LEGACY_SECTION)) {
       expect(RESOURCE_SECTION_SLUGS).toContain(slug);
     }

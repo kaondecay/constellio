@@ -48,7 +48,6 @@ const LINKS: NavLink[] = [
     key: "nav.resources",
     items: [
       { key: "nav.res.tools", to: "/resources", hash: "online-tools" },
-      { key: "nav.res.materials", to: "/resources", hash: "online-materials" },
       { key: "nav.res.books", to: "/resources", hash: "books" },
     ],
   },

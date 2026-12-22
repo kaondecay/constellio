@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate, useRouterState } from "@tanstack/react-router";
 import { ArrowUpRight, Search, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
@@ -11,6 +11,7 @@ import {
   RESOURCE_SECTION_SLUGS,
   SECTIONS,
   type Kind,
+  resourceTitle,
   type Resource,
   type ResourceSectionSlug,
 } from "@/lib/resources";
@@ -91,6 +92,7 @@ function Resources() {
   const { t } = useI18n();
   const navigate = useNavigate();
   const { section: legacy } = Route.useSearch();
+  const hash = useRouterState({ select: (s) => s.location.hash });
 
   const [query, setQuery] = useState("");
   const [kind, setKind] = useState<Kind | "all">("all");
@@ -102,6 +104,12 @@ function Resources() {
     if (!legacy) return;
     void navigate({ to: "/resources", search: {}, hash: legacy, replace: true });
   }, [legacy, navigate]);
+
+  // An old `#anchor` (e.g. #online-materials, merged in Dec 2026): same swap.
+  useEffect(() => {
+    const target = LEGACY_SECTION[hash.replace(/^#/, "")];
+    if (target) void navigate({ to: "/resources", search: {}, hash: target, replace: true });
+  }, [hash, navigate]);
 
   // Light up the rail entry of the section being read.
   useEffect(() => {
@@ -135,6 +143,7 @@ function Resources() {
             if (roOnly && !item.ro) return false;
             if (!q) return true;
             const hay = [
+              resourceTitle(item, t),
               item.title,
               item.note ? t(item.note) : "",
               t(KIND_LABEL[item.kind]),
@@ -416,7 +425,7 @@ function Highlight({ text, query }: { text: string; query: string }): ReactNode 
 
 function Row({ item, number, query }: { item: Resource; number: number; query: string }) {
   const { t } = useI18n();
-  const [name, author] = item.title.split(" — ");
+  const [name, author] = resourceTitle(item, t).split(" — ");
   const linked = Boolean(item.href);
 
   const body = (

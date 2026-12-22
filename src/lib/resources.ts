@@ -9,8 +9,17 @@ export const KIND_LABEL: Record<Kind, TKey> = {
 };
 
 export type Resource = {
-  /** "Title — Author": the part after the dash is shown as the byline. */
+  /**
+   * "Title — Author": the part after the dash is shown as the byline. Stable:
+   * it is the React key and the search key, so keep it as is once published.
+   */
   title: string;
+  /**
+   * Shown instead of `title`, per language, for a name that is ours rather than
+   * a fixed original title (same "Title — Author" form). Original book titles
+   * stay in `title` and are marked `ro`.
+   */
+  label?: TKey;
   /** A website. Books have none: no PDFs or download links in the Books section. */
   href?: string;
   note?: TKey;
@@ -27,19 +36,30 @@ export type ResourceSection = {
   items: Resource[];
 };
 
-export const RESOURCE_SECTION_SLUGS = ["online-tools", "online-materials", "books"] as const;
+export const RESOURCE_SECTION_SLUGS = ["online-tools", "books"] as const;
 export type ResourceSectionSlug = (typeof RESOURCE_SECTION_SLUGS)[number];
 
-/** Old `?section=` values (before Dec 2026), still accepted and sent to the new anchor. */
+/**
+ * Retired section slugs, still accepted as `?section=` or `#anchor` and sent to
+ * the section that now holds their items. "online-materials" was merged into
+ * "online-tools" in Dec 2026; the rest are older names.
+ */
 export const LEGACY_SECTION: Record<string, ResourceSectionSlug> = {
-  "olympiad-materials": "online-materials",
+  "online-materials": "online-tools",
+  "olympiad-materials": "online-tools",
   "olympiad-books": "books",
   "other-books": "books",
 };
 
+/** The name shown for an item in the current language. */
+export function resourceTitle(item: Resource, t: (key: TKey) => string): string {
+  return item.label ? t(item.label) : item.title;
+}
+
 /** Edit the list here; section titles, intros and notes live in src/lib/i18n.tsx. */
 export const SECTIONS: ResourceSection[] = [
   {
+    // Websites, archives and papers to read online: every item has a link.
     slug: "online-tools",
     title: "res.s1.title",
     intro: "res.s1.intro",
@@ -50,13 +70,6 @@ export const SECTIONS: ResourceSection[] = [
         note: "res.note.aoxiv",
         kind: "archive",
       },
-    ],
-  },
-  {
-    slug: "online-materials",
-    title: "res.s2.title",
-    intro: "res.s2.intro",
-    items: [
       {
         title: "Astroarena Olympiads Archive",
         href: "https://astroarena.github.io/astroarena/olympiads/ioaa.html",
@@ -71,6 +84,7 @@ export const SECTIONS: ResourceSection[] = [
       },
       {
         title: "ONAA Archive (archived site)",
+        label: "res.title.onaa",
         href: "https://web.archive.org/web/20250324022601/https://astrofiz.ro/onaa/",
         note: "res.note.onaa",
         kind: "archive",
@@ -81,8 +95,8 @@ export const SECTIONS: ResourceSection[] = [
   {
     // Recommended books only: titles and authors, never a PDF or download link.
     slug: "books",
-    title: "res.s3.title",
-    intro: "res.s3.intro",
+    title: "res.s2.title",
+    intro: "res.s2.intro",
     items: [
       {
         title: "A problem book in Astronomy and Astrophysics — Aniket Sule",
@@ -96,6 +110,7 @@ export const SECTIONS: ResourceSection[] = [
       },
       {
         title: "Culegerile lui Mihail Sandu",
+        label: "res.title.sandu",
         note: "res.note.sandu",
         kind: "problems",
         ro: true,

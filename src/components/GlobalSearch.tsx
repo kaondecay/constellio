@@ -8,7 +8,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/compone
 import { CONTESTS_INFO } from "@/lib/contests";
 import { DAILY_PUZZLES } from "@/lib/dailyPuzzles";
 import { useI18n, type TKey } from "@/lib/i18n";
-import { SECTIONS, type ResourceSectionSlug } from "@/lib/resources";
+import { SECTIONS, resourceTitle, type ResourceSectionSlug } from "@/lib/resources";
 import {
   loadProblemDocs,
   rankProblems,
@@ -178,7 +178,7 @@ function Palette({ onDone }: { onDone: () => void }) {
           go: { kind: "resources" as const, section: section.slug },
         },
         ...section.items.map((item) => {
-          const [name, author] = item.title.split(" — ");
+          const [name, author] = resourceTitle(item, t).split(" — ");
           return {
             key: `res-${item.title}`,
             title: name,
@@ -187,6 +187,7 @@ function Palette({ onDone }: { onDone: () => void }) {
               .join(" · "),
             score: score([
               { text: name, weight: 10 },
+              { text: item.title === name ? "" : item.title, weight: 6 },
               { text: author ?? "", weight: 8 },
               { text: item.note ? t(item.note) : "", weight: 3 },
             ]),

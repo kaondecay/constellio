@@ -21,8 +21,7 @@ const en = {
   "nav.daily.messier": "Messier of the Day",
   "nav.quiz.practice": "Practice",
   "nav.quiz.rated": "Rated",
-  "nav.res.tools": "Online tools",
-  "nav.res.materials": "Online materials",
+  "nav.res.tools": "Online tools & materials",
   "nav.res.books": "Books",
   "footer.team": "Meet the team!",
   "footer.tagline": "Solve real olympiad problems. Play daily puzzles. Climb the rating.",
@@ -143,14 +142,11 @@ const en = {
   "res.empty.section": "Nothing in this section matches.",
   "res.empty.title": "No resource matches",
   "res.empty.body": "Try a shorter word, or reset the filters.",
-  "res.s1.title": "Online tools",
+  "res.s1.title": "Online tools & materials",
   "res.s1.intro":
-    "Interactive sites for browsing and searching real olympiad problems.",
-  "res.s2.title": "Online materials",
+    "Sites for browsing and searching real olympiad problems, and past IOAA, IAO, USAAAO and ONAA papers, free to read online.",
+  "res.s2.title": "Books",
   "res.s2.intro":
-    "Past IOAA, IAO, USAAAO and ONAA papers, free to read online.",
-  "res.s3.title": "Books",
-  "res.s3.intro":
     "The problem collections and textbooks we recommend: olympiad problem books first, then the classic undergraduate texts that build the foundation behind them. Look for them at a library or bookshop.",
   "res.tag.archive": "Archive",
   "res.tag.problems": "Problem book",
@@ -160,9 +156,11 @@ const en = {
   "res.note.onaa": "ONAA 2003–2018 and 2021.",
   "res.note.sule": "Covers IOAA 2007–2012.",
   "res.note.surdin": "A great starting point for IAO preparation.",
+  "res.title.onaa": "ONAA Archive (archived site)",
+  "res.title.sandu": "Mihail Sandu's problem collections",
   "res.note.sandu":
-    "County, national, baraj and international problems from most of the last 20 years: the only place to find past Romanian selection baraje.",
-  "res.note.romanian": "In Romanian.",
+    "County, national, team selection and international problems from most of the last 20 years: the only place to find past Romanian team selection tests. In Romanian, where they are known as Culegerile lui Mihail Sandu.",
+  "res.note.romanian": "In Romanian; the original title is shown.",
   "res.note.aoxiv": "A very comprehensive archive.",
   "res.more.title": "More coming soon",
   "res.more.body":
@@ -640,8 +638,7 @@ const ro: Record<TKey, string> = {
   "nav.daily.messier": "Messier-ul zilei",
   "nav.quiz.practice": "Antrenament",
   "nav.quiz.rated": "Cu rating",
-  "nav.res.tools": "Instrumente online",
-  "nav.res.materials": "Materiale online",
+  "nav.res.tools": "Instrumente și materiale online",
   "nav.res.books": "Cărți",
   "footer.team": "Cunoaște echipa!",
   "footer.tagline": "Rezolvă probleme reale de olimpiadă. Joacă puzzle-uri zilnice. Urcă în clasament.",
@@ -763,14 +760,11 @@ const ro: Record<TKey, string> = {
   "res.empty.section": "Nimic din această secțiune nu se potrivește.",
   "res.empty.title": "Nicio resursă nu se potrivește",
   "res.empty.body": "Încearcă un cuvânt mai scurt sau resetează filtrele.",
-  "res.s1.title": "Instrumente online",
+  "res.s1.title": "Instrumente și materiale online",
   "res.s1.intro":
-    "Site-uri interactive în care răsfoiești și cauți probleme reale de olimpiadă.",
-  "res.s2.title": "Materiale online",
+    "Site-uri în care răsfoiești și cauți probleme reale de olimpiadă, plus subiecte IOAA, IAO, USAAAO și ONAA din anii trecuți, gratuite și disponibile online.",
+  "res.s2.title": "Cărți",
   "res.s2.intro":
-    "Subiecte IOAA, IAO, USAAAO și ONAA din anii trecuți, gratuite și disponibile online.",
-  "res.s3.title": "Cărți",
-  "res.s3.intro":
     "Culegerile și manualele pe care le recomandăm: întâi culegerile de olimpiadă, apoi manualele universitare clasice care construiesc fundamentul din spatele lor. Le găsești la bibliotecă sau în librării.",
   "res.tag.archive": "Arhivă",
   "res.tag.problems": "Culegere",
@@ -780,10 +774,12 @@ const ro: Record<TKey, string> = {
   "res.note.onaa": "ONAA 2003–2018 și 2021.",
   "res.note.sule": "Acoperă IOAA 2007–2012.",
   "res.note.surdin": "Un punct de plecare excelent pentru pregătirea IAO.",
+  "res.title.onaa": "Arhiva ONAA (site arhivat)",
+  "res.title.sandu": "Culegerile lui Mihail Sandu",
   "res.note.sandu":
     "Probleme de la județeană, națională, baraj și internațional din majoritatea ultimilor 20 de ani: singurul loc unde găsești barajele de selecție din trecut.",
   "res.note.romanian": "În limba română.",
-  "res.note.aoxiv": "Arhivă foarte cuprinzătoare",
+  "res.note.aoxiv": "Arhivă foarte cuprinzătoare.",
   "res.more.title": "Urmează mai multe",
   "res.more.body":
     "Vom extinde lista cu note, etichete de dificultate și linkuri directe. Dacă ai o resursă preferată pe care ar trebui s-o includem, spune-ne prin pagina de Contact.",
