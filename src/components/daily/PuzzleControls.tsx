@@ -273,7 +273,7 @@ export function HelpOverlay({
         role="dialog"
         aria-modal="true"
         aria-labelledby="puzzle-help-title"
-        className="relative max-h-[calc(100vh-2rem)] w-full max-w-lg overflow-y-auto rounded-2xl border border-white/[0.1] bg-popover/95 px-6 pt-6 pb-7 shadow-[0_32px_80px_-24px_rgba(0,0,0,0.8)] backdrop-blur-xl sm:px-8 sm:pt-7"
+        className="scroll-dark relative max-h-[calc(100vh-2rem)] w-full max-w-lg overflow-y-auto rounded-2xl border border-white/[0.1] bg-popover/95 px-6 pt-6 pb-7 shadow-[0_32px_80px_-24px_rgba(0,0,0,0.8)] backdrop-blur-xl sm:px-8 sm:pt-7"
       >
         <div className="flex items-start justify-between gap-4">
           <div>

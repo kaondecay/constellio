@@ -1,6 +1,6 @@
 ---
 id: ioaajr-22-03
-title: Problem 2. The rocket that destroys the threatening asteroid
+title: The rocket that destroys the threatening asteroid
 contest: IOAA-jr
 year: 2022
 round: Theory
@@ -11,7 +11,7 @@ answer: $\sin\beta = \frac{\sin\alpha \cdot \cos\alpha}{\sqrt{1 - 2\cdot\frac{v_
 
 ## Problem
 
-Problem 2. The rocket that destroys the threatening asteroid
+The rocket that destroys the threatening asteroid
 With the help of a rocket, R, launched from a spaceship, N, an asteroid, A, must be destroyed, approaching the Earth threateningly, coming right in the direction of the center of the Earth, as shown in the drawing in Figure 1. There are positions of the ship spacecraft, N and the asteroid A, respectively, at the time of the launch of the rocket R, to meet the asteroid A, when the speed of the spacecraft, N, relative to Earth, is constant, $\vec{v}_{N}$, oriented along the spacecraft line - asteroid, and the speed of asteroid A, relative to Earth, is considered constant, $\vec{v}_{A}$, its direction forming an angle $\alpha$ with the direction of the spacecraft, N.
 During the flight of the rocket, from its launch to the impact with the asteroid, it is considered that the Earth, relative to the Sun, is at rest, and the movements of the rocket, R, the spacecraft, N, and the asteroid, A, are rectilinear and uniform movements.
 

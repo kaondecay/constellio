@@ -1,13 +1,14 @@
 import { useEffect, useMemo, useRef, type ReactNode } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import * as PopoverPrimitive from "@radix-ui/react-popover";
-import { Check, ChevronDown, RotateCcw, Search, Star, X } from "lucide-react";
+import { Check, ChevronDown, RotateCcw, Search, Shuffle, Star, X } from "lucide-react";
 
 import { PageShell } from "@/components/PageShell";
 import { CompletionToggle } from "@/components/problems/CompletionToggle";
 import { ContestBadge } from "@/components/problems/ContestBadge";
 import { DifficultyStars } from "@/components/problems/Stars";
 import { countWord, rememberListSearch, topicLabel } from "@/components/problems/bankContext";
+import { randomItem } from "@/lib/randomItem";
 import { contestStyle } from "@/lib/contestStyle";
 import { loadProblemIndex, PROBLEM_STALE_TIME } from "@/lib/problems.functions";
 import {
@@ -104,6 +105,11 @@ function ProblemBank() {
     navigate({ search: toProblemBankSearch(next), replace: true, resetScroll: false });
   }
   const resetAll = () => navigate({ search: {}, replace: true, resetScroll: false });
+  // A plain push (not replace), so Back returns to this list with its filters.
+  const openRandom = () => {
+    const pick = randomItem(filtered);
+    if (pick) navigate({ to: "/problem-bank/$id", params: { id: pick.id } });
+  };
 
   const toggle = <V,>(list: V[], value: V) =>
     list.includes(value) ? list.filter((x) => x !== value) : [...list, value];
@@ -261,7 +267,7 @@ function ProblemBank() {
       <div role="search" aria-label={t("pb.f.searchLabel")} className="border-y border-white/[0.08]">
         <div className="flex flex-col gap-3 py-3 lg:flex-row lg:items-center lg:gap-0">
           {/* Search: the one pill field (DESIGN.md, Inputs) */}
-          <label className="group relative flex min-w-0 flex-1 items-center">
+          <label className="group relative flex min-w-0 flex-1 items-center lg:max-w-60 xl:max-w-72">
             <span className="sr-only">{t("pb.f.searchLabel")}</span>
             <Search
               size={15}
@@ -276,7 +282,7 @@ function ProblemBank() {
               placeholder={t("pb.f.search")}
               autoComplete="off"
               spellCheck={false}
-              className={`${TAP} w-full rounded-full border border-white/[0.08] bg-white/[0.025] py-2 pr-11 pl-10 text-sm text-foreground transition-colors outline-none placeholder:text-muted-foreground/55 hover:border-white/[0.14] focus:border-baby-blue/60 focus:bg-white/[0.04] [&::-webkit-search-cancel-button]:hidden`}
+              className={`${TAP} w-full rounded-full border border-white/[0.08] bg-white/[0.025] py-2 pr-11 pl-10 text-sm lg:pr-9 text-foreground transition-colors outline-none placeholder:text-muted-foreground/55 hover:border-white/[0.14] focus:border-baby-blue/60 focus:bg-white/[0.04] [&::-webkit-search-cancel-button]:hidden`}
             />
             {search ? (
               <button
@@ -298,10 +304,10 @@ function ProblemBank() {
             )}
           </label>
 
-          <span aria-hidden="true" className="mx-4 hidden h-6 w-px bg-white/[0.08] lg:block" />
+          <span aria-hidden="true" className="mx-3 hidden h-6 w-px bg-white/[0.08] lg:block" />
 
           {/* Selectors and difficulty: a row of instrument controls */}
-          <div className="flex flex-wrap items-center gap-2 lg:flex-nowrap lg:gap-1">
+          <div className="flex flex-wrap items-center gap-2 lg:mr-auto lg:flex-nowrap lg:gap-1">
             <FilterMenu label={t("pb.f.contest")} count={contests.length} onClear={() => update({ contests: [] })}>
               <ul className="p-1.5">
                 {CONTESTS.map((c) => {
@@ -405,6 +411,25 @@ function ProblemBank() {
               })}
             </div>
           </div>
+
+          {/* Random problem: drawn from exactly the filtered list shown below. */}
+          <button
+            type="button"
+            onClick={openRandom}
+            disabled={total === 0}
+            title={total === 0 ? t("pb.random.none") : t("pb.random.hint")}
+            aria-label={
+              total === 0 ? `${t("pb.random")}: ${t("pb.random.none")}` : t("pb.random.hint")
+            }
+            className={`group inline-flex ${TAP} shrink-0 items-center gap-2 self-start rounded-full border border-white/10 bg-white/[0.025] px-4 text-[13px] font-medium whitespace-nowrap text-slate-200/85 transition duration-200 hover:border-[#ffc547]/35 hover:bg-[#ffc547]/[0.05] hover:text-foreground disabled:cursor-not-allowed disabled:border-white/[0.06] disabled:bg-transparent disabled:text-muted-foreground/40 lg:ml-3 lg:self-auto ${focusRing}`}
+          >
+            <Shuffle
+              size={14}
+              aria-hidden="true"
+              className="text-[#ffc547]/75 transition-colors group-hover:text-[#ffc547] group-disabled:text-muted-foreground/35"
+            />
+            {t("pb.random")}
+          </button>
         </div>
 
         {/* Active filters: chips slide open (grid rows 0fr → 1fr), no jump. */}

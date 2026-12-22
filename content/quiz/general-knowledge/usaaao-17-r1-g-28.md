@@ -1,0 +1,19 @@
+---
+rating: 600
+answer: 2
+---
+
+Choose the values (x, y, z) that would best complete the descriptions below for the 3 different types of twilights.
+
+(i) Civil twilight, when the Sun is $x^\circ$ below the horizon. We can start to see the brightest stars and the sea horizon can be clearly seen. At this point it becomes hard to read outdoors without artificial light.
+
+(ii) Nautical twilight, when the Sun is $y^\circ$ below the horizon. It is too dark to see the sea horizon and you can no longer make altitude measurements for navigation using the horizon as a reference.
+
+(iii) Astronomical twilight, when the Sun is $z^\circ$ below the horizon. Scattered sunlight becomes less than the average starlight and it is about the same brightness as the aurora or zodiacal light.
+
+## Choices
+- Civil twilight $5^\circ$, nautical twilight $10^\circ$, astronomical twilight $15^\circ$
+- Civil twilight $6^\circ$, nautical twilight $12^\circ$, astronomical twilight $18^\circ$
+- Civil twilight $3^\circ$, nautical twilight $6^\circ$, astronomical twilight $9^\circ$
+- Civil twilight $12^\circ$, nautical twilight $6^\circ$, astronomical twilight $18^\circ$
+- Civil twilight $10^\circ$, nautical twilight $20^\circ$, astronomical twilight $30^\circ$

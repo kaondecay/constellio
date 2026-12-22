@@ -1,6 +1,6 @@
 ---
 id: ioaajr-22-02
-title: Problem 1. Zodiac IOAA - J-2022
+title: Zodiac IOAA - J-2022
 contest: IOAA-jr
 year: 2022
 round: Theory
@@ -11,7 +11,7 @@ answer: a) 1. Leo, 2. Aries, 3. Scorpio; b) 1. $\Delta t_{H-R,1} = 223\text{ day
 
 ## Problem
 
-Problem 1. Zodiac IOAA - J-2022
+Zodiac IOAA - J-2022
 In their apparent motions, the Moon and the other large planets in our solar system do not stray far from the plane of the ecliptic. Their apparent trajectories described on the celestial sphere remain contained in a region that extends symmetrically on both sides of the ecliptic, having a total width of about $18^{\circ}.$ In the drawing in figure 1, in the plane of the ecliptic, the heliocentric orbit of the Earth is shown, and in the drawing in figure 2, the equivalent apparent geocentric orbit of the Sun, in relation to the Earth, is shown.
 
 ![Tux, the Linux mascot](/problems/ioaajr-22-02-1.png)

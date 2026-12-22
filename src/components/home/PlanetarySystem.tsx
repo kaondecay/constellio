@@ -108,11 +108,10 @@ type Planet = {
   art: number;
   /** Soft outer glow, tinted to the art. */
   glow: string;
-  moon?: boolean;
 };
 
 // Each destination gets its own world (art in public/home/): a banded gold
-// giant, a pale blue ice world, a cratered violet world with a moon, a red
+// giant, a pale blue ice world, a banded violet world, a red
 // planet, a ringed teal world and a small grey moon.
 const PLANETS: Planet[] = [
   {
@@ -142,10 +141,10 @@ const PLANETS: Planet[] = [
     desc: "home.orbit.desc.daily",
     orbit: { r: 21.5, cx: 0, cy: 0 },
     size: 30,
-    image: "/home/planet-purple.png",
-    art: 1.11,
+    image: "/home/planet-purple-banded.png",
+    // The disc is ~94% of the square.
+    art: 1.07,
     glow: "0 0 20px oklch(0.6 0.17 315 / 0.38)",
-    moon: true,
   },
   {
     to: "/our-contests",
@@ -1093,12 +1092,6 @@ export const PlanetarySystem = memo(function PlanetarySystem({
                     aria-hidden="true"
                     className="absolute top-1/2 left-1/2 block size-11 min-h-full min-w-full -translate-x-1/2 -translate-y-1/2 rounded-full"
                   />
-                  {p.moon ? (
-                    <span
-                      aria-hidden="true"
-                      className="absolute -top-1.5 -right-2.5 h-[7px] w-[7px] rounded-full bg-[oklch(0.88_0.02_260)] shadow-[0_0_6px_oklch(1_0_0/0.4)]"
-                    />
-                  ) : null}
                 </span>
                 <span
                   className={`absolute left-0 flex -translate-x-1/2 flex-col items-center gap-1.5 ${

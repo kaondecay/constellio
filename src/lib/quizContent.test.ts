@@ -77,8 +77,10 @@ describe("multiple-choice problem bank imports", () => {
     expect(new Set(ids).size).toBe(ids.length);
   });
 
-  it("gives auto-imported problems exactly four choices and their metadata", () => {
-    const q = QUIZ_QUESTIONS.find((x) => x.id === "short-problems/ojaa-20-j-g-01");
+  it("gives imported problems exactly four choices and their metadata", () => {
+    // Moved from short-problems to general-knowledge (a copy of the import);
+    // the translation cleanup and the problem-bank metadata still apply.
+    const q = QUIZ_QUESTIONS.find((x) => x.id === "general-knowledge/ojaa-20-j-g-01");
     expect(q?.choices).toEqual([
       // Cleaned up by translations/ro/ojaa-20.md ("1-Saturn" in the paper).
       "1: Saturn",
@@ -133,11 +135,12 @@ describe("questions with missing images", () => {
 
   it("never deals a question with a placeholder", () => {
     expect(QUIZ_QUESTIONS.filter(hasMissingImage).map((q) => q.id)).toEqual([]);
-    // The two OJAA 2010 copies whose pictures were lost; the problem-bank
-    // grilă, which carries the recovered figure, is imported instead.
+    // The OJAA 2010 copy whose pictures were lost stays out. ojaa-10-j-s-g-02's
+    // lost-picture copy was replaced by the problem-bank grilă, which carries
+    // the recovered figure, moved to general-knowledge.
     expect(MISSING_IMAGE_IDS).toContain("general-knowledge/ojaa-10-j-s-g-01");
-    expect(MISSING_IMAGE_IDS).toContain("general-knowledge/ojaa-10-j-s-g-02");
-    expect(QUIZ_QUESTIONS.some((q) => q.id === "short-problems/ojaa-10-j-s-g-02")).toBe(true);
+    expect(QUIZ_QUESTIONS.some((q) => q.id === "general-knowledge/ojaa-10-j-s-g-02")).toBe(true);
+    expect(QUIZ_QUESTIONS.some((q) => q.id === "short-problems/ojaa-10-j-s-g-02")).toBe(false);
   });
 
   it("keeps ojaa-10-j-s-g-01 out: its official key contradicts the figure", () => {
