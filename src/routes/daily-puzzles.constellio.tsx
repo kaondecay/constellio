@@ -15,6 +15,7 @@ import { Starfield } from "@/components/Starfield";
 import { CONSTELLIO, dailySeed, resolveGuess, suggestions } from "@/lib/constellio";
 import {
   constellioPuzzle,
+  constellioScore,
   constellioVisibleSet,
   hopCount,
   loadConstellioGame,
@@ -26,6 +27,7 @@ import {
   DifficultyToggle,
   ForfeitButton,
   HelpButton,
+  HintButton,
   HelpOverlay,
   PuzzleTopBar,
   puzzlePrimary,
@@ -43,7 +45,7 @@ export const Route = createFileRoute("/daily-puzzles/constellio")({
       {
         name: "description",
         content:
-          "Hop from one constellation to another across the real night sky. Each guess must border the last. A daily observational-astronomy puzzle.",
+          "Hop from one constellation to another across the real night sky. Each guess must border your chain so far. A daily observational-astronomy puzzle.",
       },
       { property: "og:title", content: "Constellio: a nightly star-hopping puzzle" },
       {
@@ -92,6 +94,10 @@ function Constellio() {
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [active, setActive] = useState(-1);
   const [showHelp, setShowHelp] = useState(false);
+  // Lines hint: `hintUsed` is saved with the game and charged once;
+  // `linesOn` is only the show / hide switch and never charges.
+  const [hintUsed, setHintUsed] = useState(false);
+  const [linesOn, setLinesOn] = useState(false);
   const closeHelp = useCallback(() => setShowHelp(false), []);
   const listId = useId();
   const hintId = useId();
@@ -105,11 +111,12 @@ function Constellio() {
     setChain(saved?.chain ?? [puzzle.start]);
     // A solved chain flips to "won" through the win effect below.
     setStatus(saved?.forfeited ? "forfeited" : "playing");
+    setHintUsed(saved?.hint === true);
+    setLinesOn(saved?.hint === true);
     setGuess("");
     setError(null);
   }, [puzzle, difficulty, daily.key]);
 
-  const last = chain[chain.length - 1];
   const optimalLen = hopCount(puzzle.optimal, puzzle.start, puzzle.target);
   // Path found through the guessed set (if any). This drives both the win
   // check and the "your path" shown at the end — the user can guess in any
@@ -131,26 +138,20 @@ function Constellio() {
   const perfect = !!solvedPath && stepsTaken === optimalLen;
 
   // Constellations guessed that ended up outside the connecting chain.
-  const optimalSet = useMemo(() => new Set(puzzle.optimal), [puzzle.optimal]);
   const unused = useMemo(() => {
     if (!solvedPath) return [];
     const inPath = new Set(solvedPath);
     return chain.filter((c) => !inPath.has(c) && c !== puzzle.start && c !== puzzle.target);
   }, [chain, solvedPath, puzzle.start, puzzle.target]);
-  // Only unused picks that aren't part of an actual optimal path cost 0.5.
-  const chargeable = unused.filter((c) => !optimalSet.has(c));
-  const score = useMemo(() => {
-    let s = 10;
-    if (solvedPath) {
-      s -= 2 * Math.max(0, stepsTaken - optimalLen);
-      s -= 0.5 * chargeable.length;
-    } else {
-      const used = chain.filter((c) => c !== puzzle.start && c !== puzzle.target).length;
-      s -= 2 * Math.max(0, used - optimalLen);
-    }
-    return Math.max(0, s);
-  }, [solvedPath, stepsTaken, optimalLen, chargeable.length, chain, puzzle.start, puzzle.target]);
+  // Scoring rules (incl. the one-time hint penalty) live in dailyGames.ts.
+  const score = useMemo(() => constellioScore(chain, puzzle, hintUsed), [chain, puzzle, hintUsed]);
   // The optimal path to *display* on the globe when the user wins non-optimally.
+  // Centre the sky on today's starting constellation when the puzzle opens
+  // (and when switching difficulty selects another puzzle).
+  const focus = useMemo(() => {
+    const c = CONSTELLIO.centers[puzzle.start];
+    return c ? { ra: c.ra * 15, dec: c.dec, id: `${difficulty}:${puzzle.start}` } : undefined;
+  }, [difficulty, puzzle.start]);
   const greenPath = perfect ? (solvedPath ?? puzzle.optimal) : puzzle.optimal;
 
   function submit(rawCode?: string) {
@@ -180,7 +181,12 @@ function Constellio() {
       }
     }
     setChain(next);
-    saveConstellioGame(difficulty, { day: daily.key, chain: next, forfeited: false });
+    saveConstellioGame(difficulty, {
+      day: daily.key,
+      chain: next,
+      forfeited: false,
+      hint: hintUsed,
+    });
     setError(null);
     setGuess("");
     setShowSuggestions(false);
@@ -191,7 +197,11 @@ function Constellio() {
   const sugg = suggestions(guess, 6).filter(
     (c) => !chain.includes(c) && (!visibleSet || visibleSet.has(c)),
   );
-  const bordersOfLast = CONSTELLIO.adjacency[last] ?? [];
+  // A pick extends the chain when it borders any constellation already in it.
+  const bordersChain = useMemo(
+    () => new Set(chain.flatMap((c) => CONSTELLIO.adjacency[c] ?? [])),
+    [chain],
+  );
   const open = showSuggestions && sugg.length > 0;
   const activeCode = open && active >= 0 ? sugg[active] : undefined;
 
@@ -256,6 +266,12 @@ function Constellio() {
             <dt>{t("game.yourHops")}</dt>
             <dd className="text-[13px] text-foreground">{stepsTaken}</dd>
           </div>
+          {hintUsed ? (
+            <div className="flex items-baseline gap-2 border-l border-white/[0.1] pl-4">
+              <dt>{t("hint.hud")}</dt>
+              <dd className="text-[13px] text-[#ffc547]">{t("hint.pts")}</dd>
+            </div>
+          ) : null}
           {status === "won" ? (
             <div className="flex items-baseline gap-2 border-l border-white/[0.1] pl-4">
               <dt>{t("win.optimalLabel")}</dt>
@@ -278,6 +294,8 @@ function Constellio() {
               onHover={setHovered}
               won={status !== "playing"}
               greenPath={status !== "playing" ? greenPath : undefined}
+              focus={focus}
+              showLines={hintUsed && linesOn}
             />
           </ClientOnly>
           {/* Soft vignette at the bottom to blend into the play panel. */}
@@ -404,7 +422,7 @@ function Constellio() {
                   className="absolute inset-x-0 bottom-full z-20 mb-2 max-h-64 overflow-auto rounded-xl border border-white/[0.1] bg-popover/95 py-1 shadow-[0_24px_48px_-16px_rgba(0,0,0,0.7)] backdrop-blur-xl"
                 >
                   {sugg.map((code, i) => {
-                    const adj = bordersOfLast.includes(code);
+                    const adj = bordersChain.has(code);
                     const on = i === active;
                     return (
                       <li
@@ -456,16 +474,41 @@ function Constellio() {
                 {error}
               </p>
             )}
-            <div className="mt-4 flex items-center justify-between gap-3">
-              <ForfeitButton
-                label={t("game.forfeit")}
-                onConfirm={() => {
-                  setStatus("forfeited");
-                  saveConstellioGame(difficulty, { day: daily.key, chain, forfeited: true });
-                  setError(null);
-                  setShowSuggestions(false);
-                }}
-              />
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <ForfeitButton
+                  label={t("game.forfeit")}
+                  onConfirm={() => {
+                    setStatus("forfeited");
+                    saveConstellioGame(difficulty, {
+                      day: daily.key,
+                      chain,
+                      forfeited: true,
+                      hint: hintUsed,
+                    });
+                    setError(null);
+                    setShowSuggestions(false);
+                  }}
+                />
+                <HintButton
+                  used={hintUsed}
+                  linesOn={linesOn}
+                  label={t("hint.constellio")}
+                  confirmLabel={t("hint.constellioConfirm")}
+                  onActivate={() => {
+                    if (hintUsed) return;
+                    setHintUsed(true);
+                    setLinesOn(true);
+                    saveConstellioGame(difficulty, {
+                      day: daily.key,
+                      chain,
+                      forfeited: false,
+                      hint: true,
+                    });
+                  }}
+                  onToggleLines={() => setLinesOn((v) => !v)}
+                />
+              </div>
               <p
                 aria-hidden="true"
                 className={`hidden ${mono} text-[10.5px] tracking-[0.14em] text-muted-foreground/60 sm:block`}
@@ -485,6 +528,7 @@ function Constellio() {
             unused={unused}
             score={score}
             forfeited={status === "forfeited"}
+            hintUsed={hintUsed}
           />
         )}
       </div>
@@ -504,6 +548,7 @@ function WinCard({
   unused,
   score,
   forfeited,
+  hintUsed,
 }: {
   optimal: number;
   steps: number;
@@ -514,15 +559,17 @@ function WinCard({
   unused: string[];
   score: number;
   forfeited: boolean;
+  hintUsed: boolean;
 }) {
   const { t } = useI18n();
+  const hintNote = hintUsed ? ` (${t("hint.share")})` : "";
   const share = forfeited
     ? `Constellio ${puzzleKey} · DNF\n${t("win.solutionLabel")}: ${optimalChain.map((c) => CONSTELLIO.names[c]).join(" → ")}`
     : perfect
-      ? `Constellio ${puzzleKey} · ${steps}/${optimal} ${t("win.hopsShare")} (${t("win.optimalShare")}) · ${score}/10\n${chain
+      ? `Constellio ${puzzleKey} · ${steps}/${optimal} ${t("win.hopsShare")} (${t("win.optimalShare")}) · ${score}/10${hintNote}\n${chain
           .map((c) => CONSTELLIO.names[c])
           .join(" → ")}`
-      : `Constellio ${puzzleKey} · ${steps}/${optimal} ${t("win.hopsShare")} · ${score}/10\n${chain
+      : `Constellio ${puzzleKey} · ${steps}/${optimal} ${t("win.hopsShare")} · ${score}/10${hintNote}\n${chain
           .map((c) => CONSTELLIO.names[c])
           .join(
             " → ",
@@ -537,6 +584,12 @@ function WinCard({
     rows.push({ label: t("result.path"), value: <Trail items={chain.map(name)} /> });
     if (!perfect) {
       rows.push({ label: t("win.optimalLabel"), value: <Trail items={optimalChain.map(name)} /> });
+    }
+    if (hintUsed) {
+      rows.push({
+        label: t("hint.result"),
+        value: <span className="font-serif text-base">{t("hint.resultPts")}</span>,
+      });
     }
     if (unused.length > 0) {
       rows.push({
@@ -581,8 +634,10 @@ function ConstellioHelp({ onClose }: { onClose: () => void }) {
     <HelpOverlay title={t("help.title")} onClose={onClose}>
       <li>{t("help.b1")}</li>
       <li>{t("help.b2")}</li>
+      <li>{t("help.rule")}</li>
       <li>{t("help.b3")}</li>
       <li>{t("help.b4")}</li>
+      <li>{t("help.hint")}</li>
       <li>
         {t("help.b5")}
         <ul className="mt-2 list-[circle] space-y-2 pl-5">

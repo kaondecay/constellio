@@ -77,6 +77,15 @@ interface GlobeProps {
   greenPath?: string[];
   /** Extra point markers (RA/Dec in degrees), e.g. Messier guesses. */
   points?: Array<{ ra: number; dec: number; color: number; label: string }>;
+  /**
+   * Turn the globe so this sky position (RA and Dec in degrees) faces the
+   * viewer. It runs again only when `id` changes, so the player can pan and
+   * zoom freely in between; a drag cancels a turn in progress. The first
+   * focus after mounting is applied at once, later ones animate.
+   */
+  focus?: { ra: number; dec: number; id: string };
+  /** Draw every constellation's star figure faintly (the lines hint). */
+  showLines?: boolean;
 }
 
 /**
@@ -236,6 +245,24 @@ export function ConstellioGlobe(props: GlobeProps) {
     // simple ring geometry oriented tangent to the sphere at that center.
     const markerGroup = new THREE.Group();
     world.add(markerGroup);
+
+    // Every constellation's star figure, faint, for the lines hint. Built on
+    // first use (snapping endpoints to stars takes a moment) and then only
+    // shown or hidden. Added before the markers so lit figures draw on top.
+    let allLines: THREE.Group | null = null;
+    function setAllLines(on: boolean) {
+      if (on && !allLines) {
+        allLines = new THREE.Group();
+        for (const code of Object.keys(LINES.lines)) {
+          const ast = asterismFor(code, 0xa9bfe6, 0.42);
+          if (ast) allLines.add(ast);
+        }
+        world.add(allLines);
+        world.remove(markerGroup);
+        world.add(markerGroup);
+      }
+      if (allLines) allLines.visible = on;
+    }
 
     // Animated highlights (chain glow pulses) — collected each rebuild so
     // the render loop can pulse them without re-allocating.
@@ -522,7 +549,37 @@ export function ConstellioGlobe(props: GlobeProps) {
     }
     updateQuat();
 
+    // Turning to a focus point: yaw and pitch ease from where they are to the
+    // angles that put the point at the centre of the view.
+    let turn: { y0: number; p0: number; y1: number; p1: number; t0: number; ms: number } | null =
+      null;
+    let focusId: string | null = null;
+    const bornAt = performance.now();
+    const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+    // Nearest equivalent of `to` (mod 2π) to `from`, so a turn takes the short way.
+    const near = (from: number, to: number) =>
+      from + ((((to - from + Math.PI) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI)) - Math.PI;
+    function focusOn(raDeg: number, decDeg: number, animate: boolean) {
+      // The world is mirrored on x and then rotated by Rx(pitch)·Ry(yaw);
+      // solve for the angles that send the point to +z, facing the camera.
+      const [vx, vy, vz] = raDegDecToVec(raDeg, decDeg);
+      const ux = -vx;
+      const y1 = Math.atan2(-ux, vz);
+      const p1 = Math.atan2(vy, Math.hypot(ux, vz));
+      const ty = near(yaw, y1);
+      const tp = near(pitch, p1);
+      if (!animate || reduceMotion) {
+        turn = null;
+        yaw = ty;
+        pitch = tp;
+        updateQuat();
+        return;
+      }
+      turn = { y0: yaw, p0: pitch, y1: ty, p1: tp, t0: performance.now(), ms: 900 };
+    }
+
     const onDown = (e: PointerEvent) => {
+      turn = null;
       dragging = true;
       downX = lastX = e.clientX;
       downY = lastY = e.clientY;
@@ -611,8 +668,22 @@ export function ConstellioGlobe(props: GlobeProps) {
     let raf = 0;
     const tick = (t: number) => {
       // Rotate the world (globe), not the camera. No auto-rotation.
-      world.quaternion.copy(worldQuat);
       const p = propsRef.current;
+      if (p.focus && p.focus.id !== focusId) {
+        // Snap when the page opens (restored game, puzzle start); animate after.
+        focusOn(p.focus.ra, p.focus.dec, performance.now() - bornAt > 600);
+        focusId = p.focus.id;
+      }
+      if (turn) {
+        const f = Math.min(1, (performance.now() - turn.t0) / turn.ms);
+        const e = 1 - Math.pow(1 - f, 3); // ease-out cubic
+        yaw = turn.y0 + (turn.y1 - turn.y0) * e;
+        pitch = turn.p0 + (turn.p1 - turn.p0) * e;
+        updateQuat();
+        if (f >= 1) turn = null;
+      }
+      setAllLines(p.showLines === true);
+      world.quaternion.copy(worldQuat);
       const key = `${p.start}|${p.target}|${p.chain.join(",")}|${p.hovered ?? ""}|${p.won ? "w" : ""}|${(p.greenPath ?? []).join(",")}|${(p.points ?? []).map((q) => q.label + q.color).join(",")}`;
       const zoomT = Math.max(0, Math.min(1, (camDist - RADIUS * 1.4) / 28));
       material.uniforms.uStarScale.value = 1 - zoomT * 0.5;
@@ -637,6 +708,11 @@ export function ConstellioGlobe(props: GlobeProps) {
       el.removeEventListener("pointerleave", onLeave);
       el.removeEventListener("wheel", onWheel);
       renderer.dispose();
+      allLines?.traverse((n) => {
+        const seg = n as THREE.LineSegments;
+        seg.geometry?.dispose?.();
+        (seg.material as THREE.Material | undefined)?.dispose?.();
+      });
       geometry.dispose();
       material.dispose();
       raycasterSphere.geometry.dispose();

@@ -598,6 +598,27 @@ const en = {
   "help.hardText":
     "all constellations may be used and there is no upper limit for required steps.",
   "help.b6": "A new easy and hard puzzle appears every day at midnight.",
+  "help.rule":
+    "Type the next constellation and press Hop. To extend your chain it must border one of your previous constellations, not necessarily the last one. A pick that borders none of them is still accepted, but it only counts once your chain reaches it;",
+  "help.hint":
+    "Stuck? The hint reveals the constellation lines on the sky map for 3 points. It is charged once per puzzle, even if you hide the lines again, and your score never drops below 0;",
+  "messier.help.hint":
+    "Stuck? The hint reveals the constellation lines on the sky globe and adds 3 guesses to your count, once per puzzle, even if you hide the lines again. On Hard those 3 come out of your {n} guesses, so the hint is offered only while more than 3 remain.",
+  "hint.constellio": "Hint: constellation lines (-3 pts)",
+  "hint.constellioConfirm": "Tap again to reveal lines (-3 pts)",
+  "hint.messier": "Hint: constellation lines (+3 guesses)",
+  "hint.messierConfirm": "Tap again to reveal lines (+3 guesses)",
+  "hint.messierConfirmLeft": "Tap again: +3 guesses, {n} left after",
+  "hint.messierNoRoom": "Hint needs more than 3 guesses left",
+  "hint.showLines": "Show constellation lines",
+  "hint.hideLines": "Hide constellation lines",
+  "hint.hud": "hint",
+  "hint.pts": "-3 pts",
+  "hint.guessPenalty": "+3 hint penalty",
+  "hint.result": "Hint",
+  "hint.resultPts": "Constellation lines, -3 points",
+  "hint.resultGuesses": "Constellation lines, +3 guesses",
+  "hint.share": "hint -3",
 } as const;
 
 export type TKey = keyof typeof en;
@@ -1199,6 +1220,27 @@ const ro: Record<TKey, string> = {
   "help.hardText":
     "pot fi folosite toate constelațiile și nu există o limită superioară de pași.",
   "help.b6": "Un nou puzzle ușor și unul greu apar în fiecare zi la miezul nopții.",
+  "help.rule":
+    "Scrie următoarea constelație și apasă Sari. Ca să-ți prelungească lanțul, trebuie să se învecineze cu una dintre constelațiile anterioare, nu neapărat cu ultima. O constelație care nu se învecinează cu niciuna este acceptată, dar contează doar după ce lanțul tău ajunge la ea;",
+  "help.hint":
+    "Te-ai blocat? Indiciul arată liniile constelațiilor pe hartă și costă 3 puncte. Se scade o singură dată pe puzzle, chiar dacă ascunzi liniile din nou, iar scorul nu scade sub 0;",
+  "messier.help.hint":
+    "Te-ai blocat? Indiciul arată liniile constelațiilor pe globul ceresc și îți adaugă 3 încercări la total, o singură dată pe puzzle, chiar dacă ascunzi liniile din nou. La Greu, cele 3 se scad din cele {n} încercări, așa că indiciul este disponibil doar cât timp îți rămân mai mult de 3.",
+  "hint.constellio": "Indiciu: liniile constelațiilor (-3 p)",
+  "hint.constellioConfirm": "Apasă din nou pentru linii (-3 p)",
+  "hint.messier": "Indiciu: liniile constelațiilor (+3 încercări)",
+  "hint.messierConfirm": "Apasă din nou pentru linii (+3 încercări)",
+  "hint.messierConfirmLeft": "Apasă din nou: +3 încercări, rămân {n}",
+  "hint.messierNoRoom": "Indiciul cere peste 3 încercări rămase",
+  "hint.showLines": "Arată liniile constelațiilor",
+  "hint.hideLines": "Ascunde liniile constelațiilor",
+  "hint.hud": "indiciu",
+  "hint.pts": "-3 p",
+  "hint.guessPenalty": "+3 penalizare indiciu",
+  "hint.result": "Indiciu",
+  "hint.resultPts": "Liniile constelațiilor, -3 puncte",
+  "hint.resultGuesses": "Liniile constelațiilor, +3 încercări",
+  "hint.share": "indiciu -3",
 };
 
 const DICTS: Record<Lang, Record<TKey, string>> = { en, ro };

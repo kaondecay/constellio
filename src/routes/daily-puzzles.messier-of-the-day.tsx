@@ -6,6 +6,7 @@ import {
   DifficultyToggle,
   ForfeitButton,
   HelpButton,
+  HintButton,
   HelpOverlay,
   PuzzleTopBar,
   puzzlePrimary,
@@ -16,8 +17,12 @@ import {
   EASY_MESSIERS,
   HARD_GUESS_LIMIT,
   MESSIER,
+  MESSIER_HINT_PENALTY,
   loadMessierGame,
   messierAnswer,
+  messierCounted,
+  messierHintAvailable,
+  messierOutOfGuesses,
   saveMessierGame,
   separation,
   utcDayKey,
@@ -132,6 +137,10 @@ function MessierOfTheDay() {
   const [error, setError] = useState<string | null>(null);
   const [status, setStatus] = useState<"playing" | "won" | "forfeited" | "failed">("playing");
   const [showHelp, setShowHelp] = useState(false);
+  // Lines hint: `hintUsed` is saved with the game and adds its guesses once;
+  // `linesOn` is only the show / hide switch.
+  const [hintUsed, setHintUsed] = useState(false);
+  const [linesOn, setLinesOn] = useState(false);
   const closeHelp = useCallback(() => setShowHelp(false), []);
   const inputId = useId();
   const errorId = useId();
@@ -145,11 +154,14 @@ function MessierOfTheDay() {
       .filter((m): m is M => Boolean(m))
       .map((m) => ({ m, sep: separation(m, answer) }));
     setGuesses(restored);
+    const hint = saved?.hint === true;
+    setHintUsed(hint);
+    setLinesOn(hint);
     const last = restored[restored.length - 1];
     setStatus(
       last && last.m.n === answer.n
         ? "won"
-        : difficulty === "hard" && restored.length >= HARD_GUESS_LIMIT
+        : messierOutOfGuesses(difficulty, restored.length, hint)
           ? "failed"
           : saved?.forfeited
             ? "forfeited"
@@ -170,14 +182,30 @@ function MessierOfTheDay() {
     if (!Number.isInteger(n) || !m) return setError(t("messier.err.range"));
     if (guesses.some((g) => g.m.n === n)) return setError(t("messier.err.already", { n }));
     const sep = separation(m, answer);
-    const count = guesses.length + 1;
     const next = [...guesses, { m, sep }];
     setGuesses(next);
-    saveMessierGame(difficulty, { day: key, guesses: next.map((g) => g.m.n), forfeited: false });
+    saveMessierGame(difficulty, {
+      day: key,
+      guesses: next.map((g) => g.m.n),
+      forfeited: false,
+      hint: hintUsed,
+    });
     setInput("");
     setError(null);
     if (m.n === answer.n) setStatus("won");
-    else if (difficulty === "hard" && count >= HARD_GUESS_LIMIT) setStatus("failed");
+    else if (messierOutOfGuesses(difficulty, next.length, hintUsed)) setStatus("failed");
+  }
+
+  function takeHint() {
+    if (hintUsed || !messierHintAvailable(difficulty, guesses.length)) return;
+    setHintUsed(true);
+    setLinesOn(true);
+    saveMessierGame(difficulty, {
+      day: key,
+      guesses: guesses.map((g) => g.m.n),
+      forfeited: false,
+      hint: true,
+    });
   }
 
   const revealed = status === "forfeited" || status === "failed";
@@ -195,14 +223,28 @@ function MessierOfTheDay() {
 
   const misses = guesses.filter((g) => g.m.n !== answer.n);
   const closestMiss = misses.length ? Math.min(...misses.map((g) => g.sep)) : null;
-  const left = HARD_GUESS_LIMIT - guesses.length;
+  // Counted guesses include the hint penalty (once), on both difficulties.
+  const counted = messierCounted(guesses.length, hintUsed);
+  const left = HARD_GUESS_LIMIT - counted;
+  const penaltyNote = hintUsed ? ` (${guesses.length} ${t("hint.guessPenalty")})` : "";
   const share = `Messier of the Day ${key} · ${difficulty.toUpperCase()} · ${
     status === "won"
-      ? `M${answer.n} in ${guesses.length}`
+      ? `M${answer.n} in ${counted}`
       : status === "failed"
         ? `X/${HARD_GUESS_LIMIT}`
         : "DNF"
-  }${guesses.length ? `\n${guesses.map((g) => deg(g.sep)).join(" → ")}` : ""}`;
+  }${penaltyNote}${guesses.length ? `\n${guesses.map((g) => deg(g.sep)).join(" → ")}` : ""}`;
+  // Centre the sky on the latest guess each time one is made (and on the
+  // last saved guess when the page opens).
+  const lastGuess = guesses[guesses.length - 1];
+  const focus = lastGuess
+    ? {
+        ra: lastGuess.m.ra,
+        dec: lastGuess.m.dec,
+        id: `${difficulty}:${guesses.length}:${lastGuess.m.n}`,
+      }
+    : undefined;
+  const hintOk = messierHintAvailable(difficulty, guesses.length);
 
   return (
     <div className="relative flex min-h-screen w-full flex-col overflow-hidden bg-background font-[family-name:var(--font-sans)] text-foreground">
@@ -230,7 +272,7 @@ function MessierOfTheDay() {
           <div className="flex items-baseline gap-2">
             <dt>{t("result.guesses")}</dt>
             <dd className="text-sm text-foreground">
-              {guesses.length}
+              {counted}
               {difficulty === "hard" ? (
                 <span className="text-muted-foreground">/{HARD_GUESS_LIMIT}</span>
               ) : null}
@@ -239,6 +281,11 @@ function MessierOfTheDay() {
                   className={`ml-3 text-[10.5px] tracking-[0.2em] ${left <= 3 ? "text-primary" : "text-muted-foreground"}`}
                 >
                   {t("messier.left", { n: left })}
+                </span>
+              ) : null}
+              {hintUsed ? (
+                <span className="ml-3 text-[10.5px] tracking-[0.14em] text-[#ffc547] normal-case">
+                  ({guesses.length} {t("hint.guessPenalty")})
                 </span>
               ) : null}
             </dd>
@@ -265,6 +312,8 @@ function MessierOfTheDay() {
               onPick={() => {}}
               onHover={() => {}}
               points={points}
+              focus={focus}
+              showLines={hintUsed && linesOn}
             />
           </ClientOnly>
           {/* Soft vignette at the bottom to blend into the play panel. */}
@@ -327,17 +376,36 @@ function MessierOfTheDay() {
               </p>
             )}
             <div className="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
-              <ForfeitButton
-                label={t("messier.forfeit")}
-                onConfirm={() => {
-                  setStatus("forfeited");
-                  saveMessierGame(difficulty, {
-                    day: key,
-                    guesses: guesses.map((g) => g.m.n),
-                    forfeited: true,
-                  });
-                }}
-              />
+              <div className="flex flex-wrap items-center gap-2">
+                <ForfeitButton
+                  label={t("messier.forfeit")}
+                  onConfirm={() => {
+                    setStatus("forfeited");
+                    saveMessierGame(difficulty, {
+                      day: key,
+                      guesses: guesses.map((g) => g.m.n),
+                      forfeited: true,
+                      hint: hintUsed,
+                    });
+                  }}
+                />
+                <HintButton
+                  used={hintUsed}
+                  linesOn={linesOn}
+                  label={t("hint.messier")}
+                  confirmLabel={
+                    difficulty === "hard"
+                      ? t("hint.messierConfirmLeft", {
+                          n: HARD_GUESS_LIMIT - guesses.length - MESSIER_HINT_PENALTY,
+                        })
+                      : t("hint.messierConfirm")
+                  }
+                  disabled={!hintOk}
+                  disabledLabel={t("hint.messierNoRoom")}
+                  onActivate={takeHint}
+                  onToggleLines={() => setLinesOn((v) => !v)}
+                />
+              </div>
               <BandLegend />
             </div>
           </form>
@@ -358,13 +426,16 @@ function MessierOfTheDay() {
             stats={[
               {
                 label: t("result.guesses"),
-                value: guesses.length,
-                note: difficulty === "hard" ? `/${HARD_GUESS_LIMIT}` : undefined,
+                value: counted,
+                note:
+                  `${difficulty === "hard" ? `/${HARD_GUESS_LIMIT}` : ""}${penaltyNote}` ||
+                  undefined,
               },
               { label: t("result.firstGuess"), value: guesses.length ? deg(guesses[0].sep) : "—" },
             ]}
-            rows={
-              guesses.length
+            rows={[
+              ...(hintUsed ? [{ label: t("hint.result"), value: t("hint.resultGuesses") }] : []),
+              ...(guesses.length
                 ? [
                     {
                       label: t("result.trail"),
@@ -387,8 +458,8 @@ function MessierOfTheDay() {
                       ),
                     },
                   ]
-                : []
-            }
+                : []),
+            ]}
             share={share}
           />
         )}
@@ -499,6 +570,7 @@ function MessierHelp({ onClose }: { onClose: () => void }) {
         {t("messier.help.distance")} <BandLegend className="mt-2" />
       </li>
       <li>{t("messier.help.triangulate")}</li>
+      <li>{t("messier.help.hint", { n: HARD_GUESS_LIMIT })}</li>
       <li>
         {t("messier.help.modes")}
         <ul className="mt-2 list-[circle] space-y-2 pl-5">

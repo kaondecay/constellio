@@ -145,6 +145,86 @@ export function ForfeitButton({ onConfirm, label }: { onConfirm: () => void; lab
   );
 }
 
+/**
+ * The constellation-lines hint. Before it is taken it works like Forfeit:
+ * the label states the penalty, the first tap arms it and the second
+ * commits, so a stray tap on a phone costs nothing. Once taken it becomes a
+ * plain show / hide switch for the lines; that switch never charges again.
+ */
+export function HintButton({
+  used,
+  linesOn,
+  label,
+  confirmLabel,
+  onActivate,
+  onToggleLines,
+  disabled = false,
+  disabledLabel,
+}: {
+  used: boolean;
+  linesOn: boolean;
+  label: string;
+  confirmLabel: string;
+  onActivate: () => void;
+  onToggleLines: () => void;
+  disabled?: boolean;
+  disabledLabel?: string;
+}) {
+  const { t } = useI18n();
+  const [armed, setArmed] = useState(false);
+  useEffect(() => {
+    if (!armed) return;
+    const id = window.setTimeout(() => setArmed(false), 4000);
+    return () => window.clearTimeout(id);
+  }, [armed]);
+
+  const base = `inline-flex min-h-11 items-center gap-2 rounded-full border px-4 py-2 text-left ${mono} text-[10.5px] tracking-[0.14em] uppercase transition duration-200 lg:min-h-10 ${focusRing}`;
+
+  if (used) {
+    return (
+      <button
+        type="button"
+        aria-pressed={linesOn}
+        onClick={onToggleLines}
+        className={`${base} border-baby-blue/30 text-baby-blue/90 hover:border-baby-blue/60`}
+      >
+        <span
+          aria-hidden="true"
+          className={`size-1.5 rounded-full ${linesOn ? "bg-baby-blue" : "border border-baby-blue/70"}`}
+        />
+        {linesOn ? t("hint.hideLines") : t("hint.showLines")}
+      </button>
+    );
+  }
+
+  return (
+    <button
+      type="button"
+      disabled={disabled}
+      onClick={() => {
+        if (!armed) return setArmed(true);
+        setArmed(false);
+        onActivate();
+      }}
+      onBlur={() => setArmed(false)}
+      aria-live="polite"
+      className={`${base} disabled:cursor-not-allowed disabled:opacity-50 ${
+        armed
+          ? "border-[#ffc547]/60 bg-[#ffc547]/[0.08] text-[#ffc547]"
+          : "border-white/[0.08] text-muted-foreground hover:border-white/25 hover:text-foreground"
+      }`}
+    >
+      {armed ? (
+        <span
+          aria-hidden="true"
+          className="size-1.5 rounded-full bg-[#ffc547] motion-safe:animate-pulse"
+        />
+      ) : null}
+      {disabled && disabledLabel ? disabledLabel : armed ? confirmLabel : label}
+    </button>
+  );
+}
+
 /** "How to play" / "Close" toggle for the help overlay. */
 export function HelpButton({ open, onToggle }: { open: boolean; onToggle: () => void }) {
   const { t } = useI18n();

@@ -94,7 +94,40 @@ export function pathThrough(allowed: Set<string>, start: string, target: string)
   return null;
 }
 
-export type ConstellioSave = { day: string; chain: string[]; forfeited: boolean };
+/**
+ * `hint` marks that today's constellation-lines hint was taken. It lives in
+ * the same saved object as the chain (no extra storage key) and is charged
+ * once, whether the lines are later hidden or shown again.
+ */
+export type ConstellioSave = { day: string; chain: string[]; forfeited: boolean; hint?: boolean };
+
+/** Points the constellation-lines hint costs in Constellio. */
+export const CONSTELLIO_HINT_PENALTY = 3;
+
+/**
+ * The day's Constellio score out of 10: 2 points per hop over the optimal,
+ * half a point per pick off both the player's path and an optimal path, and
+ * the hint penalty once if it was taken. Never below 0.
+ */
+export function constellioScore(chain: string[], puzzle: ConstellioPuzzle, hint = false) {
+  const { start, target } = puzzle;
+  const optimalLen = hopCount(puzzle.optimal, start, target);
+  const solved = pathThrough(new Set(chain), start, target);
+  let s = 10;
+  if (solved) {
+    s -= 2 * Math.max(0, hopCount(solved, start, target) - optimalLen);
+    const inPath = new Set(solved);
+    const optimalSet = new Set(puzzle.optimal);
+    const chargeable = chain.filter(
+      (c) => !inPath.has(c) && !optimalSet.has(c) && c !== start && c !== target,
+    );
+    s -= 0.5 * chargeable.length;
+  } else {
+    s -= 2 * Math.max(0, hopCount(chain, start, target) - optimalLen);
+  }
+  if (hint) s -= CONSTELLIO_HINT_PENALTY;
+  return Math.max(0, s);
+}
 const constellioKey = (difficulty: Difficulty) => `constellio:game:${difficulty}`;
 
 export function loadConstellioGame(
@@ -105,7 +138,7 @@ export function loadConstellioGame(
   const g = readJson(constellioKey(difficulty)) as Partial<ConstellioSave> | null;
   if (!g || g.day !== day || !Array.isArray(g.chain) || g.chain[0] !== start) return null;
   if (!g.chain.every((c) => typeof c === "string" && c in CONSTELLIO.names)) return null;
-  return { day, chain: g.chain, forfeited: g.forfeited === true };
+  return { day, chain: g.chain, forfeited: g.forfeited === true, hint: g.hint === true };
 }
 
 export function saveConstellioGame(difficulty: Difficulty, game: ConstellioSave) {
@@ -166,14 +199,37 @@ export function messierAnswer(difficulty: Difficulty, day: string): MessierObjec
   return pool[stringSeed(`messier-${difficulty}-${day}`) % pool.length];
 }
 
-export type MessierSave = { day: string; guesses: number[]; forfeited: boolean };
+/** `hint`: today's constellation-lines hint was taken (see MESSIER_HINT_PENALTY). */
+export type MessierSave = { day: string; guesses: number[]; forfeited: boolean; hint?: boolean };
+
+/** Guesses the constellation-lines hint adds to the Messier count. */
+export const MESSIER_HINT_PENALTY = 3;
+
+/** Guesses counted for the day: the ones typed plus the hint penalty, once. */
+export function messierCounted(guessCount: number, hint: boolean) {
+  return guessCount + (hint ? MESSIER_HINT_PENALTY : 0);
+}
+
+/**
+ * Whether the hint may be taken now. Easy has no cap. On Hard the penalty
+ * comes out of the guess limit, so the hint is offered only while at least
+ * one real guess would remain after it: it can never end the game by itself.
+ */
+export function messierHintAvailable(difficulty: Difficulty, guessCount: number) {
+  return difficulty === "easy" || guessCount + MESSIER_HINT_PENALTY < HARD_GUESS_LIMIT;
+}
+
+/** Hard mode is lost once the counted guesses reach the limit. */
+export function messierOutOfGuesses(difficulty: Difficulty, guessCount: number, hint: boolean) {
+  return difficulty === "hard" && messierCounted(guessCount, hint) >= HARD_GUESS_LIMIT;
+}
 const messierKey = (difficulty: Difficulty) => `messier:game:${difficulty}`;
 
 export function loadMessierGame(difficulty: Difficulty, day: string): MessierSave | null {
   const g = readJson(messierKey(difficulty)) as Partial<MessierSave> | null;
   if (!g || g.day !== day || !Array.isArray(g.guesses)) return null;
   if (!g.guesses.every((n) => Number.isInteger(n))) return null;
-  return { day, guesses: g.guesses, forfeited: g.forfeited === true };
+  return { day, guesses: g.guesses, forfeited: g.forfeited === true, hint: g.hint === true };
 }
 
 export function saveMessierGame(difficulty: Difficulty, game: MessierSave) {
@@ -203,7 +259,7 @@ export function constellioProgress(
   if (saved.forfeited) return { state: "forfeited", count: picks };
   const path = pathThrough(new Set(saved.chain), puzzle.start, puzzle.target);
   if (path) return { state: "solved", count: hopCount(path, puzzle.start, puzzle.target) };
-  return picks > 0 ? { state: "playing", count: picks } : { state: "idle" };
+  return picks > 0 || saved.hint ? { state: "playing", count: picks } : { state: "idle" };
 }
 
 export function messierProgress(difficulty: Difficulty, day: string): DailyProgress {
@@ -212,8 +268,10 @@ export function messierProgress(difficulty: Difficulty, day: string): DailyProgr
   const answer = messierAnswer(difficulty, day);
   const known = saved.guesses.filter((n) => MESSIER.some((m) => m.n === n));
   const n = known.length;
-  if (n && known[n - 1] === answer.n) return { state: "solved", count: n };
-  if (difficulty === "hard" && n >= HARD_GUESS_LIMIT) return { state: "failed", count: n };
-  if (saved.forfeited) return { state: "forfeited", count: n };
-  return n > 0 ? { state: "playing", count: n } : { state: "idle" };
+  const hint = saved.hint === true;
+  const count = messierCounted(n, hint);
+  if (n && known[n - 1] === answer.n) return { state: "solved", count };
+  if (messierOutOfGuesses(difficulty, n, hint)) return { state: "failed", count };
+  if (saved.forfeited) return { state: "forfeited", count };
+  return n > 0 || hint ? { state: "playing", count } : { state: "idle" };
 }
