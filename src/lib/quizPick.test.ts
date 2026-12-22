@@ -161,20 +161,23 @@ describe("deal and answer cycle (local store)", () => {
       expect(dealOne(store, "short-problems").category).toBe("short-problems");
   });
 
-  // Regression: one lock was shared by all categories, so Both, General
-  // knowledge and Short problems all showed the same open question.
+  // The two categories a player can pick (no mixed option).
+  const CATS = ["general-knowledge", "short-problems"] as const;
+
+  // Regression: one lock was shared by all categories, so General knowledge
+  // and Short problems showed the same open question.
   it("gives each category its own distinct open question", () => {
     for (let run = 0; run < 100; run++) {
       const user = localUser(new Map(), "u", noHint, all, 1000);
-      const open = LOCAL_MODES.map((mode) => {
+      const open = CATS.map((mode) => {
         const r = deal(user, mode);
         if (r.kind !== "question") throw new Error(r.kind);
-        if (mode !== "all") expect(r.question.category).toBe(mode);
+        expect(r.question.category).toBe(mode);
         return r.question.id;
       });
-      expect(new Set(open).size).toBe(3);
+      expect(new Set(open).size).toBe(2);
       // Switching back and forth shows each category's own question again.
-      for (const [i, mode] of LOCAL_MODES.entries()) {
+      for (const [i, mode] of CATS.entries()) {
         const again = deal(user, mode, false);
         expect(again.kind === "question" && again.question.id).toBe(open[i]);
       }
@@ -187,9 +190,40 @@ describe("deal and answer cycle (local store)", () => {
     expect(deal(user, "short-problems", false).kind).toBe("idle");
   });
 
-  // One pool since categories were merged: a question left open in a former
-  // category is served in "all" until it is answered, never stranded.
-  it("serves a legacy category lock in the one pool", () => {
+  // A question left open under the former mixed pool ("all") shows in its
+  // own category's view until it is answered, never stranded.
+  it("serves a legacy mixed-pool lock in its own category only", () => {
+    const user = localUser(
+      new Map(),
+      "u",
+      { locks: { all: sp[1].id }, seen: [], rating: null },
+      all,
+      1000,
+    );
+    expect(deal(user, "general-knowledge", false).kind).toBe("idle");
+    const again = deal(user, "short-problems", false);
+    expect(again.kind === "question" && again.question.id).toBe(sp[1].id);
+    // Dealing in the other category never hands it out.
+    for (let i = 0; i < 20; i++) {
+      const g = deal(user, "general-knowledge");
+      expect(g.kind === "question" && g.question.id).not.toBe(sp[1].id);
+      if (g.kind === "question") localAnswer(user, g.question.id);
+    }
+    localAnswer(user, sp[1].id);
+    expect(deal(user, "short-problems", false).kind).toBe("idle");
+  });
+
+  it("deals afresh in a category once a legacy lock's question is gone", () => {
+    const user = localUser(new Map(), "u", noHint, all, 1000);
+    user.sessions.set("all", { questionId: "short-problems/removed", servedAt: 0 });
+    expect(deal(user, "short-problems", false).kind).toBe("idle");
+    expect(user.sessions.has("all")).toBe(false);
+    expect(deal(user, "short-problems").kind).toBe("question");
+  });
+
+  // A page loaded before the change may still ask for "all": it gets any
+  // open question first, as it did then.
+  it("serves a category lock to a page still asking for the mixed pool", () => {
     const user = localUser(new Map(), "u", noHint, all, 1000);
     const r = deal(user, "general-knowledge");
     if (r.kind !== "question") throw new Error(r.kind);
@@ -199,22 +233,19 @@ describe("deal and answer cycle (local store)", () => {
     expect(deal(user, "all", false).kind).toBe("idle");
   });
 
-  it("answering in one category leaves the others' questions locked", () => {
+  it("answering in one category leaves the other's question locked", () => {
     const user = localUser(new Map(), "u", noHint, all, 1000);
-    const ids = LOCAL_MODES.map((mode) => {
+    const ids = CATS.map((mode) => {
       const r = deal(user, mode);
       return r.kind === "question" ? r.question.id : "";
     });
-    localAnswer(user, ids[1]);
-    expect(() => localAnswer(user, ids[1])).toThrow("no longer active");
+    localAnswer(user, ids[0]);
+    expect(() => localAnswer(user, ids[0])).toThrow("no longer active");
     expect(deal(user, "general-knowledge", false).kind).toBe("idle");
-    const allAgain = deal(user, "all", false);
-    expect(allAgain.kind === "question" && allAgain.question.id).toBe(ids[0]);
     const spAgain = deal(user, "short-problems", false);
-    expect(spAgain.kind === "question" && spAgain.question.id).toBe(ids[2]);
-    // The next General knowledge question is new, not one open elsewhere.
+    expect(spAgain.kind === "question" && spAgain.question.id).toBe(ids[1]);
+    // The next General knowledge question is new.
     const next = deal(user, "general-knowledge");
-    expect(next.kind === "question" && next.question.id).not.toBe(ids[1]);
     expect(next.kind === "question" && next.question.id).not.toBe(ids[0]);
   });
 
@@ -282,10 +313,19 @@ describe("deal and answer cycle (local store)", () => {
     expect(user.sessions.size).toBe(0);
   });
 
-  it("keeps every open question out of practice tests", () => {
-    const user = localUser(new Map(), "u", noHint, all, 1000);
-    for (const mode of LOCAL_MODES) deal(user, mode);
-    expect(localOpenIds(user).size).toBe(3);
+  it("keeps every open question out of practice tests, legacy ones too", () => {
+    const user = localUser(
+      new Map(),
+      "u",
+      { locks: { all: gk[5].id }, seen: [], rating: null },
+      all,
+      1000,
+    );
+    deal(user, "short-problems");
+    // General knowledge shows the legacy lock rather than dealing a new one.
+    deal(user, "general-knowledge");
+    expect(localOpenIds(user).has(gk[5].id)).toBe(true);
+    expect(localOpenIds(user).size).toBe(2);
     expect(localOpenIds(undefined).size).toBe(0);
   });
 });

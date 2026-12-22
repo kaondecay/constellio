@@ -498,3 +498,41 @@
     scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
   }
 }
+
+/*
+ * Scrolling lists inside dark popovers (problem bank chapter and year
+ * filters, the practice test's chapter menu). The page sets no color-scheme,
+ * so the browser would draw its light default bar: a white track and a pale
+ * thumb. color-scheme keeps any native part dark; scrollbar-width and
+ * scrollbar-color style Firefox and Chromium 121+ (which then skip the
+ * -webkit- rules); the -webkit- rules style Safari. The track is
+ * transparent over the popover's night surface and the thumb a muted slate.
+ */
+.scroll-dark {
+  color-scheme: dark;
+  scrollbar-width: thin;
+  scrollbar-color: oklch(0.68 0.03 260 / 0.35) transparent;
+}
+.scroll-dark:hover {
+  scrollbar-color: oklch(0.68 0.03 260 / 0.55) transparent;
+}
+.scroll-dark::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.scroll-dark::-webkit-scrollbar-track {
+  background: transparent;
+}
+.scroll-dark::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 9999px;
+  background: oklch(0.68 0.03 260 / 0.35) padding-box;
+}
+.scroll-dark::-webkit-scrollbar-thumb:hover {
+  background: oklch(0.68 0.03 260 / 0.55) padding-box;
+}
+.scroll-dark::-webkit-scrollbar-button,
+.scroll-dark::-webkit-scrollbar-corner {
+  display: none;
+  background: transparent;
+}

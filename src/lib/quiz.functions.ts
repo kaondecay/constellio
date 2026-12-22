@@ -7,10 +7,10 @@ import { clampRating, ratingChanges, START_RATING, type QuizCategory } from "./q
 import {
   matchesFilters,
   readableIn,
-  PRACTICE_LANGS,
+  coerceLang,
   validateSettings,
   withoutImmediateRepeat,
-  type PracticeLang,
+  type QuizLang,
   type PoolEntry,
   type PracticeSettings,
 } from "./quizPractice";
@@ -133,8 +133,12 @@ type NextInput = {
    * (the page opening). Leaving it out deals, as before.
    */
   deal?: boolean;
-  /** Narrows which new question is dealt; an open question stays whatever it is. */
-  lang?: PracticeLang;
+  /**
+   * Narrows which new question is dealt; an open question stays whatever it
+   * is. The page sends "en" or "ro" (the player's choice, else the interface
+   * language); "both", no longer offered, and a missing value mean "en".
+   */
+  lang?: QuizLang | "both";
   salt?: string;
   /** The open question of each category, as this browser remembers it. */
   hint?: { locks?: Partial<Record<QuizMode, string>>; seen?: string[]; rating?: number | null };
@@ -143,8 +147,7 @@ type NextInput = {
 function validateNext(input: NextInput) {
   if (!["all", "general-knowledge", "short-problems"].includes(input?.mode))
     throw new Error("Bad mode");
-  const lang = input.lang ?? "both";
-  if (!PRACTICE_LANGS.includes(lang)) throw new Error("Bad language");
+  const lang = coerceLang(input.lang);
   const salt = typeof input.salt === "string" ? input.salt.slice(0, 100) : "";
   const h = input.hint ?? {};
   const rawLocks: Record<string, unknown> = h.locks && typeof h.locks === "object" ? h.locks : {};
@@ -230,13 +233,17 @@ export const getNextQuestion = createServerFn({ method: "POST" })
       console.error(sessionsError);
       throw new Error("Could not load your quiz.");
     }
-    // The rated quiz now deals from one pool ("all"). A question still open
-    // in a former per-category mode is served first, under its own mode, so
-    // it isn't stranded (quiz_record_answer grades by question, not mode).
+    // Players pick General knowledge or Short problems. A question still
+    // open under the former mixed pool ("all") is served in its own
+    // category, under its own mode, so it isn't stranded (quiz_record_answer
+    // grades by question, not mode). A page from before the change may still
+    // ask for "all": it gets any open question first, as it did then.
     const rows = sessions ?? [];
     const mine =
       rows.find((s) => s.mode === data.mode) ??
-      (data.mode === "all" ? rows.find((s) => s.mode !== "all") : undefined);
+      (data.mode === "all"
+        ? rows.find((s) => s.mode !== "all")
+        : rows.find((s) => s.mode === "all" && s.category === data.mode));
     let chosen = mine
       ? pool.find((q) => q.id === mine.question_id && q.category === mine.category)
       : undefined;
@@ -302,7 +309,6 @@ export const getNextQuestion = createServerFn({ method: "POST" })
       const others = restart.filter((c) => c.q.id !== lastId);
       const candidates = withoutImmediateRepeat(
         fresh.length ? fresh : others.length ? others : restart,
-        data.lang,
         (c) => c.q.id === lastId,
       );
       if (candidates.length === 0)
@@ -354,7 +360,6 @@ function localNext(
   const user = localUser(localUsers, userId, data.hint, questions, START_RATING);
   const pool = withoutImmediateRepeat(
     poolFor(questions, data.mode).pool.filter((q) => readableIn(q, data.lang)),
-    data.lang,
     (q) => q.id === user.lastId,
   );
   const r = localDeal(user, questions, data.mode, pool, data.deal, seedFor(data.salt));
@@ -552,7 +557,7 @@ export const startPracticeTest = createServerFn({ method: "POST" })
     return {
       token: `${payload}.${await sign(payload)}`,
       minutes: data.minutes,
-      lang: data.lang ?? "both",
+      lang: data.lang ?? "en",
       questions: picked.map((q) => ({
         id: q.id,
         ...wording(q),

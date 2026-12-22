@@ -326,7 +326,7 @@ function ProblemBank() {
             </FilterMenu>
 
             <FilterMenu label={t("pb.f.year")} count={years.length} onClear={() => update({ years: [] })}>
-              <div className="grid max-h-[min(60vh,22rem)] grid-cols-4 gap-1 overflow-y-auto p-2 [scrollbar-width:thin]">
+              <div className="grid max-h-[min(60vh,22rem)] grid-cols-4 gap-1 overflow-y-auto p-2 scroll-dark">
                 {availableYears.map((y) => {
                   const on = years.includes(y);
                   const n = counts.year.get(y) ?? 0;
@@ -353,7 +353,7 @@ function ProblemBank() {
             </FilterMenu>
 
             <FilterMenu label={t("pb.f.chapter")} count={topics.length} onClear={() => update({ topics: [] })} wide>
-              <ul className="max-h-[min(60vh,24rem)] overflow-y-auto p-1.5 [scrollbar-width:thin]">
+              <ul className="max-h-[min(60vh,24rem)] overflow-y-auto p-1.5 scroll-dark">
                 {topicChoices.map((x) => (
                   <li key={x}>
                     <OptionRow

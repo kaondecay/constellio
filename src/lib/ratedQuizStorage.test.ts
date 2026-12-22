@@ -6,11 +6,14 @@ import {
   getOrCreateSalt,
   loadRatedState,
   lockProblem,
+  RATED_MODES,
   recordAnswer,
   saveRatedState,
   SALT_KEY,
+  selectMode,
   type StorageLike,
 } from "./ratedQuizStorage";
+import { QUIZ_LANGS, quizLang as ratedLang } from "./quizPractice";
 
 function memoryStorage(): StorageLike & { data: Map<string, string> } {
   const data = new Map<string, string>();
@@ -93,17 +96,16 @@ describe("one pool, legacy category locks", () => {
     expect(s.locks).toEqual({ all: "short-problems/x", "general-knowledge": "general-knowledge/y" });
   });
 
-  it("forgets a saved category: every player deals from the one pool", () => {
+  it("remembers the picked category across a reload", () => {
     const storage = memoryStorage();
     const open = lockProblem(
-      { ...emptyState(), mode: "short-problems" },
+      selectMode(emptyState(), "short-problems"),
       "short-problems",
       "short-problems/a",
     );
     saveRatedState(storage, "u1", open);
     const reloaded = loadRatedState(storage, "u1");
-    expect(reloaded.mode).toBe("all");
-    // The question left open in the old category survives, to be answered.
+    expect(reloaded.mode).toBe("short-problems");
     expect(reloaded.locks).toEqual({ "short-problems": "short-problems/a" });
   });
 
@@ -131,6 +133,60 @@ describe("one pool, legacy category locks", () => {
     expect(fitsMode("short-problems/a", "all")).toBe(true);
     expect(fitsMode("short-problems/a", "short-problems")).toBe(true);
     expect(fitsMode("short-problems/a", "general-knowledge")).toBe(false);
+  });
+});
+
+describe("two categories, EN or RO", () => {
+  it("offers only General knowledge and Short problems, no mixed option", () => {
+    expect(RATED_MODES).toEqual(["general-knowledge", "short-problems"]);
+    expect(emptyState().mode).toBe("general-knowledge");
+  });
+
+  it("offers only English and Romanian, no Both", () => {
+    expect([...QUIZ_LANGS]).toEqual(["en", "ro"]);
+  });
+
+  it("turns a saved mixed-pool category into the open question's category", () => {
+    const storage = memoryStorage();
+    storage.setItem(
+      "constellio.rated.v1.u1",
+      JSON.stringify({ mode: "all", locks: { all: "short-problems/a" } }),
+    );
+    const s = loadRatedState(storage, "u1");
+    expect(s.mode).toBe("short-problems");
+    // The open question survives, to be answered in that category.
+    expect(s.locks).toEqual({ all: "short-problems/a" });
+  });
+
+  it("turns a saved mixed-pool category with nothing open into General knowledge", () => {
+    const storage = memoryStorage();
+    storage.setItem("constellio.rated.v1.u1", JSON.stringify({ mode: "all", streak: 2 }));
+    expect(loadRatedState(storage, "u1").mode).toBe("general-knowledge");
+    storage.setItem("constellio.rated.v1.u1", JSON.stringify({ mode: "both" }));
+    expect(loadRatedState(storage, "u1").mode).toBe("general-knowledge");
+  });
+
+  it("drops a saved Both language so the quiz follows the interface language", () => {
+    const storage = memoryStorage();
+    storage.setItem("constellio.rated.v1.u1", JSON.stringify({ lang: "both" }));
+    const s = loadRatedState(storage, "u1");
+    expect(s.lang).toBeUndefined();
+    expect(ratedLang(s.lang, "ro")).toBe("ro");
+    expect(ratedLang(s.lang, "en")).toBe("en");
+    storage.setItem("constellio.rated.v1.u1", JSON.stringify({ lang: "ro" }));
+    expect(loadRatedState(storage, "u1").lang).toBe("ro");
+  });
+
+  it("falls back to English when neither a choice nor an interface language is usable", () => {
+    expect(ratedLang(undefined, undefined)).toBe("en");
+    expect(ratedLang("both", "xx")).toBe("en");
+    expect(ratedLang("ro", "en")).toBe("ro");
+  });
+
+  it("forgets a stale mixed-pool lock with its own category's lock only", () => {
+    const s = { ...emptyState(), locks: { all: "short-problems/gone" } };
+    expect(clearLock(s, "general-knowledge")).toBe(s);
+    expect(clearLock(s, "short-problems").locks).toEqual({});
   });
 });
 

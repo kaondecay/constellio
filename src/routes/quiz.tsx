@@ -29,11 +29,14 @@ import {
   getOrCreateSalt,
   loadRatedState,
   lockProblem,
+  RATED_MODES,
   recordAnswer,
   saveRatedState,
+  selectMode,
+  type RatedMode,
   type RatedState,
 } from "@/lib/ratedQuizStorage";
-import { PRACTICE_LANGS, shownVersion, type PracticeLang } from "@/lib/quizPractice";
+import { QUIZ_LANGS, quizLang, shownVersion, type QuizLang } from "@/lib/quizPractice";
 import { canonicalUrl } from "@/lib/seo";
 
 export const Route = createFileRoute("/quiz")({
@@ -92,6 +95,12 @@ type Question = {
   elapsed: number;
 };
 type Result = Awaited<ReturnType<typeof submitAnswer>>;
+
+/** The rated quiz's two categories; there is no mixed option. */
+const MODE_LABELS: Record<RatedMode, TKey> = {
+  "general-knowledge": "rated.mode.gk",
+  "short-problems": "rated.mode.sp",
+};
 
 function QuizPage() {
   const { t } = useI18n();
@@ -613,9 +622,10 @@ function RatedQuiz({ userId }: { userId: string }) {
   const [saved] = useState(() => loadRatedState(window.localStorage, userId));
   const [salt] = useState(() => getOrCreateSalt(window.localStorage));
   const stateRef = useRef<RatedState>(saved);
-  const [langChoice, setLangChoice] = useState<PracticeLang | undefined>(saved.lang);
+  const [mode, setMode] = useState<RatedMode>(saved.mode);
+  const [langChoice, setLangChoice] = useState<QuizLang | undefined>(saved.lang);
   // Until the player picks one, new questions follow the interface language.
-  const lang: PracticeLang = langChoice ?? uiLang;
+  const lang: QuizLang = quizLang(langChoice, uiLang);
   // A ref, so that changing language never reloads (or re-deals) by itself.
   const langRef = useRef(lang);
   langRef.current = lang;
@@ -644,15 +654,19 @@ function RatedQuiz({ userId }: { userId: string }) {
 
   /**
    * The latest saved state, which another tab may have changed (answering
-   * there unlocks the question here too).
+   * there unlocks the question here too), keeping this tab's category.
    */
   const fresh = useCallback(() => {
-    stateRef.current = loadRatedState(window.localStorage, userId);
+    stateRef.current = {
+      ...loadRatedState(window.localStorage, userId),
+      mode: stateRef.current.mode,
+    };
     return stateRef.current;
   }, [userId]);
 
-  // `deal: false` (page opening) only restores the open question; the start
-  // screen shows otherwise. One pool: general knowledge and short problems.
+  // `deal: false` (page opening, category switch) only restores the chosen
+  // category's open question; its start screen shows otherwise. Each category
+  // has its own lock, so it never shows another category's question.
   const load = useCallback(
     async (deal: boolean) => {
       const request = ++requestRef.current;
@@ -665,7 +679,7 @@ function RatedQuiz({ userId }: { userId: string }) {
       setQuestion(undefined);
       try {
         const s = fresh();
-        const mode = "all" as const; // one pool for every question
+        const mode = s.mode;
         // The server keeps the locks; the hint restores them in local dev after a restart.
         const r = await next({
           data: {
@@ -688,7 +702,6 @@ function RatedQuiz({ userId }: { userId: string }) {
               mode,
               r.question.id,
               r.resetCategory,
-              langRef.current,
             ),
             rating: r.userRating,
           });
@@ -733,8 +746,19 @@ function RatedQuiz({ userId }: { userId: string }) {
     }
   }
 
+  // Each category keeps its own open question, locked until it is answered:
+  // switching shows that category's question (or its start screen), and
+  // switching back shows the one left there, timer still running.
+  function chooseMode(m: RatedMode) {
+    if (m === stateRef.current.mode) return;
+    if (picked !== null && !result) return; // an answer is being sent
+    setMode(m);
+    persist(selectMode(stateRef.current, m));
+    load(false);
+  }
+
   // The open question stays; the choice applies from the next one dealt.
-  function chooseLang(l: PracticeLang) {
+  function chooseLang(l: QuizLang) {
     setLangChoice(l);
     setEmpty(false);
     persist({ ...fresh(), lang: l });
@@ -750,24 +774,44 @@ function RatedQuiz({ userId }: { userId: string }) {
 
   return (
     <div className="space-y-8">
-      {/* Language on the left, the rating readout on the right */}
+      {/* Category and language on the left, the rating readout on the right */}
       <div className="flex flex-wrap items-end justify-between gap-6 border-b border-white/[0.08] pb-6">
-        <div>
-          <p className={monoLabel}>{t("pt.lang")}</p>
-          <div className="mt-3 flex flex-wrap items-center gap-2">
-            {PRACTICE_LANGS.map((l) => (
-              <button
-                key={l}
-                type="button"
-                onClick={() => chooseLang(l)}
-                aria-pressed={lang === l}
-                className={chip(lang === l)}
-              >
-                <span className={`${mono} text-[12.5px] tracking-wider`}>
-                  {l === "both" ? t("pt.lang.both") : l.toUpperCase()}
-                </span>
-              </button>
-            ))}
+        <div className="flex flex-wrap items-end gap-x-8 gap-y-5">
+          <div role="group" aria-labelledby="rated-category-label">
+            <p id="rated-category-label" className={monoLabel}>
+              {t("rated.category")}
+            </p>
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              {RATED_MODES.map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  onClick={() => chooseMode(m)}
+                  aria-pressed={mode === m}
+                  className={chip(mode === m)}
+                >
+                  {t(MODE_LABELS[m])}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div role="group" aria-labelledby="rated-lang-label">
+            <p id="rated-lang-label" className={monoLabel}>
+              {t("pt.lang")}
+            </p>
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              {QUIZ_LANGS.map((l) => (
+                <button
+                  key={l}
+                  type="button"
+                  onClick={() => chooseLang(l)}
+                  aria-pressed={lang === l}
+                  className={chip(lang === l)}
+                >
+                  <span className={`${mono} text-[12.5px] tracking-wider`}>{l.toUpperCase()}</span>
+                </button>
+              ))}
+            </div>
           </div>
         </div>
         <Readout label={t("rated.yourRating")} value={rating ?? "…"} tone="blue" size="lg" />
@@ -806,7 +850,7 @@ function RatedQuiz({ userId }: { userId: string }) {
           <div className="flex max-w-xl items-start gap-4">
             <OrbitMark className="mt-0.5" />
             <p className="text-[15px] leading-relaxed text-muted-foreground">
-              {empty ? t(lang === "both" ? "rated.empty" : "rated.emptyLang") : t("rated.startLead")}
+              {empty ? t("rated.empty") : t("rated.startLead")}
             </p>
           </div>
           <button onClick={() => load(true)} className={`${btnPrimary} shrink-0 self-start sm:self-auto`}>
@@ -846,7 +890,7 @@ function RatedQuiz({ userId }: { userId: string }) {
               </p>
             </div>
           </div>
-          {!result && lang !== "both" && shown.lang !== lang ? (
+          {!result && shown.lang !== lang ? (
             <p role="status" className="mt-4 text-[13px] leading-relaxed text-muted-foreground">
               {t("rated.langLocked")}
             </p>

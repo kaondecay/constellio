@@ -2,9 +2,12 @@ import { describe, expect, it } from "vitest";
 
 import {
   clampCount,
+  coerceLang,
   MAX_PRACTICE_COUNT,
-  inLanguage,
   matchesFilters,
+  questionLanguage,
+  QUIZ_LANGS,
+  quizLang,
   validateSettings,
   withoutImmediateRepeat,
   type PracticeSettings,
@@ -55,7 +58,10 @@ describe("practice language filter", () => {
     expect(matchesFilters(q("OJAA"), { ...all, lang: "en" })).toBe(false);
     expect(matchesFilters(q("ONAA"), { ...all, lang: "ro" })).toBe(true);
     expect(matchesFilters(q("USAAAO"), { ...all, lang: "ro" })).toBe(false);
-    expect(matchesFilters(q("USAAAO"), { ...all, lang: "both" })).toBe(true);
+  });
+
+  it("keeps translated questions in either language", () => {
+    expect(matchesFilters({ ...q("OJAA"), langs: ["en", "ro"] }, { ...all, lang: "en" })).toBe(true);
   });
 
   it("ignores the language when a contest is chosen", () => {
@@ -64,22 +70,51 @@ describe("practice language filter", () => {
 });
 
 describe("question language", () => {
-  it("reads it from the question id", () => {
-    expect(inLanguage("short-problems/ojaa-20-j-g-01", "ro")).toBe(true);
-    expect(inLanguage("general-knowledge/onaa-18-g-05", "en")).toBe(false);
-    expect(inLanguage("short-problems/usaaao-15-r1-g-01", "en")).toBe(true);
-    expect(inLanguage("general-knowledge/brightest-star", "ro")).toBe(false);
-    expect(inLanguage("general-knowledge/brightest-star", "both")).toBe(true);
+  it("reads the original language from the question id", () => {
+    expect(questionLanguage("short-problems/ojaa-20-j-g-01")).toBe("ro");
+    expect(questionLanguage("general-knowledge/onaa-18-g-05")).toBe("ro");
+    expect(questionLanguage("short-problems/usaaao-15-r1-g-01")).toBe("en");
+    expect(questionLanguage("general-knowledge/brightest-star")).toBe("en");
+  });
+});
+
+describe("EN or RO only, on every /quiz picker", () => {
+  it("offers English and Romanian, no Both", () => {
+    expect([...QUIZ_LANGS]).toEqual(["en", "ro"]);
+  });
+
+  it("falls back from Both or nothing to the interface language, then English", () => {
+    expect(quizLang("both", "ro")).toBe("ro");
+    expect(quizLang(undefined, "ro")).toBe("ro");
+    expect(quizLang("both", "en")).toBe("en");
+    expect(quizLang(undefined, undefined)).toBe("en");
+    expect(quizLang("ro", "en")).toBe("ro");
+  });
+
+  it("coerces a stale Both or missing language from an old tab to English on the server", () => {
+    expect(coerceLang("both")).toBe("en");
+    expect(coerceLang(undefined)).toBe("en");
+    expect(coerceLang("ro")).toBe("ro");
+    expect(() => coerceLang("fr")).toThrow("Bad language");
+  });
+
+  it("starts a practice test from an old tab that still sends Both, in English", () => {
+    const stale = { ...base, lang: "both" } as unknown as PracticeSettings;
+    expect(validateSettings(stale).lang).toBe("en");
+    expect(validateSettings(base).lang).toBe("en");
+    expect(validateSettings({ ...base, lang: "ro" }).lang).toBe("ro");
+    expect(() =>
+      validateSettings({ ...base, lang: "fr" } as unknown as PracticeSettings),
+    ).toThrow("Bad language");
   });
 });
 
 describe("single-question language pools", () => {
   const isLast = (id: string) => id === "a";
 
-  it("never re-deals the question just answered under a language filter", () => {
-    expect(withoutImmediateRepeat(["a"], "en", isLast)).toEqual([]);
-    expect(withoutImmediateRepeat(["a", "b"], "en", isLast)).toEqual(["a", "b"]);
-    expect(withoutImmediateRepeat(["b"], "en", isLast)).toEqual(["b"]);
-    expect(withoutImmediateRepeat(["a"], "both", isLast)).toEqual(["a"]);
+  it("never re-deals the question just answered", () => {
+    expect(withoutImmediateRepeat(["a"], isLast)).toEqual([]);
+    expect(withoutImmediateRepeat(["a", "b"], isLast)).toEqual(["a", "b"]);
+    expect(withoutImmediateRepeat(["b"], isLast)).toEqual(["b"]);
   });
 });

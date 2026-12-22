@@ -33,10 +33,34 @@ export function clampCount(text: string, max: number, fallback: number) {
   return Math.max(1, Math.min(Math.max(1, max), v));
 }
 
-/** Question language: USAAAO papers are in English, OJAA and ONAA in Romanian. */
-export const PRACTICE_LANGS = ["en", "ro", "both"] as const;
-export type PracticeLang = (typeof PRACTICE_LANGS)[number];
+/**
+ * The languages a player can pick on /quiz, for the rated quiz and practice
+ * tests alike. Every question has both versions, so there is no "both".
+ */
+export const QUIZ_LANGS = ["en", "ro"] as const;
+export type QuizLang = (typeof QUIZ_LANGS)[number];
+const isQuizLang = (l: unknown): l is QuizLang => QUIZ_LANGS.includes(l as QuizLang);
 
+/**
+ * The page's language: the player's choice, else the interface language
+ * (`constellio:lang`), else English. A saved "both" counts as no choice.
+ */
+export function quizLang(choice: unknown, uiLang: unknown): QuizLang {
+  return isQuizLang(choice) ? choice : isQuizLang(uiLang) ? uiLang : "en";
+}
+
+/**
+ * A language sent to the server. "both" (offered before) and a missing value
+ * become English, so a tab opened before the change keeps working; anything
+ * else is a hand-edited request.
+ */
+export function coerceLang(input: unknown): QuizLang {
+  if (input === undefined || input === "both") return "en";
+  if (!isQuizLang(input)) throw new Error("Bad language");
+  return input;
+}
+
+/** Original language: USAAAO papers are in English, OJAA and ONAA in Romanian. */
 export function contestLanguage(contest: string): "en" | "ro" {
   return contest === "OJAA" || contest === "ONAA" ? "ro" : "en";
 }
@@ -44,10 +68,6 @@ export function contestLanguage(contest: string): "en" | "ro" {
 /** Language of a quiz question, from its id (`<category>/<name>`). */
 export function questionLanguage(id: string): "en" | "ro" {
   return /\/(ojaa|onaa)-/.test(id) ? "ro" : "en";
-}
-
-export function inLanguage(id: string, lang: PracticeLang) {
-  return lang === "both" || questionLanguage(id) === lang;
 }
 
 /** A question as the browser gets it: its own language plus, if translated, the other. */
@@ -59,40 +79,35 @@ export type Bilingual = {
 };
 
 /** Whether a question can be shown in `lang` (in its own language or translated). */
-export function readableIn(q: { lang: "en" | "ro"; alt?: unknown }, lang: PracticeLang) {
-  return lang === "both" || q.lang === lang || !!q.alt;
+export function readableIn(q: { lang: "en" | "ro"; alt?: unknown }, lang: QuizLang) {
+  return q.lang === lang || !!q.alt;
 }
 
 /**
  * The wording to show for the player's choice: EN or RO when the question has
- * it, the original otherwise; "both" keeps every question in its original.
- * The choices keep their order, so answer indices are the same in both.
+ * it, the original otherwise. The choices keep their order, so answer
+ * indices are the same in both.
  */
-export function shownVersion(q: Bilingual, lang: PracticeLang) {
-  const want = lang === "both" ? q.lang : lang;
-  if (want === q.lang || !q.alt) return { lang: q.lang, text: q.text, choices: q.choices };
-  return { lang: want, text: q.alt.text, choices: q.alt.choices };
+export function shownVersion(q: Bilingual, lang: QuizLang) {
+  if (lang === q.lang || !q.alt) return { lang: q.lang, text: q.text, choices: q.choices };
+  return { lang, text: q.alt.text, choices: q.alt.choices };
 }
 
 /**
- * A language filter can leave a category with a single question (English
- * general knowledge). Re-dealing the one just answered would let a player
- * farm rating, so then there is nothing to deal.
+ * A filter can leave a category with a single question. Re-dealing the one
+ * just answered would let a player farm rating, so then there is nothing to
+ * deal.
  */
-export function withoutImmediateRepeat<T>(
-  candidates: T[],
-  lang: PracticeLang,
-  isLast: (c: T) => boolean,
-) {
-  return lang !== "both" && candidates.every(isLast) ? [] : candidates;
+export function withoutImmediateRepeat<T>(candidates: T[], isLast: (c: T) => boolean) {
+  return candidates.every(isLast) ? [] : candidates;
 }
 
 export type PracticeFilters = {
   /**
    * Language the questions are shown in. With "all" contests it also keeps
-   * out questions not yet translated into it; "both" shows each as written.
+   * out questions not yet translated into it.
    */
-  lang?: PracticeLang;
+  lang?: QuizLang;
   contest: (typeof PRACTICE_CONTESTS)[number];
   topic: Topic | "all";
   difficulty: number | "mixed"; // 1–5
@@ -118,7 +133,7 @@ export function matchesFilters(q: PoolEntry, f: PracticeFilters) {
   const langs = q.langs ?? [contestLanguage(q.contest)];
   return (
     (f.contest === "all"
-      ? !f.lang || f.lang === "both" || langs.includes(f.lang)
+      ? !f.lang || langs.includes(f.lang)
       : q.contest === f.contest) &&
     (f.topic === "all" || q.topics.includes(f.topic)) &&
     (f.difficulty === "mixed" || q.difficulty === f.difficulty)
@@ -133,9 +148,9 @@ export function validateSettings(input: PracticeSettings): PracticeSettings {
     difficulty,
     count,
     minutes,
-    lang = "both",
+    lang: rawLang,
   } = input ?? ({} as PracticeSettings);
-  if (!PRACTICE_LANGS.includes(lang)) throw new Error("Bad language");
+  const lang = coerceLang(rawLang);
   if (!PRACTICE_CONTESTS.includes(contest)) throw new Error("Bad contest");
   if (topic !== "all" && !(TOPICS as readonly string[]).includes(topic))
     throw new Error("Bad topic");

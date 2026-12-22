@@ -213,9 +213,33 @@ describe("English and Romanian versions", () => {
   });
 });
 
+describe("practice tests", () => {
+  // Practice tests deal contest grile (short problems with a source problem)
+  // and offer EN or RO only, so each needs both versions.
+  it("has every practice-eligible question in English and Romanian", () => {
+    const eligible = QUIZ_QUESTIONS.filter((q) => q.category === "short-problems" && q.problem);
+    expect(eligible.length).toBeGreaterThan(0);
+    expect(eligible.filter((q) => !q.alt).map((q) => q.id)).toEqual([]);
+    for (const q of eligible)
+      for (const lang of ["en", "ro"] as const)
+        expect(shownVersion(q, lang).lang, `${q.id} ${lang}`).toBe(lang);
+  });
+});
+
+describe("rated categories", () => {
+  // The rated quiz offers exactly these two; every active question is in one.
+  it("splits the whole pool into General knowledge and Short problems", () => {
+    const gk = QUIZ_QUESTIONS.filter((q) => q.category === "general-knowledge").length;
+    const sp = QUIZ_QUESTIONS.filter((q) => q.category === "short-problems").length;
+    expect(gk).toBeGreaterThan(0);
+    expect(sp).toBeGreaterThan(0);
+    expect(gk + sp).toBe(QUIZ_QUESTIONS.length);
+  });
+});
+
 describe("serving the chosen language", () => {
-  it("can deal every active question in English, in Romanian and as written", () => {
-    for (const lang of ["en", "ro", "both"] as const)
+  it("can deal every active question in English and in Romanian", () => {
+    for (const lang of ["en", "ro"] as const)
       expect(QUIZ_QUESTIONS.filter((q) => readableIn(q, lang)).length, lang).toBe(QUIZ_QUESTIONS.length);
   });
 
@@ -226,7 +250,6 @@ describe("serving the chosen language", () => {
         expect(v.lang, q.id).toBe(lang);
         expect(v.choices.length, q.id).toBe(q.choices.length);
       }
-      expect(shownVersion(q, "both").text, q.id).toBe(q.text);
     }
   });
 });

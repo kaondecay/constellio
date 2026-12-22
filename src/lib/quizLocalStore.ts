@@ -5,6 +5,9 @@
  *
  * Each category (mode) has its own open question: switching category shows
  * that category's question, and no question is open in two categories.
+ * Players pick General knowledge or Short problems; "all" is the former mixed
+ * pool, still read so a question left open there is served in its own
+ * category's view, never stranded.
  */
 import { chooseNext, type PickSeed } from "./quizPick";
 import type { QuizCategory } from "./quizRating";
@@ -91,7 +94,14 @@ export function localDeal<T extends Q>(
   if (session && open && fits(open, mode))
     return { kind: "question", question: open, resetCategory: null, servedAt: session.servedAt };
   user.sessions.delete(mode); // a lock on a question that no longer exists
-  if (mode === "all") {
+  if (mode !== "all") {
+    // A question left open in the former mixed pool shows in its own category.
+    const legacy = user.sessions.get("all");
+    const q = legacy ? questions.find((x) => x.id === legacy.questionId) : undefined;
+    if (legacy && q && q.category === mode)
+      return { kind: "question", question: q, resetCategory: null, servedAt: legacy.servedAt };
+    if (legacy && !q) user.sessions.delete("all");
+  } else {
     // One pool now: a question still open in a former category comes first.
     for (const [m, s] of user.sessions) {
       const q = questions.find((x) => x.id === s.questionId);
