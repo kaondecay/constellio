@@ -200,7 +200,10 @@ export function Starfield({ variant = "uniform" }: StarfieldProps) {
       </svg>
 
       {/* Horizon glow and edge vignette */}
-      <div className="absolute inset-x-0 bottom-0 h-1/3 bg-[radial-gradient(80%_100%_at_50%_100%,oklch(0.6_0.1_65/0.07),transparent_70%)]" />
+      {/* Inner pages on phones: horizon glow at half strength. */}
+      <div
+        className={`absolute inset-x-0 bottom-0 h-1/3 bg-[radial-gradient(80%_100%_at_50%_100%,oklch(0.6_0.1_65/0.07),transparent_70%)] ${home ? "" : "max-md:opacity-50"}`}
+      />
       <div className={`sky-vignette absolute inset-0 ${home ? "sky-home" : ""}`} />
 
       {/* 3. Soft, out-of-focus stars */}
