@@ -101,6 +101,7 @@ function PhotoSlot({ member }: { member: TeamMember }) {
           alt={member.name}
           loading="lazy"
           className="size-full object-cover"
+          style={member.photoPosition ? { objectPosition: member.photoPosition } : undefined}
           onError={(event) => {
             event.currentTarget.style.display = "none";
           }}

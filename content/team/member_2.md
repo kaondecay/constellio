@@ -2,7 +2,7 @@
 name: Tiana Lițcanu
 role: Lead of Quizzes & ONAA Archive (Coming soon!)
 role_ro: Coordonarea chestionarelor și a Arhivei ONAA (În curând!)
-photo:
+photo: /team/tiana-litcanu.jpg
 ---
 
 Hello! I'm Tiana and some of my hobbies include astronomy, informatics, chess and photography. I enjoy exploring new ideas, taking on challenges, and learning something new every day. In 2025, I managed to get a Silver Medal at IOAA Jr., marking an important step in my academic journey.

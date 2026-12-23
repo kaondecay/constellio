@@ -303,7 +303,7 @@ is still parsed but no longer drawn: the plates are SVG line-art.
 ## 5. Team: `content/team/member_<n>.md`
 
 Fields: `name` (required), `role`, `role_ro` (Romanian role; falls back to
-`role`), `photo` (`/team/<file>.jpg` in `public/team/`). The body is the bio;
+`role`), `photo` (`/team/<file>.jpg` in `public/team/`), optional `photo_position` (CSS `object-position` for the 4:5 crop, e.g. `50% 4%`). The body is the bio;
 a line with only `<!-- ro -->` starts its Romanian version. Cards are ordered
 by file name. Existing files use an underscore (`member_1.md`) even though
 `team/README.md` shows a dash; follow the existing files.

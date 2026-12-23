@@ -2,7 +2,8 @@
 name: Alexandru Kelemen
 role: Founder, Lead Developer
 role_ro: Fondator, dezvoltare principală
-photo:
+photo: /team/alexandru-kelemen.jpg
+photo_position: 50% 4%
 ---
 
 Hi, I'm Alex! My main passions are astrophysics, physics, programming and playing the piano. At IOAA Jr. 2024, I won a Silver Medal, and I was the Absolute Winner of IOAA Jr. 2025, earning a Gold Medal along with Best Theory and Best Blind Map. I started Constellio together with my friends as I noticed a real need for modern, dynamic and gamified ways of learning astronomy. Hope you enjoy!

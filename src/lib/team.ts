@@ -8,6 +8,8 @@ export type TeamMember = {
   role?: Localized;
   /** Web path of the photo, e.g. /team/ana.jpg — empty when not set. */
   photo: string;
+  /** Optional CSS object-position for the photo crop, e.g. "50% 10%". */
+  photoPosition?: string;
   /** Body text; a `<!-- ro -->` line starts the Romanian version. */
   bio: Localized;
 };
@@ -32,6 +34,7 @@ export const TEAM_MEMBERS: TeamMember[] = Object.entries(files)
       name: meta.name || id,
       role: meta.role ? field(meta, "role") : undefined,
       photo: meta.photo || "",
+      photoPosition: meta.photo_position || undefined,
       bio: splitBody(body),
     };
   })
