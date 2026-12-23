@@ -86,8 +86,8 @@ const en = {
   "home.web.n5.link": "Meet the contests",
   "home.account.title": "Save your progress",
   "home.account.titleIn": "Your progress",
-  "home.account.headline": "Chart a sky of your own.",
-  "home.account.headlineIn": "Your sky is still out there.",
+  "home.account.headline": "Track every problem you solve.",
+  "home.account.headlineIn": "Today's puzzles are waiting.",
   "home.account.cta": "Create account / Log in",
   "home.account.note":
     "Sign in to save every problem you solve, build custom practice tests and keep your daily puzzle streak alive.",
@@ -376,7 +376,7 @@ const en = {
   "auth.link.up": "Sign up",
   "auth.link.in": "Sign in",
   "auth.back": "Back",
-  "auth.aside.title": "Is your sky ready for the olympiad?",
+  "auth.aside.title": "Ready to see where you stand?",
   "auth.aside.body":
     "Timed practice tests from OJAA, ONAA and USAAAO papers, and a rated quiz that rewards harder questions and faster answers.",
   "auth.title.up": "Create an account",
@@ -707,8 +707,8 @@ const ro: Record<TKey, string> = {
   "home.web.n5.link": "Vezi concursurile",
   "home.account.title": "Salvează-ți progresul",
   "home.account.titleIn": "Progresul tău",
-  "home.account.headline": "Desenează-ți propriul cer.",
-  "home.account.headlineIn": "Cerul tău te așteaptă.",
+  "home.account.headline": "Urmărește fiecare problemă rezolvată.",
+  "home.account.headlineIn": "Puzzle-urile de azi te așteaptă.",
   "home.account.cta": "Creează cont / Autentifică-te",
   "home.account.note":
     "Autentifică-te ca să salvezi fiecare problemă rezolvată, să-ți construiești teste personalizate și să-ți păstrezi seria la puzzle-urile zilnice.",
@@ -998,7 +998,7 @@ const ro: Record<TKey, string> = {
   "auth.link.up": "Înregistrează-te",
   "auth.link.in": "Autentifică-te",
   "auth.back": "Înapoi",
-  "auth.aside.title": "Este cerul tău pregătit pentru olimpiadă?",
+  "auth.aside.title": "Gata să vezi unde te situezi?",
   "auth.aside.body":
     "Teste de antrenament cronometrate din subiectele OJAA, ONAA și USAAAO, plus un quiz cu rating care răsplătește întrebările grele și răspunsurile rapide.",
   "auth.title.up": "Creează un cont",
