@@ -246,6 +246,11 @@ and an optional `## Solution`.
 - Same number of choices and same image paths as the original, or the
   entry is rejected and logged. Keep numbers, units and LaTeX; Romanian uses
   a decimal comma (`{,}` inside math).
+- Planet names stay invariable in Romanian: `Venus`, never `Venerei` or
+  `Venera`. For the genitive/dative write `lui <Planetă>`: `orbita lui Venus`,
+  `masa lui Jupiter`, `lui Marte`, `lui Ceres`, `lui Pluto` (not `Pluton`).
+  Established Romanian forms (`Pământului`, `Soarelui`, `Lunii`, `Terrei`) are
+  fine.
 
 Wrong or indefensible keys are listed, with the reason, in
 `EXCLUDED_PROBLEMS` in `quizContent.server.ts`; the problem-bank file keeps
