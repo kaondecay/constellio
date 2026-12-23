@@ -232,6 +232,10 @@ export type Database = {
         }
         Returns: Json
       }
+      quiz_forfeit_question: {
+        Args: { p_question: string }
+        Returns: Json
+      }
       quiz_record_answer: {
         Args: { p_choice: number; p_question: string }
         Returns: Json

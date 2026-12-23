@@ -21,11 +21,13 @@ import {
 } from "@/components/quiz/styles";
 import { AnswerRow, LanguageTag, OrbitMark, Readout, WithCode } from "@/components/quiz/ui";
 import { MathText } from "@/components/problems/MathText";
+import { useQuizTimeLimit } from "@/hooks/use-quiz-time-limit";
 import { supabase } from "@/integrations/supabase/client";
 import { useI18n, type TKey } from "@/lib/i18n";
-import { getNextQuestion, submitAnswer } from "@/lib/quiz.functions";
+import { forfeitQuestion, getNextQuestion, submitAnswer } from "@/lib/quiz.functions";
 import {
   clearLock,
+  endSession,
   getOrCreateSalt,
   loadRatedState,
   lockProblem,
@@ -33,10 +35,12 @@ import {
   recordAnswer,
   saveRatedState,
   selectMode,
+  startSession,
   type RatedMode,
   type RatedState,
 } from "@/lib/ratedQuizStorage";
 import { QUIZ_LANGS, quizLang, shownVersion, type QuizLang } from "@/lib/quizPractice";
+import { timeLimitReached } from "@/lib/quizTimeLimit";
 import { canonicalUrl } from "@/lib/seo";
 
 export const Route = createFileRoute("/quiz")({
@@ -618,6 +622,7 @@ function RatedQuiz({ userId }: { userId: string }) {
   const { t, lang: uiLang } = useI18n();
   const next = useServerFn(getNextQuestion);
   const submit = useServerFn(submitAnswer);
+  const forfeit = useServerFn(forfeitQuestion);
   // Rendered only on the client (after sign-in), so localStorage is there.
   const [saved] = useState(() => loadRatedState(window.localStorage, userId));
   const [salt] = useState(() => getOrCreateSalt(window.localStorage));
@@ -643,6 +648,16 @@ function RatedQuiz({ userId }: { userId: string }) {
   const lastDealRef = useRef(false);
   /** Bumped by every request: a reply to an older one is dropped. */
   const requestRef = useRef(0);
+  /** The running session's start (also in storage, so it survives reloads and tabs). */
+  const [sessionStartedAt, setSessionStartedAt] = useState<number | null>(
+    saved.sessionStartedAt ?? null,
+  );
+  /** The hour is up; the quiz ends as soon as nothing is in flight. */
+  const [timeUp, setTimeUp] = useState(false);
+  /** The last session ended at the one-hour cap: notice until the next Start. */
+  const [timeLimitHit, setTimeLimitHit] = useState(false);
+  const [ending, setEnding] = useState(false);
+  const endingRef = useRef(false);
 
   const persist = useCallback(
     (state: RatedState) => {
@@ -696,19 +711,29 @@ function RatedQuiz({ userId }: { userId: string }) {
         setQuestion(r.question);
         if (r.question) {
           // Lock it here before anything else, so a reload shows it again.
-          persist({
-            ...lockProblem(
-              stateRef.current,
-              mode,
-              r.question.id,
-              r.resetCategory,
+          const questionStarted = Date.now() - r.question.elapsed * 1000;
+          // A question on screen belongs to a session: a new one starts with
+          // it, or (reopened after a reload) with its own timer.
+          persist(
+            startSession(
+              {
+                ...lockProblem(stateRef.current, mode, r.question.id, r.resetCategory),
+                rating: r.userRating,
+              },
+              questionStarted,
             ),
-            rating: r.userRating,
-          });
-          setStarted(Date.now() - r.question.elapsed * 1000);
+          );
+          setSessionStartedAt(stateRef.current.sessionStartedAt ?? null);
+          setStarted(questionStarted);
         } else {
           // Nothing open there on the server: a lock this browser remembers is stale.
-          persist({ ...clearLock(stateRef.current, mode), rating: r.userRating });
+          let s: RatedState = { ...clearLock(stateRef.current, mode), rating: r.userRating };
+          // Nothing open in any category either: no session is in progress.
+          if (!deal && Object.keys(s.locks).length === 0) s = endSession(s);
+          persist(s);
+          setSessionStartedAt(s.sessionStartedAt ?? null);
+          // A stale session that ran out while away had nothing left to end.
+          if (s.sessionStartedAt === undefined) setTimeUp(false);
           setEmpty(!r.idle);
         }
       } catch (e) {
@@ -744,6 +769,77 @@ function RatedQuiz({ userId }: { userId: string }) {
       setPicked(null);
       setError(e instanceof Error ? e.message : "");
     }
+  }
+
+  /**
+   * End Quiz, and the one-hour cap: an unanswered question on screen counts
+   * as a wrong answer (the server grades it), then back to the start screen.
+   * Answers already given keep their rating changes.
+   */
+  async function endQuiz(reason: "manual" | "time-limit") {
+    if (endingRef.current) return;
+    const open = question && !result ? question : null;
+    if (open && picked !== null) return; // an answer is on its way; it ends once that lands
+    if (open && reason === "manual" && !window.confirm(t("rated.endConfirm"))) return;
+    endingRef.current = true;
+    setEnding(true);
+    setError(null);
+    try {
+      if (open) {
+        const r = await forfeit({ data: { questionId: open.id } });
+        if (r) {
+          persist(recordAnswer(fresh(), open.id, false, r.userRating));
+          setRating(r.userRating);
+        } else {
+          // Already answered elsewhere: only this browser's copy of the lock is left.
+          persist(clearLock(fresh(), stateRef.current.mode));
+        }
+      }
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "");
+      return; // still on the question: End Quiz tries again
+    } finally {
+      endingRef.current = false;
+      setEnding(false);
+    }
+    requestRef.current++; // a question still loading is dropped
+    persist(endSession(fresh()));
+    setSessionStartedAt(null);
+    setTimeUp(false);
+    setQuestion(null);
+    setResult(null);
+    setPicked(null);
+    setEmpty(false);
+    setLoadFailed(false);
+    setTimeLimitHit(reason === "time-limit");
+  }
+
+  useQuizTimeLimit(sessionStartedAt, () => setTimeUp(true));
+  const endRef = useRef(endQuiz);
+  endRef.current = endQuiz;
+  // Waits for a question that is loading or an answer being sent, so the
+  // auto-end never races them; it runs once per session (timeUp resets).
+  const inFlight = (question === undefined && !loadFailed) || (picked !== null && !result);
+  const sessionRunning = sessionStartedAt !== null;
+  useEffect(() => {
+    if (timeUp && sessionRunning && !inFlight) void endRef.current("time-limit");
+  }, [timeUp, sessionRunning, inFlight]);
+
+  /** Start (or Next): a session past the hour ends instead of dealing. */
+  function dealOrEnd(fromStart: boolean) {
+    const s = fresh();
+    if (s.sessionStartedAt !== undefined && timeLimitReached(s.sessionStartedAt, Date.now())) {
+      if (!fromStart) {
+        setTimeUp(true);
+        return;
+      }
+      // Left over from a visit that ended without End Quiz: start afresh.
+      persist(endSession(s));
+      setSessionStartedAt(null);
+      setTimeUp(false);
+    }
+    if (fromStart) setTimeLimitHit(false);
+    load(true);
   }
 
   // Each category keeps its own open question, locked until it is answered:
@@ -835,6 +931,15 @@ function RatedQuiz({ userId }: { userId: string }) {
         </p>
       ) : null}
 
+      {timeLimitHit && question === null ? (
+        <p
+          role="status"
+          className="border-l-2 border-baby-blue/40 py-1 pl-3 text-sm text-muted-foreground"
+        >
+          {t("quiz.timeLimit")}
+        </p>
+      ) : null}
+
       {loadFailed ? (
         <button onClick={() => load(lastDealRef.current)} className={btnGhost}>
           {t("rated.tryAgain")}
@@ -853,7 +958,7 @@ function RatedQuiz({ userId }: { userId: string }) {
               {empty ? t("rated.empty") : t("rated.startLead")}
             </p>
           </div>
-          <button onClick={() => load(true)} className={`${btnPrimary} shrink-0 self-start sm:self-auto`}>
+          <button onClick={() => dealOrEnd(true)} className={`${btnPrimary} shrink-0 self-start sm:self-auto`}>
             {t("rated.start")}
             <ArrowRight
               size={15}
@@ -953,7 +1058,7 @@ function RatedQuiz({ userId }: { userId: string }) {
                   </span>
                 </span>
               </div>
-              <button onClick={() => load(true)} className={`${btnPrimary} self-start sm:self-auto`}>
+              <button onClick={() => dealOrEnd(false)} className={`${btnPrimary} self-start sm:self-auto`}>
                 {t("rated.next")}
                 <ArrowRight
                   size={15}
@@ -963,6 +1068,16 @@ function RatedQuiz({ userId }: { userId: string }) {
               </button>
             </div>
           ) : null}
+          <div className="mt-8 border-t border-white/[0.08] pt-5">
+            <button
+              type="button"
+              onClick={() => void endQuiz("manual")}
+              disabled={ending || (picked !== null && !result)}
+              className={textBtn}
+            >
+              {t("quiz.end")}
+            </button>
+          </div>
         </article>
       )}
     </div>

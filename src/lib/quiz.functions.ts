@@ -430,15 +430,63 @@ export const submitAnswer = createServerFn({ method: "POST" })
       console.error(error);
       throw new Error("Could not save your answer. Reload your question and try again.");
     }
-    return z.object({
-      correct: z.boolean(),
-      answer: z.number().int(),
-      seconds: z.number(),
-      userDelta: z.number().int(),
-      questionDelta: z.number().int(),
-      userRating: z.number().int(),
-      questionRating: z.number().int(),
-    }).parse(result);
+    return answerResult.parse(result);
+  });
+
+const answerResult = z.object({
+  correct: z.boolean(),
+  answer: z.number().int(),
+  seconds: z.number(),
+  userDelta: z.number().int(),
+  questionDelta: z.number().int(),
+  userRating: z.number().int(),
+  questionRating: z.number().int(),
+});
+
+/**
+ * End Quiz on the rated quiz, and its one-hour session cap: the open question
+ * counts as a wrong answer (same rating changes, unlocked, never dealt again
+ * this round). `null` when it was no longer open (answered in another tab).
+ */
+export const forfeitQuestion = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: { questionId: string }) => {
+    if (typeof input?.questionId !== "string" || !input.questionId) throw new Error("Bad input");
+    return input;
+  })
+  .handler(async ({ data, context }) => {
+    const QUIZ_QUESTIONS = await loadQuizQuestions();
+    const userId = context.userId;
+
+    if (LOCAL_MODE) {
+      const user = localUsers.get(userId);
+      const q = QUIZ_QUESTIONS.find((x) => x.id === data.questionId);
+      if (!q || !user || ![...user.sessions.values()].some((s) => s.questionId === q.id))
+        return null;
+      const { servedAt } = localAnswer(user, data.questionId);
+      const seconds = (Date.now() - servedAt) / 1000;
+      const qRating = localQuestionRatings.get(q.id) ?? q.initialRating;
+      const changes = applyRating({
+        userRating: user.rating,
+        questionRating: qRating,
+        correct: false,
+        category: q.category,
+        seconds,
+      });
+      user.rating = changes.userRating;
+      localQuestionRatings.set(q.id, changes.questionRating);
+      return { correct: false, answer: q.answer, seconds, ...changes };
+    }
+
+    // As with an answer, PostgreSQL derives everything from the protected session.
+    const { data: result, error } = await context.supabase.rpc("quiz_forfeit_question", {
+      p_question: data.questionId,
+    });
+    if (error) {
+      console.error(error);
+      throw new Error("Could not end the quiz. Please try again.");
+    }
+    return result === null ? null : answerResult.parse(result);
   });
 
 /**

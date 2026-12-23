@@ -18,7 +18,7 @@ const { default: worker } = await import(
 );
 
 // Left out: /quiz and /daily-puzzles/* (they depend on the player or the date).
-const STATIC_PAGES = ["/", "/problem-bank", "/our-contests", "/resources", "/meet-the-team", "/contact", "/privacy"];
+const STATIC_PAGES = ["/", "/problem-bank", "/our-contests", "/resources", "/meet-the-team", "/contact", "/privacy", "/credits"];
 const ids = new Set(
   fs
     .readdirSync(path.join(root, "content/problems"), { recursive: true, encoding: "utf8" })

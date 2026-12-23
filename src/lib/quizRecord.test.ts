@@ -44,6 +44,7 @@ beforeAll(async () => {
   // Reproduce the existing private-rating policy, without the obsolete problems table.
   await db.exec('DROP POLICY "read ratings" ON public.quiz_question_ratings; REVOKE SELECT ON public.quiz_question_ratings FROM authenticated;');
   await db.exec(sql("0007_authenticated_quiz_recording.sql"));
+  await db.exec(sql("0009_quiz_forfeit_question.sql"));
   // Live Cloud has these grants, but no session policies: RLS must still hide answers.
   await db.exec("GRANT SELECT, UPDATE ON public.quiz_sessions TO authenticated");
   await db.query("INSERT INTO auth.users VALUES ($1), ($2)", [alice, bob]);
@@ -143,5 +144,54 @@ describe("authenticated quiz recording", () => {
     const result = await record("test", correct ? 1 : 0);
     const expected = ratingChanges({ category, seconds: result.seconds, userRating, questionRating, correct });
     expect(result).toMatchObject({ ...expected, correct, userRating: clampRating(userRating + expected.userDelta), questionRating: clampRating(questionRating + expected.questionDelta) });
+  });
+});
+
+describe("End Quiz forfeit", () => {
+  async function forfeit(question = "general-knowledge/test") {
+    const { rows } = await db.query<{ result: Result | null }>("SELECT public.quiz_forfeit_question($1) AS result", [question]);
+    return rows[0]!.result;
+  }
+
+  it("rejects a null auth.uid and anonymous callers", async () => {
+    await deal();
+    await signIn(null);
+    await expect(forfeit()).rejects.toThrow("Authentication required");
+    await signIn(null, "anon");
+    await expect(forfeit()).rejects.toThrow("permission denied");
+  });
+  it("counts the open question as a wrong answer, scored exactly like one", async () => {
+    await deal(alice, "general-knowledge/test", "general-knowledge", "general-knowledge", 20, 1200, 900);
+    await signIn(alice);
+    const result = await forfeit();
+    const expected = ratingChanges({ category: "general-knowledge", seconds: result!.seconds, userRating: 1200, questionRating: 900, correct: false });
+    expect(result).toMatchObject({ ...expected, correct: false, answer: 1, userRating: 1200 + expected.userDelta, questionRating: 900 + expected.questionDelta });
+    await db.exec("RESET ROLE");
+    expect((await db.query("SELECT correct, round FROM public.quiz_attempts")).rows).toEqual([{ correct: false, round: 7 }]);
+    expect((await db.query("SELECT * FROM public.quiz_sessions")).rows).toHaveLength(0);
+  });
+  it("returns null when nothing is open, without touching the rating", async () => {
+    await signIn(alice);
+    expect(await forfeit()).toBeNull();
+    await deal(); await signIn(alice);
+    await record();
+    expect(await forfeit()).toBeNull();
+    await db.exec("RESET ROLE");
+    expect((await db.query("SELECT * FROM public.quiz_attempts")).rows).toHaveLength(1);
+  });
+  it("cannot end another user's question", async () => {
+    await deal(bob);
+    await signIn(alice);
+    expect(await forfeit()).toBeNull();
+    await db.exec("RESET ROLE");
+    expect((await db.query("SELECT * FROM public.quiz_sessions")).rows).toHaveLength(1);
+    expect((await db.query("SELECT * FROM public.quiz_attempts")).rows).toHaveLength(0);
+  });
+  it("ends only the forfeited category's question", async () => {
+    await deal();
+    await deal(alice, "short-problems/other", "short-problems");
+    await signIn(alice); await forfeit();
+    await db.exec("RESET ROLE");
+    expect((await db.query("SELECT question_id FROM public.quiz_sessions")).rows).toEqual([{ question_id: "short-problems/other" }]);
   });
 });

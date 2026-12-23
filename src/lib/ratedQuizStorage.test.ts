@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   clearLock,
   emptyState,
+  endSession,
   fitsMode,
   getOrCreateSalt,
   loadRatedState,
@@ -11,6 +12,7 @@ import {
   saveRatedState,
   SALT_KEY,
   selectMode,
+  startSession,
   type StorageLike,
 } from "./ratedQuizStorage";
 import { QUIZ_LANGS, quizLang as ratedLang } from "./quizPractice";
@@ -285,5 +287,43 @@ describe("salt", () => {
       setItem: () => {},
     };
     expect(getOrCreateSalt(broken, () => "temp")).toBe("temp");
+  });
+});
+
+describe("End Quiz and the one-hour session", () => {
+  it("starts a session with the first question and keeps it across questions", () => {
+    const started = startSession(emptyState(), 1000);
+    expect(started.sessionStartedAt).toBe(1000);
+    expect(startSession(started, 5000).sessionStartedAt).toBe(1000);
+  });
+
+  it("keeps the session start across a reload, and drops junk", () => {
+    const storage = memoryStorage();
+    saveRatedState(storage, "u1", startSession(emptyState(), 1234));
+    expect(loadRatedState(storage, "u1").sessionStartedAt).toBe(1234);
+    for (const junk of ["x", -5, 0, null, Number.NaN]) {
+      storage.setItem(
+        "constellio.rated.v1.u2",
+        JSON.stringify({ ...emptyState(), sessionStartedAt: junk }),
+      );
+      expect(loadRatedState(storage, "u2")).not.toHaveProperty("sessionStartedAt");
+    }
+  });
+
+  it("ending clears the session and the forfeited lock, but keeps history and rating", () => {
+    let s = lockProblem(
+      startSession(emptyState(), 1000),
+      "general-knowledge",
+      "general-knowledge/a",
+    );
+    s = recordAnswer(s, "general-knowledge/b", true, 1100);
+    // The forfeit is recorded like a wrong answer, then the session ends.
+    s = endSession(recordAnswer(s, "general-knowledge/a", false, 1085));
+    expect(s.sessionStartedAt).toBeUndefined();
+    expect(s.locks).toEqual({});
+    expect(s.seenIds).toEqual(["general-knowledge/b", "general-knowledge/a"]);
+    expect(s.rating).toBe(1085);
+    // A new Start begins a fresh session.
+    expect(startSession(s, 9000).sessionStartedAt).toBe(9000);
   });
 });

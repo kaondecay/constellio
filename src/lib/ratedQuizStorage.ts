@@ -35,6 +35,11 @@ export type RatedState = {
   seenIds: string[];
   streak: number;
   rating: number | null;
+  /**
+   * When the current rated-quiz session started (ms since epoch): it ends
+   * after an hour (MAX_QUIZ_DURATION_MS) or at End Quiz. Absent = none.
+   */
+  sessionStartedAt?: number;
 };
 
 export const SALT_KEY = "constellio.rated.salt";
@@ -120,6 +125,11 @@ export function loadRatedState(storage: StorageLike, userId: string): RatedState
         : [],
       streak: Number.isInteger(v.streak) && (v.streak as number) > 0 ? (v.streak as number) : 0,
       rating: typeof v.rating === "number" && Number.isFinite(v.rating) ? v.rating : null,
+      ...(typeof v.sessionStartedAt === "number" &&
+      Number.isFinite(v.sessionStartedAt) &&
+      v.sessionStartedAt > 0
+        ? { sessionStartedAt: v.sessionStartedAt }
+        : {}),
     };
   } catch {
     return emptyState();
@@ -176,6 +186,22 @@ export function lockProblem(
   for (const m of MODES) if (state.locks[m] && state.locks[m] !== id) locks[m] = state.locks[m];
   locks[mode] = id;
   return { ...state, locks, seenIds };
+}
+
+/**
+ * A question is on screen: the session runs from `startedAt` unless one is
+ * already running.
+ */
+export function startSession(state: RatedState, startedAt: number): RatedState {
+  return state.sessionStartedAt === undefined ? { ...state, sessionStartedAt: startedAt } : state;
+}
+
+/** End Quiz or the one-hour cap: no session runs until the next Start. */
+export function endSession(state: RatedState): RatedState {
+  if (state.sessionStartedAt === undefined) return state;
+  const next = { ...state };
+  delete next.sessionStartedAt;
+  return next;
 }
 
 /** A question was answered: unlock it and update streak and rating. */

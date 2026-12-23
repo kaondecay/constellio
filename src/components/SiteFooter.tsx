@@ -67,6 +67,12 @@ export function SiteFooter() {
             >
               {t("footer.privacy")}
             </Link>
+            <Link
+              to="/credits"
+              className="text-muted-foreground/80 underline decoration-white/15 underline-offset-4 transition hover:text-primary hover:decoration-primary/40 focus-visible:ring-2 focus-visible:ring-baby-blue focus-visible:outline-none"
+            >
+              {t("footer.credits")}
+            </Link>
             <p className="text-muted-foreground/50" suppressHydrationWarning>
               {t("footer.rights", { year: new Date().getFullYear() })}
             </p>

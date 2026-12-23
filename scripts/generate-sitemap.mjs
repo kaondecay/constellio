@@ -39,6 +39,7 @@ const STATIC_PAGES = [
   "/meet-the-team",
   "/contact",
   "/privacy",
+  "/credits",
 ];
 
 /** Last commit date (YYYY-MM-DD) per repo-relative path, or null if unreliable. */

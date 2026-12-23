@@ -3,6 +3,7 @@
  * (live count) and the server (picking the questions). No answers in here.
  */
 import { TOPICS } from "./problems";
+import { MAX_QUIZ_DURATION_MS } from "./quizTimeLimit";
 
 export type Topic = (typeof TOPICS)[number];
 
@@ -12,7 +13,8 @@ export const PRACTICE_COUNTS = [5, 10, 15, 20] as const;
 export const MAX_PRACTICE_COUNT = 1000;
 /** Preset countdowns in minutes; 0 = no timer. Any whole minute count up to the max also works. */
 export const PRACTICE_TIMERS = [0, 5, 10, 15] as const;
-export const MAX_PRACTICE_MINUTES = 180;
+/** A test never runs past the one-hour cap on every quiz, so neither can its timer. */
+export const MAX_PRACTICE_MINUTES = MAX_QUIZ_DURATION_MS / 60_000;
 
 export function isValidMinutes(m: unknown): m is number {
   return Number.isInteger(m) && (m as number) >= 0 && (m as number) <= MAX_PRACTICE_MINUTES;

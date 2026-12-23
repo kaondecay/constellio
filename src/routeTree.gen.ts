@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AstronewsRouteImport } from './routes/astronews'
 import { Route as ContactRouteImport } from './routes/contact'
+import { Route as CreditsRouteImport } from './routes/credits'
 import { Route as DailyPuzzleRouteImport } from './routes/daily-puzzle'
 import { Route as MeetTheTeamRouteImport } from './routes/meet-the-team'
 import { Route as OnaaArchiveRouteImport } from './routes/onaa-archive'
@@ -40,6 +41,11 @@ const AstronewsRoute = AstronewsRouteImport.update({
 const ContactRoute = ContactRouteImport.update({
   id: '/contact',
   path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CreditsRoute = CreditsRouteImport.update({
+  id: '/credits',
+  path: '/credits',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DailyPuzzleRoute = DailyPuzzleRouteImport.update({
@@ -118,6 +124,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/astronews': typeof AstronewsRoute
   '/contact': typeof ContactRoute
+  '/credits': typeof CreditsRoute
   '/daily-puzzle': typeof DailyPuzzleRoute
   '/meet-the-team': typeof MeetTheTeamRoute
   '/onaa-archive': typeof OnaaArchiveRoute
@@ -137,6 +144,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/astronews': typeof AstronewsRoute
   '/contact': typeof ContactRoute
+  '/credits': typeof CreditsRoute
   '/daily-puzzle': typeof DailyPuzzleRoute
   '/meet-the-team': typeof MeetTheTeamRoute
   '/onaa-archive': typeof OnaaArchiveRoute
@@ -156,6 +164,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/astronews': typeof AstronewsRoute
   '/contact': typeof ContactRoute
+  '/credits': typeof CreditsRoute
   '/daily-puzzle': typeof DailyPuzzleRoute
   '/meet-the-team': typeof MeetTheTeamRoute
   '/onaa-archive': typeof OnaaArchiveRoute
@@ -177,6 +186,7 @@ export interface FileRouteTypes {
     | '/'
     | '/astronews'
     | '/contact'
+    | '/credits'
     | '/daily-puzzle'
     | '/meet-the-team'
     | '/onaa-archive'
@@ -196,6 +206,7 @@ export interface FileRouteTypes {
     | '/'
     | '/astronews'
     | '/contact'
+    | '/credits'
     | '/daily-puzzle'
     | '/meet-the-team'
     | '/onaa-archive'
@@ -214,6 +225,7 @@ export interface FileRouteTypes {
     | '/'
     | '/astronews'
     | '/contact'
+    | '/credits'
     | '/daily-puzzle'
     | '/meet-the-team'
     | '/onaa-archive'
@@ -234,6 +246,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AstronewsRoute: typeof AstronewsRoute
   ContactRoute: typeof ContactRoute
+  CreditsRoute: typeof CreditsRoute
   DailyPuzzleRoute: typeof DailyPuzzleRoute
   MeetTheTeamRoute: typeof MeetTheTeamRoute
   OnaaArchiveRoute: typeof OnaaArchiveRoute
@@ -269,6 +282,13 @@ declare module '@tanstack/react-router' {
       path: '/contact'
       fullPath: '/contact'
       preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/credits': {
+      id: '/credits'
+      path: '/credits'
+      fullPath: '/credits'
+      preLoaderRoute: typeof CreditsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/daily-puzzle': {
@@ -390,6 +410,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AstronewsRoute: AstronewsRoute,
   ContactRoute: ContactRoute,
+  CreditsRoute: CreditsRoute,
   DailyPuzzleRoute: DailyPuzzleRoute,
   MeetTheTeamRoute: MeetTheTeamRoute,
   OnaaArchiveRoute: OnaaArchiveRoute,

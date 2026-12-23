@@ -27,6 +27,7 @@ import {
   Readout,
   ScoreRing,
 } from "@/components/quiz/ui";
+import { useQuizTimeLimit } from "@/hooks/use-quiz-time-limit";
 import { contestStyle } from "@/lib/contestStyle";
 import { useI18n, type TKey } from "@/lib/i18n";
 import { TOPICS } from "@/lib/problems";
@@ -73,6 +74,8 @@ export function PracticeTest() {
   const [graded, setGraded] = useState<Graded | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  /** Set when the one-hour cap handed the test in; cleared by the next start. */
+  const [timeLimitHit, setTimeLimitHit] = useState(false);
   const start = useServerFn(startPracticeTest);
 
   // Setup passes its settings with the custom count already clamped.
@@ -85,6 +88,7 @@ export function PracticeTest() {
     update(next);
     setBusy(true);
     setError(null);
+    setTimeLimitHit(false);
     try {
       setTest(await start({ data: next }));
       setGraded(null);
@@ -98,6 +102,7 @@ export function PracticeTest() {
   function reset() {
     setTest(null);
     setGraded(null);
+    setTimeLimitHit(false);
   }
 
   return (
@@ -107,10 +112,23 @@ export function PracticeTest() {
           {error || t("quiz.error")}
         </p>
       ) : null}
+      {timeLimitHit && graded ? (
+        <p
+          role="status"
+          className="border-l-2 border-baby-blue/40 py-1 pl-3 text-sm text-muted-foreground"
+        >
+          {t("quiz.timeLimit")}
+        </p>
+      ) : null}
       {!test ? (
         <Setup settings={settings} onChange={update} onStart={begin} busy={busy} />
       ) : !graded ? (
-        <Running test={test} onGraded={setGraded} onQuit={reset} />
+        <Running
+          test={test}
+          onGraded={setGraded}
+          onQuit={reset}
+          onTimeLimit={() => setTimeLimitHit(true)}
+        />
       ) : (
         <Results
           test={test}
@@ -575,10 +593,14 @@ function Running({
   test,
   onGraded,
   onQuit,
+  onTimeLimit,
 }: {
   test: Test;
   onGraded: (g: Graded) => void;
+  /** End Quiz: back to the setup screen, answers discarded. */
   onQuit: () => void;
+  /** The one-hour cap (not the test's own, shorter timer) handed the test in. */
+  onTimeLimit: () => void;
 }) {
   const { t } = useI18n();
   const grade = useServerFn(gradePracticeTest);
@@ -624,6 +646,18 @@ function Running({
     }
   }, [remaining, submit]);
 
+  // Every test, timed or not, is handed in after an hour. Timers are capped
+  // at 60 minutes, so a test's own timer always runs out first or together.
+  const [capped, setCapped] = useState(false);
+  useQuizTimeLimit(startedAt, () => {
+    setCapped(true);
+    if (autoSubmitted.current) return;
+    autoSubmitted.current = true;
+    onTimeLimit();
+    submit();
+  });
+  const locked = remaining === 0 || capped;
+
   // ← / → move between questions, unless typing or holding a modifier, or
   // while the practice panel is hidden behind the rated tab.
   const sectionRef = useRef<HTMLElement>(null);
@@ -646,7 +680,7 @@ function Running({
   const v = shownVersion(q, test.lang);
 
   function pick(i: number) {
-    if (remaining === 0) return; // time's up: answers are locked
+    if (locked) return; // time's up: answers are locked
     setConfirming(false);
     setChoices((cs) => cs.map((c, k) => (k === index ? (c === i ? null : i) : c)));
   }
@@ -744,7 +778,7 @@ function Running({
                 state={selected ? "picked" : "idle"}
                 interactive
                 pressed={selected}
-                disabled={remaining === 0}
+                disabled={locked}
                 onClick={() => pick(i)}
               />
             );
@@ -792,7 +826,7 @@ function Running({
           }}
           className={textBtn}
         >
-          {t("pt.quit")}
+          {t("quiz.end")}
         </button>
         <button
           type="button"
