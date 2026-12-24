@@ -771,7 +771,7 @@ x
 describe("reviewed checkers (audit bucket A)", () => {
   const files = import.meta.glob(
     [
-      "../../content/problems/ioaa-{07,08,09,10,11,12,13,14,15,17,19,22,24}/*.md",
+      "../../content/problems/ioaa-{07,08,09,10,11,12,13,14,15,17,18,19,20,21,22,23,24,25,26}/*.md",
       "../../content/problems/ioaajr-{22,23,24,26}/*.md",
       "../../content/problems/ojaa-{10,12,13,18,19,20,23,24,26}/*.md",
       "../../content/problems/onaa-{10,12,14,15,19,23,24,25,26}/*.md",
@@ -899,6 +899,21 @@ describe("reviewed checkers (audit bucket A)", () => {
     ["ioaa-07-07", ["3.1", "3.1 AU^2/year", "3.1 UA²/an"], ["0.99", "12.6"]],
     ["ioaa-14-09", ["1.5", "-1.54", "1.54 mag"], ["1.19", "1.77", "4.1"]],
     ["ioaa-22-09", ["8.2", "8.28 days", "8.57"], ["4.1", "7.3"]],
+    // Phase 4 batch B3b. Wrong: the other root of the sine, no K-correction, no
+    // albedo, no factor sqrt(2), e taken as a factor 10 in the decay, cos(latitude).
+    ["ioaa-08-16", ["110.15", "110", "1.9225 rad"], ["69.85", "114"]],
+    ["ioaa-11-17", ["-24", "-24.0 mag"], ["24", "-21.8", "-23.56"]],
+    ["ioaa-13-01", ["255", "254 K", "247"], ["279", "303", "-18"]],
+    ["ioaa-14-02", ["237.5", "238 years", "230"], ["168", "119"]],
+    ["ioaa-14-15", ["3.9e31", "19.6 M_sun"], ["1.95e31", "19.6"]],
+    ["ioaa-17-06", ["95.9", "95.5 days", "96"], ["88.3", "41.6"]],
+    ["ioaa-18-03", ["3.04", "-3.04", "182 s"], ["2.33", "3.62"]],
+    // Ranges and constants the page leaves open; the key's own accepted years.
+    ["ioaa-19-06", ["229", "250 m", "266"], ["426", "125"]],
+    ["ioaa-19-14", ["9.72", "9.6", "9.88 mag"], ["11.6", "8.2"]],
+    ["ioaa-23-01", ["1941", "1942", "1943"], ["1940", "1944", "1859"]],
+    ["ioaa-25-02", ["331", "306", "340"], ["1694", "290"]],
+    ["ioaa-26-02", ["0.5", "1/2", "182.6 days"], ["1", "0.577", "6"]],
   ])("%s", async (id, right, wrong) => {
     const target = await box(id);
     expect(target).not.toBeNull();
@@ -922,6 +937,15 @@ describe("reviewed checkers (audit bucket A)", () => {
 
   it("has no checker where the solution is in doubt or has several numbers", async () => {
     for (const id of ["ioaajr-24-03", "onaa-23-j1-p-02", "onaa-23-s1-p-03", "onaa-24-s1-p-03"]) {
+      expect(await box(id), id).toBeNull();
+    }
+  });
+
+  it("has no checker where data are missing, the key is wrong or one box is not enough", async () => {
+    // The statue's height is not given; the key keeps the Sun at rest.
+    for (const id of ["ioaa-12-15", "ioaa-14-01"]) expect(await box(id), id).toBeNull();
+    // Two numbers each.
+    for (const id of ["ioaa-11-11", "ioaa-17-12", "ioaa-21-10", "ioaa-22-03"]) {
       expect(await box(id), id).toBeNull();
     }
   });
