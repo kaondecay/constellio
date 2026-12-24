@@ -12,7 +12,7 @@ import { DifficultyStars } from "@/components/problems/Stars";
 import { recallListSearch, topicLabel } from "@/components/problems/bankContext";
 import { contestStyle } from "@/lib/contestStyle";
 import { useI18n, type Lang, type TKey } from "@/lib/i18n";
-import { parseNumberInput } from "@/lib/numericAnswer";
+import { parseNumericInput, type NumericInputProblem } from "@/lib/numericAnswer";
 import { useProblemCompletions } from "@/lib/problemCompletions";
 import type { ProblemBankSearch } from "@/lib/problems";
 import { checkProblemAnswer, getProblemById, PROBLEM_STALE_TIME } from "@/lib/problems.functions";
@@ -657,8 +657,17 @@ type CheckState =
   | { kind: "busy" }
   | { kind: "correct"; saved: boolean }
   | { kind: "incorrect" }
-  | { kind: "invalid" }
+  | { kind: "invalid"; reason: NumericInputProblem }
   | { kind: "error" };
+
+/** What to change in an answer that could not be read. */
+const INVALID_HINT: Record<NumericInputProblem, TKey> = {
+  empty: "pb.check.invalid",
+  invalid_format: "pb.check.invalid",
+  unexpected_text: "pb.check.unexpectedText",
+  unit_mismatch: "pb.check.unitMismatch",
+  ambiguous_separator: "pb.check.ambiguous",
+};
 
 /**
  * "Check your answer": the typed value is graded on the server (10% relative
@@ -676,18 +685,19 @@ function AnswerCheck({ problemId, unit }: { problemId: string; unit: string | nu
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (!value.trim()) return;
-    if (parseNumberInput(value) === null) {
-      setState({ kind: "invalid" });
+    const typed = parseNumericInput(value, unit);
+    if (!typed.ok) {
+      setState({ kind: "invalid", reason: typed.reason });
       return;
     }
     setState({ kind: "busy" });
     try {
-      const { result } = await check({ data: { id: problemId, value } });
-      if (result === "correct") {
+      const graded = await check({ data: { id: problemId, value } });
+      if (graded.result === "correct") {
         if (signedIn) void markCompleted(problemId);
         setState({ kind: "correct", saved: signedIn });
-      } else if (result === "incorrect") setState({ kind: "incorrect" });
-      else if (result === "invalid") setState({ kind: "invalid" });
+      } else if (graded.result === "incorrect") setState({ kind: "incorrect" });
+      else if (graded.result === "invalid") setState({ kind: "invalid", reason: graded.reason });
       else setState({ kind: "error" });
     } catch {
       setState({ kind: "error" });
@@ -728,7 +738,13 @@ function AnswerCheck({ problemId, unit }: { problemId: string; unit: string | nu
       </p>
     ) : state.kind === "invalid" ? (
       <p className={`border-l-2 border-white/[0.15] pl-3 text-sm text-muted-foreground ${reveal}`}>
-        {t("pb.check.invalid")}
+        {t(INVALID_HINT[state.reason])}
+        {state.reason === "unit_mismatch" && unit ? (
+          <>
+            {" "}
+            <MathInline text={unit} className="text-foreground" />
+          </>
+        ) : null}
       </p>
     ) : state.kind === "error" ? (
       <p className={`border-l-2 border-white/[0.15] pl-3 text-sm text-muted-foreground ${reveal}`}>

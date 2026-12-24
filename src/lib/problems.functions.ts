@@ -72,14 +72,15 @@ export const getProblemById = createServerFn({ method: "GET" })
 export const checkProblemAnswer = createServerFn({ method: "POST" })
   .inputValidator((input: { id: string; value: string }) => ({
     id: String(input?.id ?? "").slice(0, 200),
-    value: String(input?.value ?? "").slice(0, 100),
+    // Longer than the parser accepts, so a cut value is rejected, not graded.
+    value: String(input?.value ?? "").slice(0, 200),
   }))
-  .handler(async ({ data }): Promise<{ result: NumericCheck | "unavailable" }> => {
+  .handler(async ({ data }): Promise<NumericCheck | { result: "unavailable" }> => {
     const [{ loadProblem }, { checkNumericAnswer }] = await Promise.all([
       import("./problemContent.server"),
       import("./numericAnswer"),
     ]);
     const problem = await loadProblem(data.id);
     if (!problem?.numeric) return { result: "unavailable" };
-    return { result: checkNumericAnswer(data.value, problem.numeric.value) };
+    return checkNumericAnswer(data.value, problem.numeric);
   });

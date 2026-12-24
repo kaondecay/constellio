@@ -174,6 +174,20 @@ export function contestAndYearFromPath(
   return null;
 }
 
+const warned = new Set<string>();
+
+/**
+ * Tells editors about a field that has no effect, once per message: in dev and
+ * while building, not on the deployed site.
+ */
+function warnField(id: string, message: string) {
+  if (import.meta.env?.PROD) return;
+  const text = `[problems] ${id}: ${message}`;
+  if (warned.has(text)) return;
+  warned.add(text);
+  console.warn(text);
+}
+
 function joinSections(blocks: ReturnType<typeof sections>, names: string[]) {
   return blocks
     .filter((b) => names.includes(b.name))
@@ -255,7 +269,10 @@ export function parseProblem(
       meta["numericUnit"] !== undefined ? stripQuotes(meta["numericUnit"]) : undefined,
       answer,
       // Romanian papers use a decimal comma ("3,64").
-      { decimalComma: contest === "OJAA" || contest === "ONAA" },
+      {
+        decimalComma: contest === "OJAA" || contest === "ONAA",
+        warn: (message) => warnField(id, message),
+      },
     ),
   };
 }
