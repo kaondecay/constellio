@@ -762,10 +762,10 @@ x
 describe("reviewed checkers (audit bucket A)", () => {
   const files = import.meta.glob(
     [
-      "../../content/problems/ioaa-{07,09,10,11,12,17,24}/*.md",
-      "../../content/problems/ioaajr-{22,23}/*.md",
-      "../../content/problems/ojaa-{13,19}/*.md",
-      "../../content/problems/onaa-15/*.md",
+      "../../content/problems/ioaa-{07,08,09,10,11,12,13,15,17,19,24}/*.md",
+      "../../content/problems/ioaajr-{22,23,26}/*.md",
+      "../../content/problems/ojaa-{13,19,23}/*.md",
+      "../../content/problems/onaa-{10,15}/*.md",
       "../../content/problems/usaaao-{15,17,18}/*.md",
     ],
     { query: "?raw", import: "default" },
@@ -803,6 +803,23 @@ describe("reviewed checkers (audit bucket A)", () => {
     ["ioaa-17-05", ["38.4", "38.39°", "0.67 rad"], ["45.2", "41.5", "36"]],
     ["onaa-15-s-p-01", ["24,5", "24.6^m"], ["22.5", "26"]],
     ["usaaao-18-nao-p-01", ["0.09", "0.1", "9 cm/s"], ["0.18", "0.03"]],
+    // Deferred items. 61440 km (ioaa-19-09, Moon's radius forgotten) lies between
+    // the two valid results, so it can't be rejected; the page has a note.
+    ["ioaa-19-09", ["59703", "59787", "60000 km", "62780", "61440"], ["64515", "55000"]],
+    ["ioaa-15-13", ["4.35e15", "4.3e15", "3.27e15", "8.7e15"], ["1.74e16", "2.17e15"]],
+    ["ioaa-08-01", ["7.6", "7.60 min", "7.7", "456 s"], ["114", "3.8"]],
+    ["ioaa-08-05", ["4.5e8", "4.8e8"], ["5.5e8", "2.2e-9", "4.1e5"]],
+    ["ioaa-09-08", ["4.2e4", "2.1e4", "7e4", "1.05e5", "8.3e34 kg"], ["1e4", "2.1e5"]],
+    ["ioaa-09-09", ["3143", "3e3", "3.1 kpc", "3339"], ["8000", "4000", "2000"]],
+    ["ioaa-10-08", ["0.957", "0.9", "1 mm", "960 μm"], ["1.17", "0.48"]],
+    ["ioaa-11-09", ["3.1e-12", "3e-12", "3.5e-12", "3.7e-12"], ["1.2e-11", "7.8e-13"]],
+    ["ioaa-12-12", ["9.0", "12.3 cm", "0.09 m", "6.7"], ["18", "24.7", "4.5"]],
+    ["ioaa-15-08", ["1.5e26", "6.0e26"], ["3.8e25", "1e27"]],
+    ["ioaajr-22-01-9", ["568.88", "570.6 km", "517"], ["675.25", "763.23", "837.44"]],
+    ["ioaajr-22-01-2", ["31.9", "33.7", "32'", "0.53°"], ["23.7", "43.7", "16"]],
+    ["ojaa-23-s1-p-01", ["280", "280,2 K", "270"], ["396", "255", "300"]],
+    ["onaa-10-s-p-03", ["1,58", "1.57", "1.6^m"], ["1.24", "0.58", "1.75"]],
+    ["usaaao-15-nao-p-11", ["38.7", "39 pc", "38.67"], ["49", "49.0 pc", "19.3"]],
   ])("%s", async (id, right, wrong) => {
     const target = await box(id);
     expect(target).not.toBeNull();
@@ -816,6 +833,21 @@ describe("reviewed checkers (audit bucket A)", () => {
 
   it("has no checker where the statement and the key disagree on the date", async () => {
     expect(await box("ojaa-19-j-p-01")).toBeNull();
+  });
+
+  it("has no checker where one box can't grade fairly", async () => {
+    // Two accepted sign conventions (0.023 and 0.040); several DMS results.
+    expect(await box("ioaa-13-19")).toBeNull();
+    expect(await box("ioaajr-26-10")).toBeNull();
+  });
+
+  it("does not take arcminutes for minutes of time", async () => {
+    for (const input of ["114'", "7.6 arcmin", "1.9°"]) {
+      expect(checkNumericAnswer(input, (await box("ioaa-08-01"))!), input).toEqual({
+        result: "invalid",
+        reason: "unit_mismatch",
+      });
+    }
   });
 
   it("does not take solar days for sidereal ones", async () => {

@@ -1,3 +1,16 @@
+=== ojaa-19-j-g-01
+An astronaut at the North Pole of the Moon, looking toward the Earth, sees the right half of the Earth lit and the left half dark. In which phase is the Moon seen from the Earth?
+
+## Choices
+- Full Moon
+- First quarter
+- New Moon
+- Last quarter
+
+## Solution
+For the astronaut at the lunar North Pole, an Earth with its right half lit means that the Sun is 90° to the right. An observer on Earth (in the northern hemisphere) looks in the opposite direction, so left and right are swapped: for them the Sun is to the left of the Moon. The left half of the Moon appears lit, which is the last quarter phase.
+Correct answer: **d**.
+
 === ojaa-19-j-g-03
 For an observer at latitude 47°, the maximum distance from Polaris at which stars are circumpolar is:
 

@@ -233,13 +233,10 @@ export const EXCLUDED_PROBLEMS: Record<string, string> = {
   "ojaa-24-s2-g-06": "key C (approaching); a redshift means the star is receding (D)",
   "onaa-18-s-g-10": "key B is m·√(v_r²+v_t²), not a kinetic energy; ½mv² = 1.3·10⁹ J is not offered",
   // Our copy of the key was wrong, the official one was right. Fixed in the bank
-  // and the quiz files; still left out until each question is reviewed.
-  "ojaa-16-j-g-01": "key was copied as A, the official key is D (December-January); fixed, waiting for review",
+  // and the quiz files; still left out because the stem is incomplete.
   "ojaa-16-s-g-03": "key was copied as D, the official key is B (Sagittarius); fixed, but the stem does not give the year (2016)",
-  "ojaa-19-j-g-01": "key was copied as B, the official key is D (last quarter); fixed, waiting for review",
-  "ojaa-17-s-g-01": "option A was copied as 3·10⁻³ AU, the official 7.23·10⁻³ AU (key A) is right; bank fixed, the hand-written quiz copy is still stale",
   // No single defensible answer.
-  "ojaa-11-j-s-g-01": "the options were edited in transcription and the solution names a different key (C) than the quiz (D)",
+  "ojaa-11-j-s-g-01": "the paper offers only three options, all wrong (key C has T² instead of T⁴); option D (none of them) was added by us",
   "ojaa-12-j-s-g-02": "key A only, but B, C and D are also valid distance methods",
   "ojaa-14-j-s-g-02": "the stem defines the draconic month (27.21 d) but names the anomalistic one (27.55 d, key C)",
   "ojaa-24-j1-g-06": "key B says the Earth's shadow is below the horizon, which makes the option false",

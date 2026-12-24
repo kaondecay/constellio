@@ -6,7 +6,7 @@ year: 2025
 round: Seniori
 topics: [Stellar physics, Binaries and Variables, Optics and Detectors]
 difficulty: 5
-answer: a) 53,01 \text{ UA}, b) M_1=1,74\cdot 10^{30}\text{ kg}, M_2=5,28\cdot 10^{31}\text{ kg}, c) \alpha=3,56, d) FOV = 11,54\text{ arcsec}, e) \approx 17\text{ pixeli}, f) 21\text{ kpc}, g) 1,47 \cdot 10^{14}\text{ fotoni}
+answer: a) 53,01 \text{ UA}, b) M_1=1,74\cdot 10^{31}\text{ kg}, M_2=5,28\cdot 10^{31}\text{ kg}, c) \alpha=3,56, d) FOV = 11,54\text{ arcsec}, e) \approx 17\text{ pixeli}, f) 21\text{ kpc}, g) 1,47 \cdot 10^{14}\text{ fotoni}
 ---
 
 ## Problem
@@ -30,6 +30,8 @@ g. (15p) Câți fotoni sunt colectați de telescop într-un timp de expunere $\D
 
 ## Solution
 
+**Notă:** La b), baremul oficial dă $M_1 = 1,74 \cdot 10^{30}\text{ kg}$, cu exponentul greșit: corect este $M_1 \approx 1,74 \cdot 10^{31}\text{ kg}$, de circa 3 ori mai puțin decât $M_2$. Valorile $1,74$ și $5,28$ se obțin cu $\Delta\lambda_2 = 0,0066\text{ nm}$ din enunț, adică $v_{2o} \approx 3,015\text{ km/s}$. Baremul scrie însă la a) $v_{2o} = 3,045\text{ km/s}$, ceea ce corespunde raportului exact $\Delta\lambda_1/\Delta\lambda_2 = 3$; cu această viteză, masele ar fi $1,77 \cdot 10^{31}\text{ kg}$ și $5,30 \cdot 10^{31}\text{ kg}$. La c), baremul ia raportul maselor egal cu 3; cu raportul $3,03$ rezultă $\alpha \approx 3,53$.
+
 **a.** Fie $v_1$ și $v_2$ vitezele orbitale ale celor două stele. Pe direcția de observare, componentele vitezei radiale maxime sunt $v_{1o} = v_1 \sin i$ și $v_{2o} = v_2 \sin i$.
 Din efectul Doppler, determinăm aceste componente:
 $$ v_{1o} = c \frac{\Delta\lambda_1}{\lambda_0} = 3 \cdot 10^5 \cdot \frac{0,02}{656,8} \approx 9,135\text{ km/s} $$
@@ -44,13 +46,13 @@ $$ M_1 v_1 = M_2 v_2 \implies M_1 v_{1o} = M_2 v_{2o} \ \ \ (1) $$
 Aplicând legea a III-a a lui Kepler generalizată:
 $$ M_1 + M_2 = \frac{T}{2\pi G} (v_1 + v_2)^3 = \frac{T}{2\pi G (\sin i)^3} (v_{1o} + v_{2o})^3 \ \ \ (2) $$
 Combinând (1) și (2), obținem masa primei stele:
-$$ M_1 = \frac{\frac{T}{2\pi G (\sin i)^3}(v_{1o} + v_{2o})^3}{1 + \frac{v_{1o}}{v_{2o}}} \approx 1,74 \cdot 10^{30}\text{ kg} $$
+$$ M_1 = \frac{\frac{T}{2\pi G (\sin i)^3}(v_{1o} + v_{2o})^3}{1 + \frac{v_{1o}}{v_{2o}}} \approx 1,74 \cdot 10^{31}\text{ kg} $$
 Și pentru a doua stea: $M_2 \approx 5,28 \cdot 10^{31}\text{ kg}$.
 
 **c.** Relația masă-luminozitate este:
 $$ \frac{L_2}{L_1} = \left(\frac{M_2}{M_1}\right)^\alpha $$
 Prin logaritmare:
-$$ \alpha = \frac{\ln(L_2/L_1)}{\ln(M_2/M_1)} = \frac{\ln(50)}{\ln(5,28 \cdot 10^{31} / 1,74 \cdot 10^{30})} \approx 3,56 $$
+$$ \alpha = \frac{\ln(L_2/L_1)}{\ln(M_2/M_1)} = \frac{\ln 50}{\ln 3} \approx 3,56 $$
 
 **d.** Scala imaginii se calculează utilizând distanța focală a telescopului:
 $$ s(''/\mu\text{m}) = \frac{206265}{1000 \cdot f(\text{mm})} = \frac{206265}{1000 \cdot 743400} = 0,277 \cdot 10^{-3}\text{ arcsec/}\mu\text{m} $$

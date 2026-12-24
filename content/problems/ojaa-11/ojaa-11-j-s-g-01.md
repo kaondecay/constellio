@@ -6,7 +6,7 @@ year: 2011
 round: Juniori, Seniori
 topics: [Stellar physics, Radiation]
 difficulty: 1
-answer: Niciuna (formula corectă este L = 4πR²σT⁴; baremul oficial indică varianta c, care are T² în loc de T⁴)
+answer: d (variantă adăugată; subiectul original are doar a, b și c, toate greșite, iar baremul oficial indică c)
 ---
 
 ## Problem
@@ -14,8 +14,11 @@ answer: Niciuna (formula corectă este L = 4πR²σT⁴; baremul oficial indică
 Care este expresia corectă a luminozității emise de o stea:
 a. $L=4\pi R\sigma T^{2}$
 b. $L=4\pi\sigma^{2}RT^{4}$
-c. $L=4\pi R^{2}\sigma T^{2}$ (în baza legii Stefan-Boltzmann ar trebui să fie $T^4$, dar aceasta este opțiunea listată în problemă și notată în barem).
+c. $L=4\pi R^{2}\sigma T^{2}$
+d. Niciuna
 
 ## Solution
 
-Conform legii Stefan-Boltzmann, luminozitatea unei stele considerate corp negru de rază $R$ și temperatură efectivă $T$ este $L = 4\pi R^2 \sigma T^4$. Dintre opțiunile prezentate, niciuna nu este corectă științific (toate au puteri greșite pentru $R$, $\sigma$ sau $T$). Totuși, baremul oficial asociază răspunsul **c** acestei întrebări. Răspuns conform baremului: **c**.
+**Notă:** Subiectul original are doar trei variante (a, b și c), toate greșite; varianta **d** a fost adăugată aici. Baremul oficial indică **c**, care are $T^2$ în loc de $T^4$. De aceea problema nu are verificare automată.
+
+Conform legii Stefan-Boltzmann, luminozitatea unei stele considerate corp negru de rază $R$ și temperatură efectivă $T$ este $L = 4\pi R^2 \sigma T^4$. Variantele a, b și c au puteri greșite pentru $R$, $\sigma$ sau $T$, deci niciuna nu este corectă.

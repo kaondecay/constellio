@@ -6,7 +6,10 @@ year: 2022
 round: Theory
 topics: [Coordinates, Optics and Detectors]
 difficulty: 1
-answer: $\rho_{r,max} = 33.7^{\prime}$
+answer: $\rho_{r,max} \approx 31.9^{\prime}$ (closest choice: d, $33.7^{\prime}$)
+numericAnswer: 31.9
+numericUnit: arcmin
+numericRange: [31.5, 34.2]
 ---
 
 ## Problem
@@ -22,6 +25,8 @@ c) $\rho_{r,max}=53,7^{\prime};$ d) $\rho_{r,max}=33,7^{\prime}$.
 
 ## Solution
 
+**Note:** The official solution writes $2R_s/d = 0,0098$ rad, a slip for $0,00928$ rad, and so gets $33,7^{\prime}$ (choice d). The data of the statement give $\approx 31,9^{\prime}$; d is still the closest choice. The answer box accepts both values.
+
 ![Tux, the Linux mascot](/problems/ioaajr-22-01-2-sol-1.png)
 
 Atmospheric refraction raises the Sun above its horizon, at its limit, at sunrise and sunset, approximately, with an apparent disk, as shown in the drawing in Figure 1.
@@ -35,10 +40,10 @@ $$\rho_{r,max}=\theta_{s};$$
 
 $$\sin\frac{\theta_{s}}{2}=\frac{R_{s}}{d}\approx\frac{\theta_{s}}{2}$$
 
-$$\theta_{s}=\frac{2R_{s}}{d}=\frac{2\cdot6,96\cdot10^{5}\text{ km}}{15\cdot10^{7}\text{ km}}=0,0098\text{ radiami};$$
+$$\theta_{s}=\frac{2R_{s}}{d}=\frac{2\cdot6,96\cdot10^{5}\text{ km}}{15\cdot10^{7}\text{ km}}\approx0,00928\text{ rad};$$
 
 $$1\text{ rad}=\frac{180\cdot60^{\prime}}{3,14};$$
 
-$$\theta_{s}=0,0098\cdot\frac{180\cdot60^{\prime}}{3,14}\approx33,7^{\prime}=\rho_{r,max}$$
+$$\theta_{s}=0,00928\cdot\frac{180\cdot60^{\prime}}{3,14}\approx31,9^{\prime}=\rho_{r,max}$$
 
 which proves that the value of the maximum astronomical refraction correction, $\rho_{r,max}$, is approximately equal to the apparent angular diameter of the Sun, $\theta_{s}.$

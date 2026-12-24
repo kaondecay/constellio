@@ -6,7 +6,8 @@ year: 2023
 round: Seniori 1
 topics: [Radiation, Celestial mechanics]
 difficulty: 3
-answer: T_n \approx 270\text{ K}
+answer: T_n \approx 280\text{ K}
+numericRange: [268, 286]
 ---
 
 ## Problem
@@ -14,6 +15,8 @@ answer: T_n \approx 270\text{ K}
 O navă cosmică în formă de sferă se deplasează în jurul Soarelui, pe o orbită circulară. Să se determine temperatura navei, dacă energiile emise de suprafețele Soarelui și a navei sunt direct proporționale cu puterea a patra a temperaturii absolute. Cosmonauții care se află pe navă văd Soarele ca având diametrul unghiular de $\alpha=30'$. Temperatura la suprafața Soarelui este $T_S=6000\text{K}$. (20 puncte)
 
 ## Solution
+
+**Notă:** Baremul oficial dă $T_n \approx 270\text{ K}$, valoare care se obține doar dacă $\sqrt{\alpha} = 0,0934$ se rotunjește la $0,09$. Aceeași formulă, calculată exact, dă $T_n \approx 280\text{ K}$. Căsuța de răspuns acceptă ambele valori.
 
 La echilibru termic, temperatura navei nu variază, astfel că energia primită de navă de la Soare în unitatea de timp ($W_p$) este egală cu energia eliberată în mediul exterior în aceeași unitate de timp ($W_e$):
 $$W_p = W_e$$
@@ -45,4 +48,4 @@ $$T_n^4 = T_S^4 \frac{\alpha^2}{16} \implies T_n = T_S \frac{\sqrt{\alpha}}{2}$$
 Transformăm $\alpha = 30'$ în radiani:
 $$\alpha = \frac{30}{60} \cdot \frac{\pi}{180} = \frac{\pi}{360} \text{ rad}$$
 Înlocuind numeric:
-$$T_n = 6000 \cdot \frac{\sqrt{\pi/360}}{2} \approx 270\text{ K}$$
+$$T_n = 6000 \cdot \frac{\sqrt{\pi/360}}{2} \approx 280\text{ K}$$

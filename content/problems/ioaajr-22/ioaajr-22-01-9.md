@@ -7,6 +7,7 @@ round: Theory
 topics: [Magnitudes, Photometry]
 difficulty: 2
 answer: $r \approx 568.88 \text{ km}$
+numericRange: [510, 575]
 ---
 
 ## Problem
@@ -19,6 +20,8 @@ a) $r\approx675.25~km;$ b) $r\approx568.88~km;c)$ $r\approx763.23~km;d)$ $r\appr
 ## Hint
 
 ## Solution
+
+**Note:** The statement gives $r_0 = 348\,000$ km, but the solution uses $384\,000$ km, the real Earth-Moon distance; two digits were probably swapped in the statement. With $348\,000$ km the result is $\approx 517$ km, which is not among the choices. The answer box accepts both this value and the official one.
 
 ![Tux, the Linux mascot](/problems/ioaajr-22-01-9-sol-1.png)
 

@@ -1,3 +1,15 @@
+=== ojaa-16-j-g-01
+In which months of the year, when the sky is clear, can the constellation LYRA, with the star VEGA, be seen from Romania on the same night only at sunset and again in the morning before sunrise?
+
+## Choices
+- June and July
+- They cannot be seen on the same night
+- March and April
+- December and January
+
+## Solution
+In December and January the Sun is in Sagittarius and Capricornus, only a few hours of right ascension from Vega ($\alpha \approx 18^h37^m$, $\delta \approx +39^\circ$). At the latitude of Romania, Vega stays above the horizon for about 19 hours a day, so it is seen in the west in the evening, after sunset, then sets and rises again before dawn. In June and July Vega is close to opposition with the Sun and is visible all night, not only at sunset and before sunrise. Correct answer: **d**.
+
 === ojaa-16-j-g-02
 A team of researchers including the Romanian-born astronomer Dana Casetti Dinescu, of the Department of Astronomy at Yale University (USA), established that the globular cluster OMEGA CENTAURI (NGC 5139) is in fact:
 

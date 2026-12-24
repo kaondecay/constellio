@@ -46,6 +46,20 @@ At the March equinox (March 21), the Sun's rays fall perpendicular to the Earth'
 ## Solution
 At the equinox the Sun is on the celestial equator (declination zero), so its rays fall perpendicular to the Earth's surface at the equator. Correct answer: **a**.
 
+=== ojaa-17-s-g-01
+The Hill sphere is the region around a planet in which satellites can orbit. Taking the orbit of Mars around the Sun as approximately circular with a radius of 1.52 AU, the mass of Mars as $6.421 \cdot 10^{23}\text{ kg}$ and the mass of the Sun as $1.99 \cdot 10^{30}\text{ kg}$, the Hill radius of Mars is:
+
+## Choices
+- $7.23 \cdot 10^{-3}\text{ AU}$
+- $5.24 \cdot 10^{-3}\text{ AU}$
+- $4.21 \cdot 10^{-3}\text{ AU}$
+- $3.54 \cdot 10^{-3}\text{ AU}$
+
+## Solution
+The Hill radius of a planet of mass $m$, on an orbit of radius $a$ around a star of mass $M$, is:
+$$ r_H = a \sqrt[3]{\frac{m}{3M}} = 1.52 \cdot \sqrt[3]{\frac{6.421 \cdot 10^{23}}{3 \cdot 1.99 \cdot 10^{30}}} \approx 7.23 \cdot 10^{-3}\text{ AU} $$
+Correct answer: **a**.
+
 === ojaa-17-s-g-02
 What is the linear speed of points on the Earth's equator, if the mean radius of the Earth is $R_P=6370\text{ km}$ and a day and night last 24h?
 
