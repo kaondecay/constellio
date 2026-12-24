@@ -7,6 +7,7 @@ round: NAO
 topics: [Planetary science, Time]
 difficulty: 3
 answer: a) 42h 28m 21s and 42h 28m 40s, c) $c \approx 4.8\times10^8$ m/s, d) $c \approx a/(5\text{m}\,12\text{s})$
+numericParts: [{"label": {"en": "c) Speed of light $c$", "ro": "c) Viteza luminii $c$"}, "value": 4.8e8, "unit": "m/s"}]
 ---
 
 ## Problem

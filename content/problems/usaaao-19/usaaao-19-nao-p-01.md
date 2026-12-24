@@ -7,6 +7,8 @@ round: NAO
 topics: [Cosmology]
 difficulty: 2
 answer: $\rho \approx 21$ kg m$^{-3}$
+numericAnswer: 21.2
+numericUnit: \text{kg}/\text{m}^3
 ---
 
 ## Problem

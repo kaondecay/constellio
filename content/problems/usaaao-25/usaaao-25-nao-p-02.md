@@ -7,6 +7,9 @@ round: NAO
 topics: [Optics and Detectors, Magnitudes]
 difficulty: 3
 answer: limiting magnitude about $7.7$
+numericAnswer: 7.62
+numericUnit: mag
+numericToleranceAbs: 0.2
 ---
 ## Problem
 Derive the limiting magnitude for naked-eye visibility of a star in a dark-sky environment, by considering an analogy to a CCD camera. Assume that the dominant noise source is $\sqrt{n}$ photon shot noise, and "visibility" requires a signal-to-noise ratio (SNR) greater than 1.

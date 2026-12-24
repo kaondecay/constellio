@@ -7,6 +7,9 @@ round: NAO
 topics: [Celestial mechanics, Radiation]
 difficulty: 3
 answer: about 16 to 17 days
+numericAnswer: 16.6
+numericUnit: days
+numericRange: [15.5, 17.5]
 ---
 ## Problem
 Consider a hypothetical solar sail that starts its trajectory just outside the surface of the Sun and aims to reach Jupiter's orbit. This is a square sail with a side length of $l = 50$ m, a mass of $m = 2.0$ kg, and a reflectivity of $\eta = 85\%$. The remaining 15% of the photons are absorbed by the sail. In order to simplify the calculations, only take into account the gravity and radiation pressure from the Sun, and assume that the sail is initially stationary with respect to the Sun. Estimate how long it would take for this sail to reach Jupiter's orbit. Feel free to make reasonable approximations if needed, but be sure to state and justify any approximations you make.
@@ -37,3 +40,5 @@ t\approx\frac{5.2\ \mathrm{AU}}{v}\approx 1.44\times10^6\ \mathrm{s}
 $$
 
 which is about 16.6 days. (The official solution rounds to 16 days and accepts answers within a day.) The Sun is treated as a point source, which is an approximation close to its surface.
+
+**Note:** The official solution accepts $16 \pm 1$ days, while the answer box accepts 15.5 to 17.5 days. The range is centered near the recalculated 16.6 days, and it leaves out 15.25 days, the result for a perfectly reflecting sail ($\eta = 1$).

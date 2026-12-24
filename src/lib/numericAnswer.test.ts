@@ -262,6 +262,13 @@ describe("unit conversion", () => {
       ["5 mK", "K", 0.005],
       ["1 Jy", "mJy", 1000],
       ["1 g/cm^3", "kg/m^3", 1000],
+      ["1 mbar", "Pa", 100],
+      ["1 bar", "Pa", 1e5],
+      ["1 kbar", "Pa", 1e8],
+      ["1.6e11 Pa", "Mbar", 1.6],
+      ["1.6 Mbar", "Pa", 1.6e11],
+      ["160 GPa", "Mbar", 1.6],
+      ["1 Gbar", "Pa", 1e14],
     ]);
   });
 
@@ -274,6 +281,7 @@ describe("unit conversion", () => {
       ["mK", "MK"],
       ["mJy", "MJy"],
       ["mPa", "MPa"],
+      ["mbar", "Mbar"],
       ["mpc", "Mpc"],
     ]) {
       expectConverted([[`1 ${small}`, big, 1e-9]]);
@@ -285,6 +293,7 @@ describe("unit conversion", () => {
     }
     // All capitals: mPa or MPa? Not guessed.
     expect(read("1 MPA", "MPa")).toBe("unit_mismatch");
+    expect(read("1 MBAR", "Mbar")).toBe("unit_mismatch");
     expect(read("1 MHZ", "MHz")).toBe("unit_mismatch");
     expect(read("1 MM", "mm")).toBe("unit_mismatch");
     expect(read("1 MPC", "Mpc")).toBe("unit_mismatch");
@@ -766,7 +775,7 @@ describe("reviewed checkers (audit bucket A)", () => {
       "../../content/problems/ioaajr-{22,23,24,26}/*.md",
       "../../content/problems/ojaa-{10,12,13,18,19,20,23,24,26}/*.md",
       "../../content/problems/onaa-{10,12,14,15,19,23,24,25,26}/*.md",
-      "../../content/problems/usaaao-{15,17,18}/*.md",
+      "../../content/problems/usaaao-{14,15,16,17,18,19,20,21,22,23,24,25,26}/*.md",
     ],
     { query: "?raw", import: "default" },
   ) as Record<string, () => Promise<string>>;
@@ -839,6 +848,32 @@ describe("reviewed checkers (audit bucket A)", () => {
     ["onaa-19-s1-p-03", ["32", "31.9'", "0.53°", "0.00928 rad"], ["33.7", "16"]],
     ["onaa-25-s-p-02", ["7.9e8", "5.3 UA"], ["4.62e8", "1.6e9"]],
     ["onaa-25-s-p-06", ["63", "63.4 s", "1.06 min"], ["45", "90"]],
+    // Phase 4 batch B2. The wrong values are z for 1 + z, the umbra taken as
+    // fixed or the orbit as circular, and the Earth's radius looked up.
+    ["usaaao-15-nao-p-07", ["30", "30.03", "29.98 K"], ["27.3", "2.73"]],
+    ["usaaao-19-nao-p-02", ["59", "59.4 min", "3564 s", "1 h"], ["55.5", "57.8", "62"]],
+    ["usaaao-22-nao-p-04", ["6111", "6100 km", "6.11e6 m", "6129"], ["6371", "6400", "38400"]],
+    ["usaaao-24-nao-p-05", ["1.2e10", "1.2e10 K"], ["1e10", "1.45e10", "1.5e10"]],
+    ["usaaao-25-nao-p-02", ["7.6", "7.7", "7.62 mag"], ["6", "9.1", "10.9"]],
+    ["usaaao-26-nao-p-02", ["65.9", "66", "1.151 rad"], ["70", "62"]],
+    // Ranges: the edges of the L band, the official 1 to 5 Mbar and 18 to 24
+    // degrees, light scattered into half the sky, gravity or absorption ignored.
+    ["usaaao-16-nao-p-02", ["45", "52 pc", "39", "147 ly"], ["54.4", "63.5", "22"]],
+    ["usaaao-20-nao-p-05", ["1.58", "1.6e11 Pa", "3.15 Mbar", "5"], ["0.8", "6"]],
+    ["usaaao-24-nao-p-02", ["9.7e12", "4.86e12", "8.9e12"], ["2.4e12", "1.9e13"]],
+    ["usaaao-25-nao-p-03", ["16", "16.6 days", "1.44e6 s", "17"], ["11", "15.2", "33"]],
+    ["usaaao-26-nao-p-03", ["21", "18", "24°"], ["28", "55", "-21"]],
+    // Signs, units and durations.
+    ["usaaao-18-nao-p-07", ["45", "-45", "45°", "0.785 rad"], ["90", "23.5"]],
+    ["usaaao-20-nao-p-08", ["44.6", "43", "46°"], ["40", "50", "26.5"]],
+    ["usaaao-21-nao-p-05", ["118", "1.97 h", "2 h"], ["268", "4.47 h", "1.58 h"]],
+    ["usaaao-16-nao-p-08", ["6.8e4", "6.8e4 muons/m²/min", "1136 muons/m^2/s"], ["3.8e4"]],
+    ["usaaao-26-nao-p-01", ["1.2e29", "1.3e13 ly"], ["4.7e30", "1.3e13"]],
+    // The label names what the data fix: H0, omega and the radii are not given.
+    // Wrong: the exponent 3/2 linearised, the ratio inverted, the mean magnitude.
+    ["usaaao-15-nao-p-05", ["0.121", "0.12", "12.1%"], ["0.110", "0.108", "0.079"]],
+    ["usaaao-16-nao-p-03", ["0.551", "0.55"], ["0.289", "0.711", "0.6"]],
+    ["usaaao-16-nao-p-11", ["13.17", "13.2", "13.166 mag"], ["13.95", "13.1", "13.7"]],
   ])("%s", async (id, right, wrong) => {
     const target = await box(id);
     expect(target).not.toBeNull();
@@ -863,6 +898,20 @@ describe("reviewed checkers (audit bucket A)", () => {
   it("has no checker where the solution is in doubt or has several numbers", async () => {
     for (const id of ["ioaajr-24-03", "onaa-23-j1-p-02", "onaa-23-s1-p-03", "onaa-24-s1-p-03"]) {
       expect(await box(id), id).toBeNull();
+    }
+  });
+
+  it("has no checker where the error bounds are asked for too", async () => {
+    expect(await box("usaaao-16-nao-p-12")).toBeNull();
+  });
+
+  it("does not take millibars for megabars", async () => {
+    const target = (await box("usaaao-20-nao-p-05"))!;
+    for (const input of ["1.6 mbar", "1.6 MBAR"]) {
+      expect(checkNumericAnswer(input, target), input).toEqual({
+        result: "invalid",
+        reason: "unit_mismatch",
+      });
     }
   });
 

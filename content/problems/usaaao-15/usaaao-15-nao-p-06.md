@@ -7,6 +7,7 @@ round: NAO
 topics: [Stellar physics, Magnitudes]
 difficulty: 2
 answer: $L \approx 60\,L_\odot$, about G0III
+numericParts: [{"label": {"en": "Luminosity $L$", "ro": "Luminozitatea $L$"}, "value": 60, "unit": "L_\\odot"}]
 ---
 ## Problem
 A star has apparent magnitude $m = 8$, parallax $p = 0.003''$ and effective temperature $T_{eff} \approx 6000$ K. What is the luminosity of the star? What is the likely spectral type of this star? Justify your answer.

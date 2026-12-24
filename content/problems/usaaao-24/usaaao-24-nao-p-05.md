@@ -7,6 +7,7 @@ round: NAO
 topics: [Cosmology]
 difficulty: 4
 answer: a) $\rho_m\propto a^{-3}$, $\rho_r\propto a^{-4}$, b) $a_m\propto t^{2/3}$, $a_r\propto t^{1/2}$, d) $b_m = (t_0 + t_r/3)^{-2/3}$, e) $T_n\approx 1.2\times10^{10}$ K
+numericParts: [{"label": {"en": "e) Temperature $T_n$ at neutrino decoupling", "ro": "e) Temperatura $T_n$ la decuplarea neutrinilor"}, "value": 1.2e10, "unit": "K"}]
 ---
 ## Problem
 At the beginning of the Universe, immediately following inflation, neutrinos were in thermal equilibrium with other radiation and matter, maintained through weak interactions. As the Universe expanded and the temperature of the Universe dropped, the rate of these weak interactions decreased until thermal equilibrium was no longer maintained, and neutrinos began to propagate freely through the Universe. This event is called neutrino decoupling, and occurred at about $t_n = 1$ s after the Big Bang. Initially, the energy density of radiation was greater than that of matter, but as energy of radiation decreased with cosmological expansion, eventually the energy density of radiation fell below that of matter. This earlier period is called the radiation-dominated era, while the later period is called the matter-dominated era, with a transition time of about $t_r = 50000$ yr.

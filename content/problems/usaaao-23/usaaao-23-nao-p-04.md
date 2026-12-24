@@ -7,6 +7,7 @@ round: NAO
 topics: [Radiation, Spectroscopy]
 difficulty: 3
 answer: b) $U = \frac{\mu_0}{4\pi a_0^3}\vec m_p\cdot\vec m_e$, c) anti-aligned, d) $\lambda \approx 112$ cm
+numericParts: [{"label": {"en": "d) Wavelength $\\lambda$", "ro": "d) Lungimea de undă $\\lambda$"}, "value": 112, "unit": "cm"}]
 ---
 
 ## Problem

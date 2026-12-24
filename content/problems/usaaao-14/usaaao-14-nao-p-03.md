@@ -7,6 +7,7 @@ round: NAO
 topics: [Cosmology]
 difficulty: 3
 answer: b) $\rho_c = 8.66\times10^{-27}\ \mathrm{kg\,m^{-3}}$
+numericParts: [{"label": {"en": "b) Critical density $\\rho_c$", "ro": "b) Densitatea critică $\\rho_c$"}, "value": 8.66e-27, "unit": "\\text{kg}/\\text{m}^3"}]
 ---
 ## Problem
 The critical density of the Universe is the density at which the gravitational attraction of matter within the universe is balanced with its expansion in such a way that neither will ultimately prevail. If the density of the universe were lower than this critical density, expansion will continue indefinitely. On the other hand, if the density of the universe were any higher, it would re-collapse upon itself.

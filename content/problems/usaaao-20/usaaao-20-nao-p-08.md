@@ -7,6 +7,7 @@ round: NAO
 topics: [Spherical astronomy, Coordinates]
 difficulty: 4
 answer: a) Southern, b) $\varphi \approx 44.6^\circ$ S, c) $\approx 1^h42^m$
+numericParts: [{"label": {"en": "b) Latitude $|\\varphi|$ (without its sign)", "ro": "b) Latitudinea $|\\varphi|$ (fără semn)"}, "value": 44.6, "unit": "°", "toleranceAbs": 2}]
 ---
 
 ## Problem

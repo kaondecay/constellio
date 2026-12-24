@@ -98,6 +98,7 @@ const PREFIXED: Record<string, Unit> = {
   K: { dims: { K: 1 }, factor: 1 },
   N: { dims: { kg: 1, m: 1, s: -2 }, factor: 1 },
   Pa: { dims: { kg: 1, m: -1, s: -2 }, factor: 1 },
+  bar: { dims: { kg: 1, m: -1, s: -2 }, factor: 1e5 },
   J: { dims: ENERGY, factor: 1 },
   eV: { dims: ENERGY, factor: 1.602176634e-19 },
   W: { dims: POWER, factor: 1 },

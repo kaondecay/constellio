@@ -7,6 +7,8 @@ round: NAO
 topics: [Planetary science]
 difficulty: 3
 answer: $F \approx 1.4\times10^{4}$ N (about 1.4 tonnes-force)
+numericAnswer: 1.365e4
+numericUnit: N
 ---
 
 ## Problem

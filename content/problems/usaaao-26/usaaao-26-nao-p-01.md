@@ -7,6 +7,7 @@ round: NAO
 topics: [Celestial mechanics, Radiation]
 difficulty: 2
 answer: $r = \hbar^2/(G m_n m_e^2) \approx 1.2\times10^{29}$ m, about $1.3\times10^{13}$ light years
+numericParts: [{"label": {"en": "Radius $r$", "ro": "Raza $r$"}, "value": 1.2e29, "unit": "m"}]
 ---
 ## Problem
 Bohr's semiclassical model of the hydrogen atom assumed that the ground state angular momentum of the electron is $\hbar = h/(2\pi)$. While this model is incorrect, the Bohr radius does give the correct lengthscale of the hydrogen atom. By analogy to the Bohr model, consider a bound system consisting of a neutron and an electron interacting purely gravitationally. If the orbital angular momentum is $\hbar$, what would be the radius of this "atom"?

@@ -7,6 +7,7 @@ round: NAO
 topics: [Spherical astronomy]
 difficulty: 2
 answer: $R \approx 6110$ km, about 5% low
+numericParts: [{"label": {"en": "Radius of the Earth $R$", "ro": "Raza Pământului $R$"}, "value": 6111, "unit": "km", "tolerance": 0.02}]
 ---
 
 ## Problem

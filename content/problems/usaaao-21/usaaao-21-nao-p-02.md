@@ -7,6 +7,8 @@ round: NAO
 topics: [Stellar physics]
 difficulty: 3
 answer: $T \lesssim 6.6\times10^{4}$ K
+numericAnswer: 6.6e4
+numericUnit: K
 ---
 
 ## Problem

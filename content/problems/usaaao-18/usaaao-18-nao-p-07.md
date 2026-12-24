@@ -7,6 +7,10 @@ round: NAO
 topics: [Spherical astronomy, Coordinates]
 difficulty: 2
 answer: $\varphi = \pm45^\circ$
+numericAnswer: 45
+numericUnit: °
+numericToleranceAbs: 0.5
+numericAcceptAbs: true
 ---
 
 ## Problem

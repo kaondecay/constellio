@@ -7,6 +7,7 @@ round: NAO
 topics: [Celestial mechanics, Planetary science]
 difficulty: 2
 answer: $e \approx 0.714$, far larger than for any of the 8 planets
+numericParts: [{"label": {"en": "Eccentricity $e$", "ro": "Excentricitatea $e$"}, "value": 0.714, "tolerance": 0.03}]
 ---
 
 ## Problem

@@ -7,6 +7,9 @@ round: NAO
 topics: [Instruments, Exoplanets]
 difficulty: 3
 answer: about 45 pc (at 3.5 $\mu$m)
+numericAnswer: 44.6
+numericUnit: pc
+numericRange: [38.5, 53]
 ---
 ## Problem
 What is the maximum distance at which the E-ELT (with a 39.3 m diameter primary mirror) could detect an Earth-like planet around a Sun-like star in the L-band (3.0 - 4.0 microns)?
@@ -21,3 +24,5 @@ An Earth analogue is 1 AU from its star, so it is separated by this angle at
 $$d = \frac{1}{0.022}\text{ pc} \approx 45\text{ pc}$$
 
 At the short edge of the band (3.0 microns) the distance would be about 52 pc.
+
+**Note:** The statement does not say which wavelength of the L band (3 to 4 $\mu$m) to use. The answer box accepts 38.5 to 53 pc, which covers the whole band.

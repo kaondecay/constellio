@@ -7,6 +7,7 @@ round: NAO
 topics: [Instruments, Optics and Detectors]
 difficulty: 2
 answer: f/8
+numericParts: [{"label": {"en": "f-number (only the $N$ in f/$N$)", "ro": "Raportul focal (doar $N$ din f/$N$)"}, "value": 8, "tolerance": 0.02}]
 ---
 
 ## Problem

@@ -7,6 +7,9 @@ round: NAO
 topics: [Photometry, Planetary science, Magnitudes]
 difficulty: 3
 answer: about $9.7\times10^{12}$ particles per square arcsecond
+numericAnswer: 9.71e12
+numericUnit: \text{particles}/\text{arcsec}^2
+numericRange: [4.4e12, 1.07e13]
 ---
 ## Problem
 David the astronomy enthusiast loves looking at stars! Specifically, he particularly enjoys looking at stars on the ecliptic. One day, he is out stargazing at midnight (local solar time) and looks at the antisolar point (the point on the celestial sphere exactly opposite to the Sun). He notices a faint glow of magnitude $12\ \mathrm{mag/arcsec^2}$, and after some research he concludes that this is caused by a phenomenon known as gegenschein, where Solar System dust is lit up by the Sun and reflects some light back towards Earth. These particles are in an orbit of 2.06 AU around the Sun. Assuming the radii of these particles are around 1 cm and their albedo is 0.14, estimate the density of these particles. Express your answer in particles per square arcsecond.

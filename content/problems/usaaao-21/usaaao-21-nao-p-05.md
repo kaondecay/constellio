@@ -7,6 +7,9 @@ round: NAO
 topics: [Spherical astronomy, Time]
 difficulty: 2
 answer: 1 h 58 min
+numericAnswer: 118.5
+numericUnit: min
+numericTolerance: 0.05
 ---
 
 ## Problem

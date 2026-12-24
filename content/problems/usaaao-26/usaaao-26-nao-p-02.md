@@ -7,6 +7,7 @@ round: NAO
 topics: [Spherical astronomy, Time, Coordinates]
 difficulty: 2
 answer: (a) $H = -1^\mathrm{h}30^\mathrm{m}$, east of the meridian; (b) $h\approx 65.9^\circ$; (c) $1^\mathrm{h}29^\mathrm{m}45^\mathrm{s}$; (d) about $16^\mathrm{h}08^\mathrm{m}$
+numericParts: [{"label": {"en": "b) Altitude $h$ of star A", "ro": "b) Înălțimea $h$ a stelei A"}, "value": 65.9, "unit": "°", "range": [65, 67]}]
 ---
 ## Problem
 An observer is located at latitude $\phi = +42.0^\circ$ (Northern Hemisphere). Assume the Earth is a perfect sphere and ignore atmospheric refraction.

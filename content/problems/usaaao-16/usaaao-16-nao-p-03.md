@@ -7,6 +7,7 @@ round: NAO
 topics: [Exoplanets, Celestial mechanics]
 difficulty: 4
 answer: $e\cos\omega = 0.55$, so $e \geq 0.55$ ($e = 0.55$ if $\omega = 0$)
+numericParts: [{"label": {"en": "$e\\cos\\omega$", "ro": "$e\\cos\\omega$"}, "value": 0.551, "tolerance": 0.03}]
 ---
 ## Problem
 A star displays a variation in radial velocity with a period of 297 days. The radial velocity curve has a maximum of 1289 m/s above baseline and a minimum of 373 m/s below baseline. If the variation is due to the presence of a planet, determine the eccentricity of the planet.

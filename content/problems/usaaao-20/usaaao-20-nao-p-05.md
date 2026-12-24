@@ -7,6 +7,7 @@ round: NAO
 topics: [Exoplanets, Planetary science]
 difficulty: 3
 answer: $P_c \approx 1.6$ Mbar (estimates of 1 to 5 Mbar), so yes, the interior contains metallic hydrogen
+numericParts: [{"label": {"en": "Central pressure $P_c$", "ro": "Presiunea centrală $P_c$"}, "value": 1.6, "unit": "Mbar", "range": [1, 5]}]
 ---
 
 ## Problem

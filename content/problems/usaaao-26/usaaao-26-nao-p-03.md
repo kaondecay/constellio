@@ -7,6 +7,7 @@ round: NAO
 topics: [Coordinates, Spherical astronomy]
 difficulty: 3
 answer: latitude about $21^\circ$ N; the only planet visible is Jupiter
+numericParts: [{"label": {"en": "a) Latitude of the island", "ro": "a) Latitudinea insulei"}, "value": 21, "unit": "°", "range": [18, 24]}]
 ---
 ## Problem
 Before IOAA 2026, you and your friends decided to go on vacation to a deserted island. One night, you looked up at the sky and it looked like the image below.

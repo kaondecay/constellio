@@ -7,6 +7,9 @@ round: NAO
 topics: [Celestial mechanics, Planetary science]
 difficulty: 3
 answer: about $59$ minutes
+numericAnswer: 59.4
+numericUnit: min
+numericTolerance: 0.02
 ---
 
 ## Problem

@@ -7,6 +7,7 @@ round: NAO
 topics: [Radiation, Stellar physics]
 difficulty: 2
 answer: a) adiabatic, b) $T\propto r^{-4/3}$, c) $T\approx 0.7$ K
+numericParts: [{"label": {"en": "c) Temperature now", "ro": "c) Temperatura actuală"}, "value": 0.73, "unit": "K"}]
 ---
 ## Problem
 The Boomerang Nebula is the coldest known place in the universe (outside of labs on Earth), with a temperature of just 1 K. The nebula is a rapidly expanding cloud of gas ejected from a red giant star, with a radius of 1 light year and an unusually high expansion velocity of 165 km/s. Let's make a highly simplified model to understand why it's so cold.
