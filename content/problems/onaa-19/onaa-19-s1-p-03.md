@@ -7,6 +7,9 @@ round: Seniori 1
 topics: [Spherical astronomy, Optics and Detectors]
 difficulty: 3
 answer: $\rho_{r,max} \approx \theta_S = 2R_S/d \approx 32'$
+numericAnswer: 31.9
+numericUnit: ^\prime
+numericToleranceAbs: 1
 ---
 
 ## Problem
@@ -25,4 +28,4 @@ Refracția ridică Soarele deasupra orizontului, la limita acestuia, aproximativ
 
 $$\rho_{r,max} \approx \theta_S,\qquad \sin\frac{\theta_S}{2} = \frac{R_S}{d} \approx \frac{\theta_S}{2}\;\Rightarrow\;\theta_S = \frac{2R_S}{d} = \frac{2\cdot6{,}96\cdot10^5}{1{,}5\cdot10^8} \approx 9{,}3\cdot10^{-3}\ \text{rad} \approx 32'.$$
 
-(Baremul oficial indică $\theta_S \approx 0{,}0098$ rad $\approx 33{,}7'$; aceeași idee, cu un rezultat numeric ușor diferit.)
+**Notă:** baremul oficial indică $\theta_S \approx 0{,}0098$ rad $\approx 33{,}7'$, dar datele din enunț dau $0{,}00928$ rad $\approx 31{,}9'$. Caseta de răspuns verifică valoarea recalculată.

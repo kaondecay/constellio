@@ -7,6 +7,7 @@ round: Seniori
 topics: [Stellar physics, Celestial mechanics]
 difficulty: 4
 answer: a) 1,3 \cdot 10^9 Kg/s, b) ecuație distanță de echilibru
+numericParts: [{"label": {"en": "a) Mass-loss rate of the Sun", "ro": "a) Rata pierderii de masă a Soarelui"}, "value": 1320000000.0, "unit": "kg/s"}]
 ---
 
 ## Problem

@@ -7,6 +7,7 @@ round: Seniori
 topics: [Instruments, Celestial mechanics]
 difficulty: 4
 answer: a) $H = \frac{l\sqrt{2}\,\sin\varphi\,\sin h}{\sin(\varphi + h)}$, cu $h = 90^\circ - \varphi + \delta$; b) $T \approx 5 \cdot 10^{4}$ s
+numericParts: [{"label": {"en": "b) Orbital period of the satellite", "ro": "b) Perioada satelitului"}, "value": 50700.0, "unit": "s"}]
 ---
 
 ## Problem

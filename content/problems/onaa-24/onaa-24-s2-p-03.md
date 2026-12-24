@@ -7,6 +7,7 @@ round: Seniori 2
 topics: [Stellar physics, Planetary science]
 difficulty: 4
 answer: a) Mercur și Venus; b) $T \approx 1470$ K (Pământul); c) Uranus
+numericParts: [{"label": {"en": "b) Mean surface temperature", "ro": "b) Temperatura medie la suprafață"}, "value": 1500, "unit": "K", "tolerance": 0.04}]
 ---
 
 ## Problem
@@ -45,6 +46,8 @@ Noua rază a Soarelui este de $\approx 1{,}20$ UA, deci Soarele va înghiți pla
 **b)** Echilibru termic: fluxul absorbit este egal cu cel radiat,
 $$\frac{L(1-A)\,\pi r^2}{4\pi a^2} = 4\pi r^2\sigma T^4 \quad\Rightarrow\quad T = \sqrt[4]{\frac{L(1-A)}{16\pi\sigma a^2}} = \frac12\sqrt{\frac{M}{M_0a_0}}\;\sqrt[4]{\frac{L(1-A)}{\pi\sigma}},$$
 unde $L = 2730\,L_0$ și s-a folosit $a = M_0a_0/M$. Prima planetă rămasă este Pământul; pentru el se obține temperatura de echilibru termic $T \approx 1470$ K (valoarea din barem).
+
+**Notă:** recalculat cu datele din enunț și $1\ \text{UA} = 1{,}496\cdot 10^{11}$ m, rezultă $T \approx 1500$ K. Caseta de răspuns acceptă ambele valori.
 
 **c)** Distanța față de Soare a unei zone cu temperatura $T$ este
 $$a = \frac{1}{4T^2}\sqrt{\frac{L(1-A)}{\pi\sigma}}, \qquad a_0 = \frac{1}{4T^2}\sqrt{\frac{L(1-A)}{\pi\sigma}}\,\frac{M}{M_0}.$$

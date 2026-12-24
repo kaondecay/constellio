@@ -7,6 +7,8 @@ round: Seniori 2
 topics: [Celestial mechanics]
 difficulty: 4
 answer: $x = R\,\dfrac{2-\sqrt3}{\sqrt3-1} \approx 1{,}9$ UA
+numericAnswer: 1.9
+numericUnit: UA
 ---
 
 ## Problem

@@ -7,6 +7,7 @@ round: Seniori 1
 topics: [Binaries and Variables, Celestial mechanics, Photometry]
 difficulty: 4
 answer: a) L = mM v_{12}^2 \sqrt{\frac{a^3}{k(m+M)^3}}, E = mM \left[ \frac{v_{12}^2}{2(m+M)} - \frac{k}{a} \right], b) m = \frac{4\pi^2 a^3}{k T^2 (n+1)}, M = \frac{4\pi^2 a^3 n}{k T^2 (n+1)}, c) \frac{T_{max}}{T_{min}} = 1,153
+numericParts: [{"label": {"en": "c) $T_{max}/T_{min}$ (the larger star is the brighter one)", "ro": "c) $T_{max}/T_{min}$ (steaua mai mare este și cea mai strălucitoare)"}, "value": 1.153, "tolerance": 0.05}]
 ---
 
 ## Problem

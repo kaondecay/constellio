@@ -7,6 +7,8 @@ round: Seniori
 topics: [Distance Ladder, Spherical astronomy]
 difficulty: 3
 answer: $d \approx 7{,}9\cdot 10^8$ km (baremul dă $4{,}6\cdot 10^8$ km, cu o eroare de calcul)
+numericAnswer: 7.93e8
+numericUnit: km
 ---
 
 ## Problem

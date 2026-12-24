@@ -7,6 +7,9 @@ round: Seniori
 topics: [Magnitudes, Stellar physics]
 difficulty: 3
 answer: $m_{final} \approx 2{,}5^m$ (cu $0{,}5^m$ mai strălucitoare decât steaua inițială)
+numericAnswer: 2.5
+numericUnit: mag
+numericToleranceAbs: 0.1
 ---
 
 ## Problem

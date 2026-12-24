@@ -7,6 +7,8 @@ round: Juniori 1
 topics: [Celestial mechanics]
 difficulty: 3
 answer: $S = \dfrac{T_1 T_2}{T_2 - T_1} \approx 11{,}48$ ani
+numericAnswer: 11.48
+numericUnit: ani
 ---
 
 ## Problem

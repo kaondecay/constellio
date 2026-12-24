@@ -16,6 +16,12 @@ difficulty: 2
 
 answer: $1.89 \approx 1.9$ mag
 
+numericAnswer: 1.897
+
+numericUnit: mag
+
+numericToleranceAbs: 0.05
+
 ---
 
 ## Problem

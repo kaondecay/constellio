@@ -7,6 +7,7 @@ round: Seniori
 topics: [Spherical astronomy, Coordinates]
 difficulty: 3
 answer: a) $\cos A = \dfrac{\sin\varphi\sin h_1 - \sin\delta_1}{\cos\varphi\cos h_1}$; b) $\varphi = 70^\circ$
+numericParts: [{"label": {"en": "b) Latitude $\\varphi$", "ro": "b) Latitudinea $\\varphi$"}, "value": 70, "unit": "°", "toleranceAbs": 0.5}]
 ---
 
 ## Problem

@@ -7,6 +7,8 @@ round: Juniori 1
 topics: [Stellar physics, Celestial mechanics]
 difficulty: 1
 answer: \approx 3,27 \text{ m/s}^2
+numericAnswer: 3.27
+numericUnit: \text{m/s}^2
 ---
 
 ## Problem

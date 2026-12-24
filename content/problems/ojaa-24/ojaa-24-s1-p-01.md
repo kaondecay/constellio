@@ -7,6 +7,7 @@ round: Seniori 1
 topics: [Celestial mechanics, Binaries and Variables]
 difficulty: 3
 answer: b. a \ge 0,272 \text{ UA}
+numericParts: [{"label": {"en": "b) Minimum value of $a$", "ro": "b) Valoarea minimă a lui $a$"}, "value": 0.272, "unit": "UA"}]
 ---
 
 ## Problem

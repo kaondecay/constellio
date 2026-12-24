@@ -7,6 +7,7 @@ round: Juniori
 topics: [Spherical astronomy]
 difficulty: 2
 answer: a) 316 m, b) 44^\circ 24'
+numericParts: [{"label": {"en": "a) Length of the building's shadow", "ro": "a) Lungimea umbrei clădirii"}, "value": 316.3, "unit": "m", "tolerance": 0.02}]
 ---
 
 ## Problem

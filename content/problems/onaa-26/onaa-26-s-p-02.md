@@ -7,6 +7,7 @@ round: Seniori
 topics: [Spherical astronomy, Time, Coordinates]
 difficulty: 4
 answer: a) $H_1 = 24^h - H_2$; b) $T_{local} - f = T_G$; c) $\lambda_2 = 6^\circ$ E
+numericParts: [{"label": {"en": "c) Diana's longitude $\\lambda_2$ (east)", "ro": "c) Longitudinea Dianei $\\lambda_2$ (est)"}, "value": 6, "unit": "°", "toleranceAbs": 0.1}]
 ---
 
 ## Problem

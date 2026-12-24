@@ -7,6 +7,8 @@ round: Juniori
 topics: [Photometry, Planetary science]
 difficulty: 2
 answer: 0,073 cal/(cm² min)
+numericAnswer: 0.0733
+numericUnit: \text{cal}/\text{cm}^2/\text{min}
 ---
 
 ## Problem

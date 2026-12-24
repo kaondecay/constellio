@@ -7,6 +7,7 @@ round: Seniori
 topics: [Spherical astronomy, Coordinates]
 difficulty: 3
 answer: $h \approx 22^\circ 5'$, $A \approx 138{,}7^\circ$ (de la sud spre vest)
+numericParts: [{"label": {"en": "Azimuth $A$ (from south towards west)", "ro": "Azimutul $A$ (de la sud spre vest)"}, "value": 138.7, "unit": "°", "toleranceAbs": 0.5}]
 ---
 
 ## Problem

@@ -7,6 +7,8 @@ round: Seniori
 topics: [Spectroscopy, Stellar physics]
 difficulty: 2
 answer: $T = \frac{4\pi R_\odot \lambda}{c\,\Delta\lambda} \approx 2{,}15 \cdot 10^{6}$ s $\approx 24{,}8$ zile
+numericAnswer: 24.85
+numericUnit: zile
 ---
 
 ## Problem

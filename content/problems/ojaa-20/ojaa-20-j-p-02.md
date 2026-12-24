@@ -7,6 +7,7 @@ round: Juniori
 topics: [Celestial mechanics, Planetary science, Optics and Detectors]
 difficulty: 3
 answer: a) 8 ianuarie 2020, b) 731 850 km
+numericParts: [{"label": {"en": "b) Distance to Mercury", "ro": "b) Distanța până la Mercur"}, "value": 731850, "unit": "km", "tolerance": 0.02}]
 ---
 
 ## Problem

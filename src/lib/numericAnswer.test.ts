@@ -763,9 +763,9 @@ describe("reviewed checkers (audit bucket A)", () => {
   const files = import.meta.glob(
     [
       "../../content/problems/ioaa-{07,08,09,10,11,12,13,15,17,19,24}/*.md",
-      "../../content/problems/ioaajr-{22,23,26}/*.md",
-      "../../content/problems/ojaa-{13,19,23}/*.md",
-      "../../content/problems/onaa-{10,15}/*.md",
+      "../../content/problems/ioaajr-{22,23,24,26}/*.md",
+      "../../content/problems/ojaa-{10,12,13,18,19,20,23,24,26}/*.md",
+      "../../content/problems/onaa-{10,12,14,15,19,23,24,25,26}/*.md",
       "../../content/problems/usaaao-{15,17,18}/*.md",
     ],
     { query: "?raw", import: "default" },
@@ -817,6 +817,28 @@ describe("reviewed checkers (audit bucket A)", () => {
     ["ojaa-23-s1-p-01", ["280", "280,2 K", "270"], ["396", "255", "300"]],
     ["onaa-10-s-p-03", ["1,58", "1.57", "1.6^m"], ["1.24", "0.58", "1.75"]],
     ["usaaao-15-nao-p-11", ["38.7", "39 pc", "38.67"], ["49", "49.0 pc", "19.3"]],
+    // Phase 4 batch B1. 2.0 is the brighter star alone.
+    ["ioaajr-23-03", ["1.89", "1.9", "1.897 mag"], ["2.0", "3.25"]],
+    ["ioaajr-24-04", ["29.92", "27.3", "2.99e7 pc"], ["84.4", "21.2"]],
+    ["ioaajr-24-08", ["4.92", "4.9°", "0.0859 rad"], ["4.8", "5.5"]],
+    ["ojaa-10-j-s-p-01", ["3", "-3", "3,01"], ["7", "1.5"]],
+    ["ojaa-12-j-p-02", ["0,073", "0.0733 cal/cm²/min"], ["0.38", "0.014"]],
+    ["ojaa-20-s1-p-02", ["1,153", "1.2"], ["1.41", "1.73", "0.867"]],
+    ["ojaa-26-s-p-01", ["47.6", "47,5°", "48"], ["42.4", "62.6"]],
+    ["onaa-12-s-p-03", ["24,8 zile", "2.15e6 s"], ["12.4", "49.7"]],
+    ["onaa-12-s-p-05", ["138.7", "138,37°"], ["318.7", "41.3"]],
+    ["onaa-14-s-p-04", ["8", "8.1", "8,07 mag"], ["6", "7"]],
+    ["onaa-23-j2-p-02", ["3488", "3495 mile"], ["3759", "4014"]],
+    ["onaa-23-s1-p-01", ["7904", "7902"], ["5881", "18543"]],
+    ["onaa-24-s2-p-03", ["1500", "1470 K", "1523"], ["1646", "1836"]],
+    // The official value comes from a slip in the arithmetic, so it is wrong here.
+    ["ojaa-18-j-p-01", ["221.5", "220 km", "219.7"], ["231", "313"]],
+    ["ojaa-24-j2-p-02", ["12500", "1.25e4 ani", "12,5 kyr"], ["125", "14836", "15374"]],
+    ["onaa-12-s-p-06", ["5.07e4", "14.1 h"], ["6.23e4", "2.5e4"]],
+    ["onaa-14-s-p-05", ["2,5", "2.498"], ["1", "1.5", "3.5"]],
+    ["onaa-19-s1-p-03", ["32", "31.9'", "0.53°", "0.00928 rad"], ["33.7", "16"]],
+    ["onaa-25-s-p-02", ["7.9e8", "5.3 UA"], ["4.62e8", "1.6e9"]],
+    ["onaa-25-s-p-06", ["63", "63.4 s", "1.06 min"], ["45", "90"]],
   ])("%s", async (id, right, wrong) => {
     const target = await box(id);
     expect(target).not.toBeNull();
@@ -836,6 +858,12 @@ describe("reviewed checkers (audit bucket A)", () => {
     // Two accepted sign conventions (0.023 and 0.040); several DMS results.
     expect(await box("ioaa-13-19")).toBeNull();
     expect(await box("ioaajr-26-10")).toBeNull();
+  });
+
+  it("has no checker where the solution is in doubt or has several numbers", async () => {
+    for (const id of ["ioaajr-24-03", "onaa-23-j1-p-02", "onaa-23-s1-p-03", "onaa-24-s1-p-03"]) {
+      expect(await box(id), id).toBeNull();
+    }
   });
 
   it("has no checker where the options are graded instead", async () => {

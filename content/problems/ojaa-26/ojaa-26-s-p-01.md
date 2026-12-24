@@ -7,6 +7,7 @@ round: Seniori
 topics: [Spherical astronomy, Time]
 difficulty: 4
 answer: (a) \sin h = \sin \varphi \sin \delta + \cos \varphi \cos \delta \cos H, (b) \Delta t_{ras} = \frac{H_1 - H_2}{15^\circ}, (c) \tau(\varphi, \delta) = \frac{2}{15^\circ} \arccos(-\tan \varphi \tan \delta), (d) \varphi \approx 47.6^\circ
+numericParts: [{"label": {"en": "d) Latitude $\\varphi$", "ro": "d) Latitudinea $\\varphi$"}, "value": 47.6, "unit": "°", "toleranceAbs": 0.5}]
 ---
 
 ## Problem

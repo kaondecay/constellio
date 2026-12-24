@@ -7,6 +7,9 @@ round: Juniori 2
 topics: [Spherical astronomy, Coordinates]
 difficulty: 3
 answer: $d = \arccos(\sin\varphi_1\sin\varphi_2 + \cos\varphi_1\cos\varphi_2\cos\Delta L) \approx 58{,}13^\circ \approx 3488$ mile
+numericAnswer: 3488
+numericUnit: mile
+numericTolerance: 0.02
 ---
 
 ## Problem

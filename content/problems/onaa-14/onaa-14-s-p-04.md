@@ -7,6 +7,7 @@ round: Seniori
 topics: [Magnitudes, Distance Ladder]
 difficulty: 3
 answer: $m_{stea}\approx 8^m > 6^m$: steaua nu poate fi observată cu ochiul liber
+numericParts: [{"label": {"en": "Apparent magnitude of the star", "ro": "Magnitudinea aparentă a stelei"}, "value": 8.07, "unit": "mag", "toleranceAbs": 0.2}]
 ---
 
 ## Problem

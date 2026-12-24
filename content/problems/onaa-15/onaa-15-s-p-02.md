@@ -7,6 +7,8 @@ round: Seniori
 topics: [Time, Planetary science]
 difficulty: 3
 answer: $\approx 2$ min (ziua solară medie este mai lungă decât cea siderală)
+numericAnswer: 2.15
+numericUnit: min
 ---
 
 ## Problem

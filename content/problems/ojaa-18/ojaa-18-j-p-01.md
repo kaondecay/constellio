@@ -6,7 +6,8 @@ year: 2018
 round: Juniori
 topics: [Spherical astronomy, Coordinates, Time]
 difficulty: 3
-answer: a) 231 km, b) Lună în creștere (drum luminat), c) ora 12
+answer: a) 221,5 km (baremul dă 231 km, cu o eroare de calcul), b) Lună în creștere (drum luminat), c) ora 12
+numericParts: [{"label": {"en": "a) Distance along the $45^\\circ$ parallel", "ro": "a) Distanța de-a lungul paralelei de $45^\\circ$"}, "value": 221.5, "unit": "km", "tolerance": 0.03}]
 ---
 
 ## Problem
@@ -21,7 +22,9 @@ c. Ajuns la destinație, la data și ora de la punctul precedent, Moș Martin î
 **a.** Raza paralelei de $45^\circ$ se determină din triunghiul dreptunghic format cu raza Pământului: $r = R_P \cos 45^\circ$.
 Lungimea arcului de cerc pe această paralelă se obține cu formula: $l_{AB} = \frac{\pi r n}{180^\circ}$.
 Diferența de longitudine (în grade) este $n = 25^\circ 45' 13'' - 22^\circ 56' 56'' = 2^\circ 48' 17'' = 10097''$.
-Calculând, distanța este $l_{AB} \approx 231\text{ km}$.
+Calculând, $r = 6400 \cdot \cos 45^\circ \approx 4525\text{ km}$, iar distanța este $l_{AB} \approx 221,5\text{ km}$.
+
+**Notă:** baremul oficial indică $231\text{ km}$, dar formula și datele lui dau $\approx 221\text{ km}$. Caseta de răspuns verifică valoarea recalculată.
 
 **b.** Stelele căzătoare descrise, care par să provină din constelația Leu, sunt Leonidele. Acestea au avut un maximum de activitate în noaptea de 18 noiembrie 2017, moment în care pe cer a fost Lună Nouă (conform datelor din problemă, o „noapte fără Lună”).
 Știind că perioada sinodică este de aproximativ 29,5 zile, următoarea Lună Nouă va cădea pe data de 18 decembrie 2017. Astfel, în seara de 24 decembrie 2017, Luna se va afla în faza de creștere. În concluzie, Moș Martin a avut drumul luminat.

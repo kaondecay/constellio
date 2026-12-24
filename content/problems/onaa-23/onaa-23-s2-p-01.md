@@ -7,6 +7,7 @@ round: Seniori 2
 topics: [Spherical astronomy, Coordinates]
 difficulty: 4
 answer: a) $\cos A = -\sin\delta/\cos\varphi \approx -0{,}696$, adică $A \approx 225^\circ 52'$ (de la Sud spre Vest; $\approx 45^\circ 52'$ de la Nord spre Est); b) $\Delta t \approx 5881$ ani, anul $\approx 7904$ (baremul dă pentru a) $228^\circ 28' 36''$)
+numericParts: [{"label": {"en": "b) Year", "ro": "b) Anul"}, "value": 7904, "toleranceAbs": 10}]
 ---
 
 ## Problem

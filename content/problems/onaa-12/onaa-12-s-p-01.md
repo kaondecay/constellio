@@ -7,6 +7,9 @@ round: Seniori
 topics: [Spherical astronomy, Coordinates]
 difficulty: 3
 answer: $\varphi_2 \approx 74{,}15^\circ$
+numericAnswer: 74.15
+numericUnit: °
+numericToleranceAbs: 0.5
 ---
 
 ## Problem

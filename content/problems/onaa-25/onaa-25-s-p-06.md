@@ -6,7 +6,8 @@ year: 2025
 round: Seniori
 topics: [Spherical astronomy, Coordinates, Time]
 difficulty: 4
-answer: a) varianta C ($\delta_\odot = 0$, echinocțiu); b) $\Delta t \approx 45$ s
+answer: a) varianta C ($\delta_\odot = 0$, echinocțiu); b) $\Delta t \approx 63$ s (baremul dă $45$ s, cu o eroare de calcul)
+numericParts: [{"label": {"en": "b) Time interval $\\Delta t$", "ro": "b) Intervalul de timp $\\Delta t$"}, "value": 63.4, "unit": "s"}]
 ---
 
 ## Problem
@@ -30,15 +31,17 @@ $$\phi + h - \delta_\odot = 90^\circ \ \Rightarrow\ \delta_\odot = 45^\circ + 45
 Soarele este la echinocțiul de primăvară sau de toamnă; Ion nu este îmbrăcat nici foarte gros, nici foarte subțire: **varianta C**.
 
 **b)** Coborârea orizontului pentru înălțimea $y$ este
-$$\gamma \approx \sin\gamma = \frac{\sqrt{(R+y)^2 - R^2}}{R+y} \approx \sqrt{\frac{2Ry}{R+y}},$$
-deci $\gamma = 0{,}4023^\circ$ pentru $y = 314$ m. Raza unghiulară a Soarelui este $\theta_\odot = \dfrac{R_\odot}{1\ \text{UA}} = 0{,}2669^\circ$. Apusul complet are loc când $h_\odot = -\gamma - \theta_\odot$.
+$$\gamma \approx \sin\gamma = \frac{\sqrt{(R+y)^2 - R^2}}{R+y} \approx \sqrt{\frac{2y}{R}},$$
+deci $\gamma = 0{,}5689^\circ$ pentru $y = 314$ m. Raza unghiulară a Soarelui este $\theta_\odot = \dfrac{R_\odot}{1\ \text{UA}} = 0{,}2669^\circ$. Apusul complet are loc când $h_\odot = -\gamma - \theta_\odot$.
 
 Din $\sin h = \sin\phi\sin\delta + \cos\phi\cos\delta\cos H_\odot$, cu $\delta = 0$:
 $$\cos H_\odot = -\frac{\sin(\gamma + \theta_\odot)}{\cos\phi},$$
-rezultând $H_\odot \approx 6{,}0631$ h, iar timpul local este $TL = 12\text{h} + H_\odot - L + n \approx 18\text{h}\,23\text{min}\,47\text{s}$.
+rezultând $H_\odot \approx 6{,}0788$ h, iar timpul local este $TL = 12\text{h} + H_\odot - L + n \approx 18\text{h}\,24\text{min}\,44\text{s}$.
 
-Pentru $y' = 554$ m: $\gamma' = 0{,}5343^\circ$, $H_\odot \approx 6{,}0755$ h, $TL \approx 18\text{h}\,24\text{min}\,32\text{s}$, deci
-$$\Delta t \approx 45\ \text{s}.$$
+Pentru $y' = 554$ m: $\gamma' = 0{,}7556^\circ$, $H_\odot \approx 6{,}0964$ h, $TL \approx 18\text{h}\,25\text{min}\,47\text{s}$, deci
+$$\Delta t \approx 63\ \text{s}.$$
 
 *Soluție alternativă:* în jurul apusului $\sin H \approx 1$ și $\cos h \approx 1$, deci $\dfrac{\Delta h}{\Delta t} = -\cos\phi\cos\delta\,\omega_\oplus$ și
-$$\Delta t = \frac{T_{sol}(\gamma - \gamma')}{2\pi\cos\phi\cos\delta} = \frac{0{,}132^\circ\cdot 24\ \text{h}}{2\pi\cos 45^\circ} \approx 45\ \text{s}.$$
+$$\Delta t = \frac{T_{sol}(\gamma' - \gamma)}{2\pi\cos\phi\cos\delta} = \frac{0{,}1868^\circ\cdot 24\ \text{h}}{360^\circ\cos 45^\circ} \approx 63\ \text{s}.$$
+
+**Notă:** baremul oficial indică $\Delta t \approx 45$ s, folosind $\gamma = 0{,}4023^\circ$ și $\gamma' = 0{,}5343^\circ$. Aceste valori sunt de $\sqrt2$ ori prea mici: factorul 2 de sub radical a fost omis. Caseta de răspuns verifică valoarea recalculată.

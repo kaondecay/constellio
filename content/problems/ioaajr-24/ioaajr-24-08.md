@@ -16,6 +16,8 @@ difficulty: 3
 
 answer: $t_{\text{rise}} = 6:10\text{ AM}$; $\Delta\theta = 4.92^{\circ}$
 
+numericParts: [{"label": {"en": "2. Angular separation", "ro": "2. Separarea unghiulară"}, "value": 4.92, "unit": "°", "tolerance": 0.02}]
+
 ---
 
 

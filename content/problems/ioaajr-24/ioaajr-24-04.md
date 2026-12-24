@@ -16,6 +16,8 @@ difficulty: 3
 
 answer: $M = -6.25\log P - 1.5$; $d_{\text{var}} = 29.92\text{ Mpc}$
 
+numericParts: [{"label": {"en": "2. Distance to the Cepheid", "ro": "2. Distanța până la cefeidă"}, "value": 29.9, "unit": "Mpc"}]
+
 ---
 
 

@@ -7,6 +7,10 @@ round: Juniori, Seniori
 topics: [Photometry, Stellar physics]
 difficulty: 2
 answer: m_1 - m_2 = 3
+numericAnswer: 3.01
+numericUnit: magnitudini
+numericToleranceAbs: 0.1
+numericAcceptAbs: true
 ---
 
 ## Problem
