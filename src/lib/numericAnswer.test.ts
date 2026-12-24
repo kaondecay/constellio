@@ -771,7 +771,7 @@ x
 describe("reviewed checkers (audit bucket A)", () => {
   const files = import.meta.glob(
     [
-      "../../content/problems/ioaa-{07,08,09,10,11,12,13,15,17,19,24}/*.md",
+      "../../content/problems/ioaa-{07,08,09,10,11,12,13,14,15,17,19,22,24}/*.md",
       "../../content/problems/ioaajr-{22,23,24,26}/*.md",
       "../../content/problems/ojaa-{10,12,13,18,19,20,23,24,26}/*.md",
       "../../content/problems/onaa-{10,12,14,15,19,23,24,25,26}/*.md",
@@ -874,6 +874,31 @@ describe("reviewed checkers (audit bucket A)", () => {
     ["usaaao-15-nao-p-05", ["0.121", "0.12", "12.1%"], ["0.110", "0.108", "0.079"]],
     ["usaaao-16-nao-p-03", ["0.551", "0.55"], ["0.289", "0.711", "0.6"]],
     ["usaaao-16-nao-p-11", ["13.17", "13.2", "13.166 mag"], ["13.95", "13.1", "13.7"]],
+    // Phase 4 batch B3a. Values the paper leaves open: H0, the mass-luminosity
+    // exponent, the Sun's magnitude, how the Moon's distance varies with time.
+    ["ioaa-09-02", ["8000", "8895", "8.1e3 photons/s"], ["3.2e4", "2000"]],
+    ["ioaa-09-11", ["3e8", "2.5e8", "290 cm^-3"], ["1.2e9", "5.2e8"]],
+    ["ioaa-10-15", ["4/3", "1.34", "1.38", "1.49"], ["5/3", "0.75", "2.08"]],
+    ["ioaa-11-02", ["8.4e4", "1e5", "84000"], ["1.67e5", "4e4"]],
+    ["ioaa-13-03", ["8e7", "80 Myr", "1.79e8"], ["2e9", "4e8", "1.6e7"]],
+    // The official value comes from a slip: twice the energy, R cut to 900 AU,
+    // the diameter of Venus taken as its radius. 6 m is right when rounded.
+    ["ioaa-11-10", ["90", "1.44e-8 J", "100 GeV"], ["187", "200", "45"]],
+    ["ioaa-13-02", ["6.3", "6 m", "629 cm"], ["5.16", "12.6"]],
+    ["ioaa-13-10", ["3.9e6", "4e6", "3.93e6 M_sun"], ["3e6", "3.24e6"]],
+    ["ioaa-15-09", ["20", "20.3 Jy", "2.03e-25 W/m^2/Hz"], ["80.7", "81"]],
+    // Wrong: no factor 1.22, 4 h 15 min read as 4.15 h, z for 1 + z, the
+    // sidereal period, no cos g, and the distance from the observer.
+    ["ioaa-07-13", ["2.9", "2.93 mm", "0.0029 m"], ["2.4", "5"]],
+    ["ioaa-11-04", ["4.25", "15300 s", "255 min"], ["4.15", "2.93", "2.12"]],
+    ["ioaa-11-15", ["30", "30.03 K"], ["27.3", "2.73"]],
+    ["ioaa-12-03", ["2.14", "780 days", "2.19"], ["1.88", "1.524"]],
+    ["ioaa-14-10", ["4.94", "4.942", "4.946°", "4.95"], ["4.952", "4.827", "27.5"]],
+    ["ioaa-19-12", ["65.8", "66", "4.198e5 km"], ["64.9", "1.1"]],
+    // Units, signs, and a result that is very sensitive to rounding.
+    ["ioaa-07-07", ["3.1", "3.1 AU^2/year", "3.1 UA²/an"], ["0.99", "12.6"]],
+    ["ioaa-14-09", ["1.5", "-1.54", "1.54 mag"], ["1.19", "1.77", "4.1"]],
+    ["ioaa-22-09", ["8.2", "8.28 days", "8.57"], ["4.1", "7.3"]],
   ])("%s", async (id, right, wrong) => {
     const target = await box(id);
     expect(target).not.toBeNull();
