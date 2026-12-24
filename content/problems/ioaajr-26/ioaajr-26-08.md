@@ -7,6 +7,7 @@ round: Theory
 topics: [Exoplanets, Transits, Geometry]
 difficulty: 3
 answer: "Case A: $0.646\\%$; Case B: $1.52\\%$"
+numericParts: [{"label": {"en": "Case A: transit depth, for $R_J = 69\\,911$ km", "ro": "Cazul A: adâncimea tranzitului, pentru $R_J = 69\\,911$ km"}, "value": 0.646, "unit": "%", "toleranceAbs": 0.01}, {"label": {"en": "Case B: transit depth, for $R_J = 69\\,911$ km", "ro": "Cazul B: adâncimea tranzitului, pentru $R_J = 69\\,911$ km"}, "value": 1.521, "unit": "%", "toleranceAbs": 0.03}]
 ---
 ## Problem
 

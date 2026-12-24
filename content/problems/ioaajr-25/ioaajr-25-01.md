@@ -7,6 +7,7 @@ round: Theory
 topics: [Stellar physics, Binaries and Variables, Radiation]
 difficulty: 3
 answer: a) \Delta M \approx 0.60, b) M_A = 1.10, M_B = 0.49
+numericParts: [{"label": "a) $\\Delta M = M_A - M_B$", "value": 0.603, "unit": "mag", "toleranceAbs": 0.03}, {"label": "b) $M_A$", "value": 1.096, "unit": "mag", "toleranceAbs": 0.04}, {"label": "b) $M_B$", "value": 0.492, "unit": "mag", "toleranceAbs": 0.04}]
 ---
 
 ## Problem

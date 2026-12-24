@@ -7,6 +7,7 @@ round: Seniori
 topics: [Stellar physics, Celestial mechanics]
 difficulty: 3
 answer: a) 3200 K; b) 2,89 ani
+numericParts: [{"label": {"en": "a) Surface temperature of the Sun, in kelvin", "ro": "a) Temperatura la suprafața Soarelui, în kelvini"}, "value": 3203, "unit": "K", "tolerance": 0.03}, {"label": {"en": "b) New sidereal period of the Earth", "ro": "b) Noua perioadă siderală a Pământului"}, "value": 2.89, "unit": "ani", "tolerance": 0.03}]
 ---
 
 ## Problem

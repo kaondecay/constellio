@@ -7,6 +7,7 @@ round: Theory
 topics: [Solar System, Kepler's Laws, Photometry, Planetary Rings]
 difficulty: 2
 answer: $D = 50.6 \text{ AU}$; $M_{Odin} = 1.12 \times 10^{26} \text{ kg}$ (gas giant); $n = 4.17 \text{ particles/m}^{2}$
+numericParts: [{"label": {"en": "(a) Distance of Odin from the Sun", "ro": "(a) Distanța lui Odin față de Soare"}, "value": 50.6, "unit": "AU", "tolerance": 0.03}, {"label": {"en": "(b) Mass of Odin", "ro": "(b) Masa lui Odin"}, "value": 1.125e26, "unit": "kg"}, {"label": {"en": "(c) Number of particles per square metre", "ro": "(c) Numărul de particule pe metru pătrat"}, "value": 4.15, "unit": "\\text{m}^{-2}"}]
 ---
 
 ## Problem

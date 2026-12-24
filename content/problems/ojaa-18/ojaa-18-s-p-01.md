@@ -6,7 +6,8 @@ year: 2018
 round: Seniori
 topics: [Stellar physics, Celestial mechanics]
 difficulty: 4
-answer: a) T_1 = 2 \cdot 10^{12} s, b) \rho > 1,1083 \cdot 10^{11} kg/m^3, c) \alpha \approx 4,05^\circ
+answer: a) T_1 = 2 \cdot 10^{12} s, b) \rho > 3,53 \cdot 10^{10} kg/m^3 \text{ (baremul dă greșit }1,1083 \cdot 10^{11}\text{)}, c) \alpha \approx 4,05^\circ
+numericParts: [{"label": {"en": "a) Initial period $T_1$", "ro": "a) Perioada inițială $T_1$"}, "value": 2e12, "unit": "s", "tolerance": 0.05}, {"label": {"en": "b) Limiting density of the pulsar", "ro": "b) Densitatea limită a pulsarului"}, "value": 3.53e10, "unit": "\\text{kg/m}^3", "tolerance": 0.05}, {"label": {"en": "c) Apex angle $\\alpha$ of a cone", "ro": "c) Unghiul $\\alpha$ de la vârful unui con"}, "value": 4.05, "unit": "°", "tolerance": 0.03}]
 ---
 
 ## Problem
@@ -19,7 +20,7 @@ c) Pulsarul aflat la mare distanță de Pământ, emite radiații numai prin doi
 
 ## Solution
 
-**Notă:** La b), valoarea oficială $1,1083 \cdot 10^{11}\text{ kg/m}^3$ (reprodusă în răspuns și mai jos) este greșită: baremul folosește $3\pi^2$ în loc de $3\pi$. Formula corectă $\rho > \dfrac{3\pi}{k T^2}$ dă $\rho > 3,53 \cdot 10^{10}\text{ kg/m}^3$.
+**Notă:** La b), valoarea oficială $1,1083 \cdot 10^{11}\text{ kg/m}^3$ este greșită: baremul folosește $3\pi^2$ în loc de $3\pi$. Formula corectă $\rho > \dfrac{3\pi}{k T^2}$ dă $\rho > 3,53 \cdot 10^{10}\text{ kg/m}^3$, valoarea verificată de căsuța de răspuns.
 
 **a)** Din conservarea fluxului magnetic suprafeței sferice, scriem $\phi = B_1 S_1 = B_2 S_2 = \text{ct}$. 
 $$ B_1 \pi R_1^2 = B_2 \pi R_2^2 \implies \frac{R_1}{R_2} = \sqrt{\frac{B_2}{B_1}} = \sqrt{10^{12}} = 10^6 $$
@@ -30,7 +31,7 @@ $$ T_1 = 2 \cdot (10^6)^2 = 2 \cdot 10^{12}\text{ s} $$
 **b)** Rotația pulsarului în jurul axei proprii este limitată de densitatea lui. Pentru stabilitate la ecuator, forța de atracție gravitațională trebuie să depășească forța centrifugă:
 $$ g > a_{cf} \implies \frac{k M}{R^2} > \omega^2 R \implies \frac{k M}{R^3} > \left(\frac{2\pi}{T}\right)^2 $$
 Folosind $M = \frac{4\pi}{3} R^3 \rho$ obținem:
-$$ \rho > \frac{3\pi}{k T^2} = \frac{3\pi}{6,67 \cdot 10^{-11} \cdot 2^2} \approx 1,1083 \cdot 10^{11}\text{ kg/m}^3 $$
+$$ \rho > \frac{3\pi}{k T^2} = \frac{3\pi}{6,67 \cdot 10^{-11} \cdot 2^2} \approx 3,53 \cdot 10^{10}\text{ kg/m}^3 $$
 
 **c)** Suma ariilor descrise de emisie în spațiu poate fi corelată cu unghiurile geometrice. Aria pălăriei sferice vizibile are legătură cu unghiul fasciculului $\alpha$ și înclinarea $\beta$:
 $$ p = \frac{2 A_p(r)}{4\pi r^2} $$

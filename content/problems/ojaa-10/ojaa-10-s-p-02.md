@@ -7,6 +7,7 @@ round: Seniori
 topics: [Binaries and Variables, Celestial mechanics, Spherical astronomy]
 difficulty: 4
 answer: a) $14\text{ km/s}$, sens de îndepărtare; b) $a=39{,}75 \cdot 10^6\text{ km}$, $b=38{,}3 \cdot 10^6\text{ km}$, $e=0{,}267$, $T=100\text{ zile}$, $M=0{,}25\,M_{\odot}$; c) axa mică
+numericParts: [{"label": {"en": "a) Speed of the system (centre of mass), read from the graph", "ro": "a) Viteza sistemului (centrul de masă), citită de pe grafic"}, "value": 14, "unit": "km/s", "range": [13, 15.5]}, {"label": {"en": "b) Period $T$", "ro": "b) Perioada $T$"}, "value": 100, "unit": "zile", "toleranceAbs": 2}, {"label": {"en": "b) Eccentricity $e$", "ro": "b) Excentricitatea $e$"}, "value": 0.267, "range": [0.24, 0.29]}, {"label": {"en": "b) Semi-major axis $a$", "ro": "b) Semiaxa mare $a$"}, "value": 3.976e7, "unit": "km", "tolerance": 0.025}, {"label": {"en": "b) Semi-minor axis $b$", "ro": "b) Semiaxa mică $b$"}, "value": 3.832e7, "unit": "km", "tolerance": 0.025}, {"label": {"en": "b) Total mass", "ro": "b) Masa totală"}, "value": 0.25, "unit": "M_\\odot"}]
 ---
 
 ## Problem

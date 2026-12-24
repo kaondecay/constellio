@@ -7,6 +7,7 @@ round: Juniori
 topics: [Celestial mechanics]
 difficulty: 3
 answer: a) 1386036 km, b) refracția atmosferei, c) 12227,76 km, d) sensul de mișcare Vest-Est al Lunii
+numericParts: [{"label": {"en": "a) Length of the Earth's umbral cone", "ro": "a) Lungimea conului de umbră al Pământului"}, "value": 1386037, "unit": "km", "tolerance": 0.005}, {"label": {"en": "c) Path travelled by the Moon", "ro": "c) Lungimea drumului parcurs de Lună"}, "value": 12228, "unit": "km", "tolerance": 0.01}]
 ---
 
 ## Problem

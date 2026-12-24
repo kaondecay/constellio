@@ -6,7 +6,8 @@ year: 2020
 round: Seniori 2
 topics: [Celestial mechanics, Planetary science, Radiation]
 difficulty: 4
-answer: a) a = \sqrt{1-\alpha} \frac{R_{stea} T_{stea}^2}{2(273,15+t)^2}, b) a_1 = 12,5 UA, a_2 = 23,5 UA, c) y = 28^\circ, d) a_{nava} = 18 UA, e_{nava} = 0,31, T_{nava} = 31,2 ani, e) (formule în rezolvare), f) 132^\circ, g) \lambda_{Stea} = 213 nm (ultraviolet)
+answer: a) a = \sqrt{1-\alpha} \frac{R_{stea} T_{stea}^2}{2(273,15+t)^2}, b) a_1 = 12,5 UA, a_2 = 23,5 UA, c) y = 32,1^\circ \text{ (baremul dă greșit }28^\circ\text{)}, d) a_{nava} = 18 UA, e_{nava} = 0,31, T_{nava} = 31,2 ani, e) (formule în rezolvare), f) 132^\circ, g) \lambda_{Stea} = 213 nm (ultraviolet)
+numericParts: [{"label": "b) $a_1$ (Alfetus)", "value": 12.59, "unit": "UA", "tolerance": 0.03}, {"label": "b) $a_2$ (Betadana)", "value": 23.49, "unit": "UA", "tolerance": 0.03}, {"label": {"en": "c) Greatest elongation of Alfetus", "ro": "c) Elongația maximă a planetei Alfetus"}, "value": 32.2, "unit": "°", "toleranceAbs": 0.6}, {"label": {"en": "d) Semi-major axis of the ellipse", "ro": "d) Semiaxa mare a elipsei"}, "value": 18.04, "unit": "UA", "tolerance": 0.03}, {"label": {"en": "d) Eccentricity of the ellipse", "ro": "d) Excentricitatea elipsei"}, "value": 0.302, "range": [0.29, 0.32]}, {"label": {"en": "d) Period of the ellipse", "ro": "d) Perioada elipsei"}, "value": 31.27, "unit": "ani", "tolerance": 0.03}, {"label": {"en": "f) Angle between Betadana and Alfetus at launch", "ro": "f) Unghiul dintre Betadana și Alfetus la lansare"}, "value": 131, "unit": "°", "range": [127, 134]}, {"label": {"en": "g) Wavelength of maximum sensitivity", "ro": "g) Lungimea de undă de sensibilitate maximă"}, "value": 213, "unit": "nm", "tolerance": 0.02}]
 ---
 
 ## Problem
@@ -24,7 +25,7 @@ g) Știind că ochii pământenilor s-au dezvoltat să aibă sensibilitatea maxi
 
 ## Solution
 
-**Notă:** La c), rezultatul oficial $28^\circ$ este greșit: baremul folosește $\tan y = a_1/a_2$ în loc de $\sin y = a_1/a_2$. Corect, $y = \arcsin(12,5/23,5) \approx 32,1^\circ$.
+**Notă:** La c), rezultatul oficial $28^\circ$ este greșit: baremul folosește $\tan y = a_1/a_2$ în loc de $\sin y = a_1/a_2$. Corect, $y = \arcsin(12,5/23,5) \approx 32,1^\circ$, valoarea verificată de căsuța de răspuns.
 
 **a)** Energia în unitatea de timp (luminozitatea incidentă) care ajunge de la stea pe suprafața planetei este:
 $$ L_{inc} = \frac{L_{stea}}{4\pi a^2} \pi R^2 $$
@@ -46,7 +47,7 @@ Pentru Betadana ($t_{min} = 0^\circ C$):
 $$ a_2 = \sqrt{1-0,3} \frac{R_{stea} T_{stea}^2}{2(273,15 + 0)^2} \implies a_2 = 23,5\text{ UA} $$
 
 **c)** Elongația maximă $y$ a unei planete inferioare dintr-o orbită circulară superioară:
-$$ \sin(y) \approx \tan(y) = \frac{a_1}{a_2} = \frac{12,5}{23,5} \approx 0,53 \implies y \approx 28^\circ $$
+$$ \sin(y) = \frac{a_1}{a_2} = \frac{12,5}{23,5} \approx 0,53 \implies y \approx 32,1^\circ $$
 
 **d)** Orbita de transfer Hohmann are periastrul la $a_1$ și apoastrul la $a_2$.
 Semiaxa mare a navei:

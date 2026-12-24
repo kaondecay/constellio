@@ -6,7 +6,8 @@ year: 2023
 round: Seniori 1
 topics: [Celestial mechanics, Planetary science, Spherical astronomy]
 difficulty: 4
-answer: a) Venus în Taur, Marte în Scorpion; b) Venus în Capricorn, Pământ în Leu, Marte în Berbec; c) Soarele (de pe Venus) în Rac, (de pe Pământ) în Vărsător, (de pe Marte) în Balanță. \Delta l_V = 5,54 \text{ UA}, \Delta l_M = 3,77 \text{ UA}
+answer: a) Venus în Taur, Marte în Scorpion; b) Venus în Capricorn, Pământ în Leu, Marte în Berbec; c) Soarele (de pe Venus) în Rac, (de pe Pământ) în Vărsător, (de pe Marte) în Balanță. \Delta l_V = 5,54 \text{ UA}, \Delta l_M = 3,82 \text{ UA (baremul dă 3,77 UA)}
+numericParts: [{"label": {"en": "c) Distance travelled by Venus", "ro": "c) Distanța parcursă de Venus"}, "value": 5.54, "unit": "UA", "tolerance": 0.03}, {"label": {"en": "c) Distance travelled by Mars", "ro": "c) Distanța parcursă de Marte"}, "value": 3.82, "unit": "UA", "tolerance": 0.03}]
 ---
 
 ## Problem
@@ -55,4 +56,6 @@ Pentru Venus:
 $$\Delta l_V = \frac{273,93\text{ zile}}{224,54\text{ zile}} \cdot (2\pi \cdot 0,723\text{ UA}) \approx 5,54\text{ UA}$$
 
 Pentru Marte:
-$$\Delta l_M = \frac{273,93\text{ zile}}{684,47\text{ zile}} \cdot (2\pi \cdot 1,52\text{ UA}) \approx 3,77\text{ UA}$$
+$$\Delta l_M = \frac{273,93\text{ zile}}{684,47\text{ zile}} \cdot (2\pi \cdot 1,52\text{ UA}) \approx 3,82\text{ UA}$$
+
+**Notă:** baremul oficial indică $3,77\text{ UA}$, dar datele lui dau $\approx 3,82\text{ UA}$. Căsuța de răspuns acceptă ambele valori.

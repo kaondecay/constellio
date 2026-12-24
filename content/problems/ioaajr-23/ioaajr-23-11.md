@@ -15,6 +15,7 @@ topics: [Binaries and Variables, Magnitudes, Radiation]
 difficulty: 4
 
 answer: $L_A=1.37\times10^{28}\text{ W}$; $L_B=1.41\times10^{24}\text{ W}$; $R_A=1.39\times10^9\text{ m}$; $R_B=2.25\times10^6\text{ m}$; $s=3.00\times10^{12}\text{ m}$; $M_{tot}=3.20M_{\odot}$; $\bar{\rho}=4.4\times10^{10}\text{ kg/m}^3$; closest to star 1
+numericParts: [{"label": {"en": "A) Luminosity $L_A$ of Sirius A", "ro": "A) Luminozitatea $L_A$ a lui Sirius A"}, "value": 1.37e28, "unit": "W"}, {"label": {"en": "A) Luminosity $L_B$ of Sirius B", "ro": "A) Luminozitatea $L_B$ a lui Sirius B"}, "value": 1.41e24, "unit": "W"}, {"label": {"en": "A) Radius $R_A$ of Sirius A", "ro": "A) Raza $R_A$ a lui Sirius A"}, "value": 1.39e9, "unit": "m"}, {"label": {"en": "A) Radius $R_B$ of Sirius B", "ro": "A) Raza $R_B$ a lui Sirius B"}, "value": 2250000, "unit": "m"}, {"label": {"en": "B) Orbital separation", "ro": "B) Separarea orbitală"}, "value": 2.99e12, "unit": "m", "tolerance": 0.05}, {"label": {"en": "C) Total mass", "ro": "C) Masa totală"}, "value": 3.2, "unit": "M_\\odot"}, {"label": {"en": "D) Mean density of Sirius B", "ro": "D) Densitatea medie a lui Sirius B"}, "value": 4.45e10, "unit": "\\text{kg/m}^3"}]
 
 ---
 

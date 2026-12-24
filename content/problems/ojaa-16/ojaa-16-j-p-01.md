@@ -6,7 +6,8 @@ year: 2016
 round: Juniori
 topics: [Celestial mechanics, Spherical astronomy]
 difficulty: 3
-answer: a) orbită fixă deasupra ecuatorului, b) 37676 km, c) 2647 sateliți, d) lat 81^\circ
+answer: a) orbită fixă deasupra ecuatorului, b) 37923 \text{ km (baremul dă 37676 km, cu o eroare de calcul)}, c) 2647 sateliți, d) lat 81^\circ
+numericParts: [{"label": {"en": "b) Distance to the satellite (on the same meridian)", "ro": "b) Distanța până la satelit (aflat pe același meridian)"}, "value": 37923, "unit": "km", "tolerance": 0.02}, {"label": {"en": "c) Maximum number of satellites", "ro": "c) Numărul maxim de sateliți"}, "value": 2649, "toleranceAbs": 6}, {"label": {"en": "d) Latitude", "ro": "d) Latitudinea"}, "value": 81.3, "unit": "°", "range": [80.9, 81.7]}]
 ---
 
 ## Problem
@@ -27,7 +28,9 @@ Distanța la centrul Pământului este $R_p = 6378$ km. Proiecția $MO = GO \cdo
 Distanța de la centrul Pământului la satelitul $A$ este $AO = 6378 + 35786 = 42164$ km.
 Aplicând Teorema Cosinusului în triunghiul $AGO$:
 $$ AG^2 = AO^2 + GO^2 - 2 \cdot AO \cdot GO \cdot \cos 45^\circ $$
-Obținem distanța $AG \approx 37676$ km.
+Obținem distanța $AG \approx 37923$ km.
+
+**Notă:** baremul oficial indică $37676$ km, dar formula și datele lui dau $\approx 37923$ km. Căsuța de răspuns acceptă ambele valori.
 
 **c.** Lungimea orbitei sateliților geostaționari este $L = 2 \cdot \pi \cdot AO$.
 Numărul maxim de sateliți se obține împărțind această circumferință la distanța minimă de separare:

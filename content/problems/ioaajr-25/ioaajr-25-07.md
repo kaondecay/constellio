@@ -7,6 +7,7 @@ round: Theory
 topics: [Celestial mechanics, Planetary science]
 difficulty: 3
 answer: $5^{\circ}-6^{\circ}$; A and C; $373200\text{ km}$; $89^{\prime}$ and $151^{\prime}$; $33.1^{\prime}/\text{h}$; $22.15\%$; $5^{\text{h}}30^{\text{m}}$
+numericParts: [{"label": {"en": "a) Inclination of the orbit, measured on the figure", "ro": "a) Înclinația orbitei, măsurată pe figură"}, "value": 5.5, "unit": "°", "range": [4.5, 6.5]}, {"label": {"en": "c) Angular diameter of the Moon", "ro": "c) Diametrul unghiular al Lunii"}, "value": 32, "unit": "'", "range": [30.5, 33.5]}, {"label": {"en": "c) Earth–Moon distance", "ro": "c) Distanța Pământ–Lună"}, "value": 373200, "unit": "km", "range": [356000, 392000]}, {"label": {"en": "d) Angular diameter of the umbra", "ro": "d) Diametrul unghiular al umbrei"}, "value": 89, "unit": "'", "range": [85, 93]}, {"label": {"en": "d) Angular diameter of the penumbra", "ro": "d) Diametrul unghiular al penumbrei"}, "value": 151, "unit": "'", "range": [146, 157]}, {"label": {"en": "e) Angular velocity of the Moon, in arcminutes per hour", "ro": "e) Viteza unghiulară a Lunii, în minute de arc pe oră"}, "value": 33.1, "unit": "' / h", "range": [31.5, 35]}, {"label": {"en": "f) How much longer totality lasts in 2029", "ro": "f) Cu cât durează mai mult totalitatea în 2029"}, "value": 22, "unit": "%", "range": [16, 29]}, {"label": {"en": "g) Total duration in 2029, in hours (decimal)", "ro": "g) Durata totală în 2029, în ore (zecimal)"}, "value": 5.5, "unit": "h", "range": [5.2, 5.8]}]
 ---
 
 ## Problem

@@ -7,6 +7,7 @@ round: Seniori
 topics: [Spherical astronomy, Galaxies, Photometry]
 difficulty: 4
 answer: a) 21,356 pc; b) 108553 ani; c) 1,01; d) 145,88
+numericParts: [{"label": {"en": "a) Minimum distance", "ro": "a) Distanța minimă"}, "value": 21.43, "unit": "pc", "toleranceAbs": 0.3}, {"label": {"en": "b) Time until the minimum distance", "ro": "b) Timpul până la distanța minimă"}, "value": 108400, "unit": "ani", "tolerance": 0.05}, {"label": {"en": "c) Apparent magnitude at the minimum distance", "ro": "c) Magnitudinea aparentă la distanța minimă"}, "value": 1.016, "unit": "mag", "toleranceAbs": 0.03}, {"label": "d) $L / L_\\odot$", "value": 144.5}]
 ---
 
 ## Problem

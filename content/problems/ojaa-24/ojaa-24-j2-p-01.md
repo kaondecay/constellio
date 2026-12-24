@@ -7,6 +7,7 @@ round: Juniori 2
 topics: [Celestial mechanics]
 difficulty: 3
 answer: a) 11250 \text{ km}, b) 0,33, c) 3h 36m 23s, d) 1,99 \cdot 10^{30} \text{ kg}
+numericParts: [{"label": {"en": "a) Semi-major axis", "ro": "a) Semiaxa mare"}, "value": 11250, "unit": "km", "tolerance": 0.01}, {"label": {"en": "b) Eccentricity", "ro": "b) Excentricitatea"}, "value": 0.3333, "tolerance": 0.02}, {"label": {"en": "c) Orbital period, in hours (decimal)", "ro": "c) Perioada orbitală, în ore (zecimal)"}, "value": 3.606, "unit": "h", "tolerance": 0.02}, {"label": {"en": "d) Mass of the Sun", "ro": "d) Masa Soarelui"}, "value": 1.99e30, "unit": "kg", "tolerance": 0.05}]
 ---
 
 ## Problem

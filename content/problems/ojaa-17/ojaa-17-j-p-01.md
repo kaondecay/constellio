@@ -7,6 +7,7 @@ round: Juniori
 topics: [Spherical astronomy, Celestial mechanics, Planetary science]
 difficulty: 3
 answer: a) da (20^\circ > 15^\circ), b) 111,2 km (Adrian), 83,7 km (Mircea), 78,7 km (altitudine), c) ora 12, 14^\circ 27' pe oră
+numericParts: [{"label": {"en": "1.b Distance from Adrian", "ro": "1.b Distanța de la Adrian"}, "value": 111.2, "unit": "km", "tolerance": 0.02}, {"label": {"en": "1.b Distance from Mircea", "ro": "1.b Distanța de la Mircea"}, "value": 83.66, "unit": "km", "tolerance": 0.02}, {"label": {"en": "1.b Altitude of the fireball", "ro": "1.b Altitudinea globului de foc"}, "value": 78.6, "unit": "km", "tolerance": 0.02}, {"label": {"en": "1.c.b Motion of the Moon relative to the horizon in one hour, in decimal degrees", "ro": "1.c.b Deplasarea Lunii față de orizont într-o oră, în grade zecimale"}, "value": 14.45, "unit": "°", "toleranceAbs": 0.07}]
 ---
 
 ## Problem

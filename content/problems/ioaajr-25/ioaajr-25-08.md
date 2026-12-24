@@ -7,6 +7,7 @@ round: Theory
 topics: [Celestial mechanics]
 difficulty: 4
 answer: $x_{L1} = 1.08 \times 10^{6} \text{ km}$; $x_{L2} \approx 16 \text{ km}$; $d_{\text{Roche}} = 6386 \text{ km}$, $\Delta t = 1.67 \times 10^{8} \text{ years}$; $l = 2.64 \text{ AU}$
+numericParts: [{"label": {"en": "a) Distance from Mars to $L_1$", "ro": "a) Distanța de la Marte la $L_1$"}, "value": 1083000, "unit": "km", "tolerance": 0.05}, {"label": "a) $d_{Phobos} / x_{L1}$", "value": 0.00866}, {"label": {"en": "b) Distance from Phobos to $L_2$", "ro": "b) Distanța de la Phobos la $L_2$"}, "value": 16.04, "unit": "km"}, {"label": {"en": "c) Roche limit from the centre of Mars", "ro": "c) Limita Roche față de centrul lui Marte"}, "value": 6386, "unit": "km", "tolerance": 0.05}, {"label": {"en": "c) Time to reach the Roche limit", "ro": "c) Timpul până la limita Roche"}, "value": 1.66e8, "unit": "years"}, {"label": {"en": "d) Distance $l$ between $L_4$ and $L_5$", "ro": "d) Distanța $l$ dintre $L_4$ și $L_5$"}, "value": 2.64, "unit": "AU", "tolerance": 0.03}]
 ---
 
 ## Problem

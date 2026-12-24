@@ -7,6 +7,7 @@ round: Seniori 2
 topics: [Celestial mechanics, Spherical astronomy]
 difficulty: 3
 answer: a) 36067,5\text{ km}, b) 42,49\%, c) 3 sateliți la 120^\circ, d) 1,87\%
+numericParts: [{"label": {"en": "a) Altitude of the satellite", "ro": "a) Înălțimea satelitului"}, "value": 35900, "unit": "km", "range": [35600, 36250]}, {"label": {"en": "b) Percentage of the Earth's surface", "ro": "b) Procentul din suprafața Pământului"}, "value": 42.47, "unit": "%", "toleranceAbs": 0.4}, {"label": {"en": "c) Minimum number of satellites", "ro": "c) Numărul minim de sateliți"}, "value": 3, "toleranceAbs": 0.01}, {"label": {"en": "c) Angle between neighbouring satellites", "ro": "c) Unghiul dintre doi sateliți vecini"}, "value": 120, "unit": "°", "toleranceAbs": 0.5}, {"label": {"en": "d) Percentage that is not covered", "ro": "d) Procentul neacoperit"}, "value": 1.87, "unit": "%", "toleranceAbs": 0.07}]
 ---
 
 ## Problem

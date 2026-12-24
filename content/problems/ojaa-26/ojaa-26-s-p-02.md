@@ -7,6 +7,7 @@ round: Seniori
 topics: [Stellar physics]
 difficulty: 3
 answer: a) 1.26 \times 10^{44} \text{ J}, b) \approx 10.5 \times 10^9 \text{ ani}, c) X \approx 56.4\%, Y \approx 43.6\%
+numericParts: [{"label": {"en": "a) Total energy $E_{tot}$", "ro": "a) Energia totală $E_{tot}$"}, "value": 1.26e44, "unit": "J", "tolerance": 0.03}, {"label": {"en": "b) Lifetime $\\tau$", "ro": "b) Timpul de viață $\\tau$"}, "value": 1.05e10, "unit": "ani", "tolerance": 0.03}, {"label": {"en": "c) Mass fraction of hydrogen", "ro": "c) Fracțiunea masică de hidrogen"}, "value": 56.4, "unit": "%", "toleranceAbs": 0.6}, {"label": {"en": "c) Mass fraction of helium", "ro": "c) Fracțiunea masică de heliu"}, "value": 43.6, "unit": "%", "toleranceAbs": 0.6}]
 ---
 
 ## Problem

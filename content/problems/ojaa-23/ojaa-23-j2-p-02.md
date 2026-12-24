@@ -7,6 +7,7 @@ round: Juniori 2
 topics: [Spherical astronomy, Stellar physics]
 difficulty: 4
 answer: b) \phi = 80^\circ, \delta_\odot = 20^\circ
+numericParts: [{"label": {"en": "b) Latitude", "ro": "b) Latitudinea"}, "value": 80, "unit": "°", "toleranceAbs": 0.5}, {"label": {"en": "b) Declination of the Sun", "ro": "b) Declinația Soarelui"}, "value": 20, "unit": "°", "toleranceAbs": 0.5}]
 ---
 
 ## Problem

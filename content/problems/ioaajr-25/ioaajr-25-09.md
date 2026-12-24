@@ -7,6 +7,7 @@ round: Theory
 topics: [Exoplanets, Binaries and Variables, Photometry]
 difficulty: 4
 answer: (A) $P = 4.81 \text{ days}$, $\frac{r}{R} \approx 0.09$; (B) $P = 2.42 \text{ days}$, $\frac{r}{R} \approx 0.49$
+numericParts: [{"label": {"en": "(A) Period $P$", "ro": "(A) Perioada $P$"}, "value": 4.8, "unit": "days", "toleranceAbs": 0.15}, {"label": {"en": "(A) Planet radius / star radius", "ro": "(A) Raza planetei / raza stelei"}, "value": 0.088, "range": [0.078, 0.096]}, {"label": {"en": "(B) Period $P$", "ro": "(B) Perioada $P$"}, "value": 2.4, "unit": "days", "toleranceAbs": 0.1}, {"label": {"en": "(B) Small star radius / big star radius", "ro": "(B) Raza stelei mici / raza stelei mari"}, "value": 0.49, "range": [0.46, 0.52]}]
 ---
 
 ## Problem

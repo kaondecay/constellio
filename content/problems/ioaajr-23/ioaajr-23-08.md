@@ -15,6 +15,7 @@ topics: [Instruments, Optics and Detectors]
 difficulty: 2
 
 answer: $m=36$; $f=8.9$
+numericParts: [{"label": {"en": "Magnification $m$", "ro": "Grosismentul $m$"}, "value": 36, "toleranceAbs": 0.5}, {"label": {"en": "Focal ratio $f$ (the number $N$ in $f/N$)", "ro": "Raportul focal $f$ (numărul $N$ din $f/N$)"}, "value": 8.86, "tolerance": 0.02}]
 
 ---
 

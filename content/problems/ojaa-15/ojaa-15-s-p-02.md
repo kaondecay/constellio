@@ -7,6 +7,7 @@ round: Seniori
 topics: [Stellar physics]
 difficulty: 4
 answer: a) n_1/n = 0,85, n_2/n = 0,15, n_3/n = 2 \cdot 10^{-4}; b) 8,9 \cdot 10^{24} J/s
+numericParts: [{"label": "a) $n_1 / n_{total}$", "value": 0.849, "toleranceAbs": 0.01}, {"label": "a) $n_2 / n_{total}$", "value": 0.151, "toleranceAbs": 0.005}, {"label": "a) $n_3 / n_{total}$", "value": 1.76e-4, "range": [1.7e-4, 2.05e-4]}, {"label": {"en": "b) Neutrino luminosity of the Sun", "ro": "b) Luminozitatea Soarelui în neutrini"}, "value": 8.88e24, "unit": "W", "tolerance": 0.05}]
 ---
 
 ## Problem

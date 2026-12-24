@@ -7,6 +7,7 @@ round: Juniori
 topics: [Spherical astronomy, Coordinates]
 difficulty: 3
 answer: 1. \delta=45^\circ, \varphi=75^\circ (Sud); 2. \delta=75^\circ, \varphi=45^\circ (Nord)
+numericParts: [{"label": {"en": "Upper culmination south of the zenith: latitude $\\varphi$", "ro": "Culminația superioară la sud de zenit: latitudinea $\\varphi$"}, "value": 75, "unit": "°", "toleranceAbs": 0.5}, {"label": {"en": "Upper culmination south of the zenith: declination $\\delta$", "ro": "Culminația superioară la sud de zenit: declinația $\\delta$"}, "value": 45, "unit": "°", "toleranceAbs": 0.5}, {"label": {"en": "Upper culmination north of the zenith: latitude $\\varphi$", "ro": "Culminația superioară la nord de zenit: latitudinea $\\varphi$"}, "value": 45, "unit": "°", "toleranceAbs": 0.5}, {"label": {"en": "Upper culmination north of the zenith: declination $\\delta$", "ro": "Culminația superioară la nord de zenit: declinația $\\delta$"}, "value": 75, "unit": "°", "toleranceAbs": 0.5}]
 ---
 
 ## Problem

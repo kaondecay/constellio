@@ -15,6 +15,7 @@ topics: [Galaxies, Cosmology]
 difficulty: 4
 
 answer: $\lambda_{\text{obs}} = 2217.6\text{ nm}$; $m_{\text{corr}} = 24.19$; $F_{\text{app}} = 2.29\times 10^{-5}\text{ Jy}$, $F_{\text{corr}} = 7.64\times 10^{-7}\text{ Jy}$; $S_{\text{app}} = 23.3\text{ mag arcsec}^{-2}$; $r_{\text{gal}} = 3\text{ kpc}$
+numericParts: [{"label": "1. $\\lambda_{\\text{obs}}$", "value": 2217.6, "unit": "nm", "tolerance": 0.01}, {"label": {"en": "2. Magnitude corrected for lensing", "ro": "2. Magnitudinea corectată pentru efectul de lentilă"}, "value": 24.19, "unit": "mag", "toleranceAbs": 0.1}, {"label": {"en": "3. (a) Apparent flux density", "ro": "3. (a) Densitatea de flux aparentă"}, "value": 2.29e-5, "unit": "Jy"}, {"label": {"en": "3. (b) Flux density corrected for magnification", "ro": "3. (b) Densitatea de flux corectată pentru mărire"}, "value": 7.64e-7, "unit": "Jy"}, {"label": {"en": "4. Apparent surface density (surface brightness)", "ro": "4. Densitatea superficială aparentă (strălucirea de suprafață)"}, "value": 23.28, "unit": "\\text{mag/arcsec}^2", "toleranceAbs": 0.1}, {"label": {"en": "5. Radius of the galaxy", "ro": "5. Raza galaxiei"}, "value": 2.97, "unit": "kpc"}]
 
 ---
 

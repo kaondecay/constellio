@@ -7,6 +7,7 @@ round: Theory
 topics: [Electromagnetism, Interstellar Medium, Pulsars]
 difficulty: 2
 answer: $RM = 60.9 \text{ rad/m}^{2}$; $B = 9.4 \times 10^{-9} \text{ T}$; $P_{G} \approx \frac{3}{20\pi}\frac{GM^{2}}{R^{4}}$; $M \approx 1.6 \times 10^{5} M_{\odot}$
+numericParts: [{"label": "(a) $RM$", "value": 60.7, "unit": "\\text{rad/m}^2", "tolerance": 0.05}, {"label": {"en": "(b) Magnetic field $B$", "ro": "(b) Câmpul magnetic $B$"}, "value": 9.34e-9, "unit": "T"}, {"label": {"en": "(d) Largest cloud mass", "ro": "(d) Masa maximă a norului"}, "value": 158000, "unit": "M_\\odot"}]
 ---
 
 ## Problem

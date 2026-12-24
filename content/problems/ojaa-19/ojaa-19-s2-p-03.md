@@ -7,6 +7,7 @@ round: Seniori 2
 topics: [Celestial mechanics, Planetary science]
 difficulty: 4
 answer: b) $a \approx 13300$ km, c) $e \approx 0{,}4$, $D_{MIN} \approx 8{,}0 \cdot 10^3$ km, $D_{MAX} \approx 18{,}6 \cdot 10^3$ km
+numericParts: [{"label": {"en": "b) Semi-major axis", "ro": "b) Semiaxa mare"}, "value": 13340, "unit": "km", "tolerance": 0.03}, {"label": {"en": "c) Largest distance from the centre of Mars", "ro": "c) Cea mai mare distanță față de centrul lui Marte"}, "value": 18600, "unit": "km", "tolerance": 0.03}, {"label": {"en": "c) Smallest distance from the centre of Mars", "ro": "c) Cea mai mică distanță față de centrul lui Marte"}, "value": 8080, "unit": "km", "tolerance": 0.05}]
 ---
 
 ## Problem

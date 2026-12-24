@@ -7,6 +7,7 @@ round: Juniori
 topics: [Celestial mechanics, Time]
 difficulty: 2
 answer: a) 150384400 \text{ km}, b) 501,28 \text{ s}, c) 150768800 \text{ km}, 502,56 \text{ s}
+numericParts: [{"label": {"en": "a) Sun–Moon distance, with the Moon beyond the Earth (at least 5 significant digits)", "ro": "a) Distanța Soare–Lună, cu Luna dincolo de Pământ (cel puțin 5 cifre semnificative)"}, "value": 1.503844e8, "unit": "km", "toleranceAbs": 50000}, {"label": {"en": "b) Light travel time Sun–Moon", "ro": "b) Timpul în care lumina ajunge de la Soare la Lună"}, "value": 501.28, "unit": "s", "toleranceAbs": 0.4}, {"label": {"en": "c) Total distance Sun–Moon–Earth (at least 5 significant digits)", "ro": "c) Distanța totală Soare–Lună–Pământ (cel puțin 5 cifre semnificative)"}, "value": 1.507688e8, "unit": "km", "toleranceAbs": 50000}, {"label": {"en": "c) Total time Sun–Moon–Earth", "ro": "c) Timpul total Soare–Lună–Pământ"}, "value": 502.56, "unit": "s", "toleranceAbs": 0.4}]
 ---
 
 ## Problem

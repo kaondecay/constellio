@@ -7,6 +7,7 @@ round: Juniori
 topics: [Instruments, Optics and Detectors, Time]
 difficulty: 4
 answer: a) \approx 0.00163'', b) 45°16'49'' N, c) \approx 22h 40m, d) 3.07, e) Nu
+numericParts: [{"label": {"en": "a) Parallax", "ro": "a) Paralaxa"}, "value": 0.00163, "unit": "''", "tolerance": 0.04}, {"label": {"en": "b) Latitude, in decimal degrees", "ro": "b) Latitudinea, în grade zecimale"}, "value": 45.28, "unit": "°", "toleranceAbs": 0.03}, {"label": {"en": "d) Apparent magnitude of the system", "ro": "d) Magnitudinea aparentă a sistemului"}, "value": 3.066, "unit": "mag", "toleranceAbs": 0.03}]
 ---
 
 ## Problem

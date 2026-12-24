@@ -6,7 +6,8 @@ year: 2015
 round: Juniori
 topics: [Time, Spherical astronomy, Galaxies]
 difficulty: 4
-answer: a) 26^\circ 35', b) 491 km, c) 33 minute
+answer: a) 26^\circ 35', b) 446 \text{ km (baremul dă 491 km, cu o eroare de calcul)}, c) 33 minute
+numericParts: [{"label": {"en": "b) Distance (great-circle arc)", "ro": "b) Distanța (arc de cerc mare)"}, "value": 446, "unit": "km", "tolerance": 0.03}]
 ---
 
 ## Problem
@@ -23,8 +24,12 @@ c. Atacul asupra castrului roman a avut loc la 26,7 zile după echinocțiul de p
 Numărul de grade este $1915 / 72 = 26,597^\circ$.
 Deci punctul vernal a retrogradat cu aproximativ $26^\circ$ și $35'$.
 
-**b.** Diferența de latitudine nu se folosește în formula directă dacă nu considerăm loxodroma, dar conform baremului s-a calculat un arc direct. Barem: $\varphi_S - \varphi_A = 45^\circ 40' - 44^\circ 11' = 1^\circ 29'$ (Acesta pare doar calculul diferenței, rezultatul final de 491 km e probabil derivat dintr-un calcul de distanță sferică considerând diferența totală de unghi la centru $n^\circ$). 
-Calculul arcului dă distanța: $l_{SH} = \frac{\pi \cdot R \cdot n^\circ}{180^\circ} \approx 491\text{ Km}$.
+**b.** Distanța este arcul de cerc mare dintre cele două locuri. Unghiul la centru $n$ se află din:
+$$ \cos n = \sin\varphi_A \sin\varphi_S + \cos\varphi_A \cos\varphi_S \cos(L_A - L_S) $$
+Cu $L_A - L_S = 5^\circ 16'$ rezultă $n \approx 4,01^\circ$, iar cu $R = 6371\text{ km}$:
+$$ l_{SA} = \frac{\pi \cdot R \cdot n}{180^\circ} \approx 446\text{ km} $$
+
+**Notă:** baremul oficial indică $491\text{ km}$, dar aceeași formulă dă $\approx 446\text{ km}$ pentru coordonatele din enunț. Căsuța de răspuns verifică valoarea recalculată.
 
 **c.** Longitudinea ecliptică (aproximativă, considerând orbita circulară) a Soarelui după 26,7 zile:
 $$ \lambda = \frac{26,7\text{ zile}}{365\text{ zile}} \cdot 360^\circ = 26^\circ 20' $$

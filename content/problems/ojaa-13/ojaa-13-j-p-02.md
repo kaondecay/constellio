@@ -7,6 +7,7 @@ round: Juniori
 topics: [Celestial mechanics]
 difficulty: 3
 answer: a) 2078 km; b) 0,125; c) 81
+numericParts: [{"label": {"en": "a) Semi-major axis of the satellite", "ro": "a) Semiaxa mare a satelitului"}, "value": 2078, "unit": "km", "tolerance": 0.01}, {"label": {"en": "b) Eccentricity", "ro": "b) Excentricitatea"}, "value": 0.125, "tolerance": 0.03}, {"label": {"en": "c) Mass of the Earth / mass of the Moon", "ro": "c) Masa Pământului / masa Lunii"}, "value": 80.1, "tolerance": 0.03}]
 ---
 
 ## Problem

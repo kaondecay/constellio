@@ -15,6 +15,7 @@ topics: [Celestial mechanics, Spherical astronomy]
 difficulty: 4
 
 answer: A) $\pm81.3^{\circ}$; B) $73179$ km; C) $2.00\times10^9$ J; D) $131.6$
+numericParts: [{"label": {"en": "A) Maximum latitude", "ro": "A) Latitudinea maximă"}, "value": 81.3, "unit": "°", "toleranceAbs": 0.3, "acceptAbs": true}, {"label": {"en": "B) Distance from the centre of the Earth (at least 3 significant digits)", "ro": "B) Distanța față de centrul Pământului (cel puțin 3 cifre semnificative)"}, "value": 73180, "unit": "km", "range": [72950, 73450]}, {"label": {"en": "C) Change in total energy $E_B - E_{GEO}$", "ro": "C) Variația energiei totale $E_B - E_{GEO}$"}, "value": 2e9, "unit": "J", "tolerance": 0.05}, {"label": {"en": "D) $g_{\\text{surface}} / g_{\\text{satellite}}$", "ro": "D) $g_{\\text{suprafață}} / g_{\\text{satelit}}$"}, "value": 131.6, "tolerance": 0.03}]
 
 ---
 

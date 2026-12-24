@@ -6,7 +6,8 @@ year: 2022
 round: Theory
 topics: [Celestial mechanics, Coordinates, Planetary science]
 difficulty: 3
-answer: a) 1. Leo, 2. Aries, 3. Scorpio; b) 1. $\Delta t_{H-R,1} = 223\text{ days}$, $\Delta t_{R,1-R,2} = 886\text{ days}$, $\Delta t_{H-R,2} = 1109\text{ days}$, 2. $\alpha_H \approx 30^{\circ}$, $\alpha_{R,1} \approx 90^{\circ}$, $\alpha_{R,2} \approx 60^{\circ}$; c) 1. $4.2897 \cdot 10^{16}\text{ km}^2$, 2. $1.704 \cdot 10^{17}\text{ km}^2$, 3. $2.133 \cdot 10^{17}\text{ km}^2$; d) 1. $149\,563\,841.9\text{ km}$, 2. $a_{E,1} = g_{S,1} \approx 0.006\text{ m/s}^2$, 3. $v_{\parallel} = 29.7829\text{ km/s}$, $v_{\perp} = 0.4433\text{ km/s}$
+answer: a) 1. Leo, 2. Aries, 3. Scorpio; b) 1. $\Delta t_{H-R,1} = 242\text{ days}$, $\Delta t_{R,1-R,2} = 947\text{ days}$, $\Delta t_{H-R,2} = 1189\text{ days}$ (official key, miscounted: 223, 886 and 1109 days), 2. $\alpha_H \approx 30^{\circ}$, $\alpha_{R,1} \approx 90^{\circ}$, $\alpha_{R,2} \approx 60^{\circ}$; c) 1. $4.66 \cdot 10^{16}\text{ km}^2$, 2. $1.82 \cdot 10^{17}\text{ km}^2$, 3. $2.29 \cdot 10^{17}\text{ km}^2$ (official key, from the miscounted days: $4.2897 \cdot 10^{16}$, $1.704 \cdot 10^{17}$ and $2.133 \cdot 10^{17}$); d) 1. $149\,563\,841.9\text{ km}$, 2. $a_{E,1} = g_{S,1} \approx 0.006\text{ m/s}^2$, 3. $v_{\parallel} = 29.7829\text{ km/s}$, $v_{\perp} = 0.4433\text{ km/s}$
+numericParts: [{"label": "b) 1. $\\Delta t_{H-R,1}$", "value": 242, "unit": "days", "toleranceAbs": 2}, {"label": "b) 1. $\\Delta t_{R,1-R,2}$", "value": 947, "unit": "days", "toleranceAbs": 2}, {"label": "b) 1. $\\Delta t_{H-R,2}$", "value": 1189, "unit": "days", "toleranceAbs": 2}, {"label": {"en": "c) 1. Area from $\\vec{r}_{H}$ to $\\vec{r}_{R,1}$", "ro": "c) 1. Aria de la $\\vec{r}_{H}$ la $\\vec{r}_{R,1}$"}, "value": 4.66e16, "unit": "\\text{km}^2", "tolerance": 0.03}, {"label": {"en": "c) 2. Area from $\\vec{r}_{R,1}$ to $\\vec{r}_{R,2}$", "ro": "c) 2. Aria de la $\\vec{r}_{R,1}$ la $\\vec{r}_{R,2}$"}, "value": 1.82e17, "unit": "\\text{km}^2", "tolerance": 0.03}, {"label": {"en": "c) 3. Area from $\\vec{r}_{H}$ to $\\vec{r}_{R,2}$", "ro": "c) 3. Aria de la $\\vec{r}_{H}$ la $\\vec{r}_{R,2}$"}, "value": 2.29e17, "unit": "\\text{km}^2", "tolerance": 0.03}, {"label": {"en": "d) 1. $r_{R,1}$, for $\\vec{r}_{R,1}$ perpendicular to the line of apsides (at least 5 significant digits)", "ro": "d) 1. $r_{R,1}$, pentru $\\vec{r}_{R,1}$ perpendicular pe linia apsidelor (cel puțin 5 cifre semnificative)"}, "value": 1.49563842e8, "unit": "km", "toleranceAbs": 5000}, {"label": {"en": "d) 2. Acceleration $a_{E,1} = g_{S,1}$", "ro": "d) 2. Accelerația $a_{E,1} = g_{S,1}$"}, "value": 0.00593, "unit": "\\text{m/s}^2"}, {"label": {"en": "d) 3. Speed component parallel to the major axis", "ro": "d) 3. Componenta vitezei paralelă cu axa mare"}, "value": 29.78, "unit": "km/s", "tolerance": 0.02}, {"label": {"en": "d) 3. Speed component perpendicular to the major axis", "ro": "d) 3. Componenta vitezei perpendiculară pe axa mare"}, "value": 0.4467, "unit": "km/s", "tolerance": 0.05}]
 ---
 
 ## Problem
@@ -66,11 +67,13 @@ b) The position vectors of the Earth, in relation to the Sun, as well as the mom
 3. for IOAA - J-2022, Romania: $\vec{r}_{R,2}$; $t_{R,2}=$ 7 November, 2022
 so that the time intervals between any two of these three events are:
 
-$$\Delta t_{H-R,1}=t_{R,1}-t_{H}=223\text{ days};$$
+$$\Delta t_{H-R,1}=t_{R,1}-t_{H}=242\text{ days};$$
 
-$$\Delta t_{R,1-R,2}=t_{R,2}-t_{R,1}=886\text{ days};$$
+$$\Delta t_{R,1-R,2}=t_{R,2}-t_{R,1}=947\text{ days};$$
 
-$$\Delta t_{H-R,2}=t_{R,2}-t_{H}=\Delta t_{H-R,1}+\Delta t_{R,1-R,2}=223\text{ days}+886\text{ days}=1109\text{ days}.$$
+$$\Delta t_{H-R,2}=t_{R,2}-t_{H}=\Delta t_{H-R,1}+\Delta t_{R,1-R,2}=242\text{ days}+947\text{ days}=1189\text{ days}.$$
+
+**Note:** The official solution gives 223, 886 and 1109 days, but its own dates (6 August 2019, 4 April 2020, 7 November 2022) are $242$, $947$ and $1189$ days apart. The areas in part c), which the official solution gives as $4.2897\cdot10^{16}$, $1.704\cdot10^{17}$ and $2.133\cdot10^{17}\text{ km}^2$, are recalculated with these intervals. The answer boxes check the recalculated values.
 
 From direct measurements, performed on the drawing in Figure 3, it results:
 
@@ -89,15 +92,15 @@ $$\frac{A_{ellipse}}{T}=\frac{\Delta A_{H-R,1}}{\Delta t_{H-R,1}};$$
 
 $$\Delta A_{H-R,1}=\frac{\Delta t_{H-R,1}}{T}A_{ellipse}=\frac{\Delta t_{H-R,1}}{T}\cdot\pi\cdot a\cdot b;$$
 
-$$\Delta t_{H-R,1}=223\text{ days}; \quad T=365.256\text{ days};$$
+$$\Delta t_{H-R,1}=242\text{ days}; \quad T=365.256\text{ days};$$
 
 $$a=149~597~500\text{ km}; \quad b=149~580~670\text{ km};$$
 
-$$\Delta A_{H-R,1}=\frac{223\text{ days}}{365.256\text{ days}}\cdot3.14\cdot149~597~500\text{ km}\cdot149~580~670\text{ km};$$
+$$\Delta A_{H-R,1}=\frac{242\text{ days}}{365.256\text{ days}}\cdot3.14\cdot149~597~500\text{ km}\cdot149~580~670\text{ km};$$
 
-$$\Delta A_{H\rightarrow R,1}=\frac{223}{365.256}\cdot3.14\cdot149~597~500\cdot149~580~670\text{ km}^{2};$$
+$$\Delta A_{H\rightarrow R,1}=\frac{242}{365.256}\cdot3.14\cdot149~597~500\cdot149~580~670\text{ km}^{2};$$
 
-$$\Delta A_{H-R,1}=4.2897\cdot10^{16}\text{ km}^{2}.$$
+$$\Delta A_{H-R,1}=4.655\cdot10^{16}\text{ km}^{2}.$$
 
 2.
 
@@ -105,11 +108,11 @@ $$\frac{A_{ellipse}}{T}=\frac{\Delta A_{R,1-R,2}}{\Delta t_{R,1-R,2}};$$
 
 $$\Delta A_{R,1-R,2}=\frac{\Delta t_{R,1-R,2}}{T}A_{ellipse}=\frac{\Delta t_{R,1-R,2}}{T}\cdot\pi\cdot a\cdot b;$$
 
-$$\Delta A_{R,1-R,2}=\frac{886\text{ days}}{365.256\text{ days}}\cdot3.14\cdot149~597~500\text{ km}\cdot149~580~670\text{ km};$$
+$$\Delta A_{R,1-R,2}=\frac{947\text{ days}}{365.256\text{ days}}\cdot3.14\cdot149~597~500\text{ km}\cdot149~580~670\text{ km};$$
 
-$$\Delta A_{R,1-R,2}=\frac{886}{365.256}\cdot3.14\cdot149~597~500\cdot149~580~670\text{ km}^{2};$$
+$$\Delta A_{R,1-R,2}=\frac{947}{365.256}\cdot3.14\cdot149~597~500\cdot149~580~670\text{ km}^{2};$$
 
-$$\Delta A_{R,1-R,2}=1.704\cdot10^{17}\text{ km}^{2};$$
+$$\Delta A_{R,1-R,2}=1.822\cdot10^{17}\text{ km}^{2};$$
 
 3.
 
@@ -117,15 +120,15 @@ $$\frac{A_{ellipse}}{T}=\frac{\Delta A_{H-R,2}}{\Delta t_{H-R,2}}; \quad \frac{A
 
 $$\Delta A_{H-R,2}=\frac{\Delta t_{H-R,2}}{T}A_{ellipse}=\frac{\Delta t_{H-R,2}}{T}\cdot\pi\cdot a\cdot b;$$
 
-$$\Delta t_{H-R,2}=1109\text{ days}; \quad T=365.256\text{ days};$$
+$$\Delta t_{H-R,2}=1189\text{ days}; \quad T=365.256\text{ days};$$
 
 $$a=149~597~500\text{ km}; \quad b=149~580~670\text{ km};$$
 
-$$\Delta A_{H-R,2}=\frac{1109\text{ days}}{365.256\text{ days}}\cdot3.14\cdot149~597~500\text{ km}\cdot149~580~670\text{ km};$$
+$$\Delta A_{H-R,2}=\frac{1189\text{ days}}{365.256\text{ days}}\cdot3.14\cdot149~597~500\text{ km}\cdot149~580~670\text{ km};$$
 
-$$\Delta A_{H-R,2}=\frac{1109}{365.256}\cdot3.14\cdot149~597~500\cdot149~580~670\text{ km}^{2};$$
+$$\Delta A_{H-R,2}=\frac{1189}{365.256}\cdot3.14\cdot149~597~500\cdot149~580~670\text{ km}^{2};$$
 
-$$\Delta A_{H-R,2}=2.133\cdot10^{17}\text{ km}^{2}.$$
+$$\Delta A_{H-R,2}=2.287\cdot10^{17}\text{ km}^{2}.$$
 
 d)
 1. According to the notations in figure 5, representing the position of the Earth, in relation to the Sun, on the day of, when, as we have shown, $\vec{r}_{R,1}\perp(\text{Aph}-\text{Ph}),$ it results:

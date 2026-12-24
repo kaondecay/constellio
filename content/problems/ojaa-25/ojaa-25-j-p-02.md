@@ -7,6 +7,7 @@ round: Juniori
 topics: [Spherical astronomy, Coordinates, Photometry]
 difficulty: 3
 answer: a) 45^\circ, b) 19^\circ, c) \ge 71^\circ, d) 11,26 \text{ pc}, e) -0,31^m, f) 2,45^m
+numericParts: [{"label": {"en": "a) Latitude $\\varphi$", "ro": "a) Latitudinea $\\varphi$"}, "value": 45, "unit": "°", "toleranceAbs": 0.5}, {"label": {"en": "b) Declination $\\delta$", "ro": "b) Declinația $\\delta$"}, "value": 19, "unit": "°", "toleranceAbs": 0.5}, {"label": {"en": "c) Smallest latitude where Arcturus is circumpolar", "ro": "c) Latitudinea minimă la care Arcturus este circumpolară"}, "value": 71, "unit": "°", "toleranceAbs": 0.5}, {"label": {"en": "d) Distance $d$", "ro": "d) Distanța $d$"}, "value": 11.26, "unit": "pc", "tolerance": 0.02}, {"label": {"en": "e) Absolute magnitude $M$", "ro": "e) Magnitudinea absolută $M$"}, "value": -0.307, "unit": "mag", "toleranceAbs": 0.05}, {"label": {"en": "f) Apparent magnitude $m'$", "ro": "f) Magnitudinea aparentă $m'$"}, "value": 2.45, "unit": "mag", "toleranceAbs": 0.03}]
 ---
 
 ## Problem

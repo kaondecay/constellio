@@ -6,7 +6,8 @@ year: 2025
 round: Theory
 topics: [Coordinates, Magnitudes, Instruments]
 difficulty: 2
-answer: Circumpolar; $D \approx 14 \text{ mm}$; $m = 2.17$; $M = -3.04$
+answer: Circumpolar; $D \approx 14 \text{ mm}$; $m = 2.17$; $M = -3.01$ (official key: $-3.04$, a small arithmetic slip)
+numericParts: [{"label": {"en": "b) Diameter of the objective", "ro": "b) Diametrul obiectivului"}, "value": 13.84, "unit": "mm", "tolerance": 0.05}, {"label": {"en": "c) Apparent magnitude of the system", "ro": "c) Magnitudinea aparentă a sistemului"}, "value": 2.173, "unit": "mag", "toleranceAbs": 0.03}, {"label": {"en": "d) Absolute magnitude of the whole system", "ro": "d) Magnitudinea absolută a întregului sistem"}, "value": -3.01, "unit": "mag", "toleranceAbs": 0.06}]
 ---
 
 ## Problem
@@ -49,6 +50,8 @@ $$m=2.17$$
 d)
 $$M=m+5-5\cdot \log_{10}(d)$$
 $$d=355\text{ ly}=108.896\text{ Pc}$$
-$$M=-3.04$$
+$$M=2.17+5-5\cdot \log_{10}(108.896)=-3.01$$
+
+**Note:** The official solution gives $-3.04$, but its own numbers give $-3.01$. The answer box accepts both.
 
 ---

@@ -7,6 +7,7 @@ round: Theory
 topics: [Celestial mechanics]
 difficulty: 2
 answer: $e \approx 0.15$; $v(a) \approx 16.31 \text{ km/s}$; $D = 4.06 \text{ au}$
+numericParts: [{"label": {"en": "a) Eccentricity $e$", "ro": "a) Excentricitatea $e$"}, "value": 0.1515, "tolerance": 0.03}, {"label": {"en": "b) Speed at the ends of the minor axis", "ro": "b) Viteza la capetele axei mici"}, "value": 16.31, "unit": "km/s", "toleranceAbs": 0.1}, {"label": {"en": "c) Comet–asteroid distance", "ro": "c) Distanța cometă–asteroid"}, "value": 4.06, "unit": "AU", "tolerance": 0.03}]
 ---
 
 ## Problem

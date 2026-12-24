@@ -7,6 +7,7 @@ round: Seniori
 topics: [Data analysis, Photometry]
 difficulty: 4
 answer: a) 3,9 b) 2,5
+numericParts: [{"label": "a) $k = N_{m+1} / N_m$", "value": 3.98, "range": [3.85, 4.05]}, {"label": "b) $k = N_{m+1} / N_m$", "value": 2.51, "toleranceAbs": 0.05}]
 ---
 
 ## Problem

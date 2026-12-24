@@ -7,6 +7,7 @@ round: Seniori
 topics: [Galaxies, Celestial mechanics, Instruments]
 difficulty: 4
 answer: a) R = 4.25 \text{ kpc}, V = 235 \text{ km/s}, b) \nu \in [1419.813, 1420.405] \text{ MHz}
+numericParts: [{"label": {"en": "a) Orbital speed of the cloud", "ro": "a) Viteza orbitală a norului"}, "value": 235, "unit": "km/s", "tolerance": 0.02}, {"label": {"en": "a) Galactocentric radius", "ro": "a) Raza galactocentrică"}, "value": 4.25, "unit": "kpc", "tolerance": 0.02}, {"label": {"en": "b) Lowest observed frequency (at least 6 significant digits)", "ro": "b) Frecvența minimă observată (cel puțin 6 cifre semnificative)"}, "value": 1419.813, "unit": "MHz", "toleranceAbs": 0.02}]
 ---
 
 ## Problem

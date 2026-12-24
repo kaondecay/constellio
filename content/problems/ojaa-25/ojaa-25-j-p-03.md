@@ -6,7 +6,8 @@ year: 2025
 round: Juniori
 topics: [Celestial mechanics, Photometry, Spherical astronomy]
 difficulty: 4
-answer: a) 29821,70 \text{ m/s}, 4 \text{ ani}, b) 24 \text{ UA}, 0,58, 19,55 \text{ UA}, 12 \text{ ani}, c) 60 \text{ ani}, d) 8,33 \text{ pc}, e) 2,90^m, f) Nu, \varphi = 55^\circ, \delta = 25^\circ
+answer: a) 29821,70 \text{ m/s}, 4 \text{ ani}, b) 24 \text{ UA}, 0,58, 19,55 \text{ UA}, 58,8 \text{ ani (baremul dă greșit 12 ani)}, c) 60 \text{ ani (valoarea din barem, calculată cu 12 ani)}, d) 8,33 \text{ pc}, e) 2,90^m, f) Nu, \varphi = 55^\circ, \delta = 25^\circ
+numericParts: [{"label": {"en": "a) Speed $v$ of OJ-20", "ro": "a) Viteza $v$ a planetei OJ-20"}, "value": 29822, "unit": "\\text{m/s}", "tolerance": 0.02}, {"label": {"en": "a) Angular speed $\\omega$ of OJ-20", "ro": "a) Viteza unghiulară $\\omega$ a planetei OJ-20"}, "value": 4.97e-8, "unit": "rad/s", "tolerance": 0.03}, {"label": {"en": "a) Period of OJ-20", "ro": "a) Perioada planetei OJ-20"}, "value": 4, "unit": "ani", "tolerance": 0.02}, {"label": {"en": "b) Semi-major axis $a$ of AA-25", "ro": "b) Semiaxa mare $a$ a planetei AA-25"}, "value": 24, "unit": "UA", "tolerance": 0.01}, {"label": {"en": "b) Eccentricity $e$ of AA-25", "ro": "b) Excentricitatea $e$ a planetei AA-25"}, "value": 0.583, "tolerance": 0.02}, {"label": {"en": "b) Semi-minor axis $b$ of AA-25", "ro": "b) Semiaxa mică $b$ a planetei AA-25"}, "value": 19.49, "unit": "UA", "tolerance": 0.01}, {"label": {"en": "b) Period of AA-25", "ro": "b) Perioada planetei AA-25"}, "value": 58.8, "unit": "ani", "tolerance": 0.03}, {"label": {"en": "d) Distance to the system", "ro": "d) Distanța până la sistem"}, "value": 8.33, "unit": "pc", "tolerance": 0.02}, {"label": {"en": "e) Absolute magnitude of ONAA", "ro": "e) Magnitudinea absolută a stelei ONAA"}, "value": 2.9, "unit": "mag", "toleranceAbs": 0.05}, {"label": {"en": "f) Latitude", "ro": "f) Latitudinea"}, "value": 55, "unit": "°", "toleranceAbs": 0.5}, {"label": {"en": "f) Declination of the star", "ro": "f) Declinația stelei"}, "value": 25, "unit": "°", "toleranceAbs": 0.5}]
 ---
 
 ## Problem
@@ -33,7 +34,9 @@ Semiaxa mare: $a = \frac{r_a + r_p}{2} = \frac{38 + 10}{2} = 24 \text{ UA}$.
 Excentricitatea: $e = \frac{r_a - r_p}{2a} = \frac{28}{48} \approx 0,58$.
 Semiaxa mică: $b = a\sqrt{1 - e^2} \approx 24\sqrt{1 - 0,58^2} \approx 19,55 \text{ UA}$.
 Aplicând legea a III-a a lui Kepler (sau proporționalitatea rezultată din barem):
-$$ T_{AA-25} = 12 \text{ ani} $$
+$$ \frac{a^3}{T_{AA-25}^2} = 4 \implies T_{AA-25} = \sqrt{\frac{24^3}{4}} \approx 58,8 \text{ ani} $$
+
+**Notă:** baremul oficial indică $12$ ani, dar legea a III-a a lui Kepler, cu $a = 24 \text{ UA}$ și $M_S = 4 M_{Soare}$, dă $\approx 58,8$ ani. Căsuța de răspuns verifică valoarea recalculată. Rezultatul de la c), $60$ de ani, pornește de la cei $12$ ani și nu are căsuță de răspuns.
 
 **c)** După eveniment, noua perioadă pentru OJ-20 este $T_{OJ-20} = 4 \times 1,25 = 5 \text{ ani}$. 
 Pentru a reveni în exact aceeași configurație, este necesar ca ambele planete să completeze un număr întreg de orbite. Intervalul de timp este cel mai mic multiplu comun al perioadelor lor:

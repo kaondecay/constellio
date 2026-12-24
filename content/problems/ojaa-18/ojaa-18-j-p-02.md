@@ -7,6 +7,7 @@ round: Juniori
 topics: [Celestial mechanics]
 difficulty: 3
 answer: a) deplasare de la V spre E, uneori invers, b) max 7 eclipse pe an, c) r = 0,726 R_P, d) A = 15386 km^2
+numericParts: [{"label": "2.c $r / R_P$", "value": 0.726, "tolerance": 0.02}, {"label": {"en": "2.d Area of the shadow", "ro": "2.d Aria umbrei"}, "value": 15468, "unit": "\\text{km}^2", "tolerance": 0.03}]
 ---
 
 ## Problem

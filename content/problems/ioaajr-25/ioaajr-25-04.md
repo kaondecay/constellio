@@ -7,6 +7,7 @@ round: Theory
 topics: [Instruments, Photometry]
 difficulty: 2
 answer: $s = 29 \text{ arcsec/pix}$; $l = 1.4 \text{ cm}$; $t_{\text{NEA}} \in [2.16 \text{ s}, 43.2 \text{ s}]$
+numericParts: [{"label": {"en": "a) Pixel scale", "ro": "a) Scala pixelilor"}, "value": 29.2, "unit": "'' / pixel", "tolerance": 0.05}, {"label": {"en": "b) Smallest observable feature (linear diameter)", "ro": "b) Cel mai mic detaliu observabil (diametru liniar)"}, "value": 1.42, "unit": "cm", "range": [1.35, 4.4]}, {"label": {"en": "c) Shortest exposure time (Earth's albedo $0.30$)", "ro": "c) Timpul minim de expunere (albedoul Pământului $0.30$)"}, "value": 2.16, "unit": "s", "tolerance": 0.05}, {"label": {"en": "c) Longest exposure time (Earth's albedo $0.30$)", "ro": "c) Timpul maxim de expunere (albedoul Pământului $0.30$)"}, "value": 43.2, "unit": "s", "tolerance": 0.05}]
 ---
 
 ## Problem

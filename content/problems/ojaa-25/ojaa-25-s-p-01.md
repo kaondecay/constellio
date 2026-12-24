@@ -7,6 +7,7 @@ round: Seniori
 topics: [Spherical astronomy, Time, Coordinates]
 difficulty: 3
 answer: a. L=30^\circ\text{E}, \phi=0^\circ; b. 90^\circ; c. TL = 6^h 15^m
+numericParts: [{"label": {"en": "a) Longitude $L$ (east positive)", "ro": "a) Longitudinea $L$ (pozitivă spre est)"}, "value": 30, "unit": "°", "toleranceAbs": 0.5}, {"label": {"en": "a) Latitude $\\phi$", "ro": "a) Latitudinea $\\phi$"}, "value": 0, "unit": "°", "toleranceAbs": 0.5}, {"label": {"en": "b) Angular distance Polaris–Sun", "ro": "b) Distanța unghiulară Steaua Polară–Soare"}, "value": 90, "unit": "°", "toleranceAbs": 0.8}]
 ---
 
 ## Problem

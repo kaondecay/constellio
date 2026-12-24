@@ -7,6 +7,7 @@ round: Seniori
 topics: [Galaxies, Celestial mechanics]
 difficulty: 3
 answer: a) 1,91 \cdot 10^{41} kg, b) 2,37 \cdot 10^8 ani, c) 19 ori
+numericParts: [{"label": {"en": "a) Mass of the Milky Way inside the Sun's orbit", "ro": "a) Masa galaxiei în interiorul orbitei Soarelui"}, "value": 1.9e41, "unit": "kg", "tolerance": 0.05}, {"label": {"en": "b) Period of revolution of the Sun", "ro": "b) Perioada de rotație a Soarelui"}, "value": 2.37e8, "unit": "ani", "tolerance": 0.05}]
 ---
 
 ## Problem

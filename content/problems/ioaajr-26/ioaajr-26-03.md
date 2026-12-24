@@ -7,6 +7,7 @@ round: Theory
 topics: [Cosmology, Distance Modulus, Hubble Constant]
 difficulty: 1
 answer: $\frac{d_{inferred}}{d_{true}} = 0.964$, $3.6\%$; $H_{0,recal} = 70.3 \pm 1.0 \text{ km s}^{-1}\text{ Mpc}^{-1}$ (decreases); Not consistent within one standard error
+numericParts: [{"label": {"en": "(a) $d_{\\text{inferred}} / d_{\\text{true}}$", "ro": "(a) $d_{\\text{dedus}} / d_{\\text{real}}$"}, "value": 0.964, "toleranceAbs": 0.004}, {"label": {"en": "(a) Percentage difference, with respect to the true distance (without sign)", "ro": "(a) Diferența procentuală față de distanța reală (fără semn)"}, "value": 3.62, "unit": "%", "toleranceAbs": 0.09, "acceptAbs": true}, {"label": {"en": "(b) Recalibrated $H_0$", "ro": "(b) $H_0$ recalibrat"}, "value": 70.36, "unit": "\\text{km s}^{-1}\\text{ Mpc}^{-1}", "toleranceAbs": 0.3}, {"label": {"en": "(b) Uncertainty of the recalibrated $H_0$", "ro": "(b) Incertitudinea lui $H_0$ recalibrat"}, "value": 0.964, "unit": "\\text{km s}^{-1}\\text{ Mpc}^{-1}", "range": [0.95, 1]}]
 ---
 
 ## Problem

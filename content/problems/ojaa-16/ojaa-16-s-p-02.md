@@ -7,6 +7,7 @@ round: Seniori
 topics: [Galaxies, Data analysis]
 difficulty: 3
 answer: Distanța medie 5,2 pc; Probabilitatea de ciocnire 10^{-11}
+numericParts: [{"label": {"en": "Mean distance between two stars", "ro": "Distanța medie dintre două stele"}, "value": 5.21, "unit": "pc", "range": [5, 6.6]}]
 ---
 
 ## Problem

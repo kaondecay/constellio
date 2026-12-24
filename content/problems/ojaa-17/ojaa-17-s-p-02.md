@@ -6,7 +6,8 @@ year: 2017
 round: Seniori
 topics: [Celestial mechanics, Spherical astronomy]
 difficulty: 4
-answer: a) 2,32 R_P (altitudine h), b) 94,98%, c) 1,26 h sau 0,60 h, d) 8,61 h
+answer: a) 2,32 R_P (altitudine h), b) 94,98%, c) 5,30 \text{ h (același sens) sau } 2,53 \text{ h (sens opus); baremul dă greșit 1,26 h și 0,60 h}, d) 8,61 h
+numericParts: [{"label": {"en": "a) Distance from the satellite to the surface, in Earth radii", "ro": "a) Distanța de la satelit la suprafață, în raze terestre"}, "value": 2.346, "unit": "R_\\oplus", "tolerance": 0.03}, {"label": {"en": "b) Area covered during a full revolution, as % of the Earth's surface", "ro": "b) Aria acoperită în cursul unei rotații complete, în % din suprafața Pământului"}, "value": 95.4, "unit": "%", "toleranceAbs": 1}, {"label": {"en": "c) Visibility time, same direction as the Earth's rotation", "ro": "c) Durata de vizibilitate, în același sens cu rotația Pământului"}, "value": 5.36, "unit": "h", "tolerance": 0.04}, {"label": {"en": "c) Visibility time, opposite direction", "ro": "c) Durata de vizibilitate, în sens opus"}, "value": 2.54, "unit": "h", "tolerance": 0.04}, {"label": {"en": "d) Synodic period of the Moon", "ro": "d) Perioada sinodică a Lunii"}, "value": 8.66, "unit": "h", "toleranceAbs": 0.09}]
 ---
 
 ## Problem
@@ -19,7 +20,7 @@ d. Asemănător planetelor pentru care se poate defini o mărime numită perioad
 
 ## Solution
 
-**Notă:** La c), valorile oficiale 1,26 h și 0,60 h sunt greșite: baremul ia unghiul de vizibilitate egal cu $R_P/r$ în loc de $\arccos(R_P/r)$. Corect, cu $r = 3,32 R_P$ din barem, satelitul este vizibil $\approx 5,30$ h (același sens de rotație), respectiv $\approx 2,53$ h (sens opus).
+**Notă:** La c), valorile oficiale 1,26 h și 0,60 h sunt greșite: baremul ia unghiul de vizibilitate egal cu $R_P/r$ în loc de $\arccos(R_P/r)$. Corect, cu $r = 3,32 R_P$ din barem, satelitul este vizibil $\approx 5,30$ h (același sens de rotație), respectiv $\approx 2,53$ h (sens opus). Căsuțele de răspuns verifică valorile recalculate.
 
 **a.** Din geometria pe meridian (teorema sinusurilor în $\triangle O'OS$ format de centrul Pământului, observator și satelit):
 Unghiul de la centrul Pământului este $\phi = 45^\circ$, iar distanța zenitală dă un unghi intern $180^\circ - z = 120^\circ$.
@@ -32,9 +33,9 @@ Rezultatul final derivat din secțiunile unghiulare și prelucrarea ariei calote
 
 **c.** Viteza unghiulară relativă între satelit ($T_s \approx 8,5\text{ h}$) și rotația Pământului determină ferestrele de vizibilitate.
 Cazul în același sens:
-$$ \Delta t = \frac{R T_p T_s}{\pi (T_p - T_s)} \approx 1,26\text{ h} $$
+$$ \Delta t = \frac{\arccos(R_P/r)}{180^\circ} \cdot \frac{T_p T_s}{T_p - T_s} \approx 5,30\text{ h} $$
 Cazul în sens opus:
-$$ \Delta t = \frac{R T_p T_s}{\pi r (T_p + T_s)} \approx 0,60\text{ h} $$
+$$ \Delta t = \frac{\arccos(R_P/r)}{180^\circ} \cdot \frac{T_p T_s}{T_p + T_s} \approx 2,53\text{ h} $$
 
 **d.** Perioada sinodică a Lunii ($T_{SidL} = 660\text{ h}$) în raport cu satelitul ($T_{SidS} = 8,5\text{ h}$):
 $$ \frac{1}{T_{SinL}} = \frac{1}{T_{SidS}} - \frac{1}{T_{SidL}} $$

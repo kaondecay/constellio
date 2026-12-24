@@ -7,6 +7,7 @@ round: Theory
 topics: [Geometry, Photometry, Astrophysics]
 difficulty: 1
 answer: $d \approx 37.4 \text{ km}$; $L_{V} = 57.7 \text{ W}$; $m_{wood} \approx 3.4 \times 10^{2} \text{ kg}$, $m_{oil} \approx 1.6 \times 10^{2} \text{ kg}$
+numericParts: [{"label": {"en": "(a) Distance $d$", "ro": "(a) Distanța $d$"}, "value": 37.4, "unit": "km", "tolerance": 0.03}, {"label": {"en": "(b) Luminosity $L_V$ (for the Sun $m_V = -26.74$, $L_V = 4.59 \\times 10^{25}$ W)", "ro": "(b) Luminozitatea $L_V$ (pentru Soare $m_V = -26.74$, $L_V = 4.59 \\times 10^{25}$ W)"}, "value": 57.8, "unit": "W"}, {"label": {"en": "(c) Mass of wood or papyrus", "ro": "(c) Masa de lemn sau papirus"}, "value": 347, "unit": "kg"}, {"label": {"en": "(c) Mass of oil", "ro": "(c) Masa de ulei"}, "value": 161, "unit": "kg"}]
 ---
 
 ## Problem

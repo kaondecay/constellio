@@ -7,6 +7,7 @@ round: Juniori
 topics: [Celestial mechanics]
 difficulty: 3
 answer: a) 125,3 UA; b) 3,967 \cdot 10^6 ani; c) Nu poate evada (9,19 m/s < 187,91 m/s)
+numericParts: [{"label": {"en": "a) Perihelion distance", "ro": "a) Distanța la periheliu"}, "value": 125.3, "unit": "UA", "tolerance": 0.03}, {"label": {"en": "b) Orbital period", "ro": "b) Perioada orbitală"}, "value": 3968000, "unit": "ani", "tolerance": 0.05}]
 ---
 
 ## Problem

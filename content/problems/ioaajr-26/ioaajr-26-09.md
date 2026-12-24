@@ -7,6 +7,7 @@ round: Theory
 topics: [Supernovae, Spectroscopy, Doppler Effect, Distance Scale]
 difficulty: 3
 answer: $v_t = [8577, 5724, 3644, 2819, 2444] \text{ km/s}$; $\psi(\theta, v_{t}) = \frac{\theta}{v_{t}}$; $D \approx 48.0 \text{ kpc}$, $t_{0} \approx 1.00 \text{ d}$
+numericParts: [{"label": {"en": "(a) $v_t$ at $t = 5.8$ d", "ro": "(a) $v_t$ la $t = 5.8$ d"}, "value": 8577, "unit": "km/s", "tolerance": 0.02}, {"label": {"en": "(a) $v_t$ at $t = 11.7$ d", "ro": "(a) $v_t$ la $t = 11.7$ d"}, "value": 5724, "unit": "km/s", "tolerance": 0.02}, {"label": {"en": "(a) $v_t$ at $t = 21.4$ d", "ro": "(a) $v_t$ la $t = 21.4$ d"}, "value": 3644, "unit": "km/s", "tolerance": 0.02}, {"label": {"en": "(a) $v_t$ at $t = 32.4$ d", "ro": "(a) $v_t$ la $t = 32.4$ d"}, "value": 2819, "unit": "km/s", "tolerance": 0.02}, {"label": {"en": "(a) $v_t$ at $t = 42.5$ d", "ro": "(a) $v_t$ la $t = 42.5$ d"}, "value": 2444, "unit": "km/s", "tolerance": 0.02}, {"label": {"en": "(c) Distance $D$, from the line", "ro": "(c) Distanța $D$, din dreaptă"}, "value": 48, "unit": "kpc", "tolerance": 0.03}, {"label": {"en": "(c) $t_0$, from the line", "ro": "(c) $t_0$, din dreaptă"}, "value": 1, "unit": "d", "range": [0.2, 1.7]}]
 ---
 
 ## Problem

@@ -6,7 +6,8 @@ year: 2020
 round: Seniori 1
 topics: [Photometry, Stellar physics, Radiation]
 difficulty: 3
-answer: a) 56,8%, b) 18%, c) 6,37 ani, d) 4,4 km
+answer: a) 56,8%, b) 22,7% (baremul dă 18%, cu raportul razelor inversat), c) 6,37 ani, d) 4,4 km
+numericParts: [{"label": {"en": "a) Decrease in luminosity", "ro": "a) Scăderea luminozității"}, "value": 56.8, "unit": "%", "toleranceAbs": 0.5}, {"label": {"en": "b) Decrease in temperature", "ro": "b) Scăderea temperaturii"}, "value": 22.7, "unit": "%", "toleranceAbs": 0.7}, {"label": {"en": "c) Time visible to the naked eye (limit $6^\\text{m}$)", "ro": "c) Cât timp este vizibilă cu ochiul liber (limita $6^\\text{m}$)"}, "value": 6.37, "unit": "ani", "tolerance": 0.03}, {"label": {"en": "d) Radius of the black hole", "ro": "d) Raza găurii negre"}, "value": 4.42, "unit": "km", "tolerance": 0.05}]
 ---
 
 ## Problem
@@ -37,9 +38,11 @@ $$ \Delta L = L_i - L_f = 0,568 L_i \implies \frac{\Delta L}{L_i} = 56,8\% $$
 $$ L_i = 4\pi R_i^2 \sigma T_i^4 \quad \text{și} \quad L_f = 4\pi R_f^2 \sigma T_f^4 $$
 Obținem ecuația raportului:
 $$ \frac{L_i}{L_f} = \frac{R_i^2 T_i^4}{R_f^2 T_f^4} \implies \frac{T_f}{T_i} = \sqrt[4]{\frac{L_f R_i^2}{L_i R_f^2}} $$
-Știind că $R_f = 1,1 R_i$ (creștere cu 10%), raportul $\frac{T_f}{T_i}$ duce la un factor invers $T_i / T_f \approx 1,18$. 
+Știind că $R_f = 1,1 R_i$ (creștere cu 10%), raportul $\frac{T_f}{T_i}$ devine $\sqrt[4]{\frac{0,432}{1,21}} \approx 0,773$.
 Scăderea de temperatură față de cea inițială este de:
-$$ \frac{\Delta T}{T_i} \approx 18\% $$
+$$ \frac{\Delta T}{T_i} = 1 - 0,773 \approx 22,7\% $$
+
+**Notă:** baremul oficial indică $18\%$: el inversează raportul razelor și obține $T_i / T_f \approx 1,18$ în loc de $1,29$. Căsuța de răspuns verifică valoarea recalculată.
 
 **c)** Limita de vizibilitate a ochilui liber este magnitudinea $m_{lim} = 6^\text{m}$. Intervalul de timp $\Delta t$ în care steaua scade în strălucire de la $m_{max} = -12,6^\text{m}$ până la $6^\text{m}$ este:
 $$ \Delta t = \frac{6^\text{m} - (-12,6^\text{m})}{0,008^\text{m}/\text{zi}} = \frac{18,6}{0,008}\text{ zile} $$

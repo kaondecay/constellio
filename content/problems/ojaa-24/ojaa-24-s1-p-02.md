@@ -7,6 +7,7 @@ round: Seniori 1
 topics: [Stellar physics, Photometry, Galaxies]
 difficulty: 4
 answer: a) 40\text{ mm}, b) \approx 316228\text{ pc}, c) m \approx 4,06 m_S, d) \approx 11,9\text{ pc}
+numericParts: [{"label": {"en": "a) Minimum diameter", "ro": "a) Diametrul minim"}, "value": 40.1, "unit": "mm", "tolerance": 0.05}, {"label": {"en": "b) Distance to the cluster", "ro": "b) Distanța până la roi"}, "value": 316200, "unit": "pc", "tolerance": 0.05}, {"label": {"en": "c) Mass of a star (relation $L \\propto M^{3.5}$)", "ro": "c) Masa unei stele (relația $L \\propto M^{3{,}5}$)"}, "value": 4.07, "unit": "M_\\odot", "tolerance": 0.05}, {"label": {"en": "d) Mean distance between two stars", "ro": "d) Distanța medie dintre două stele"}, "value": 11.9, "unit": "pc", "range": [9.3, 12.2]}]
 ---
 
 ## Problem

@@ -15,6 +15,7 @@ topics: [Instruments, Magnitudes, Galaxies]
 difficulty: 3
 
 answer: $d_0 = 29\text{ kpc}$; $d_{\text{ISM}} = 18.73\text{ kpc}$
+numericParts: [{"label": {"en": "1. Maximum distance without extinction", "ro": "1. Distanța maximă fără extincție"}, "value": 28.5, "unit": "kpc", "tolerance": 0.05}, {"label": {"en": "2. Maximum distance with extinction", "ro": "2. Distanța maximă cu extincție"}, "value": 18.6, "unit": "kpc", "tolerance": 0.04}]
 
 ---
 

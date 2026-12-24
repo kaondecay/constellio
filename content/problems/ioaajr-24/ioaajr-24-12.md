@@ -14,7 +14,8 @@ topics: [Stellar physics, Radiation, Instruments]
 
 difficulty: 4
 
-answer: $\lambda_{\max} = 57.96\text{ }\mu\text{m}$; $r_{\text{cloud}} = 120 R_{\odot}$; $\theta = 0.580''$; $D_{\text{tele}} = 25.4\text{ m}$
+answer: $\lambda_{\max} = 57.96\text{ }\mu\text{m}$; $r_{\text{cloud}} = 120\text{ pc} \approx 5.3 \times 10^{9} R_{\odot}$ (official key: $120 R_{\odot}$, a slip in the unit); $\theta = 0.580''$; $D_{\text{tele}} = 25.4\text{ m}$
+numericParts: [{"label": {"en": "1. $\\lambda_{\\max}$ (emitted)", "ro": "1. $\\lambda_{\\max}$ (emisă)"}, "value": 57.96, "unit": "\\mu\\text{m}", "tolerance": 0.02}, {"label": {"en": "2. Radius of the dust cloud", "ro": "2. Raza norului de praf"}, "value": 120.4, "unit": "pc"}, {"label": {"en": "3. $\\theta$, as radius of the cloud over its distance, for $H_0 = 70\\ \\text{km s}^{-1}\\,\\text{Mpc}^{-1}$", "ro": "3. $\\theta$, ca raport între raza norului și distanța lui, pentru $H_0 = 70\\ \\text{km s}^{-1}\\,\\text{Mpc}^{-1}$"}, "value": 0.58, "unit": "''"}, {"label": {"en": "4. Minimum aperture for the $\\theta$ of part 3 (Rayleigh criterion)", "ro": "4. Apertura minimă pentru $\\theta$ de la punctul 3 (criteriul Rayleigh)"}, "value": 25.4, "unit": "m"}]
 
 ---
 
@@ -53,7 +54,9 @@ $$\lambda_{\max}=\frac{2.898\times10^{-3}}{50}=57.96\times10^{-6}\text{ m}=57.96
 
 $$R_{\text{dust}}=R_{\odot}\sqrt{\frac{L_{\text{dust}}}{L_{\odot}}\left(\frac{T_{\odot}}{T_{\text{dust}}}\right)^{4}}$$
 
-$$R_{\text{dust}}=R_{\odot}\sqrt{(1.6\times10^{11})\left(\frac{5778}{50}\right)^{4}}\approx120 R_{\odot}$$
+$$R_{\text{dust}}=R_{\odot}\sqrt{(1.6\times10^{11})\left(\frac{5778}{50}\right)^{4}}\approx5.34\times10^{9} R_{\odot}\approx120\text{ pc}$$
+
+**Note:** The official solution writes this result as $120 R_{\odot}$, but its own formula gives $5.34\times10^{9} R_{\odot}$, which is $120\text{ pc}$. Its angle and aperture below follow from $120\text{ pc}$. The answer box checks the radius in parsecs.
 
 3. Distance to the cloud using Hubble's law $d_{\text{dust}}=\frac{cz}{H_{0}}$:
 
@@ -61,7 +64,7 @@ $$d_{\text{dust}}=\frac{0.01\times2.998\times10^{5}}{70}\text{ Mpc}=42.83\text{ 
 
 Angular size:
 
-$$\theta=\frac{R_{\text{dust}}}{d_{\text{dust}}}\text{ rad}=\frac{120\times 6.955\times10^{8}\text{ m}}{42.83\times3.086\times10^{22}\text{ m}}\text{ rad}=0.580^{\prime\prime}$$
+$$\theta=\frac{R_{\text{dust}}}{d_{\text{dust}}}\text{ rad}=\frac{120\times 3.086\times10^{16}\text{ m}}{42.83\times3.086\times10^{22}\text{ m}}\text{ rad}=0.580^{\prime\prime}$$
 
 4. Accounting for redshift, the observed peak wavelength is:
 

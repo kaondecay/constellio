@@ -7,6 +7,7 @@ round: Theory
 topics: [Spherical Trigonometry, Solar Time, Geometry]
 difficulty: 2
 answer: $d_{min} = 0.49 \text{ m}$, $d_{max} = 1.01 \text{ m}$
+numericParts: [{"label": {"en": "Minimum distance", "ro": "Distanța minimă"}, "value": 0.491, "unit": "m", "toleranceAbs": 0.007}, {"label": {"en": "Maximum distance (at least 3 significant digits)", "ro": "Distanța maximă (cel puțin 3 cifre semnificative)"}, "value": 1.008, "unit": "m", "toleranceAbs": 0.007}]
 ---
 
 ## Problem

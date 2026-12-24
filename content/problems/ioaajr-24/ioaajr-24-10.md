@@ -15,6 +15,7 @@ topics: [Binaries and Variables]
 difficulty: 4
 
 answer: $\frac{m_2^3\sin^3 i}{(m_1+m_2)^2} = \frac{v_{1,\text{obs}}^3 P}{2\pi G}$; $m_1 = 3.2 M_{\odot}$, $m_2 = 4.9 M_{\odot}$ (Lower Limit)
+numericParts: [{"label": {"en": "2. Mass $m_1$ (for $\\sin i = 1$)", "ro": "2. Masa $m_1$ (pentru $\\sin i = 1$)"}, "value": 3.24, "unit": "M_\\odot"}, {"label": {"en": "2. Mass $m_2$ (for $\\sin i = 1$)", "ro": "2. Masa $m_2$ (pentru $\\sin i = 1$)"}, "value": 4.86, "unit": "M_\\odot"}]
 
 ---
 

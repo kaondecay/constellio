@@ -6,7 +6,8 @@ year: 2011
 round: Juniori, Seniori
 topics: [Instruments, Stellar physics, Photometry]
 difficulty: 4
-answer: a) -1,26; b) 3,158 \cdot 10^4 L_{\odot}; c) 8,90; d) 15,27 M_{\odot}
+answer: a) -1,26; b) 3,158 \cdot 10^4 L_{\odot}; c) 8,90; d) \approx 4,3 M_{\odot} \text{ (baremul dă greșit }15,27 M_{\odot}\text{)}
+numericParts: [{"label": {"en": "a) Absolute magnitude of the initial star", "ro": "a) Magnitudinea absolută a stelei inițiale"}, "value": -1.26, "unit": "mag", "toleranceAbs": 0.05}, {"label": {"en": "b) Luminosity of the giant", "ro": "b) Luminozitatea gigantei"}, "value": 31600, "unit": "L_\\odot"}, {"label": {"en": "c) Apparent magnitude of the giant", "ro": "c) Magnitudinea aparentă a gigantei"}, "value": 8.9, "unit": "mag", "toleranceAbs": 0.05}, {"label": {"en": "d) Mass of the giant (relation $L \\propto M^{3.8}$ or $L \\propto M^{3.5}$)", "ro": "d) Masa gigantei (relația $L \\propto M^{3{,}8}$ sau $L \\propto M^{3{,}5}$)"}, "value": 4.3, "unit": "M_\\odot", "range": [4.1, 5.1]}]
 ---
 
 ## Problem
@@ -21,7 +22,7 @@ Se consideră luminozitatea soarelui $L_\odot=3,86\cdot 10^{26}\text{ W}$, $M_\o
 
 ## Solution
 
-**Notă:** La d), rezultatul oficial $15,27 M_\odot$ este greșit: relația masă-luminozitate este valabilă pe secvența principală, deci trebuie folosită luminozitatea inițială $L_i \approx 255,9 L_\odot$, nu cea a gigantei. Rezultă $M' \approx 4,3 M_\odot$ (cu exponentul 3,8 din barem; cu exponentul 3,5, $\approx 4,9 M_\odot$).
+**Notă:** La d), rezultatul oficial $15,27 M_\odot$ este greșit: relația masă-luminozitate este valabilă pe secvența principală, deci trebuie folosită luminozitatea inițială $L_i \approx 255,9 L_\odot$, nu cea a gigantei. Rezultă $M' \approx 4,3 M_\odot$ (cu exponentul 3,8 din barem; cu exponentul 3,5, $\approx 4,9 M_\odot$). Căsuța de răspuns acceptă ambele valori.
 
 **a)**
 Magnitudinea limită a unui instrument vizual este dată de ecuația referitoare la ochiul liber, plus câștigul dat de diametrul obiectivului:

@@ -7,6 +7,7 @@ round: Seniori
 topics: [Spherical astronomy, Galaxies, Photometry]
 difficulty: 4
 answer: a) \mu=0,056"/an, v_r=-12 km/s, v_t=6,5 km/s; b) d_{min}=11,6 pc peste 1,5 milioane ani; c) 0,7^{m}
+numericParts: [{"label": {"en": "a) Total proper motion $\\mu$, in arcseconds per year", "ro": "a) Mișcarea proprie totală $\\mu$, în secunde de arc pe an"}, "value": 0.0564, "unit": "'' / an", "tolerance": 0.05}, {"label": {"en": "a) Radial velocity (negative when approaching)", "ro": "a) Viteza radială (negativă la apropiere)"}, "value": -12, "unit": "km/s", "tolerance": 0.03}, {"label": {"en": "a) Tangential velocity", "ro": "a) Viteza transversală"}, "value": 6.51, "unit": "km/s", "tolerance": 0.05}, {"label": {"en": "b) Time until the minimum distance", "ro": "b) Timpul până la distanța minimă"}, "value": 1530000, "unit": "ani", "tolerance": 0.05}, {"label": {"en": "b) Minimum distance", "ro": "b) Distanța minimă"}, "value": 11.62, "unit": "pc", "tolerance": 0.03}, {"label": {"en": "c) Apparent magnitude at that moment", "ro": "c) Magnitudinea aparentă în acel moment"}, "value": 0.704, "unit": "mag", "toleranceAbs": 0.05}]
 ---
 
 ## Problem

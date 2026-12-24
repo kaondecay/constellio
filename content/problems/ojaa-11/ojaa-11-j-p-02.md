@@ -7,6 +7,7 @@ round: Juniori
 topics: [Planetary science, Instruments]
 difficulty: 3
 answer: 780,64 zile; 2,73 ore
+numericParts: [{"label": {"en": "Time between consecutive greatest eastern elongations", "ro": "Intervalul dintre elongațiile maxime orientale consecutive"}, "value": 779.9, "unit": "zile", "toleranceAbs": 3}, {"label": {"en": "Time the Earth is visible at greatest western elongation, in hours", "ro": "Cât timp este vizibil Pământul la elongație maximă occidentală, în ore"}, "value": 2.73, "unit": "ore", "range": [2.65, 2.85]}]
 ---
 
 ## Problem

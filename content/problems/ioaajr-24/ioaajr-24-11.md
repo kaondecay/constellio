@@ -15,6 +15,7 @@ topics: [Cosmology, Distance Ladder]
 difficulty: 3
 
 answer: $\rho_c = \frac{3H_0^2}{8\pi G}$; $\rho_c = 9.20 \times 10^{-27}\text{ kg m}^{-3}$; $N = 90$
+numericParts: [{"label": {"en": "2. Critical density $\\rho_c$, for $H_0 = 70\\ \\text{km s}^{-1}\\,\\text{Mpc}^{-1}$", "ro": "2. Densitatea critică $\\rho_c$, pentru $H_0 = 70\\ \\text{km s}^{-1}\\,\\text{Mpc}^{-1}$"}, "value": 9.2e-27, "unit": "\\text{kg/m}^3"}, {"label": {"en": "3. Number of tennis balls, for the same $H_0$", "ro": "3. Numărul de mingi de tenis, pentru același $H_0$"}, "value": 89.5}]
 
 ---
 

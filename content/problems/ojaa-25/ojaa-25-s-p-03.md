@@ -6,7 +6,8 @@ year: 2025
 round: Seniori
 topics: [Stellar physics, Binaries and Variables, Optics and Detectors]
 difficulty: 5
-answer: a) 53,01 \text{ UA}, b) M_1=1,74\cdot 10^{31}\text{ kg}, M_2=5,28\cdot 10^{31}\text{ kg}, c) \alpha=3,56, d) FOV = 11,54\text{ arcsec}, e) \approx 17\text{ pixeli}, f) 21\text{ kpc}, g) 1,47 \cdot 10^{14}\text{ fotoni}
+answer: a) 53,01 \text{ UA}, b) M_1=1,74\cdot 10^{31}\text{ kg}, M_2=5,28\cdot 10^{31}\text{ kg}, c) \alpha=3,56, d) FOV = 11,54\text{ arcsec}, e) \approx 53\text{ pixeli (baremul dă 17, fără factorul }\pi\text{)}, f) 21\text{ kpc}, g) 1,47 \cdot 10^{14}\text{ fotoni}
+numericParts: [{"label": {"en": "a) Distance between the stars", "ro": "a) Distanța dintre stele"}, "value": 53, "unit": "UA", "tolerance": 0.03}, {"label": {"en": "b) Mass $M_1$", "ro": "b) Masa $M_1$"}, "value": 1.74e31, "unit": "kg", "tolerance": 0.05}, {"label": {"en": "b) Mass $M_2$", "ro": "b) Masa $M_2$"}, "value": 5.28e31, "unit": "kg", "tolerance": 0.05}, {"label": "c) $\\alpha$", "value": 3.53, "toleranceAbs": 0.05}, {"label": {"en": "d) Image scale", "ro": "d) Scala imaginii"}, "value": 6.1e-4, "unit": "'' / pixel", "tolerance": 0.03}, {"label": {"en": "d) Field of view, along one side of the sensor", "ro": "d) Câmpul de vizualizare, pe o latură a senzorului"}, "value": 11.55, "unit": "''", "tolerance": 0.03}, {"label": {"en": "e) Number of pixels in the first diffraction maximum (radius $1.22\\,\\lambda/D$)", "ro": "e) Numărul de pixeli din primul maxim de difracție (raza $1{,}22\\,\\lambda/D$)"}, "value": 53, "unit": "pixeli", "range": [49, 57]}, {"label": {"en": "f) Maximum distance $\\Delta$", "ro": "f) Distanța maximă $\\Delta$"}, "value": 21.1, "unit": "kpc"}, {"label": {"en": "g) Number of photons collected", "ro": "g) Numărul de fotoni colectați"}, "value": 1.47e14, "tolerance": 0.05}]
 ---
 
 ## Problem
@@ -67,10 +68,12 @@ $$ \theta \cong 1,22 \frac{392 \cdot 10^{-9}}{39,3} \cong 12,17 \cdot 10^{-9}\te
 Raza primului maxim de difracție în planul focal este:
 $$ R_1 = f \cdot \theta(\text{rad}) = 743,4 \cdot 12,17 \cdot 10^{-9} = 9,047 \cdot 10^{-6}\text{ m} $$
 În pixeli, aceasta înseamnă $R_1 = \frac{9,047 \cdot 10^{-6}}{2,2 \cdot 10^{-6}} \cong 4\text{ px}$.
-Aria primului maxim de difracție este $A_1 = \pi R_1^2 = 81,85 \cdot 10^{-12}\text{ m}^2$.
+Aria primului maxim de difracție este $A_1 = \pi R_1^2 = 257,1 \cdot 10^{-12}\text{ m}^2$.
 Aria unui pixel este $A_{pixel} = (2,2 \cdot 10^{-6})^2 = 4,84 \cdot 10^{-12}\text{ m}^2$.
 Numărul de pixeli impresionați va fi:
-$$ N_{1pix} = \frac{A_1}{A_{pixel}} \cong 17\text{ pixeli} $$
+$$ N_{1pix} = \frac{A_1}{A_{pixel}} \cong 53\text{ pixeli} $$
+
+**Notă:** la e), baremul oficial indică $17$ pixeli: valoarea lui pentru arie, $81,85 \cdot 10^{-12}\text{ m}^2$, este $R_1^2$, fără factorul $\pi$. Căsuța de răspuns verifică valoarea recalculată.
 
 **f.** Pentru a putea distinge cele două componente, distanța unghiulară trebuie să corespundă razei primului maxim de difracție ($\theta = 0,0025\text{ arcsec}$).
 Distanța liniară $a = 53,01\text{ UA}$ ne permite determinarea distanței sistemului $\Delta$:

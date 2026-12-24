@@ -7,6 +7,7 @@ round: Seniori 2
 topics: [Instruments, Optics and Detectors, Photometry]
 difficulty: 4
 answer: a) Se distinge (\Delta \approx 16,44'' > \theta_{min} \approx 0,22''), b) m_s \approx -1,46^\text{m}, vizibilă cu ochiul liber, c) 16,03^\text{m}, d) h_{max} = 28^\circ 20' 34''
+numericParts: [{"label": {"en": "b) Magnitude of the system", "ro": "b) Magnitudinea sistemului"}, "value": -1.46, "unit": "mag", "toleranceAbs": 0.02}, {"label": {"en": "c) Limiting magnitude of the telescope (naked eye: $6^\\text{m}$)", "ro": "c) Magnitudinea limită a telescopului (ochiul liber: $6^\\text{m}$)"}, "value": 16.04, "unit": "mag", "toleranceAbs": 0.1}, {"label": {"en": "d) Altitude at upper culmination, in decimal degrees", "ro": "d) Înălțimea la culminația superioară, în grade zecimale"}, "value": 28.343, "unit": "°", "toleranceAbs": 0.05}]
 ---
 
 ## Problem

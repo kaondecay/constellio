@@ -7,6 +7,7 @@ round: Theory
 topics: [Cosmology, Doppler Effect, Blackbody Radiation]
 difficulty: 2
 answer: $T(\theta) \approx T_{0}(1 - \beta\cos\theta)$; $v_{MW} = 620 \text{ km/s}$; $T_{min} \approx 2.99 \text{ K}$
+numericParts: [{"label": "(b) $v_{MW}$", "value": 620, "unit": "km/s", "tolerance": 0.02}, {"label": {"en": "(c) $T_{\\min}$ (at least 3 significant digits)", "ro": "(c) $T_{\\min}$ (cel puțin 3 cifre semnificative)"}, "value": 2.991, "unit": "K", "toleranceAbs": 0.004}]
 ---
 
 ## Problem
