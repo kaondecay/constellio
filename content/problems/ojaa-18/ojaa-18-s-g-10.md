@@ -6,7 +6,7 @@ year: 2018
 round: Seniori
 topics: [Spherical astronomy]
 difficulty: 2
-answer: b
+answer: b (barem oficial; calculul exact dă circa 99 500 km, fără variantă corectă)
 ---
 
 ## Problem

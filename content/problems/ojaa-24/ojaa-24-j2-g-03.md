@@ -6,7 +6,7 @@ year: 2024
 round: Juniori 2
 topics: [Planetary science, Spherical astronomy]
 difficulty: 2
-answer: a
+answer: a (barem oficial; toate planetele din listă au mișcare retrogradă, fără variantă corectă)
 ---
 
 ## Problem

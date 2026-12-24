@@ -6,7 +6,7 @@ year: 2023
 round: Seniori 1
 topics: [Celestial mechanics]
 difficulty: 3
-answer: b
+answer: c
 ---
 
 ## Problem
@@ -20,6 +20,8 @@ d) 6,34 m/s
 
 ## Solution
 
-Cheia din barem este **b**. Observație: viteza de evadare $v = \sqrt{2GM/R} = R\sqrt{\tfrac{8\pi G\rho}{3}} \approx 5{,}9$ m/s, în timp ce $\sqrt{GM/R} \approx 4{,}18$ m/s (prima viteză cosmică) este valoarea apropiată de opțiunea b); răspunsul de mai jos urmează baremul.
+**Notă:** În baremul oficial, varianta **b** este marcată incorect drept corectă. Varianta corectă este **c**.
 
-Răspuns corect: **b**.
+Viteza de evadare este $v = \sqrt{2GM/R} = R\sqrt{\tfrac{8\pi G\rho}{3}} \approx 5{,}9$ m/s, în timp ce $\sqrt{GM/R} \approx 4{,}18$ m/s (prima viteză cosmică) este valoarea apropiată de opțiunea b). Cea mai apropiată variantă de viteza de evadare este 5,81 m/s.
+
+Răspuns corect: **c**.

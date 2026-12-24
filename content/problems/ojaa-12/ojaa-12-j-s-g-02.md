@@ -6,7 +6,7 @@ year: 2012
 round: Juniori, Seniori
 topics: [Distance Ladder, Cosmology]
 difficulty: 1
-answer: A
+answer: A (barem oficial; și variantele B, C și D sunt metode valide)
 ---
 
 ## Problem

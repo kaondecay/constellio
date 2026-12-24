@@ -6,7 +6,7 @@ year: 2025
 round: Juniori
 topics: [Coordinates]
 difficulty: 2
-answer: d
+answer: d (barem oficial; răspunsul se referă la data probei)
 ---
 
 ## Problem

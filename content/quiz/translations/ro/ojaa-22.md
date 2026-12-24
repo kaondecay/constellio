@@ -39,17 +39,3 @@ $$ T_X = d_X^{3/2} = (660{,}69)^{1{,}5} \approx 1699{,}7\text{ ani} $$
 adică aproximativ 1700 de ani.
 Răspuns corect: **c**.
 
-=== ojaa-22-s1-g-08
-Dacă Soarele ar deveni o gaură neagră, diametrul lui s-ar reduce la aproximativ: (Raza actuală a Soarelui este $R_{Soare} = 696\,000$ km, iar masa $M_{Soare}=2\cdot 10^{30}$ kg.)
-
-## Choices
-- 3 m
-- 3 km
-- 30 km
-- 3000 km
-
-## Solution
-Raza orizontului evenimentelor (raza Schwarzschild) este:
-$$ R_s = \frac{2 G M_{Soare}}{c^2} = \frac{2 \times 6{,}67 \times 10^{-11} \times 2 \times 10^{30}}{(3 \times 10^8)^2} \approx 2{,}96 \times 10^3\text{ m} \approx 3\text{ km} $$
-Diametrul ar fi de aproximativ 6 km; dintre variante, cea mai apropiată ca ordin de mărime este 3 km (care este de fapt raza Schwarzschild), răspunsul din barem.
-Răspuns corect: **b**.

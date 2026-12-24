@@ -205,8 +205,8 @@ const COVERED = new Set(HANDWRITTEN_ALL.map((q) => q.problem?.id).filter(Boolean
 
 /**
  * Problem-bank grile kept out of the quiz, hand-written copies included, so
- * no player is marked wrong by a bad key. The problem-bank page and its notes
- * are unchanged. Any other copy of the same question with the same key goes
+ * no player is marked wrong by a bad key. The problem-bank page stays up: it
+ * grades the right choice, or shows a note and no verdict. Any other copy of the same question with the same key goes
  * too (see EXCLUDED_IDS).
  */
 export const EXCLUDED_PROBLEMS: Record<string, string> = {
@@ -218,13 +218,10 @@ export const EXCLUDED_PROBLEMS: Record<string, string> = {
   "ojaa-12-j-s-g-08": "key A (noon); the Sun is never at the zenith in Romania, so the situation is impossible (B)",
   "ojaa-15-j-s-g-05": "key B (Small Magellanic Cloud); M31 is the Andromeda Galaxy (D)",
   "ojaa-15-j-s-g-06": "key D (much more than 80%); dark matter is about 85% of all matter",
-  "ojaa-16-j-g-01": "key A (June-July); Vega is up all night then; seen only at dusk and before dawn in December-January (D)",
-  "ojaa-16-s-g-03": "key D (Scorpius); 4 days before the 9 March 2016 new Moon it is ~50° west of the Sun, in Sagittarius (B)",
   "ojaa-17-s-g-01": "key A (3·10⁻³ AU); the Hill radius 1.52·(m/3M)^(1/3) is ≈ 7.2·10⁻³ AU, matching no choice",
   "ojaa-17-s-g-07": "key A (29.39·10⁴ km); R₁ = 20 km·√(T₁/T₂) ≈ 18.6·10⁴ km, matching no choice",
   "ojaa-18-j-g-06": "key B (94,333 km) needs 0.7° rounded to 0.012 rad; 384,000 − 2R/tan 0.7° ≈ 99,500 km (closest D)",
   "ojaa-18-j-g-07": "key D (200 km); the outer Van Allen belt reaches about 60,000 km (B)",
-  "ojaa-19-j-g-01": "key B (first quarter); facing each other swaps left and right, so an Earth lit on the right means a last-quarter Moon (D)",
   "ojaa-19-s1-g-09": "key B (4.16 m/s) is the circular orbital speed; escape speed is √2 larger, ≈ 5.9 m/s (C)",
   "ojaa-20-j-g-03": "key D (3 February); crossing the 180° meridian eastwards repeats a day: 31 January (A)",
   "ojaa-23-j2-g-07": "key D (83.91·10⁻⁴″) divides by 3600 instead of multiplying; 30 ly is 9.2 pc, a parallax of ≈ 0.109″, matching no choice",
@@ -236,6 +233,11 @@ export const EXCLUDED_PROBLEMS: Record<string, string> = {
   "ojaa-24-j2-g-03": "key A (Mercury); every planet listed, Mercury included, shows retrograde motion",
   "ojaa-24-s2-g-06": "key C (approaching); a redshift means the star is receding (D)",
   "onaa-18-s-g-10": "key B is m·√(v_r²+v_t²), not a kinetic energy; ½mv² = 1.3·10⁹ J is not offered",
+  // Our copy of the key was wrong, the official one was right. Fixed in the bank
+  // and the quiz files; still left out until each question is reviewed.
+  "ojaa-16-j-g-01": "key was copied as A, the official key is D (December-January); fixed, waiting for review",
+  "ojaa-16-s-g-03": "key was copied as D, the official key is B (Sagittarius); fixed, but the stem does not give the year (2016)",
+  "ojaa-19-j-g-01": "key was copied as B, the official key is D (last quarter); fixed, waiting for review",
   // No single defensible answer.
   "ojaa-11-j-s-g-01": "the options were edited in transcription and the solution names a different key (C) than the quiz (D)",
   "ojaa-12-j-s-g-02": "key A only, but B, C and D are also valid distance methods",

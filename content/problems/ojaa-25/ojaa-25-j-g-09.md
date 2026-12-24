@@ -6,7 +6,7 @@ year: 2025
 round: Juniori
 topics: [Distance Ladder]
 difficulty: 1
-answer: a
+answer: a (barem oficial; și varianta c este o definiție uzuală a parsecului)
 ---
 
 ## Problem

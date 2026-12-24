@@ -6,7 +6,7 @@ year: 2022
 round: Seniori 2
 topics: [Binaries and Variables, Spectroscopy]
 difficulty: 4
-answer: c
+answer: c (barem oficial; datele din enunț nu determină viteza centrului de masă)
 ---
 
 ## Problem

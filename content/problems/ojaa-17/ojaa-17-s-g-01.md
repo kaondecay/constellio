@@ -6,7 +6,7 @@ year: 2017
 round: Seniori
 topics: [Celestial mechanics]
 difficulty: 2
-answer: a
+answer: a (barem oficial; din datele problemei rezultă circa 0,0072 ua, fără variantă corectă)
 ---
 
 ## Problem

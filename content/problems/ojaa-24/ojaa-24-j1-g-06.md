@@ -6,7 +6,7 @@ year: 2024
 round: Juniori 1
 topics: [Spherical astronomy, Celestial mechanics]
 difficulty: 3
-answer: b
+answer: b (barem oficial; la eclipsă, umbra Pământului este deasupra orizontului, fără variantă corectă)
 ---
 
 ## Problem

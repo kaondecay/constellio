@@ -6,7 +6,7 @@ year: 2023
 round: Juniori 2
 topics: [Distance Ladder]
 difficulty: 2
-answer: D
+answer: D (barem oficial; paralaxa corectă este de circa 0,11 secunde de arc, fără variantă corectă)
 ---
 
 ## Problem

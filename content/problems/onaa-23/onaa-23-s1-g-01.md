@@ -6,7 +6,7 @@ year: 2023
 round: Seniori 1
 topics: [Spherical astronomy]
 difficulty: 3
-answer: c
+answer: c (barem oficial; aberația nu este nulă în planul eclipticii, fără variantă corectă)
 ---
 
 ## Problem

@@ -6,7 +6,7 @@ year: 2024
 round: Seniori 2
 topics: [Celestial mechanics, Spectroscopy]
 difficulty: 2
-answer: c
+answer: d
 ---
 
 ## Problem
@@ -19,7 +19,9 @@ d. Se îndepărtează, $v=0,01\cdot c$
 
 ## Solution
 
+**Notă:** În baremul oficial, varianta **c** este marcată incorect drept corectă. Varianta corectă este **d**.
+
 Modulul vitezei se calculează aplicând formula nerelativistă a efectului Doppler:
 $$ v = c \frac{\Delta\lambda}{\lambda_0} = c \frac{6,56}{656} = 0,01 c $$
-O deplasare spre roșu ($\Delta\lambda > 0$) implică îndepărtarea sursei (ceea ce corespunde fizic cu opțiunea d). Cu toate acestea, baremul oficial al concursului indică litera **c** ca fiind răspunsul corect evaluat. 
-Răspuns corect (conform barem): **c**.
+O deplasare spre roșu ($\Delta\lambda > 0$) implică îndepărtarea sursei (opțiunea d); la apropiere, linia ar fi deplasată spre albastru.
+Răspuns corect: **d**.

@@ -6,7 +6,7 @@ year: 2019
 round: Seniori 1
 topics: [Celestial mechanics]
 difficulty: 2
-answer: b
+answer: c
 ---
 
 ## Problem
@@ -19,9 +19,12 @@ d. $6,34\text{ m/s}$
 
 ## Solution
 
+**Notă:** În baremul oficial, varianta **b** este marcată incorect drept corectă. Varianta corectă este **c**.
+
 Calculăm masa asteroidului:
 $$ M = \rho V = \rho \frac{4\pi R^3}{3} = 1,308 \cdot 10^{15}\text{ kg} $$
 Viteza de evadare este:
 $$ v = \sqrt{\frac{2 K M}{R}} $$
-(Notă din barem: baremul folosește formula pentru prima viteză cosmică sau comite o eroare omițând factorul 2 în notația scrisă, scriind $v = \sqrt{\frac{kM}{R}} = 4,16\text{ m/s}$. Cu toate acestea, calculul indică valoarea numerică de $4,16\text{ m/s}$.)
-Răspuns corect: **b**.
+Numeric, $v = \sqrt{\frac{2 \cdot 6,67 \cdot 10^{-11} \cdot 1,308 \cdot 10^{15}}{5 \cdot 10^3}} \approx 5,9\text{ m/s}$, cea mai apropiată variantă fiind $5,81\text{ m/s}$.
+Baremul omite factorul 2 și calculează $v = \sqrt{\frac{KM}{R}} = 4,16\text{ m/s}$, care este prima viteză cosmică (viteza pe o orbită circulară la suprafață), nu viteza de evadare.
+Răspuns corect: **c**.

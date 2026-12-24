@@ -6,7 +6,7 @@ year: 2011
 round: Juniori, Seniori
 topics: [Coordinates, Spherical astronomy]
 difficulty: 1
-answer: b (Conform baremului; științific, Soarele se află în Săgetător)
+answer: b
 ---
 
 ## Problem
@@ -19,5 +19,5 @@ d. Vărsător;
 
 ## Solution
 
-Noaptea cea mai lungă a emisferei nordice are loc la solstițiul de iarnă (21-22 decembrie). În această perioadă (în epoca actuală), Soarele se află în constelația Săgetătorului. Barem oficial: **b**. (Notă: În barem, opțiunea corectă pentru întrebarea 3 este listată "b").
+Noaptea cea mai lungă a emisferei nordice are loc la solstițiul de iarnă (21-22 decembrie). În această perioadă (în epoca actuală), Soarele se află în constelația Săgetătorului. Barem oficial: **b**. (Notă: În barem, opțiunea corectă pentru întrebarea 3 este listată "b". Conform baremului; științific, Soarele se află în Săgetător, deci cele două coincid.)
 

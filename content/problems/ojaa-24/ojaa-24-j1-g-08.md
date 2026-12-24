@@ -6,7 +6,7 @@ year: 2024
 round: Juniori 1
 topics: [Instruments, Optics and Detectors]
 difficulty: 1
-answer: b
+answer: c
 ---
 
 ## Problem
@@ -19,6 +19,7 @@ d. Iluziile optice care fac sursele de lumină palidă să pâlpâie.
 
 ## Solution
 
-*(Notă: Științific, "clipirea" (scintilația) este cauzată de refracția neregulată prin straturile turbulente ale atmosferei (varianta c). Totuși, conform baremului oficial OJAA-2024 J1, răspunsul indicat ca fiind corect a fost b.)* 
-Urmărind baremul oficial, opțiunea aleasă este cea legată de cantitățile variabile (influența) atmosferei.
-Răspuns corect: **b**.
+**Notă:** În baremul oficial, varianta **b** este marcată incorect drept corectă. Varianta corectă este **c**.
+
+"Clipirea" (scintilația) este cauzată de refracția neregulată prin straturile turbulente ale atmosferei: indicele de refracție variază cu temperatura și densitatea aerului, iar direcția și intensitatea luminii care ajunge la ochi se schimbă rapid. Absorbția atmosferică slăbește lumina, dar nu produce aceste variații rapide.
+Răspuns corect: **c**.

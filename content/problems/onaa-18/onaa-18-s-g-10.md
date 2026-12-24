@@ -6,7 +6,7 @@ year: 2018
 round: Seniori
 topics: [Celestial mechanics]
 difficulty: 2
-answer: b
+answer: b (barem oficial; energia cinetică este de circa 1,3 GJ, fără variantă corectă)
 ---
 
 ## Problem

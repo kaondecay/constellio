@@ -113,21 +113,6 @@ $$ T_X = d_X^{3/2} = (660.69)^{1.5} \approx 1699.7\text{ years} $$
 That is about 1700 years.
 Correct answer: **c**.
 
-=== ojaa-22-s1-g-08
-If the Sun became a black hole, its diameter would shrink to approximately: (The present radius of the Sun is $R_{Sun} = 696\,000$ km and its mass $M_{Sun}=2\cdot 10^{30}$ kg.)
-
-## Choices
-- 3 m
-- 3 km
-- 30 km
-- 3000 km
-
-## Solution
-The radius of the event horizon (the Schwarzschild radius) is:
-$$ R_s = \frac{2 G M_{Sun}}{c^2} = \frac{2 \times 6.67 \times 10^{-11} \times 2 \times 10^{30}}{(3 \times 10^8)^2} = \frac{26.68 \times 10^{19}}{9 \times 10^{16}} \approx 2.96 \times 10^3\text{ m} \approx 3\text{ km} $$
-The diameter is about 6 km; of the choices, the closest in order of magnitude is 3 km (which is actually the Schwarzschild radius), the official answer.
-Correct answer: **b**.
-
 === ojaa-22-s1-g-09
 Which are the oldest groups of stars in our galaxy?
 

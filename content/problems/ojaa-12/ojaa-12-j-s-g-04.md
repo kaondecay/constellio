@@ -6,7 +6,7 @@ year: 2012
 round: Juniori, Seniori
 topics: [Celestial mechanics]
 difficulty: 2
-answer: A
+answer: C
 ---
 
 ## Problem
@@ -22,4 +22,8 @@ D. Amândouă afirmațiile sunt adevărate dar A2 nu reprezintă cauza fenomenul
 
 ## Solution
 
-Conform baremului oficial, răspunsul corect indicat este **A**. (Notă: În realitate, planul orbitei lunare face într-adevăr un unghi de aproximativ 5 grade cu ecliptica, iar acesta este motivul pentru care eclipsele se produc doar în sezoanele de eclipse. Totuși, grila a punctat exclusiv opțiunea A).
+**Notă:** În baremul oficial, varianta **A** este marcată incorect drept corectă. Varianta corectă este **C**.
+
+Planul orbitei lunare face într-adevăr un unghi de aproximativ 5 grade cu ecliptica, deci afirmația A2 este adevărată. Din această cauză, eclipsele se produc doar când Luna Nouă sau Luna Plină are loc aproape de un nod al orbitei lunare, adică numai în sezoanele de eclipse. Afirmația A1 este deci adevărată, iar A2 este cauza ei.
+
+Răspuns corect: **C**.

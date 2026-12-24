@@ -6,7 +6,7 @@ year: 2016
 round: Juniori
 topics: [Instruments, Spherical astronomy]
 difficulty: 1
-answer: a
+answer: d
 ---
 
 ## Problem
@@ -19,4 +19,6 @@ d. Decembrie și ianuarie.
 
 ## Solution
 
-Conform baremului, constelația Lira se observă în aceste condiții în lunile de vară. Răspuns corect: **a**.
+În decembrie și ianuarie, Soarele se află în Săgetător și Capricorn, la numai câteva ore de ascensie dreaptă de Vega ($\alpha \approx 18^h37^m$, $\delta \approx +39^\circ$). La latitudinea României, Vega stă deasupra orizontului circa 19 ore pe zi, deci se vede seara spre vest, după apusul Soarelui, apune, apoi răsare din nou înainte de zori. În iunie și iulie, Vega este aproape de opoziția cu Soarele și se vede toată noaptea, nu numai la apus și înainte de răsărit.
+
+Răspuns corect (conform baremului oficial): **d**.

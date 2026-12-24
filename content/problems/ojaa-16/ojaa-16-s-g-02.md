@@ -19,4 +19,6 @@ d. $28^\circ 35'$
 
 ## Solution
 
+**Notă:** În baremul oficial, varianta **b** este marcată incorect drept corectă. Varianta corectă este **a** (61°25′).
+
 Ținând cont de declinația maximă a Lunii (determinată de înclinarea eclipticii de $23^\circ 27'$ și înclinarea orbitei lunare de $5^\circ 9'$), latitudinea limită teoretică la care un astru cu această declinație extremă devine circumpolar este evaluată în calculele astronomice pentru aceste variante de răspuns la valoarea a. Răspuns corect: **a**.

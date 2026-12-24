@@ -6,7 +6,7 @@ year: 2019
 round: Juniori
 topics: [Celestial mechanics, Instruments]
 difficulty: 2
-answer: b
+answer: d
 ---
 
 ## Problem
@@ -19,5 +19,5 @@ d) Ultim Pătrar
 
 ## Solution
 
-Din perspectiva astronautului de la Polul Nord lunar, vederea Pământului cu jumătatea dreaptă luminată indică faptul că Soarele se află în unghi de 90° la dreapta. Prin urmare, de pe Pământ, direcția către Soare este tot la 90° la dreapta față de Lună, ceea ce corespunde jumătății drepte a Lunii fiind iluminată, fenomen caracteristic fazei de Prim Pătrar.
-Răspuns corect: **b**.
+Din perspectiva astronautului de la Polul Nord lunar, vederea Pământului cu jumătatea dreaptă luminată indică faptul că Soarele se află în unghi de 90° la dreapta. Observatorul de pe Pământ (din emisfera nordică) privește în sens opus astronautului, deci stânga și dreapta se inversează: pentru el, Soarele este la stânga Lunii. Se vede luminată jumătatea stângă a Lunii, ceea ce corespunde fazei de Ultim Pătrar.
+Răspuns corect (conform baremului oficial): **d**.

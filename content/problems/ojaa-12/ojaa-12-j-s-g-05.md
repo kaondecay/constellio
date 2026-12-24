@@ -6,7 +6,7 @@ year: 2012
 round: Juniori, Seniori
 topics: [Planetary science, Celestial mechanics]
 difficulty: 1
-answer: A
+answer: A (barem oficial; datele din enunț sunt greșite, fără variantă corectă)
 ---
 
 ## Problem

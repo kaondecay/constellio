@@ -6,7 +6,7 @@ year: 2022
 round: Seniori 2
 topics: [Black Holes]
 difficulty: 2
-answer: b
+answer: b (barem oficial; 3 km este raza, diametrul ar fi de circa 6 km, fără variantă corectă)
 ---
 
 ## Problem

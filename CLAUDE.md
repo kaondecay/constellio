@@ -256,6 +256,8 @@ Wrong or indefensible keys are listed, with the reason, in
 `EXCLUDED_PROBLEMS` in `quizContent.server.ts`; the problem-bank file keeps
 the official key.
 
+Exception: when an official key is verified physically wrong and a single choice is correct, the bank grades the correct choice and says at the top of `## Solution` that the official key incorrectly marks the original letter.
+
 ### Grile imported from the problem bank
 
 Every OJAA/ONAA `-g-` problem and every USAAAO `-r1-g-` problem becomes the quiz question

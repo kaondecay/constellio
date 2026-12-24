@@ -6,7 +6,7 @@ year: 2019
 round: Seniori 2
 topics: [Celestial mechanics]
 difficulty: 2
-answer: b
+answer: c
 ---
 
 ## Problem
@@ -19,5 +19,11 @@ d. $6,34\text{ m/s}$
 
 ## Solution
 
-Valoarea rezultată din calculele standard este $4,16\text{ m/s}$.
-Răspuns corect: **b**.
+**Notă:** În baremul oficial, varianta **b** este marcată incorect drept corectă. Varianta corectă este **c**.
+
+Masa asteroidului, cu raza $R = 5\text{ km}$, este:
+$$ M = \rho \frac{4\pi R^3}{3} \approx 1,309 \cdot 10^{15}\text{ kg} $$
+Viteza de evadare este:
+$$ v = \sqrt{\frac{2 K M}{R}} \approx 5,9\text{ m/s} $$
+Cea mai apropiată variantă este $5,81\text{ m/s}$. Valoarea din barem, $4,16\text{ m/s}$, corespunde primei viteze cosmice, $\sqrt{\frac{KM}{R}}$, nu vitezei de evadare.
+Răspuns corect: **c**.

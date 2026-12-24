@@ -6,7 +6,7 @@ year: 2025
 round: Seniori
 topics: [Stellar physics, Radiation]
 difficulty: 4
-answer: a
+answer: a (barem oficial; raportul corect este de circa 0,36, fără variantă corectă)
 ---
 
 ## Problem

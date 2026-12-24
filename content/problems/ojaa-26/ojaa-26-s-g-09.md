@@ -6,7 +6,7 @@ year: 2026
 round: Seniori
 topics: [Spherical astronomy, Coordinates]
 difficulty: 4
-answer: d
+answer: d (barem oficial; unghiul depinde de ora observației, care nu este dată)
 ---
 
 ## Problem

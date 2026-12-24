@@ -6,7 +6,7 @@ year: 2021
 round: Seniori
 topics: [Celestial mechanics]
 difficulty: 5
-answer: d
+answer: d (barem oficial; conservarea momentului cinetic este aplicată greșit, fără variantă corectă)
 ---
 
 ## Problem

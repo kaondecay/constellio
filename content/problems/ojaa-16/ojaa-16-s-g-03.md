@@ -6,7 +6,7 @@ year: 2016
 round: Seniori
 topics: [Instruments]
 difficulty: 2
-answer: d
+answer: b
 ---
 
 ## Problem
@@ -19,4 +19,6 @@ d. Scorpion
 
 ## Solution
 
-Conform efemeridelor astronomice pentru acea dată, Luna se afla în constelația Scorpion. Răspuns corect: **d**.
+Problema se referă la 5 martie 2016, cu aproximativ 4 zile înainte de Luna Nouă din 9 martie. Soarele avea atunci longitudinea ecliptică de circa $345^\circ$ (Vărsător), iar Luna se afla la circa $53^\circ$ vest de el, deci la longitudinea de circa $292^\circ$. Această zonă a eclipticii (aproximativ $267^\circ$ - $300^\circ$) aparține constelației Săgetător.
+
+Răspuns corect (conform baremului oficial): **b**.

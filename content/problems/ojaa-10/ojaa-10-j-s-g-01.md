@@ -6,7 +6,7 @@ year: 2010
 round: Juniori, Seniori
 topics: [Instruments, Celestial mechanics]
 difficulty: 1
-answer: D
+answer: D (barem oficial; imaginea D arată primul pătrar, fără variantă corectă)
 ---
 
 ## Problem

@@ -6,7 +6,7 @@ year: 2017
 round: Seniori
 topics: [Celestial mechanics, Stellar physics]
 difficulty: 3
-answer: a
+answer: a (barem oficial; din datele problemei rezultă circa 186 000 km, fără variantă corectă)
 ---
 
 ## Problem
