@@ -7,6 +7,7 @@ round: Seniori
 topics: [Cosmology, Distance Ladder]
 difficulty: 3
 answer: $m \approx 24{,}5^m$
+numericToleranceAbs: 0.5
 ---
 
 ## Problem

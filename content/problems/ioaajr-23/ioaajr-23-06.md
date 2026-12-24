@@ -15,6 +15,9 @@ topics: [Celestial mechanics, Spherical astronomy]
 difficulty: 3
 
 answer: 84.82%
+numericAnswer: 84.82
+numericUnit: %
+numericTolerance: 0.02
 
 ---
 

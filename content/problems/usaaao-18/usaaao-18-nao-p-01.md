@@ -7,6 +7,7 @@ round: NAO
 topics: [Exoplanets, Celestial mechanics]
 difficulty: 2
 answer: $v_\star \approx 0.09$ m/s
+numericTolerance: 0.12
 ---
 
 ## Problem

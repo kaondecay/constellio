@@ -7,6 +7,10 @@ round: Juniori
 topics: [Stellar physics, Photometry, Radiation]
 difficulty: 3
 answer: -1,505 magnitudini
+numericAnswer: 1.505
+numericUnit: magnitudini
+numericToleranceAbs: 0.1
+numericAcceptAbs: true
 ---
 
 ## Problem
@@ -14,6 +18,8 @@ answer: -1,505 magnitudini
 Presupunem că suprafața unei stele prezintă o pulsație periodică la o temperatură constantă (strălucirea pe o unitate de suprafață este constantă). Datorită acestei pulsații razele stelei, din poziții extreme, variază în raportul 1:2. Care este, în magnitudini, amplitudinea variației strălucirii totale a stelei?
 
 ## Solution
+
+**Notă:** Semnul minus arată doar că steaua este mai strălucitoare când raza e maximă. Amplitudinea variației este $1,505$ magnitudini, iar căsuța de răspuns acceptă ambele semne.
 
 Din legea Stefan-Boltzmann, luminozitatea este proporțională cu suprafața și cu puterea a patra a temperaturii: $L \propto T^4 R^2$ când raza e minimă, și $L' \propto T'^4 R'^2$ când raza e maximă.
 Împărțind cele două expresii, se obține raportul:

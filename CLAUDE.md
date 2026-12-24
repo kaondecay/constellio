@@ -135,10 +135,20 @@ sourceUrl: https://example.org/paper.pdf
 | `difficulty`| yes      | Integer `1`–`5` (scale below) |
 | `answer`    | no       | One line. Raw LaTeX without `$` is auto-wrapped in math; multiple parts as `a) …, b) …` |
 | `sourceUrl` | no       | Link to the original paper |
-| `numericAnswer` | no   | Target for the "Check your answer" box (10% tolerance), e.g. `1.234e9`. Without it, a single number in `answer` (`$750 \text{ Mpc}$`) is used; `none` turns the box off |
+| `numericAnswer` | no   | Target for the "Check your answer" box (±10% unless a field below says otherwise), e.g. `1.234e9`. Without it, a single number in `answer` (`$750 \text{ Mpc}$`) is used; `none` turns the box off |
 | `numericUnit` | no     | Unit shown beside that box, raw LaTeX allowed (`M_\odot`). Defaults to the unit found in `answer` |
+| `numericTolerance` | no | Relative tolerance, `0.02` for ±2%. Default `0.1` |
+| `numericToleranceAbs` | no | Absolute tolerance in the target's unit, e.g. `0.1` for ±0.1 mag |
+| `numericRange` | no    | Accepted interval, `[1e14, 5e14]` or `1e14..5e14`; must contain the target. Set at most one of this and the two tolerances |
+| `numericAcceptAbs` | no | `true` ignores the sign (amplitudes). Default `false` |
+| `numericParts` | no    | Several labelled boxes, replacing all the other `numeric…` fields: a JSON array on one line, `[{"label": "$R_\\star$", "value": 5, "unit": "km"}]`. Optional per part: `unit`, `tolerance`, `toleranceAbs`, `range` (`[min, max]`), `acceptAbs`. `label` is text or `{"en": …, "ro": …}`. Double the backslashes of LaTeX |
 
 Leave out optional fields rather than writing them empty.
+
+An invalid `numeric…` value hides the box, and a misspelt field name is
+ignored; both warn in dev. A typed unit of the same kind is converted to the
+box's unit (`src/lib/numericUnits.ts`): SI prefixes are case-sensitive
+(`mm` ≠ `Mm`), and sidereal days never convert to solar days.
 
 ### Allowed topics (chapter names)
 

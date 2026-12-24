@@ -7,6 +7,8 @@ round: Theory
 topics: [Instruments, Celestial mechanics, Galaxies]
 difficulty: 2
 answer: $10^3$ years
+numericAnswer: 1109
+numericUnit: years
 ---
 
 ## Problem

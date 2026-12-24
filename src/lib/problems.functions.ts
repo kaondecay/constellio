@@ -1,5 +1,5 @@
 import { createIsomorphicFn, createServerFn } from "@tanstack/react-start";
-import type { NumericCheck } from "./numericAnswer";
+import type { NumericCheck, NumericCheckInfo, NumericPart } from "./numericAnswer";
 import type { ParsedProblem, ProblemSummary } from "./problemParse";
 
 /**
@@ -38,11 +38,12 @@ export const loadProblemIndex = createIsomorphicFn()
   });
 
 /**
- * A problem as the page receives it: the numerical checker's target stays on
- * the server; the page only learns that a check exists and its unit.
+ * A problem as the page receives it: the numerical checker's targets stay on
+ * the server; the page only learns that a check exists, its unit and tolerance.
  */
-export type ProblemView = Omit<ParsedProblem, "numeric"> & {
-  numericCheck: { unit: string | null } | null;
+export type ProblemView = Omit<ParsedProblem, "numeric" | "numericParts"> & {
+  numericCheck: NumericCheckInfo | null;
+  partChecks: (NumericCheckInfo & Pick<NumericPart, "label">)[] | null;
 };
 
 export const getProblemById = createServerFn({ method: "GET" })
@@ -51,29 +52,39 @@ export const getProblemById = createServerFn({ method: "GET" })
     async ({
       data: id,
     }): Promise<{ problem: ProblemView | null; siblings: ProblemSummary[] }> => {
-      const { loadProblem, getProblemsIndex } = await import("./problemContent.server");
+      const [{ loadProblem, getProblemsIndex }, { numericCheckInfo }] = await Promise.all([
+        import("./problemContent.server"),
+        import("./numericAnswer"),
+      ]);
       const [problem, index] = await Promise.all([loadProblem(id), getProblemsIndex()]);
       if (!problem) return { problem: null, siblings: [] };
       const siblings = index.filter(
         (p) => p.contest === problem.contest && p.year === problem.year,
       );
-      const { numeric, ...rest } = problem;
+      const { numeric, numericParts, ...rest } = problem;
       return {
-        problem: { ...rest, numericCheck: numeric ? { unit: numeric.unit } : null },
+        problem: {
+          ...rest,
+          numericCheck: numeric && numericCheckInfo(numeric),
+          partChecks:
+            numericParts?.map((p) => ({ label: p.label, ...numericCheckInfo(p) })) ?? null,
+        },
         siblings,
       };
     },
   );
 
+/** Longer than the parser accepts, so a cut value is rejected, not graded. */
+const typedValue = (value: unknown) => String(value ?? "").slice(0, 200);
+
 /**
- * Grades a typed numerical answer (10% relative tolerance) on the server, so
- * the target value never reaches the browser before the answer is revealed.
+ * Grades a typed numerical answer on the server, so the target value never
+ * reaches the browser before the answer is revealed.
  */
 export const checkProblemAnswer = createServerFn({ method: "POST" })
   .inputValidator((input: { id: string; value: string }) => ({
     id: String(input?.id ?? "").slice(0, 200),
-    // Longer than the parser accepts, so a cut value is rejected, not graded.
-    value: String(input?.value ?? "").slice(0, 200),
+    value: typedValue(input?.value),
   }))
   .handler(async ({ data }): Promise<NumericCheck | { result: "unavailable" }> => {
     const [{ loadProblem }, { checkNumericAnswer }] = await Promise.all([
@@ -83,4 +94,19 @@ export const checkProblemAnswer = createServerFn({ method: "POST" })
     const problem = await loadProblem(data.id);
     if (!problem?.numeric) return { result: "unavailable" };
     return checkNumericAnswer(data.value, problem.numeric);
+  });
+
+/** The same for a problem with several boxes: one result per box, in order. */
+export const checkProblemParts = createServerFn({ method: "POST" })
+  .inputValidator((input: { id: string; values: string[] }) => ({
+    id: String(input?.id ?? "").slice(0, 200),
+    values: Array.isArray(input?.values) ? input.values.slice(0, 50).map(typedValue) : [],
+  }))
+  .handler(async ({ data }): Promise<NumericCheck[] | null> => {
+    const [{ loadProblem }, { checkNumericParts }] = await Promise.all([
+      import("./problemContent.server"),
+      import("./numericAnswer"),
+    ]);
+    const problem = await loadProblem(data.id);
+    return problem?.numericParts ? checkNumericParts(data.values, problem.numericParts) : null;
   });

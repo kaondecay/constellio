@@ -5,20 +5,58 @@
  * the server and by the answer box in the browser.
  *
  * - `extractNumericAnswer` finds the single target value in a problem's
- *   `answer` text, or reads the explicit `numericAnswer` frontmatter field.
+ *   `answer` text; `resolveNumericCheck` adds the frontmatter fields below.
  * - `parseNumericInput` reads what a visitor typed (`1.234e9`, `3,64`,
- *   `1.2 × 10^9 km`, `2π/3`, …) or says why it can't.
- * - `withinTolerance` is the 10% relative check.
+ *   `1.2 × 10^9 km`, `2π/3`, …), converted to the expected unit
+ *   (`numericUnits.ts`), or says why it can't.
+ * - `checkNumericAnswer` grades it.
+ *
+ * Frontmatter fields, one line each, all optional:
+ *
+ *   numericAnswer: 1.234e9        target; `none` turns the checker off
+ *   numericUnit: km               unit of the target
+ *   numericTolerance: 0.02        relative, here ±2%; default 0.1
+ *   numericToleranceAbs: 0.1      absolute, in the target's unit
+ *   numericRange: [1e14, 5e14]    accepted interval, also `1e14..5e14`
+ *   numericAcceptAbs: true        the sign is not graded; default false
+ *   numericParts: [{"label": "a)", "value": 5, "unit": "km"}, …]
+ *
+ * At most one of the two tolerances and the range, and a range has to contain
+ * the target. `numericParts` is a JSON array with one box per entry, and
+ * replaces all the other fields. Each entry has a `label` (text that may hold
+ * `$…$`, or {"en": …, "ro": …}) and a `value`, and may have `unit`,
+ * `tolerance`, `toleranceAbs`, `range` ([min, max]) and `acceptAbs`. In JSON
+ * a LaTeX backslash is doubled: "M_\\odot".
+ *
+ * A field that is not valid hides the box and warns in dev: a wrong verdict
+ * would be worse than none.
  */
 
-export type NumericAnswer = {
+import { convertUnit, isPercent, normaliseInput, normaliseMinus } from "./numericUnits";
+
+/** How far from the target still counts; without any of these, ±10%. */
+export type NumericRules = {
+  tolerance?: number;
+  toleranceAbs?: number;
+  range?: [min: number, max: number];
+  /** Compare absolute values: an amplitude given as −1.5 or 1.5. */
+  acceptAbs?: boolean;
+};
+
+export type NumericAnswer = NumericRules & {
   value: number;
   /** Unit as MathText-ready text (`$…$` when it is LaTeX), or null. */
   unit: string | null;
 };
 
-/** Relative tolerance accepted as correct: 10%. */
+/** One labelled box of a problem with several numerical results. */
+export type NumericPart = NumericAnswer & { label: { en: string; ro: string } };
+
+/** Relative tolerance accepted as correct by default: 10%. */
 export const NUMERIC_TOLERANCE = 0.1;
+
+/** Absorbs floating-point error at the edge of a tolerance or range. */
+const SLACK = 1e-12;
 
 /**
  * True when `actual` is within `tolerance` (relative) of `expected`:
@@ -32,9 +70,26 @@ export function withinTolerance(
   tolerance = NUMERIC_TOLERANCE,
 ): boolean {
   if (!Number.isFinite(actual) || !Number.isFinite(expected)) return false;
-  if (expected === 0) return Math.abs(actual) <= 1e-12;
+  if (expected === 0) return Math.abs(actual) <= SLACK;
   const scale = Math.abs(expected);
-  return Math.abs(actual - expected) <= tolerance * scale + 1e-12 * scale;
+  return Math.abs(actual - expected) <= tolerance * scale + SLACK * scale;
+}
+
+/** True when a value in the target's unit is right by the target's own rules. */
+function accepts(expected: NumericAnswer, value: number) {
+  if (!Number.isFinite(value)) return false;
+  const size = (n: number) => (expected.acceptAbs ? Math.abs(n) : n);
+  const actual = size(value);
+  const target = size(expected.value);
+  if (expected.range) {
+    const [min, max] = expected.range;
+    return actual >= min - SLACK * Math.abs(min) && actual <= max + SLACK * Math.abs(max);
+  }
+  if (expected.toleranceAbs !== undefined) {
+    const slack = SLACK * Math.max(Math.abs(target), expected.toleranceAbs);
+    return Math.abs(actual - target) <= expected.toleranceAbs + slack;
+  }
+  return withinTolerance(actual, target, expected.tolerance);
 }
 
 /** Exponent after a mantissa: `e9`, `E-3`, `× 10^9`, `x10^{-3}`, `*10**9`, `·10^9`. */
@@ -43,18 +98,14 @@ const EXPONENT_RE =
 /** `10^9` written alone (mantissa is exactly 10). */
 const POWER_RE = /^\s*(?:\^|\*\*)\s*\{?\s*([+-]?\d+)\s*\}?/;
 
-function normaliseMinus(text: string) {
-  return text.replace(/[−–‒]/g, "-");
-}
-
 /** Why a typed answer could not be read; each has its own hint on the page. */
 export type NumericInputProblem =
   | "empty"
   /** Not one number: "5h 30min", "2+3", "1/0", "1.2.3", "NaN". */
   | "invalid_format"
-  /** Text after the number, on a problem that shows no unit. */
+  /** Text after the number, on a problem that shows no unit ("%" is read). */
   | "unexpected_text"
-  /** A unit other than the one the problem asks for. */
+  /** A unit that does not convert to the one the problem asks for. */
   | "unit_mismatch"
   /** "12.400" typed where 12400 is expected (only found when grading). */
   | "ambiguous_separator";
@@ -62,37 +113,20 @@ export type NumericInputProblem =
 export type NumericInput =
   | {
       ok: true;
+      /** In the expected unit. */
       value: number;
       /** The value if a lone "." or "," before exactly 3 digits groups thousands. */
       thousandsValue: number | null;
-      /** The unit as typed (it matched the expected one), or null. */
+      /** The value if a bare number is a fraction where a percentage is asked: 0.848 for 84.8%. */
+      fractionValue: number | null;
+      /** The value if the unit is the expected one typed in the wrong case: "750 mpc" for Mpc. */
+      caseSlipValue: number | null;
+      /** The unit as typed, or null. */
       unit: string | null;
     }
   | { ok: false; reason: NumericInputProblem };
 
 const MAX_INPUT_LENGTH = 100;
-
-const SUPERSCRIPTS = "⁰¹²³⁴⁵⁶⁷⁸⁹";
-const SUPERSCRIPT_RE = /[⁺⁻]?[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g;
-
-function readSuperscript(run: string) {
-  return run.replace(/./g, (c) => (c === "⁻" ? "-" : c === "⁺" ? "+" : SUPERSCRIPTS.indexOf(c)) + "");
-}
-
-/** One spelling for the glyphs and LaTeX that students type for the same thing. */
-function normaliseInput(input: string) {
-  return normaliseMinus(input)
-    .replace(/[\u200b\u2060\ufeff]/g, "")
-    .replace(SUPERSCRIPT_RE, (run) => `^{${readSuperscript(run)}}`)
-    .replace(/\{,\}/g, ",")
-    .replace(/\\[,;:! ]/g, " ")
-    .replace(/\\times(?![a-z])|\\cdot(?![a-z])|[×·⋅∙•]/g, "*")
-    .replace(/\*\*/g, "^")
-    .replace(/\\pi(?![a-z])/g, "π")
-    .replace(/’/g, "'")
-    .replace(/\s+/g, " ")
-    .trim();
-}
 
 /** `$3.2$` or `$3.2$ km` without the dollars. */
 function stripDollars(text: string) {
@@ -160,7 +194,8 @@ function readDigits(raw: string): { digits: string; grouped: boolean } | null {
  * "5h 30min" is not 5.
  *
  * `expectedUnit` is the unit the page shows beside the box (`NumericAnswer.unit`).
- * A typed unit is accepted only if it is that one; nothing is converted.
+ * A typed unit of the same kind is converted to it; any other is rejected. A
+ * box without a unit takes only "%": 84.8% is 0.848, and a bare 84.8 stays 84.8.
  */
 export function parseNumericInput(input: string, expectedUnit: string | null = null): NumericInput {
   const fail = (reason: NumericInputProblem): NumericInput => ({ ok: false, reason });
@@ -224,15 +259,24 @@ export function parseNumericInput(input: string, expectedUnit: string | null = n
   if (!Number.isFinite(value)) return fail("invalid_format");
 
   const unit = rest.trim().replace(/^\$([^$]*)\$$/, "$1").trim();
+  let factor = 1;
+  let caseSlip = false;
   if (unit) {
     if (!isUnitText(unit)) return fail("invalid_format");
-    if (!expectedUnit) return fail("unexpected_text");
-    if (!sameUnit(unit, expectedUnit)) return fail("unit_mismatch");
+    if (!expectedUnit && !isPercent(unit)) return fail("unexpected_text");
+    const conversion = convertUnit(unit, expectedUnit ?? "");
+    if (!conversion) return fail("unit_mismatch");
+    ({ factor, caseSlip } = conversion);
   }
+  value = signed(value);
+  const converted = value * factor;
+  if (!Number.isFinite(converted)) return fail("invalid_format");
   return {
     ok: true,
-    value: signed(value),
-    thousandsValue: thousandsValue === null ? null : signed(thousandsValue),
+    value: converted,
+    thousandsValue: thousandsValue === null ? null : signed(thousandsValue) * factor,
+    fractionValue: !unit && expectedUnit && isPercent(expectedUnit) ? value * 100 : null,
+    caseSlipValue: caseSlip ? value : null,
     unit: unit || null,
   };
 }
@@ -244,10 +288,6 @@ function divisor(text: string) {
   return number && { value: Number(number.digits), rest: number.rest };
 }
 
-// ---------------------------------------------------------------------------
-// Units: recognised, not converted
-// ---------------------------------------------------------------------------
-
 /** Could be a unit ("km", "M_\odot", "m/s^2", "°"), not more maths or another number. */
 function isUnitText(text: string) {
   const withoutPowers = text.replace(/(\p{L}\}?)\^?(\{?)-?[1-9](\}?)(?![\d\p{L}.,])/gu, "$1");
@@ -255,76 +295,6 @@ function isUnitText(text: string) {
     !/^[*/]/.test(text) && !/[πΠ]/.test(text) && /^[\p{L}\s\\_{}^/°º˚∘⊙☉⊕′″"'%.*-]+$/u.test(withoutPowers)
     && !/(?:^|[^\p{L}])-|-(?!\p{L})/u.test(withoutPowers)
   );
-}
-
-/** Spellings of one and the same unit, in English and Romanian. */
-const UNIT_ALIASES: Record<string, string> = Object.fromEntries(
-  [
-    "s sec second seconds secunda secunde secundă",
-    "min mins minute minutes minut",
-    "h hr hrs hour hours ora ore oră",
-    "day d days zi zile",
-    "year y yr yrs years an ani",
-    "m meter meters metre metres metru metri",
-    "km kilometer kilometers kilometre kilometres kilometru kilometri",
-    "au ua",
-    "ly al",
-    "pc parsec parsecs parseci",
-    "mag mags magnitude magnitudes magnitudine magnitudini",
-    "rad radian radians radiani",
-    "deg degree degrees grad grade",
-    "arcmin ' arcminute arcminutes",
-    "arcsec '' \" arcsecond arcseconds",
-    "k kelvin",
-    "pixel px pixels pixeli",
-    "photon photons foton fotoni",
-  ].flatMap((line) => {
-    const names = line.split(" ");
-    return names.map((name) => [name, names[0]]);
-  }),
-);
-
-/** `$\text{ km}$`, `km` and `KM` → "km"; `m s^{-1}` and `m/s` → "m /s". */
-function canonicalUnit(raw: string) {
-  const text = normaliseInput(raw)
-    .replace(/\$/g, " ")
-    .replace(/\\(?:text|mathrm|rm)(?![a-z])/g, "")
-    .replace(/\\odot|[⊙☉]/g, "sun")
-    .replace(/\\oplus|⊕/g, "earth")
-    .replace(/\^?\s*\{?\s*(?:\\circ|[°º˚∘])\s*\}?/g, "deg")
-    .replace(/\\prime|′/g, "'")
-    .replace(/″/g, "''")
-    .replace(/\\mu(?![a-z])|µ/g, "μ")
-    .replace(/\\AA|\u212b/g, "å")
-    .toLowerCase()
-    // A raised m is magnitudes: 1.58^m.
-    .replace(/^\s*\^\s*\{?\s*m\s*\}?\s*$/, "mag")
-    .replace(/light[\s-]years?|ani?[\s-]lumin[aă]/g, "ly")
-    .replace(/\bper\b/g, "/")
-    .replace(/[\\{}_.]/g, "")
-    .replace(/^\s*\^/, "")
-    .replace(/\s+(?=(?:sun|earth)\b)/g, "")
-    .replace(/\*/g, " ");
-  return [...text.matchAll(/(\/?)\s*([^\s/]+)/g)]
-    .map(([, slash, token]) => {
-      const [, name, minus, power] = /^(.*?)(?:\^?(-?)(\d))?$/.exec(token)!;
-      const below = Boolean(slash) !== Boolean(minus);
-      const raised = power && power !== "1" ? power : "";
-      return `${below ? "/" : ""}${UNIT_ALIASES[name] ?? name}${raised}`;
-    })
-    .sort()
-    .join(" ");
-}
-
-/**
- * True for two spellings of the same unit. Case is ignored, so this can't tell
- * mm from Mm; the number is still graded against the unit shown on the page.
- */
-function sameUnit(typed: string, expected: string) {
-  const a = canonicalUnit(typed);
-  const b = canonicalUnit(expected);
-  // Magnitudes are shown as a raised m, which people type as a plain one.
-  return a === b || (b === "mag" && a === "m");
 }
 
 // ---------------------------------------------------------------------------
@@ -433,35 +403,263 @@ export function extractNumericAnswer(
   return { value, unit: cleanUnit(rest, math) };
 }
 
+// ---------------------------------------------------------------------------
+// Frontmatter fields
+// ---------------------------------------------------------------------------
+
+/** The rule fields as written in the frontmatter; absent ones are undefined. */
+export type NumericRuleFields = {
+  numericTolerance?: string;
+  numericToleranceAbs?: string;
+  numericRange?: string;
+  numericAcceptAbs?: string;
+};
+
+export type NumericFields = NumericRuleFields & {
+  numericAnswer?: string;
+  numericUnit?: string;
+  numericParts?: string;
+};
+
+const RULE_FIELDS = [
+  "numericTolerance",
+  "numericToleranceAbs",
+  "numericRange",
+  "numericAcceptAbs",
+] as const;
+
+export const NUMERIC_FIELDS: readonly (keyof NumericFields)[] = [
+  "numericAnswer",
+  "numericUnit",
+  "numericParts",
+  ...RULE_FIELDS,
+];
+
+type Warn = (message: string) => void;
+type Options = { decimalComma?: boolean; warn?: Warn };
+
+const isNumber = (value: unknown): value is number =>
+  typeof value === "number" && Number.isFinite(value);
+
+/** A plain decimal ("0.02", "1e14") as a number; anything else stays as written. */
+function readPlain(text: string): number | string {
+  return /^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(text) ? Number(text) : text;
+}
+
+/** `[1e14, 5e14]` or `1e14..5e14` as a pair; anything else stays as written. */
+function readRange(text: string): unknown {
+  const pair = /^\[([^,[\]]+),([^,[\]]+)\]$/.exec(text) ?? /^(.+?)\.\.(.+)$/.exec(text);
+  return pair ? [readPlain(pair[1].trim()), readPlain(pair[2].trim())] : text;
+}
+
+type RawRules = { [K in keyof NumericRules]: unknown };
+
+/**
+ * Checks the rules for a target (null: not known), or says what is wrong.
+ * Shared by the frontmatter fields and the entries of `numericParts`.
+ */
+function readRules(raw: RawRules, target: number | null): NumericRules | string {
+  const rules: NumericRules = {};
+  for (const key of ["tolerance", "toleranceAbs"] as const) {
+    const value = raw[key];
+    if (value === undefined) continue;
+    if (!isNumber(value) || value < 0) {
+      return `${key} ${JSON.stringify(value)} is not a number of at least 0`;
+    }
+    rules[key] = value;
+  }
+  if (raw.acceptAbs !== undefined) {
+    if (typeof raw.acceptAbs !== "boolean") {
+      return `acceptAbs ${JSON.stringify(raw.acceptAbs)} is not true or false`;
+    }
+    if (raw.acceptAbs) rules.acceptAbs = true;
+  }
+  if (raw.range !== undefined) {
+    const pair: unknown[] = Array.isArray(raw.range) ? raw.range : [];
+    const [min, max] = pair;
+    if (pair.length !== 2 || !isNumber(min) || !isNumber(max) || min > max) {
+      return `range ${JSON.stringify(raw.range)} is not [min, max]`;
+    }
+    rules.range = [min, max];
+  }
+  const limits = [rules.tolerance, rules.toleranceAbs, rules.range];
+  if (limits.filter((limit) => limit !== undefined).length > 1) {
+    return "only one of tolerance, toleranceAbs and range can be set";
+  }
+  if (rules.range && target !== null && !accepts({ ...rules, value: target, unit: null }, target)) {
+    return `range ${JSON.stringify(rules.range)} does not contain the answer ${target}`;
+  }
+  return rules;
+}
+
+/** LaTeX units are shown as math: `M_\odot` → `$M_\odot$`. */
+function unitForDisplay(text: string) {
+  return text.includes("$") || !/[\\^_{}]/.test(text) ? text : `$${text}$`;
+}
+
+function isOff(field: string | undefined) {
+  return /^(none|false|no|off)$/i.test(field?.trim() ?? "");
+}
+
 /**
  * The checker's target for a problem: the `numericAnswer` frontmatter field
  * when present (`none` turns the checker off), otherwise the value found in
- * the answer text. `warn` hears about fields that have no effect.
+ * the answer text. `warn` hears about fields that are wrong or have no effect.
  */
 export function resolveNumericAnswer(
   field: string | undefined,
   unitField: string | undefined,
   answer: string | null,
-  options: { decimalComma?: boolean; warn?: (message: string) => void } = {},
+  options: Options & { rules?: NumericRuleFields } = {},
 ): NumericAnswer | null {
-  const { warn } = options;
+  const { warn, rules: ruleFields = {} } = options;
   const explicit = field?.trim();
   const unitText = unitField?.trim();
-  if (explicit && !/^(none|false|no|off)$/i.test(explicit)) {
+  const off = isOff(explicit);
+
+  let target: NumericAnswer | null = null;
+  if (explicit && !off) {
     const unit = unitText
-      ? unitText.includes("$") || !/[\\^_{}]/.test(unitText)
-        ? unitText
-        : `$${unitText}$`
+      ? unitForDisplay(unitText)
       : (extractNumericAnswer(answer, options)?.unit ?? null);
     const parsed = parseNumericInput(explicit, unit);
-    if (parsed.ok) return { value: parsed.value, unit };
-    warn?.(`numericAnswer "${explicit}" is not a number (${parsed.reason}): the answer box is hidden.`);
+    if (!parsed.ok) {
+      warn?.(
+        `numericAnswer "${explicit}" is not a number (${parsed.reason}): the answer box is hidden.`,
+      );
+      return null;
+    }
+    target = { value: parsed.value, unit };
+  } else {
+    if (unitText) {
+      warn?.(`numericUnit "${unitText}" is ignored: it needs a number in numericAnswer.`);
+    }
+    if (!off) target = extractNumericAnswer(answer, options);
+  }
+
+  const used = RULE_FIELDS.filter((name) => ruleFields[name] !== undefined);
+  if (!used.length) return target;
+  const text = (name: keyof NumericRuleFields) => ruleFields[name]?.trim();
+  const raw: RawRules = {};
+  const tolerance = text("numericTolerance");
+  if (tolerance !== undefined) raw.tolerance = readPlain(tolerance);
+  const toleranceAbs = text("numericToleranceAbs");
+  if (toleranceAbs !== undefined) raw.toleranceAbs = readPlain(toleranceAbs);
+  const range = text("numericRange");
+  if (range !== undefined) raw.range = readRange(range);
+  const abs = text("numericAcceptAbs");
+  if (abs !== undefined) raw.acceptAbs = abs === "true" ? true : abs === "false" ? false : abs;
+
+  const rules = readRules(raw, target?.value ?? null);
+  if (typeof rules === "string") {
+    warn?.(`${used.join(", ")}: ${rules}. The answer box is hidden.`);
     return null;
   }
-  if (unitText) {
-    warn?.(`numericUnit "${unitText}" is ignored: it needs a number in numericAnswer.`);
+  if (!target && !off) {
+    warn?.(`${used.join(", ")} ignored: this problem has no numerical answer to check.`);
   }
-  return explicit ? null : extractNumericAnswer(answer, options);
+  return target && { ...target, ...rules };
+}
+
+const MAX_PARTS = 12;
+const PART_KEYS = ["label", "value", "unit", "tolerance", "toleranceAbs", "range", "acceptAbs"];
+
+const isObject = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+const isText = (value: unknown): value is string => typeof value === "string" && !!value.trim();
+
+/** One entry of `numericParts`, or what is wrong with it. */
+function readPart(raw: unknown): NumericPart | string {
+  if (!isObject(raw)) return "is not an object";
+  const unknown = Object.keys(raw).filter((key) => !PART_KEYS.includes(key));
+  if (unknown.length) return `has unknown keys: ${unknown.join(", ")}`;
+
+  const { label, value, unit, tolerance, toleranceAbs, range, acceptAbs } = raw;
+  const names = isText(label) ? { en: label, ro: label } : label;
+  if (!isObject(names) || !isText(names.en) || !isText(names.ro) || Object.keys(names).length > 2) {
+    return 'needs a label: text, or {"en": …, "ro": …}';
+  }
+  if (!isNumber(value)) return "needs a number as its value";
+  if (unit !== undefined && !isText(unit)) return "has a unit that is not text";
+  const rules = readRules({ tolerance, toleranceAbs, range, acceptAbs }, value);
+  if (typeof rules === "string") return `has a wrong rule: ${rules}`;
+  return {
+    label: { en: names.en.trim(), ro: names.ro.trim() },
+    value,
+    unit: unit === undefined ? null : unitForDisplay(unit.trim()),
+    ...rules,
+  };
+}
+
+/** The boxes of a `numericParts` field, or null when any of it is not valid. */
+export function resolveNumericParts(field: string, warn?: Warn): NumericPart[] | null {
+  const fail = (message: string) => {
+    warn?.(`numericParts ${message}. The answer boxes are hidden.`);
+    return null;
+  };
+  let raw: unknown;
+  try {
+    raw = JSON.parse(field);
+  } catch {
+    return fail("is not valid JSON on one line");
+  }
+  if (!Array.isArray(raw) || !raw.length) return fail("is not a list with at least one part");
+  if (raw.length > MAX_PARTS) return fail(`has more than ${MAX_PARTS} parts`);
+
+  const parts: NumericPart[] = [];
+  for (const [i, entry] of raw.entries()) {
+    const part = readPart(entry);
+    if (typeof part === "string") return fail(`entry ${i + 1} ${part}`);
+    if (parts.some((p) => p.label.en === part.label.en || p.label.ro === part.label.ro)) {
+      return fail(`entry ${i + 1} repeats the label "${part.label.en}"`);
+    }
+    parts.push(part);
+  }
+  return parts;
+}
+
+/** What a problem's page checks: one number, several labelled ones, or neither. */
+export function resolveNumericCheck(
+  fields: NumericFields,
+  answer: string | null,
+  options: Options = {},
+): { numeric: NumericAnswer | null; numericParts: NumericPart[] | null } {
+  const { numericAnswer, numericUnit, numericParts, ...rules } = fields;
+  if (numericParts === undefined || isOff(numericAnswer)) {
+    if (numericParts !== undefined) resolveNumericParts(numericParts, options.warn);
+    const numeric = resolveNumericAnswer(numericAnswer, numericUnit, answer, { ...options, rules });
+    return { numeric, numericParts: null };
+  }
+  const unused = NUMERIC_FIELDS.filter((f) => f !== "numericParts" && fields[f] !== undefined);
+  if (unused.length) {
+    options.warn?.(`${unused.join(", ")} ignored: numericParts replaces it.`);
+  }
+  return { numeric: null, numericParts: resolveNumericParts(numericParts, options.warn) };
+}
+
+// ---------------------------------------------------------------------------
+// Grading
+// ---------------------------------------------------------------------------
+
+/**
+ * What the page may know about a check before it is graded: never the target
+ * or the accepted range. Both tolerances are null when a range is used.
+ */
+export type NumericCheckInfo = {
+  unit: string | null;
+  tolerance: number | null;
+  toleranceAbs: number | null;
+  acceptAbs: boolean;
+};
+
+export function numericCheckInfo(answer: NumericAnswer): NumericCheckInfo {
+  const { unit, range, toleranceAbs = null, tolerance = NUMERIC_TOLERANCE, acceptAbs } = answer;
+  return {
+    unit,
+    tolerance: range || toleranceAbs !== null ? null : tolerance,
+    toleranceAbs,
+    acceptAbs: Boolean(acceptAbs),
+  };
 }
 
 export type NumericCheck =
@@ -469,18 +667,27 @@ export type NumericCheck =
   | { result: "invalid"; reason: NumericInputProblem };
 
 /**
- * Grades a typed answer against the target with the 10% tolerance.
+ * Grades a typed answer against the target, within its tolerance or range.
  *
  * "12.400" and "12,400" are read as 12.4, so "1.500" is right when the target
  * is 1.5. If that reading is wrong but 12400 would be right, the separator was
  * probably meant for thousands: ask for "12400" instead of marking it wrong.
+ * In the same way "750 mpc" (milliparsecs) for 750 Mpc is a question of units.
  */
 export function checkNumericAnswer(input: string, expected: NumericAnswer): NumericCheck {
   const parsed = parseNumericInput(input, expected.unit);
   if (!parsed.ok) return { result: "invalid", reason: parsed.reason };
-  if (withinTolerance(parsed.value, expected.value)) return { result: "correct" };
-  if (parsed.thousandsValue !== null && withinTolerance(parsed.thousandsValue, expected.value)) {
-    return { result: "invalid", reason: "ambiguous_separator" };
-  }
+  const right = (value: number | null) => value !== null && accepts(expected, value);
+  if (right(parsed.value) || right(parsed.fractionValue)) return { result: "correct" };
+  if (right(parsed.thousandsValue)) return { result: "invalid", reason: "ambiguous_separator" };
+  if (right(parsed.caseSlipValue)) return { result: "invalid", reason: "unit_mismatch" };
   return { result: "incorrect" };
+}
+
+/** Grades each part on its own; `inputs` are in the order of `parts`. */
+export function checkNumericParts(
+  inputs: readonly string[],
+  parts: readonly NumericPart[],
+): NumericCheck[] {
+  return parts.map((part, i) => checkNumericAnswer(inputs[i] ?? "", part));
 }

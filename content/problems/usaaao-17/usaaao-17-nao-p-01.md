@@ -7,6 +7,7 @@ round: NAO
 topics: [Stellar physics]
 difficulty: 2
 answer: $P_c \approx 5\times10^{33}$ Pa
+numericRange: [1e33, 1.1e34]
 ---
 ## Problem
 Estimate to order of magnitude the pressure, in Pa, at the center of a neutron star with a mass of $2\,M_\odot$ and a density of $5.00\times10^{17}\ \mathrm{kg/m^3}$. Assume that the neutron star is in hydrostatic equilibrium and that its density is constant with radius.

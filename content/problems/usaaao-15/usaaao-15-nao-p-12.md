@@ -7,6 +7,7 @@ round: NAO
 topics: [Spherical astronomy, Coordinates]
 difficulty: 3
 answer: 63.0 days
+numericToleranceAbs: 0.2
 ---
 ## Problem
 On the vernal equinox, the Sun has a right ascension of 0 hours and a declination of $0^\circ$. Starting from the equinox, calculate the number of days, to the nearest tenth, that it takes for the Sun to have a right ascension of 4 hours. Assume a perfectly circular orbit and that the Earth is inclined $23.5^\circ$ to the ecliptic plane.

@@ -1,10 +1,15 @@
 import { describe, expect, it, vi } from "vitest";
 import {
   checkNumericAnswer,
+  checkNumericParts,
   extractNumericAnswer,
+  numericCheckInfo,
   parseNumericInput,
   resolveNumericAnswer,
+  resolveNumericParts,
   withinTolerance,
+  type NumericAnswer,
+  type NumericRules,
 } from "./numericAnswer";
 import { parseProblem } from "./problemParse";
 import { problemChoices } from "./quizChoices";
@@ -191,15 +196,151 @@ describe("parseNumericInput", () => {
     expect(parseNumericInput("96", "km")).toMatchObject({ value: 96, unit: null });
   });
 
-  it("reports another unit instead of ignoring it", () => {
-    expect(read("1.8 km", "m")).toBe("unit_mismatch");
-    expect(read("1.8 km", "$\\text{ m}$")).toBe("unit_mismatch");
+  it("reports a unit of another kind instead of ignoring it", () => {
+    expect(read("1.8 km", "s")).toBe("unit_mismatch");
+    expect(read("1.8 s", "$\\text{ km}$")).toBe("unit_mismatch");
+    expect(read("5 kg", "K")).toBe("unit_mismatch");
+    expect(read("5 rad", "Hz")).toBe("unit_mismatch");
+    expect(read("5 %", "km")).toBe("unit_mismatch");
+    expect(read("5 km", "%")).toBe("unit_mismatch");
+    expect(read("5 km", "mag")).toBe("unit_mismatch");
     expect(read("5 m/s^2", "m/s")).toBe("unit_mismatch");
     expect(read("5 m^2", "m")).toBe("unit_mismatch");
     expect(read("5 s/km", "km/s")).toBe("unit_mismatch");
     expect(read("4 R_sun", "$M_\\odot$")).toBe("unit_mismatch");
     expect(read("1.2abc", "km")).toBe("unit_mismatch");
     expect(read("60 days", "$\\text{ sidereal days}$")).toBe("unit_mismatch");
+  });
+});
+
+describe("unit conversion", () => {
+  /** One typed value read in the unit asked for. */
+  const expectConverted = (cases: [string, string, number][]) => {
+    for (const [input, unit, value] of cases) {
+      const got = read(input, unit);
+      expect(typeof got, `${input} in ${unit} → ${got}`).toBe("number");
+      expect(Math.abs((got as number) / value - 1), `${input} in ${unit} → ${got}`).toBeLessThan(
+        1e-9,
+      );
+    }
+  };
+
+  it("converts between units of the same kind", () => {
+    expectConverted([
+      ["1.8 km", "m", 1800],
+      ["1.8 km", "$\\text{ m}$", 1800],
+      ["1000 mm", "m", 1],
+      ["2 Mm", "km", 2000],
+      ["1 AU", "km", 149597870.7],
+      ["1 ua", "Gm", 149.5978707],
+      ["1 ly", "m", 9.4607304725808e15],
+      ["1 a.l.", "km", 9.4607304725808e12],
+      ["1 pc", "$\\text{ ly}$", 3.261563777],
+      ["1 Mpc", "kpc", 1000],
+      ["1 R_sun", "km", 695700],
+      ["1 R⊕", "$\\text{ km}$", 6378.1],
+      ["0.5 h", "min", 30],
+      ["1.5 ore", "$\\text{ minutes}$", 90],
+      ["250 ms", "s", 0.25],
+      ["365.25 zile", "ani", 1],
+      ["1 Gyr", "$\\text{ years}$", 1e9],
+      ["1 M_sun", "kg", 1.98841e30],
+      ["2 t", "kg", 2000],
+      ["1 M☉", "$M_\\oplus$", 1.98841e30 / 5.97217e24],
+      ["60 arcmin", "deg", 1],
+      ["60'", "$^\\circ$", 1],
+      ["3600''", "°", 1],
+      ["500 mas", "arcsec", 0.5],
+      ["π rad", "$^\\circ$", 180],
+      ["1 km/s", "m/s", 1000],
+      ["1 km s^-1", "$\\text{ m s}^{-1}$", 1000],
+      ["36 km/h", "m/s", 10],
+      ["1 kPa", "Pa", 1000],
+      ["1 keV", "J", 1.602176634e-16],
+      ["1 L☉", "W", 3.828e26],
+      ["1 GHz", "MHz", 1000],
+      ["5 mK", "K", 0.005],
+      ["1 Jy", "mJy", 1000],
+      ["1 g/cm^3", "kg/m^3", 1000],
+    ]);
+  });
+
+  it("keeps SI prefixes case-sensitive", () => {
+    for (const [small, big] of [
+      ["mm", "Mm"],
+      ["ms", "Ms"],
+      ["mW", "MW"],
+      ["mHz", "MHz"],
+      ["mK", "MK"],
+      ["mJy", "MJy"],
+      ["mPa", "MPa"],
+      ["mpc", "Mpc"],
+    ]) {
+      expectConverted([[`1 ${small}`, big, 1e-9]]);
+      const typed = checkNumericAnswer(`1 ${small}`, { value: 1, unit: big });
+      // Not graded as wrong: the unit asked for is shown again.
+      expect(typed, small).toEqual({ result: "invalid", reason: "unit_mismatch" });
+      expect(checkNumericAnswer(`5 ${small}`, { value: 1, unit: big }).result).toBe("incorrect");
+      expect(checkNumericAnswer(`1e9 ${small}`, { value: 1, unit: big }).result).toBe("correct");
+    }
+    // All capitals: mPa or MPa? Not guessed.
+    expect(read("1 MPA", "MPa")).toBe("unit_mismatch");
+    expect(read("1 MHZ", "MHz")).toBe("unit_mismatch");
+    expect(read("1 MM", "mm")).toBe("unit_mismatch");
+    expect(read("1 MPC", "Mpc")).toBe("unit_mismatch");
+    expect(read("1 MS", "s")).toBe("unit_mismatch");
+  });
+
+  it("reads words in any case, and a miscased symbol that has one meaning", () => {
+    expectConverted([
+      ["2 Years", "years", 2],
+      ["2 ANI", "years", 2],
+      ["2 Hours", "h", 2],
+      ["2 KM", "km", 2],
+      ["2 hz", "Hz", 2],
+      ["2 pa", "Pa", 2],
+      ["2 au", "$\\text{ AU}$", 2],
+    ]);
+  });
+
+  it("does not convert sidereal days, magnitudes or unknown units", () => {
+    expect(read("183 days", "$\\text{ sidereal days}$")).toBe("unit_mismatch");
+    expect(read("183.5 sidereal days", "$\\text{ sidereal days}$")).toBe(183.5);
+    expect(read("183.5 zile siderale", "$\\text{ sidereal days}$")).toBe(183.5);
+    expect(read("183.5 sidereal days", "days")).toBe("unit_mismatch");
+    expect(read("1.5 m", "mag")).toBe(1.5);
+    expect(read("1.5 mag", "m")).toBe("unit_mismatch");
+    expect(read("170 msh", "$\\text{ msh}$")).toBe(170);
+    expect(read("170 stadia", "m")).toBe("unit_mismatch");
+  });
+
+  it("reads the subscript of M_J and M_S", () => {
+    expect(read("0.35 M_J", "$M_J$")).toBe(0.35);
+    expect(read("0.35 MJ", "$M_J$")).toBe(0.35);
+    expect(read("0.35 kJ", "$M_J$")).toBe("unit_mismatch");
+    expect(read("0.35 M_J", "J")).toBe("unit_mismatch");
+    expectConverted([["2 M_sun", "$M_S$", 2]]);
+  });
+
+  it("converts a percentage only when a % is written somewhere", () => {
+    const check = (input: string, value: number, unit: string | null) =>
+      checkNumericAnswer(input, { value, unit, tolerance: 0.02 });
+    expect(check("84.8%", 0.848, null).result).toBe("correct");
+    expect(check("84.8 \\%", 0.848, null).result).toBe("correct");
+    expect(check("0.848", 0.848, null).result).toBe("correct");
+    expect(check("84.8", 0.848, null).result).toBe("incorrect");
+    expect(check("0.848%", 0.848, null).result).toBe("incorrect");
+
+    expect(check("84.8%", 84.8, "%").result).toBe("correct");
+    expect(check("84.8", 84.8, "%").result).toBe("correct");
+    expect(check("0.848", 84.8, "%").result).toBe("correct");
+    expect(check("0.848%", 84.8, "%").result).toBe("incorrect");
+    expect(check("8480", 84.8, "%").result).toBe("incorrect");
+    // Any other text on a box without a unit is still reported.
+    expect(check("0.848 km", 0.848, null)).toEqual({
+      result: "invalid",
+      reason: "unexpected_text",
+    });
   });
 });
 
@@ -242,7 +383,9 @@ describe("checkNumericAnswer", () => {
     expect(check("2e9", 1.234e9)).toBe("incorrect");
     expect(check("3,7", 3.64)).toBe("correct");
     expect(check("hello", 3.64)).toBe("invalid_format");
-    expect(check("1.8 km", 1800, "m")).toBe("unit_mismatch");
+    expect(check("1.8 km", 1800, "m")).toBe("correct");
+    expect(check("1.8 km", 18, "m")).toBe("incorrect");
+    expect(check("1.8 kg", 1800, "m")).toBe("unit_mismatch");
   });
 
   it("asks about a lone separator before 3 digits only when it matters", () => {
@@ -259,6 +402,147 @@ describe("checkNumericAnswer", () => {
     // Not thousands: a leading zero, or an exponent.
     expect(check("0.500", 500)).toBe("incorrect");
     expect(check("1.234e9", 1.234e12)).toBe("incorrect");
+  });
+});
+
+describe("tolerance rules", () => {
+  const check = (input: string, value: number, rules: NumericRules, unit: string | null = null) =>
+    checkNumericAnswer(input, { value, unit, ...rules }).result;
+
+  it("uses a relative tolerance", () => {
+    expect(check("102", 100, { tolerance: 0.02 })).toBe("correct");
+    expect(check("102.1", 100, { tolerance: 0.02 })).toBe("incorrect");
+    expect(check("150", 100, { tolerance: 0.5 })).toBe("correct");
+    expect(check("100", 100, { tolerance: 0 })).toBe("correct");
+    expect(check("100.001", 100, { tolerance: 0 })).toBe("incorrect");
+  });
+
+  it("uses an absolute tolerance in the target's unit", () => {
+    // Floating point: −1.5 + 0.1 is a hair off −1.4.
+    expect(check("-1.4", -1.5, { toleranceAbs: 0.1 })).toBe("correct");
+    expect(check("-1.6", -1.5, { toleranceAbs: 0.1 })).toBe("correct");
+    expect(check("-1.39", -1.5, { toleranceAbs: 0.1 })).toBe("incorrect");
+    expect(check("0.05", 0, { toleranceAbs: 0.1 })).toBe("correct");
+    expect(check("12'", 0, { toleranceAbs: 0.2 }, "$^\\circ$")).toBe("correct");
+    expect(check("13'", 0, { toleranceAbs: 0.2 }, "$^\\circ$")).toBe("incorrect");
+  });
+
+  it("uses a range, ends included", () => {
+    const range: [number, number] = [1e14, 5e14];
+    for (const input of ["1e14", "2e14", "5e14"]) {
+      expect(check(input, 2e14, { range }), input).toBe("correct");
+    }
+    expect(check("0.99e14", 2e14, { range })).toBe("incorrect");
+    expect(check("5.01e14", 2e14, { range })).toBe("incorrect");
+    expect(check("3.9e44 kg", 2e14, { range }, "$M_\\odot$")).toBe("correct");
+  });
+
+  it("ignores the sign only when asked to", () => {
+    expect(check("1.505", -1.505, {})).toBe("incorrect");
+    expect(check("-1.505", 1.505, {})).toBe("incorrect");
+    for (const input of ["1.505", "-1.505", "1,5"]) {
+      expect(check(input, -1.505, { acceptAbs: true }), input).toBe("correct");
+      expect(check(input, 1.505, { acceptAbs: true, toleranceAbs: 0.1 }), input).toBe("correct");
+      expect(check(input, 1.505, { acceptAbs: true, range: [1, 2] }), input).toBe("correct");
+    }
+    expect(check("-3", 1.505, { acceptAbs: true })).toBe("incorrect");
+  });
+
+  it("asks about a thousands separator within these rules too", () => {
+    expect(checkNumericAnswer("1.786", { value: 1786, unit: "m", range: [1300, 2600] })).toEqual({
+      result: "invalid",
+      reason: "ambiguous_separator",
+    });
+  });
+
+  it("tells the page the tolerance, never the target or the range", () => {
+    expect(numericCheckInfo({ value: 7.77, unit: "km" })).toEqual({
+      unit: "km",
+      tolerance: 0.1,
+      toleranceAbs: null,
+      acceptAbs: false,
+    });
+    const ranged: NumericAnswer = { value: 7.77, unit: null, range: [6.66, 8.88], acceptAbs: true };
+    expect(numericCheckInfo(ranged)).toEqual({
+      unit: null,
+      tolerance: null,
+      toleranceAbs: null,
+      acceptAbs: true,
+    });
+  });
+});
+
+describe("numericParts", () => {
+  const parts = resolveNumericParts(
+    `[{"label":"a)","value":5,"unit":"km"},
+      {"label":{"en":"speed","ro":"viteza"},"value":-1.5,"unit":"M_\\\\odot","toleranceAbs":0.1},
+      {"label":"$T$","value":300,"range":[200,400]},
+      {"label":"$A$","value":2,"tolerance":0.01,"acceptAbs":true}]`,
+  )!;
+  const grade = (...inputs: string[]) =>
+    checkNumericParts(inputs, parts).map((r) => (r.result === "invalid" ? r.reason : r.result));
+
+  it("reads labels, units and rules", () => {
+    expect(parts).toEqual([
+      { label: { en: "a)", ro: "a)" }, value: 5, unit: "km" },
+      { label: { en: "speed", ro: "viteza" }, value: -1.5, unit: "$M_\\odot$", toleranceAbs: 0.1 },
+      { label: { en: "$T$", ro: "$T$" }, value: 300, unit: null, range: [200, 400] },
+      { label: { en: "$A$", ro: "$A$" }, value: 2, unit: null, tolerance: 0.01, acceptAbs: true },
+    ]);
+  });
+
+  it("grades every part on its own", () => {
+    expect(grade("5", "-1.5", "250", "-2")).toEqual(["correct", "correct", "correct", "correct"]);
+    expect(grade("5", "1.5", "250", "2")).toEqual(["correct", "incorrect", "correct", "correct"]);
+    expect(grade("5000 m", "-1.45", "401", "2.05")).toEqual([
+      "correct",
+      "correct",
+      "incorrect",
+      "incorrect",
+    ]);
+    expect(grade("5 kg", "5h 3m", "", "2 m")).toEqual([
+      "unit_mismatch",
+      "invalid_format",
+      "empty",
+      "unexpected_text",
+    ]);
+    expect(checkNumericParts(["12.400"], [{ ...parts[0], value: 12400 }])).toEqual([
+      { result: "invalid", reason: "ambiguous_separator" },
+    ]);
+    expect(grade("5")).toEqual(["correct", "empty", "empty", "empty"]);
+  });
+
+  it("rejects the whole field when any of it is wrong", () => {
+    for (const [field, message] of [
+      ["", /JSON/],
+      ["[{label: 1}]", /JSON/],
+      ["{}", /not a list/],
+      ["[]", /at least one/],
+      ["[5]", /entry 1 is not an object/],
+      ['[{"value":5}]', /entry 1 needs a label/],
+      ['[{"label":" ","value":5}]', /needs a label/],
+      ['[{"label":{"en":"a"},"value":5}]', /needs a label/],
+      ['[{"label":"a"}]', /needs a number/],
+      ['[{"label":"a","value":"5"}]', /needs a number/],
+      ['[{"label":"a","value":1e999}]', /needs a number/],
+      ['[{"label":"a","value":5,"unit":3}]', /unit/],
+      ['[{"label":"a","value":5,"tol":0.1}]', /unknown keys: tol/],
+      ['[{"label":"a","value":5,"tolerance":-1}]', /tolerance -1/],
+      ['[{"label":"a","value":5,"toleranceAbs":"0.1"}]', /toleranceAbs/],
+      ['[{"label":"a","value":5,"range":[6,7]}]', /does not contain the answer 5/],
+      ['[{"label":"a","value":5,"range":[7,1]}]', /not \[min, max\]/],
+      ['[{"label":"a","value":5,"acceptAbs":"yes"}]', /acceptAbs/],
+      ['[{"label":"a","value":5},{"label":"a","value":6}]', /entry 2 repeats the label "a"/],
+      [
+        '[{"label":{"en":"a","ro":"x"},"value":5},{"label":{"en":"b","ro":"x"},"value":6}]',
+        /entry 2 repeats/,
+      ],
+    ] as const) {
+      const warn = vi.fn();
+      expect(resolveNumericParts(field, warn), field).toBeNull();
+      expect(warn, field).toHaveBeenCalledTimes(1);
+      expect(warn.mock.lastCall?.[0], field).toMatch(message);
+    }
   });
 });
 
@@ -364,6 +648,102 @@ x
     }
   });
 
+  /** Parses a problem with these fields; returns its checks and the warnings. */
+  function parseFields(id: string, answer: string, ...fields: string[]) {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      const raw = `---\ntitle: T\nanswer: ${answer}\n${fields.join("\n")}\n---\n## Problem\nx\n`;
+      const { numeric, numericParts } = parseProblem(raw, id);
+      return { numeric, numericParts, warnings: warn.mock.calls.map(([text]) => String(text)) };
+    } finally {
+      warn.mockRestore();
+    }
+  }
+
+  it("reads the tolerance fields next to an extracted or explicit answer", () => {
+    const rules = (...fields: string[]) => {
+      const { numeric, warnings } = parseFields("ioaa-19-80", "5 km", ...fields);
+      expect(warnings, fields.join()).toEqual([]);
+      return numeric;
+    };
+    const base = { value: 5, unit: "km" };
+    expect(rules()).toEqual(base);
+    expect(rules("numericTolerance: 0.02")).toEqual({ ...base, tolerance: 0.02 });
+    expect(rules("numericToleranceAbs: 1e-1")).toEqual({ ...base, toleranceAbs: 0.1 });
+    expect(rules("numericRange: [4, 6]")).toEqual({ ...base, range: [4, 6] });
+    expect(rules('numericRange: "4..6.5"')).toEqual({ ...base, range: [4, 6.5] });
+    expect(rules("numericAcceptAbs: true")).toEqual({ ...base, acceptAbs: true });
+    expect(rules("numericAcceptAbs: false")).toEqual(base);
+    expect(rules("numericAnswer: 7", "numericUnit: pc", "numericTolerance: 0")).toEqual({
+      value: 7,
+      unit: "pc",
+      tolerance: 0,
+    });
+  });
+
+  it("warns about a malformed rule and hides the box", () => {
+    for (const [i, [field, message]] of (
+      [
+        ["numericTolerance: 2%", /tolerance "2%"/],
+        ["numericTolerance: -0.1", /tolerance -0.1/],
+        ["numericTolerance:", /tolerance ""/],
+        ["numericToleranceAbs: 1e999", /toleranceAbs/],
+        ["numericToleranceAbs: NaN", /toleranceAbs "NaN"/],
+        ["numericRange: 5", /range "5"/],
+        ["numericRange: [6, 4]", /range \[6,4\]/],
+        ["numericRange: [1, 2, 9]", /range/],
+        ["numericRange: 1..x", /range/],
+        ["numericRange: [6, 7]", /does not contain the answer 5/],
+        ["numericAcceptAbs: yes", /acceptAbs "yes"/],
+        ["numericTolerance: 0.1\nnumericRange: [4, 6]", /only one of/],
+        ["numericParts: [{]", /numericParts is not valid JSON/],
+      ] as const
+    ).entries()) {
+      const id = `ioaa-19-6${i}`;
+      const got = parseFields(id, "5 km", field);
+      expect(got.numeric, field).toBeNull();
+      expect(got.numericParts, field).toBeNull();
+      expect(got.warnings, field).toHaveLength(1);
+      expect(got.warnings[0], field).toMatch(message);
+      expect(got.warnings[0], field).toContain(id);
+    }
+  });
+
+  it("warns about a rule on a problem without a checker, unless it is turned off", () => {
+    for (const [i, field] of [
+      "numericTolerance: 0.1",
+      "numericToleranceAbs: 0.1",
+      "numericRange: [1, 2]",
+      "numericAcceptAbs: true",
+    ].entries()) {
+      const { numeric, warnings } = parseFields(`ioaa-19-7${i}`, "a) 1, b) 2", field);
+      expect(numeric).toBeNull();
+      expect(warnings).toHaveLength(1);
+      expect(warnings[0]).toMatch(/ignored: this problem has no numerical answer/);
+      const off = parseFields(`ioaa-19-7${i}`, "5 km", "numericAnswer: none", field);
+      expect(off).toEqual({ numeric: null, numericParts: null, warnings: [] });
+    }
+    const typo = parseFields("ioaa-19-75", "5 km", "numericTolerence: 0.02");
+    expect(typo.warnings).toEqual([
+      '[problems] ioaa-19-75: unknown field "numericTolerence" is ignored.',
+    ]);
+  });
+
+  it("lets numericParts replace the single box", () => {
+    const field = 'numericParts: [{"label":"a)","value":5,"unit":"km"},{"label":"b)","value":2}]';
+    const { numeric, numericParts, warnings } = parseFields("ioaa-19-85", "5 km", field);
+    expect(numeric).toBeNull();
+    expect(numericParts?.map((p) => p.value)).toEqual([5, 2]);
+    expect(warnings).toEqual([]);
+
+    const both = parseFields("ioaa-19-86", "5 km", field, "numericTolerance: 0.2");
+    expect(both.numericParts).toHaveLength(2);
+    expect(both.warnings[0]).toMatch(/numericTolerance ignored: numericParts replaces it/);
+
+    const off = parseFields("ioaa-19-87", "5 km", field, "numericAnswer: none");
+    expect(off).toEqual({ numeric: null, numericParts: null, warnings: [] });
+  });
+
   it("leaves a grilă with a note after its letter without any verdict", () => {
     const [raw] = Object.values(
       import.meta.glob("../../content/problems/ojaa-22/ojaa-22-s1-g-08.md", {
@@ -376,5 +756,72 @@ x
     expect(p.answer).toMatch(/^b \(barem oficial/);
     expect(p.numeric).toBeNull();
     expect(problemChoices(p.id, p.contest, p.statement, p.answer)?.correct).toBeNull();
+  });
+});
+
+describe("reviewed checkers (audit bucket A)", () => {
+  const files = import.meta.glob(
+    [
+      "../../content/problems/ioaa-{07,09,10,11,12,17,24}/*.md",
+      "../../content/problems/ioaajr-{22,23}/*.md",
+      "../../content/problems/ojaa-{13,19}/*.md",
+      "../../content/problems/onaa-15/*.md",
+      "../../content/problems/usaaao-{15,17,18}/*.md",
+    ],
+    { query: "?raw", import: "default" },
+  ) as Record<string, () => Promise<string>>;
+
+  /** The one box of a problem: a plain checker, or a single labelled part. */
+  async function box(id: string): Promise<NumericAnswer | null> {
+    const [path, load] = Object.entries(files).find(([file]) => file.endsWith(`/${id}.md`))!;
+    const p = parseProblem(await load(), id, path);
+    return p.numericParts ? p.numericParts[0] : p.numeric;
+  }
+
+  it.each<[id: string, right: string[], wrong: string[]]>([
+    ["ioaa-09-15", ["1.5", "-1.5", "1.505 mag", "1.5^m"], ["0.75", "3", "1.3"]],
+    ["ojaa-19-j-p-02", ["1.505", "-1,505", "1,5 magnitudini"], ["0.75", "3.01", "6.02"]],
+    ["ioaa-10-05", ["1.15e11", "1e11", "1.19e11", "115 Gyr", "3.62e18 s"], ["1e10", "1.4e11"]],
+    ["ioaa-10-07", ["8.4e-5", "1e-4", "0.0084%"], ["9.16e-3", "1e-5", "0.0084"]],
+    ["ioaa-10-09", ["26", "25.6", "30 photons/s"], ["266", "64", "3"]],
+    ["ioaa-09-03", ["1786", "1800", "2000", "1.8 km", "2 km"], ["900", "6378 km", "1.8"]],
+    ["ioaajr-22-01-5", ["1109", "1000", "1e3 ani"], ["1e4", "1e5", "6967"]],
+    ["ojaa-13-j-p-03", ["8147", "9057", "8150 ani"], ["7300", "10000"]],
+    ["ioaajr-23-06", ["0.848", "84.8%", "84.8", "0.8493"], ["0.92", "92%", "0.823", "0.848%"]],
+    ["ioaa-12-05", ["3.23", "3.92", "3.9"], ["0.31", "2.7", "25.8"]],
+    ["ioaa-24-02", ["2e14", "1.18e14", "2.35e14", "3.9e44 kg"], ["3.9e14", "6.5e13", "2e13"]],
+    ["usaaao-17-nao-p-01", ["5.4e33", "2.6e33", "1e33", "1e34", "5.4e24 GPa"], ["5e32", "5e34"]],
+    ["usaaao-15-nao-p-12", ["63.0", "62.96", "63 days", "63.1"], ["60.8", "60.9", "62"]],
+    ["ioaa-07-03", ["183.5", "183.50 sidereal days"], ["183", "184", "182.5"]],
+    ["ioaa-11-03", ["-16.5", "-16.47", "-16.41 mag"], ["16.5", "-15", "-18", "-21.6"]],
+    // Also from bucket A, with nothing left to decide.
+    ["ioaa-10-12", ["0.57", "0.573"], ["1.74", "0.4"]],
+    ["ioaa-10-13", ["5300", "5800", "6000 K", "5200"], ["4800", "6100"]],
+    ["ioaa-11-05", ["1800", "2 km", "1.7 km", "1818 m"], ["1.8", "1e4"]],
+    ["ioaa-11-08", ["1.15e-6", "1.2 μm", "1e-6"], ["5.8e-7", "1.2 mm"]],
+    ["ioaa-12-04", ["-14.9", "-14.87"], ["14.9", "-12.74", "-14", "-16"]],
+    ["ioaa-17-05", ["38.4", "38.39°", "0.67 rad"], ["45.2", "41.5", "36"]],
+    ["onaa-15-s-p-01", ["24,5", "24.6^m"], ["22.5", "26"]],
+    ["usaaao-18-nao-p-01", ["0.09", "0.1", "9 cm/s"], ["0.18", "0.03"]],
+  ])("%s", async (id, right, wrong) => {
+    const target = await box(id);
+    expect(target).not.toBeNull();
+    for (const input of right) {
+      expect(checkNumericAnswer(input, target!), input).toEqual({ result: "correct" });
+    }
+    for (const input of wrong) {
+      expect(checkNumericAnswer(input, target!).result, input).toBe("incorrect");
+    }
+  });
+
+  it("has no checker where the statement and the key disagree on the date", async () => {
+    expect(await box("ojaa-19-j-p-01")).toBeNull();
+  });
+
+  it("does not take solar days for sidereal ones", async () => {
+    expect(checkNumericAnswer("183.5 days", (await box("ioaa-07-03"))!)).toEqual({
+      result: "invalid",
+      reason: "unit_mismatch",
+    });
   });
 });

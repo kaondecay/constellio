@@ -6,7 +6,13 @@
  * any Node-only or browser-only APIs.
  */
 
-import { resolveNumericAnswer, type NumericAnswer } from "./numericAnswer";
+import {
+  NUMERIC_FIELDS,
+  resolveNumericCheck,
+  type NumericAnswer,
+  type NumericFields,
+  type NumericPart,
+} from "./numericAnswer";
 
 export type ParsedProblem = {
   id: string;
@@ -27,10 +33,13 @@ export type ParsedProblem = {
   solution: string | null;
   sourceUrl: string | null;
   /**
-   * Target of the numerical answer checker (see `numericAnswer.ts`). Server
-   * only: `getProblemById` strips it before the problem reaches the browser.
+   * Target of the numerical answer checker, and its labelled targets when a
+   * problem has several (`numeric…` fields, described in `numericAnswer.ts`).
+   * Server only: `getProblemById` strips both before the problem reaches the
+   * browser. At most one of the two is set.
    */
   numeric: NumericAnswer | null;
+  numericParts: NumericPart[] | null;
 };
 
 export type ProblemSummary = Pick<
@@ -177,8 +186,8 @@ export function contestAndYearFromPath(
 const warned = new Set<string>();
 
 /**
- * Tells editors about a field that has no effect, once per message: in dev and
- * while building, not on the deployed site.
+ * Tells editors about a field that is wrong or has no effect, once per message:
+ * in dev and while building, not on the deployed site.
  */
 function warnField(id: string, message: string) {
   if (import.meta.env?.PROD) return;
@@ -186,6 +195,18 @@ function warnField(id: string, message: string) {
   if (warned.has(text)) return;
   warned.add(text);
   console.warn(text);
+}
+
+/** The `numeric…` fields of a file; a misspelt one is reported, not skipped. */
+function numericFields(id: string, meta: Record<string, string>): NumericFields {
+  const fields: NumericFields = {};
+  for (const [key, value] of Object.entries(meta)) {
+    if (!/^numeric/i.test(key)) continue;
+    const name = NUMERIC_FIELDS.find((field) => field === key);
+    if (name) fields[name] = stripQuotes(value);
+    else warnField(id, `unknown field "${key}" is ignored.`);
+  }
+  return fields;
 }
 
 function joinSections(blocks: ReturnType<typeof sections>, names: string[]) {
@@ -264,16 +285,11 @@ export function parseProblem(
     answer,
     solution,
     sourceUrl: meta["sourceUrl"] ? stripQuotes(meta["sourceUrl"]) : null,
-    numeric: resolveNumericAnswer(
-      meta["numericAnswer"] !== undefined ? stripQuotes(meta["numericAnswer"]) : undefined,
-      meta["numericUnit"] !== undefined ? stripQuotes(meta["numericUnit"]) : undefined,
-      answer,
+    ...resolveNumericCheck(numericFields(id, meta), answer, {
       // Romanian papers use a decimal comma ("3,64").
-      {
-        decimalComma: contest === "OJAA" || contest === "ONAA",
-        warn: (message) => warnField(id, message),
-      },
-    ),
+      decimalComma: contest === "OJAA" || contest === "ONAA",
+      warn: (message) => warnField(id, message),
+    }),
   };
 }
 

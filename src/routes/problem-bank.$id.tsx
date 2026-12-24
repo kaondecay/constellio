@@ -12,10 +12,21 @@ import { DifficultyStars } from "@/components/problems/Stars";
 import { recallListSearch, topicLabel } from "@/components/problems/bankContext";
 import { contestStyle } from "@/lib/contestStyle";
 import { useI18n, type Lang, type TKey } from "@/lib/i18n";
-import { parseNumericInput, type NumericInputProblem } from "@/lib/numericAnswer";
+import {
+  parseNumericInput,
+  type NumericCheck,
+  type NumericCheckInfo,
+  type NumericInputProblem,
+} from "@/lib/numericAnswer";
 import { useProblemCompletions } from "@/lib/problemCompletions";
 import type { ProblemBankSearch } from "@/lib/problems";
-import { checkProblemAnswer, getProblemById, PROBLEM_STALE_TIME } from "@/lib/problems.functions";
+import {
+  checkProblemAnswer,
+  checkProblemParts,
+  getProblemById,
+  PROBLEM_STALE_TIME,
+  type ProblemView,
+} from "@/lib/problems.functions";
 import { canonicalUrl } from "@/lib/seo";
 
 export const Route = createFileRoute("/problem-bank/$id")({
@@ -321,7 +332,7 @@ function ProblemDetail() {
         </section>
 
         {/* Study: a log of progressive controls, one hairline row each */}
-        {data.hints.length || data.numericCheck || data.answer ? (
+        {data.hints.length || data.numericCheck || data.partChecks || data.answer ? (
           <section aria-label={t("pb.study")} className="border-t border-white/[0.08]">
             {data.hints.length > 0 ? (
               <LogRow
@@ -370,7 +381,10 @@ function ProblemDetail() {
             ) : null}
 
             {data.numericCheck ? (
-              <AnswerCheck key={data.id} problemId={data.id} unit={data.numericCheck.unit} />
+              <AnswerCheck key={data.id} problemId={data.id} info={data.numericCheck} />
+            ) : null}
+            {data.partChecks ? (
+              <PartsCheck key={data.id} problemId={data.id} parts={data.partChecks} />
             ) : null}
 
             {data.answer ? (
@@ -669,45 +683,110 @@ const INVALID_HINT: Record<NumericInputProblem, TKey> = {
   ambiguous_separator: "pb.check.ambiguous",
 };
 
-/**
- * "Check your answer": the typed value is graded on the server (10% relative
- * tolerance), so the target never reaches the page. A right answer marks the
- * problem completed for a signed-in user.
- */
-function AnswerCheck({ problemId, unit }: { problemId: string; unit: string | null }) {
+/** How a graded answer shows; "correct" also says whether the problem was completed. */
+function gradedState(graded: NumericCheck, saved: boolean): CheckState {
+  if (graded.result === "correct") return { kind: "correct", saved };
+  if (graded.result === "invalid") return { kind: "invalid", reason: graded.reason };
+  return { kind: "incorrect" };
+}
+
+/** "10%" or "0.1 mag" (may hold `$…$`); null when a range is accepted instead. */
+function toleranceText({ tolerance, toleranceAbs, unit }: NumericCheckInfo, lang: Lang) {
+  const show = (n: number) => {
+    const text = String(Number(n.toPrecision(6)));
+    return lang === "ro" ? text.replace(".", ",") : text;
+  };
+  if (tolerance !== null) return `${show(tolerance * 100)}%`;
+  if (toleranceAbs !== null) return unit ? `${show(toleranceAbs)} ${unit}` : show(toleranceAbs);
+  return null;
+}
+
+/** What counts as correct: "Within 10% counts as correct." */
+function CheckRule({ info }: { info: NumericCheckInfo }) {
+  const { t, lang } = useI18n();
+  const tol = toleranceText(info, lang);
+  const rule = tol === null ? t("pb.check.inRange") : t("pb.check.within", { tol });
+  return <MathInline text={info.acceptAbs ? `${rule} ${t("pb.check.anySign")}` : rule} />;
+}
+
+/** Underline-only field, like a line in an observing log, with its unit. */
+function CheckField({
+  value,
+  onChange,
+  state,
+  info,
+  describedBy,
+  readOnly,
+  label,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+  state: CheckState;
+  info: NumericCheckInfo;
+  describedBy: string;
+  readOnly?: boolean;
+  label: ReactNode;
+}) {
   const { t } = useI18n();
-  const check = useServerFn(checkProblemAnswer);
-  const { signedIn, markCompleted } = useProblemCompletions();
+  const line =
+    state.kind === "correct"
+      ? "border-[#86efac]/60"
+      : state.kind === "incorrect"
+        ? "border-red-300/60"
+        : "border-white/[0.12] hover:border-white/[0.22] focus:border-baby-blue/70";
+  return (
+    <label className="flex items-baseline gap-3">
+      {label}
+      <input
+        type="text"
+        inputMode="decimal"
+        autoComplete="off"
+        spellCheck={false}
+        value={value}
+        readOnly={readOnly}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder={t("pb.check.placeholder")}
+        aria-describedby={describedBy}
+        aria-invalid={state.kind === "incorrect" || state.kind === "invalid" || undefined}
+        className={`${TAP} w-44 border-0 border-b bg-transparent px-0 py-2 ${mono} text-[15px] text-foreground tabular-nums transition-colors duration-200 outline-none placeholder:text-muted-foreground/45 focus:ring-0 ${line}`}
+      />
+      {info.unit ? (
+        <MathText text={info.unit} className="w-auto text-sm text-muted-foreground [&_p]:inline" />
+      ) : null}
+    </label>
+  );
+}
+
+function CheckButton({ busy, disabled }: { busy: boolean; disabled: boolean }) {
+  const { t } = useI18n();
+  return (
+    <button type="submit" disabled={busy || disabled} className={goldPill}>
+      {busy ? t("pb.check.checking") : t("pb.check.submit")}
+      {busy ? null : <ArrowRight size={14} aria-hidden="true" className={nudge} />}
+    </button>
+  );
+}
+
+/**
+ * The verdict under a field. Right/wrong sit on a thin rule, like the quiz
+ * answer rows. Green matches the completion circle that a right answer fills in.
+ */
+function CheckFeedback({
+  state,
+  info,
+  completes = true,
+}: {
+  state: CheckState;
+  info: NumericCheckInfo;
+  /** False for one box of several: only all of them complete the problem. */
+  completes?: boolean;
+}) {
+  const { t, lang } = useI18n();
   const here = useRouterState({ select: (s) => s.location.href });
-  const [value, setValue] = useState("");
-  const [state, setState] = useState<CheckState>({ kind: "idle" });
+  const tol = toleranceText(info, lang);
 
-  async function submit(e: React.FormEvent) {
-    e.preventDefault();
-    if (!value.trim()) return;
-    const typed = parseNumericInput(value, unit);
-    if (!typed.ok) {
-      setState({ kind: "invalid", reason: typed.reason });
-      return;
-    }
-    setState({ kind: "busy" });
-    try {
-      const graded = await check({ data: { id: problemId, value } });
-      if (graded.result === "correct") {
-        if (signedIn) void markCompleted(problemId);
-        setState({ kind: "correct", saved: signedIn });
-      } else if (graded.result === "incorrect") setState({ kind: "incorrect" });
-      else if (graded.result === "invalid") setState({ kind: "invalid", reason: graded.reason });
-      else setState({ kind: "error" });
-    } catch {
-      setState({ kind: "error" });
-    }
-  }
-
-  // Right/wrong sit on a thin rule, like the quiz answer rows. Green matches
-  // the completion circle that a right answer fills in.
-  const feedback =
-    state.kind === "correct" ? (
+  if (state.kind === "correct") {
+    return (
       <p className={`flex flex-wrap items-center gap-x-2 gap-y-1 border-l-2 border-[#86efac]/70 pl-3 text-sm text-[#86efac] ${reveal}`}>
         <span
           aria-hidden="true"
@@ -716,92 +795,193 @@ function AnswerCheck({ problemId, unit }: { problemId: string; unit: string | nu
           <Check strokeWidth={3.25} className="size-[11px]" />
         </span>
         <span className="font-medium">{t("pb.check.correct")}</span>
-        <span className="text-muted-foreground">
-          {state.saved ? (
-            t("pb.check.saved")
-          ) : (
-            <Link
-              to="/quiz"
-              search={{ next: here }}
-              className="rounded-sm underline underline-offset-4 hover:text-foreground focus-visible:ring-2 focus-visible:ring-baby-blue focus-visible:outline-none"
-            >
-              {t("pb.check.signIn")}
-            </Link>
-          )}
-        </span>
+        {completes ? (
+          <span className="text-muted-foreground">
+            {state.saved ? (
+              t("pb.check.saved")
+            ) : (
+              <Link
+                to="/quiz"
+                search={{ next: here }}
+                className="rounded-sm underline underline-offset-4 hover:text-foreground focus-visible:ring-2 focus-visible:ring-baby-blue focus-visible:outline-none"
+              >
+                {t("pb.check.signIn")}
+              </Link>
+            )}
+          </span>
+        ) : null}
       </p>
-    ) : state.kind === "incorrect" ? (
+    );
+  }
+  if (state.kind === "incorrect") {
+    return (
       <p className={`flex flex-wrap items-center gap-x-2 gap-y-1 border-l-2 border-red-300/70 bg-red-400/[0.05] py-1.5 pl-3 text-sm text-red-200 ${reveal}`}>
         <X size={14} strokeWidth={2.5} aria-hidden="true" className="text-red-300" />
         <span className="font-medium">{t("pb.check.tryAgain")}</span>
-        <span className="text-muted-foreground">{t("pb.check.tryAgainBody")}</span>
+        <MathInline
+          text={tol === null ? t("pb.check.outOfRange") : t("pb.check.tryAgainBody", { tol })}
+          className="text-muted-foreground"
+        />
       </p>
-    ) : state.kind === "invalid" ? (
-      <p className={`border-l-2 border-white/[0.15] pl-3 text-sm text-muted-foreground ${reveal}`}>
-        {t(INVALID_HINT[state.reason])}
-        {state.reason === "unit_mismatch" && unit ? (
-          <>
-            {" "}
-            <MathInline text={unit} className="text-foreground" />
-          </>
-        ) : null}
-      </p>
-    ) : state.kind === "error" ? (
-      <p className={`border-l-2 border-white/[0.15] pl-3 text-sm text-muted-foreground ${reveal}`}>
-        {t("pb.check.error")}
-      </p>
-    ) : null;
+    );
+  }
+  if (state.kind !== "invalid" && state.kind !== "error") return null;
+  return (
+    <p className={`border-l-2 border-white/[0.15] pl-3 text-sm text-muted-foreground ${reveal}`}>
+      {state.kind === "error" ? t("pb.check.error") : t(INVALID_HINT[state.reason])}
+      {state.kind === "invalid" && state.reason === "unit_mismatch" && info.unit ? (
+        <>
+          {" "}
+          <MathInline text={info.unit} className="text-foreground" />
+        </>
+      ) : null}
+    </p>
+  );
+}
 
-  const line =
-    state.kind === "correct"
-      ? "border-[#86efac]/60"
-      : state.kind === "incorrect"
-        ? "border-red-300/60"
-        : "border-white/[0.12] hover:border-white/[0.22] focus:border-baby-blue/70";
+/**
+ * "Check your answer": the typed value is graded on the server, so the target
+ * never reaches the page. A right answer marks the problem completed for a
+ * signed-in user.
+ */
+function AnswerCheck({ problemId, info }: { problemId: string; info: NumericCheckInfo }) {
+  const { t } = useI18n();
+  const check = useServerFn(checkProblemAnswer);
+  const { signedIn, markCompleted } = useProblemCompletions();
+  const [value, setValue] = useState("");
+  const [state, setState] = useState<CheckState>({ kind: "idle" });
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!value.trim()) return;
+    const typed = parseNumericInput(value, info.unit);
+    if (!typed.ok) {
+      setState({ kind: "invalid", reason: typed.reason });
+      return;
+    }
+    setState({ kind: "busy" });
+    try {
+      const graded = await check({ data: { id: problemId, value } });
+      if (graded.result === "correct" && signedIn) void markCompleted(problemId);
+      setState(graded.result === "unavailable" ? { kind: "error" } : gradedState(graded, signedIn));
+    } catch {
+      setState({ kind: "error" });
+    }
+  }
 
   return (
     <LogRow id="pb-check" label={t("pb.check.title")}>
       <form onSubmit={submit} noValidate>
         <div className="flex flex-wrap items-end gap-x-4 gap-y-3">
-          <label className="flex items-baseline gap-3">
-            <span className="sr-only">{t("pb.check.label")}</span>
-            {/* Underline-only field, like a line in an observing log */}
-            <input
-              type="text"
-              inputMode="decimal"
-              autoComplete="off"
-              spellCheck={false}
-              value={value}
-              onChange={(e) => {
-                setValue(e.target.value);
-                if (state.kind !== "busy") setState({ kind: "idle" });
-              }}
-              placeholder={t("pb.check.placeholder")}
-              aria-describedby="pb-check-hint pb-check-feedback"
-              aria-invalid={state.kind === "incorrect" || state.kind === "invalid" || undefined}
-              className={`${TAP} w-44 border-0 border-b bg-transparent px-0 py-2 ${mono} text-[15px] text-foreground tabular-nums transition-colors duration-200 outline-none placeholder:text-muted-foreground/45 focus:ring-0 ${line}`}
-            />
-            {unit ? (
-              <MathText text={unit} className="w-auto text-sm text-muted-foreground [&_p]:inline" />
-            ) : null}
-          </label>
-          <button
-            type="submit"
-            disabled={state.kind === "busy" || !value.trim()}
-            className={goldPill}
-          >
-            {state.kind === "busy" ? t("pb.check.checking") : t("pb.check.submit")}
-            {state.kind === "busy" ? null : (
-              <ArrowRight size={14} aria-hidden="true" className={nudge} />
-            )}
-          </button>
+          <CheckField
+            label={<span className="sr-only">{t("pb.check.label")}</span>}
+            value={value}
+            onChange={(next) => {
+              setValue(next);
+              if (state.kind !== "busy") setState({ kind: "idle" });
+            }}
+            state={state}
+            info={info}
+            describedBy="pb-check-hint pb-check-feedback"
+          />
+          <CheckButton busy={state.kind === "busy"} disabled={!value.trim()} />
+        </div>
+        <p id="pb-check-hint" className="mt-3 text-xs leading-relaxed text-muted-foreground/70">
+          {t("pb.check.hint")} <CheckRule info={info} />
+        </p>
+        <div id="pb-check-feedback" aria-live="polite" className="mt-3 empty:hidden">
+          <CheckFeedback state={state} info={info} />
+        </div>
+      </form>
+    </LogRow>
+  );
+}
+
+type PartChecks = NonNullable<ProblemView["partChecks"]>;
+
+/**
+ * The same for a problem with several results: one labelled box per part, all
+ * graded together but each on its own. Empty boxes are left alone. The problem
+ * is completed when every part is right.
+ */
+function PartsCheck({ problemId, parts }: { problemId: string; parts: PartChecks }) {
+  const { t, lang } = useI18n();
+  const check = useServerFn(checkProblemParts);
+  const { signedIn, markCompleted } = useProblemCompletions();
+  const [values, setValues] = useState(() => parts.map(() => ""));
+  const [states, setStates] = useState<CheckState[]>(() => parts.map(() => ({ kind: "idle" })));
+  const busy = states.some((s) => s.kind === "busy");
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    if (busy) return;
+    const typed = parts.map((part, i): CheckState => {
+      if (!values[i].trim()) return { kind: "idle" };
+      const parsed = parseNumericInput(values[i], part.unit);
+      return parsed.ok ? { kind: "busy" } : { kind: "invalid", reason: parsed.reason };
+    });
+    setStates(typed);
+    if (!typed.some((s) => s.kind === "busy")) return;
+
+    let graded: NumericCheck[] | null = null;
+    try {
+      graded = await check({ data: { id: problemId, values } });
+    } catch {
+      // Shown as an error below.
+    }
+    const results = graded;
+    if (signedIn && results?.every((r) => r.result === "correct")) void markCompleted(problemId);
+    setStates(
+      typed.map((s, i) => {
+        if (s.kind !== "busy") return s;
+        return results?.[i] ? gradedState(results[i], signedIn) : { kind: "error" };
+      }),
+    );
+  }
+
+  const allCorrect = states.every((s) => s.kind === "correct");
+  return (
+    <LogRow id="pb-check" label={t("pb.check.title")}>
+      <form onSubmit={submit} noValidate>
+        <ul className="space-y-4">
+          {parts.map((part, i) => (
+            <li key={part.label.en}>
+              <CheckField
+                label={
+                  <MathInline
+                    text={part.label[lang]}
+                    className="min-w-8 text-sm text-foreground/85"
+                  />
+                }
+                value={values[i]}
+                onChange={(next) => {
+                  setValues((all) => all.map((v, j) => (j === i ? next : v)));
+                  setStates((all) => all.map((s, j) => (j === i ? { kind: "idle" } : s)));
+                }}
+                state={states[i]}
+                info={part}
+                describedBy={`pb-check-rule-${i} pb-check-feedback-${i} pb-check-hint`}
+                readOnly={busy}
+              />
+              <p id={`pb-check-rule-${i}`} className="mt-1.5 text-xs text-muted-foreground/70">
+                <CheckRule info={part} />
+              </p>
+              <div id={`pb-check-feedback-${i}`} aria-live="polite" className="mt-2 empty:hidden">
+                <CheckFeedback
+                  state={states[i]}
+                  info={part}
+                  completes={allCorrect && i === parts.length - 1}
+                />
+              </div>
+            </li>
+          ))}
+        </ul>
+        <div className="mt-4">
+          <CheckButton busy={busy} disabled={values.every((v) => !v.trim())} />
         </div>
         <p id="pb-check-hint" className="mt-3 text-xs leading-relaxed text-muted-foreground/70">
           {t("pb.check.hint")}
         </p>
-        <div id="pb-check-feedback" aria-live="polite" className="mt-3 empty:hidden">
-          {feedback}
-        </div>
       </form>
     </LogRow>
   );
