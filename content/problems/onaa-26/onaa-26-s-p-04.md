@@ -7,6 +7,7 @@ round: Seniori
 topics: [Optics and Detectors, Spherical astronomy]
 difficulty: 4
 answer: a) $R = (n_0 - 1)\tan z$; b) $R \approx 5{,}05''$; c) separarea se comprimă cu $\approx 3{,}04''$; d) $\Delta\varphi = -R \approx -4''$
+numericParts: [{"label": {"en": "b) Refraction $R$", "ro": "b) Refracția $R$"}, "value": 5.05, "unit": "''", "tolerance": 0.02}, {"label": {"en": "c) Change of the angular separation, with or without sign", "ro": "c) Modificarea separării unghiulare, cu sau fără semn"}, "value": -3.04, "unit": "''", "tolerance": 0.03, "acceptAbs": true}, {"label": {"en": "d) Error $\\Delta\\varphi$ (value found minus true value)", "ro": "d) Eroarea $\\Delta\\varphi$ (valoarea găsită minus cea reală)"}, "value": -4.04, "unit": "''", "tolerance": 0.03}]
 ---
 
 ## Problem

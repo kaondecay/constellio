@@ -6,7 +6,8 @@ year: 2023
 round: Seniori 1
 topics: [Exoplanets, Stellar physics, Magnitudes]
 difficulty: 4
-answer: a) $L \approx 0{,}0153\,L_\odot$; b) $m = M \approx 9{,}37^m$, $T \approx 3519$ K (baremul scrie $21{,}91^m$); c) $\delta \approx 0{,}00463$; d) $S/N \approx 217$
+answer: a) $L \approx 0{,}0153\,L_\odot$; b) $m = M \approx 9{,}37^m$ (baremul scrie $21{,}91^m$), $T \approx 3519$ K; c) $\delta \approx 0{,}00463$; d) $S/N \approx 217$
+numericParts: [{"label": {"en": "a) Luminosity of the star", "ro": "a) Luminozitatea stelei"}, "value": 0.01538, "unit": "L_\\odot", "tolerance": 0.03}, {"label": {"en": "b) Apparent magnitude", "ro": "b) Magnitudinea aparentă"}, "value": 9.36, "unit": "mag", "toleranceAbs": 0.04}, {"label": {"en": "b) Surface temperature", "ro": "b) Temperatura la suprafață"}, "value": 3524, "unit": "K", "tolerance": 0.02}, {"label": {"en": "c) Transit depth (fraction of the flux)", "ro": "c) Adâncimea tranzitului (fracțiune din flux)"}, "value": 0.00463, "tolerance": 0.03}, {"label": {"en": "d) Minimum S/N, for noise equal to the transit signal", "ro": "d) S/N minim, cu zgomotul egal cu semnalul tranzitului"}, "value": 216, "tolerance": 0.03}]
 ---
 
 ## Problem
@@ -31,7 +32,9 @@ d) (3 puncte) raportul semnal/zgomot minim pentru obsevarea tranzitului.
 
 **a)** Relația masă-luminozitate: $\dfrac{L}{L_S} = \left(\dfrac{M}{M_S}\right)^{3{,}8} = \left(\dfrac13\right)^{3{,}8} \Rightarrow L = 0{,}0153\,L_S$.
 
-**b)** Magnitudinea absolută: $M - M_S = -2{,}5\lg\dfrac{L}{L_S}$, deci $M = 4{,}83 - 2{,}5\lg 0{,}0153 \approx 9{,}37$. Steaua fiind la 10 pc, magnitudinea aparentă este egală cu cea absolută, $m = M \approx 9{,}37$. (Baremul scrie $21{,}91$, valoare care nu rezultă din relația indicată.)
+**b)** Magnitudinea absolută: $M - M_S = -2{,}5\lg\dfrac{L}{L_S}$, deci $M = 4{,}83 - 2{,}5\lg 0{,}0153 \approx 9{,}37$. Steaua fiind la 10 pc, magnitudinea aparentă este egală cu cea absolută, $m = M \approx 9{,}37$.
+
+**Notă:** Baremul scrie $21{,}91$, valoare care nu rezultă din relația indicată: $4{,}83 - 2{,}5\lg 0{,}0153 \approx 9{,}37$.
 
 Temperatura: $\dfrac{L}{L_S} = \dfrac{4\pi R^2\sigma T^4}{4\pi R_S^2\sigma T_S^4}$, deci
 $$T = \sqrt[4]{\frac{L}{L_S}}\sqrt{\frac{R_S}{R}}\,T_S = 0{,}3517\cdot\sqrt3\cdot 5777\ \text{K} \approx 3519\ \text{K}.$$

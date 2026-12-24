@@ -6,7 +6,8 @@ year: 2026
 round: Seniori
 topics: [Stellar physics, Exoplanets, Planetary science]
 difficulty: 5
-answer: a) $p_c \approx 1{,}13\cdot 10^{23}$ N/m$^2$, de $\approx 4{,}22\cdot 10^8$ ori mai mare decât în Soare; b) $P \approx 1{,}6\cdot 10^{22}$ N/m$^2$ (nerelativist), $\approx 2{,}9\cdot 10^{23}$ N/m$^2$ (relativist); c) orbita este stabilă, dar $T \in [116;\,128]$ K, deci planeta nu este în zona de habitabilitate
+answer: a) $p_c \approx 1{,}13\cdot 10^{23}$ N/m$^2$, de $\approx 4{,}22\cdot 10^8$ ori mai mare decât în Soare; b) $P \approx 1{,}6\cdot 10^{22}$ N/m$^2$ (nerelativist), $\approx 4{,}6\cdot 10^{22}$ N/m$^2$ (relativist; baremul: $2{,}87\cdot 10^{23}$ N/m$^2$); c) orbita este stabilă, dar $T \in [116;\,128]$ K, deci planeta nu este în zona de habitabilitate
+numericParts: [{"label": {"en": "a) Central pressure, for a star of uniform density", "ro": "a) Presiunea din centru, pentru o stea omogenă"}, "value": 1.13e23, "unit": "N/m^2", "tolerance": 0.03}, {"label": {"en": "a) Ratio to the central pressure of the Sun, with the same model", "ro": "a) Raportul față de presiunea din centrul Soarelui, cu același model"}, "value": 4.22e8, "tolerance": 0.04}, {"label": {"en": "b) Electron pressure, non-relativistic case", "ro": "b) Presiunea electronilor, cazul nerelativist"}, "value": 1.6e22, "unit": "N/m^2", "range": [1.5e22, 3.25e22]}, {"label": {"en": "b) Electron pressure, relativistic case", "ro": "b) Presiunea electronilor, cazul relativist"}, "value": 4.57e22, "unit": "N/m^2", "range": [2.9e22, 4.8e22]}]
 ---
 
 ## Problem
@@ -32,8 +33,11 @@ Raportul față de presiunea din centrul Soarelui este $p_c/p_{c,\odot} \approx 
 *Cazul nerelativist:* $P = \dfrac23 n_e\dfrac{p^2}{2m_e}$, de unde
 $$P = \frac{\hbar^2}{m_e}\left(\frac{\rho}{2m_p}\right)^{5/3} \approx 1{,}6\cdot 10^{22}\ \text{N/m}^2.$$
 *Cazul relativist* ($p \approx E_c/c$): $P = \dfrac23 n_e p c$, de unde
-$$P = \frac{2c\hbar}{\sqrt3}\left(\frac{\rho}{2m_p}\right)^{4/3} \approx 2{,}87\cdot 10^{23}\ \text{N/m}^2.$$
-Valoarea relativistă are același ordin de mărime ca presiunea hidrostatică calculată la a): presiunea electronilor degenerați poate echilibra gravitația.
+$$P = \frac{2c\hbar}{\sqrt3}\left(\frac{\rho}{2m_p}\right)^{4/3} \approx 4{,}57\cdot 10^{22}\ \text{N/m}^2.$$
+
+**Notă:** Baremul scrie $2{,}87\cdot 10^{23}$ N/m$^2$, valoare obținută cu $h$ în loc de $\hbar$ (de $2\pi$ ori mai mare); formula din barem, cu $\hbar$, dă $4{,}57\cdot 10^{22}$ N/m$^2$.
+
+Valoarea relativistă este de aproximativ $2{,}5$ ori mai mică decât presiunea hidrostatică estimată la a). La precizia acestor estimări, cele două sunt comparabile: presiunea electronilor degenerați poate echilibra gravitația.
 
 **c)** Orbita este stabilă dacă se află în afara razei Roche, $r_R = 2{,}44R_p\left(\dfrac{M}{m}\right)^{1/3} \approx 5{,}35\cdot 10^6$ km. Distanța minimă față de pitica albă este $r_{min} = a(1-e) = 0{,}45$ UA $> r_R$, deci orbita exoplanetei este stabilă.
 

@@ -7,6 +7,7 @@ round: Juniori 2
 topics: [Spherical astronomy, Coordinates]
 difficulty: 4
 answer: a) zona tropicală, emisfera sudică; b) $\varphi \approx -4^\circ 12'$; c) $\approx 99{,}8\%$; d) $\approx 140$ s la solstițiu, $\approx 128$ s la echinocțiu, diferență $\approx 12$ s
+numericParts: [{"label": {"en": "b) Latitude (north positive)", "ro": "b) Latitudinea (pozitivă spre nord)"}, "value": -4.2, "unit": "°", "toleranceAbs": 0.1}, {"label": {"en": "c) Visible fraction of the celestial sphere", "ro": "c) Procentul vizibil din sfera cerească"}, "value": 99.87, "unit": "%", "toleranceAbs": 0.08}, {"label": {"en": "d) Difference between the durations", "ro": "d) Diferența dintre durate"}, "value": 11.6, "unit": "s", "range": [10.8, 12.6]}]
 ---
 
 ## Problem

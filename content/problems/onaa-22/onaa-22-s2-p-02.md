@@ -7,6 +7,7 @@ round: Seniori 2
 topics: [Celestial mechanics]
 difficulty: 4
 answer: a) $h_0 \approx 35\,800$ km, $v \approx 3{,}08$ km/s, $\omega = \omega_0 = 2\pi/T_0$, $T = 24$ h; b) 3 sateliți, la $120^\circ$ unul de altul, la distanța $l = \sqrt{3}\,(R + h_0) \approx 7{,}3\cdot 10^4$ km; c) $t = \dfrac{\beta + \gamma}{2\pi}\,T_0\,\dfrac{\left(\frac{R+h}{R+h_0}\right)^{3/2}}{\left(\frac{R+h}{R+h_0}\right)^{3/2} - 1}$, cu $\sin\beta = \dfrac{R}{R+h}$, $\sin\gamma = \dfrac{R}{R+h_0}$
+numericParts: [{"label": {"en": "a) Altitude $h_0$", "ro": "a) Altitudinea $h_0$"}, "value": 35850, "unit": "km", "tolerance": 0.01}, {"label": {"en": "a) Speed $v$", "ro": "a) Viteza $v$"}, "value": 3.07, "unit": "km/s", "tolerance": 0.01}, {"label": {"en": "a) Angular speed $\\omega$", "ro": "a) Viteza unghiulară $\\omega$"}, "value": 7.27e-5, "unit": "rad/s", "tolerance": 0.01}, {"label": {"en": "b) Minimum number of satellites", "ro": "b) Numărul minim de sateliți"}, "value": 3, "toleranceAbs": 0.1}, {"label": {"en": "b) Angular distance between satellites", "ro": "b) Distanța unghiulară dintre sateliți"}, "value": 120, "unit": "°", "toleranceAbs": 0.5}, {"label": {"en": "b) Linear distance between satellites", "ro": "b) Distanța liniară dintre sateliți"}, "value": 73130, "unit": "km", "tolerance": 0.01}]
 ---
 
 ## Problem

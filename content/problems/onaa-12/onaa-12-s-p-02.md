@@ -7,6 +7,7 @@ round: Seniori
 topics: [Binaries and Variables, Radiation]
 difficulty: 3
 answer: adâncimi $\approx 3{,}8^m$ și $\approx 0{,}03^m$; prima eclipsată este componenta B (cea mai fierbinte)
+numericParts: [{"label": {"en": "Depth of the deeper minimum", "ro": "Adâncimea minimului mai adânc"}, "value": 3.83, "unit": "mag", "toleranceAbs": 0.06}, {"label": {"en": "Depth of the shallower minimum", "ro": "Adâncimea minimului mai puțin adânc"}, "value": 0.0322, "unit": "mag", "range": [0.028, 0.036]}]
 ---
 
 ## Problem

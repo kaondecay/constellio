@@ -7,6 +7,7 @@ round: Juniori
 topics: [Data analysis, Magnitudes, Celestial mechanics]
 difficulty: 4
 answer: orbita este o elipsă; $a \approx 75{,}02$ UA, $b \approx 64{,}08$ UA, $e \approx 0{,}52$
+numericParts: [{"label": {"en": "d) Semi-major axis", "ro": "d) Semiaxa mare"}, "value": 75, "unit": "UA", "tolerance": 0.02}, {"label": {"en": "d) Semi-minor axis", "ro": "d) Semiaxa mică"}, "value": 64.1, "unit": "UA", "tolerance": 0.02}, {"label": {"en": "d) Eccentricity", "ro": "d) Excentricitatea"}, "value": 0.52, "toleranceAbs": 0.015}]
 ---
 
 ## Problem

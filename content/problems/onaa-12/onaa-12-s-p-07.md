@@ -6,7 +6,8 @@ year: 2012
 round: Seniori
 topics: [Celestial mechanics]
 difficulty: 5
-answer: a) i) $\alpha \approx 76^\circ$; ii) $t = 5{,}6$ ani, 5 rotații complete; b) $T_1 = \left(\frac{1}{2} + \frac{1}{\pi}\cos\frac{\theta}{2}\right)T_0$; c) $d = \sqrt{(y_0 + z_0)^2 + (R + h)^2}$, nu există un singur drum
+answer: a) i) $\alpha \approx 76^\circ$; ii) $t \approx 5{,}8$ ani (baremul: $5{,}6$ ani), 5 rotații complete; b) $T_1 = \left(\frac{1}{2} + \frac{1}{\pi}\cos\frac{\theta}{2}\right)T_0$; c) $d = \sqrt{(y_0 + z_0)^2 + (R + h)^2}$, nu există un singur drum
+numericParts: [{"label": {"en": "a) i) Angle $a$", "ro": "a) i) Unghiul $a$"}, "value": 75.9, "unit": "°", "toleranceAbs": 0.8}, {"label": {"en": "a) ii) Complete revolutions of P1", "ro": "a) ii) Rotații complete ale planetei P1"}, "value": 5, "toleranceAbs": 0.1}]
 ---
 
 ## Problem
@@ -53,13 +54,15 @@ Perioada lui P2 rezultă din legea a treia a lui Kepler: $T_2 = 20^{3/2} \approx
 
 $$a = \alpha - \beta \approx 76^\circ .$$
 
-**a) ii)** La contactul cu P2 trenul crește cu 1 U.A., deci capul lui se află în avans cu 0,8 U.A. față de direcția tangentă în punctul $A$. Trenul face două viraje succesive la stânga, apoi unul la dreapta când ajunge pe direcția tangentei; se acceptă orice rezolvare care conduce la soluția corectă. Drumul total este de $0{,}8 + 2 = 2{,}8$ U.A., deci
+**a) ii)** La contactul cu P2 trenul crește cu 1 U.A., deci capul lui se află la $19{,}9 + 1 = 20{,}9$ U.A. pe direcția de mers, în avans cu 0,9 U.A. față de direcția tangentă în punctul $A$. Trenul face două viraje succesive la stânga, apoi unul la dreapta când ajunge pe direcția tangentei; se acceptă orice rezolvare care conduce la soluția corectă. Drumul total este de $0{,}9 + 2 = 2{,}9$ U.A., deci
 
-$$t_A = \frac{2{,}8\ \text{U.A.}}{0{,}5\ \text{U.A./an}} = 5{,}6\ \text{ani}.$$
+$$t_A = \frac{2{,}9\ \text{U.A.}}{0{,}5\ \text{U.A./an}} = 5{,}8\ \text{ani}.$$
 
 ![Traseul trenului după întâlnirea cu P2](/problems/onaa-12-s-p-07-sol-a2.png)
 
-Drumul spre punctul $A$ (punct de tangență) este cel mai scurt. În 5,6 ani planeta P1 (perioada 1 an) face **5 rotații complete**.
+Drumul spre punctul $A$ (punct de tangență) este cel mai scurt. În 5,8 ani planeta P1 (perioada 1 an) face **5 rotații complete**.
+
+**Notă:** Baremul ia un avans de 0,8 U.A. și obține 5,6 ani; cu $y = \sqrt{396} \approx 19{,}9$ U.A. avansul este de 0,9 U.A., deci timpul este 5,8 ani. Numărul de rotații complete rămâne 5.
 
 **b)** Conform primei legi a lui Kepler, traiectoria rachetei este o elipsă cu Pământul într-un focar. Vitezele de lansare și de revenire sunt paralele, dar de sensuri opuse, deci punctele de lansare și de revenire sunt la capetele semiaxei mici: $a = R$.
 

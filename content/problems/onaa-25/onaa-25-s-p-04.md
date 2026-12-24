@@ -7,6 +7,7 @@ round: Seniori
 topics: [Exoplanets, Photometry, Stellar physics]
 difficulty: 3
 answer: a) $T \approx 5634$ K; b) $r \approx 1{,}2\,R_J$; c) $z \approx 2{,}9\cdot 10^{-7}$
+numericParts: [{"label": {"en": "a) Effective temperature", "ro": "a) Temperatura efectivă"}, "value": 5645, "unit": "K", "tolerance": 0.02}, {"label": {"en": "b) Radius of the planet", "ro": "b) Raza planetei"}, "value": 1.1, "unit": "R_J", "range": [1.02, 1.3]}, {"label": {"en": "c) Maximum redshift $z$", "ro": "c) Deplasarea spre roșu maximă $z$"}, "value": 2.8e-7, "tolerance": 0.05}]
 ---
 
 ## Problem

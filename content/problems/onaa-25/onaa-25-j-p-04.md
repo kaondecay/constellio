@@ -6,7 +6,8 @@ year: 2025
 round: Juniori
 topics: [Binaries and Variables, Celestial mechanics, Spherical astronomy]
 difficulty: 5
-answer: 1) $P = 2\pi\sqrt{3R^3/(GM\sqrt3)}$; 2) $D_{min}\approx 15{,}3$ mm, $d' \approx 69{,}1$ pc; 3) $M \approx 1{,}64\,M_\odot$; 4) $R \approx 6{,}49\cdot 10^7$ m, $P \approx 338$ zile; 5) $D \approx 292{,}6$ m; 6) $\delta \approx 47^\circ 24' 39''$, culminație la nord de zenit, $t \approx 10$h 51min 29s; 7) $R_{GN} = 6GM/c^2$
+answer: 1) $P = 2\pi\sqrt{3R^3/(GM\sqrt3)}$; 2) $D_{min}\approx 15{,}3$ mm, $d' \approx 69{,}1$ pc; 3) $M \approx 1{,}64\,M_\odot$; 4) $R \approx 6{,}49\cdot 10^7$ m, $P \approx 291$ s (baremul: $338$ zile); 5) $D \approx 292{,}6$ m; 6) $\delta \approx 47^\circ 24' 39''$, culminație la nord de zenit, $t \approx 10$h 51min 29s; 7) $R_{GN} = 6GM/c^2 \approx 14{,}5$ km (baremul: $1{,}46\cdot 10^{-6}$ m)
+numericParts: [{"label": {"en": "2) Minimum telescope diameter (naked-eye limit: magnitude 6)", "ro": "2) Diametrul minim al telescopului (limita ochiului liber: magnitudinea 6)"}, "value": 15.32, "unit": "mm", "tolerance": 0.02}, {"label": {"en": "2) Distance for naked-eye visibility", "ro": "2) Distanța pentru vizibilitate cu ochiul liber"}, "value": 69.1, "unit": "pc", "tolerance": 0.015}, {"label": {"en": "3) Mass of one star", "ro": "3) Masa unei stele"}, "value": 1.62, "unit": "M_\\odot", "tolerance": 0.02}, {"label": {"en": "4) Orbital radius $R$", "ro": "4) Raza orbitei $R$"}, "value": 6.45e7, "unit": "m", "tolerance": 0.02}, {"label": {"en": "4) Orbital period $P$", "ro": "4) Perioada orbitală $P$"}, "value": 291, "unit": "s", "tolerance": 0.03}, {"label": {"en": "5) Telescope diameter", "ro": "5) Diametrul telescopului"}, "value": 292.6, "unit": "m", "tolerance": 0.02}, {"label": {"en": "6) Declination $\\delta$", "ro": "6) Declinația $\\delta$"}, "value": 47.41, "unit": "°", "toleranceAbs": 0.08}, {"label": {"en": "7) Radius of the black hole", "ro": "7) Raza găurii negre"}, "value": 14.4, "unit": "km", "tolerance": 0.03}]
 ---
 
 ## Problem
@@ -52,7 +53,9 @@ Cu $L/L_\odot = (M/M_\odot)^{3{,}5}$ și $d = 1/p = 5{,}36\cdot 10^{18}$ m, bare
 
 **4)** Separarea unghiulară maximă apare când linia dintre stele este perpendiculară pe linia de vedere: $\Delta\varphi \simeq \dfrac{l}{d} = \dfrac{R\sqrt3}{d}$, deci
 $$R = \frac{d\,\Delta\varphi}{\sqrt3},\quad \Delta\varphi\,(\text{rad}) = \frac{\Delta\varphi\,('')}{206265} \ \Rightarrow\ R \approx 6{,}49\cdot 10^7\ \text{m}.$$
-Cu formula din 1): $P \approx 338{,}31$ zile.
+Cu formula din 1) și $M \approx 3{,}28\cdot 10^{30}$ kg: $P \approx 291$ s.
+
+**Notă:** Baremul dă $P \approx 338{,}31$ zile și, la punctul 7), $R_{GN} \approx 1{,}46\cdot 10^{-6}$ m; ambele sunt calculate cu masa scrisă greșit, $3{,}28\cdot 10^{20}$ kg. Cu masa corectă rezultă $P \approx 291$ s și $R_{GN} \approx 14{,}5$ km. Datele problemei nu sunt realiste: orbita este mai mică decât stelele.
 
 **5)** Criteriul Rayleigh: $\Delta\varphi = 1{,}22\dfrac{\lambda}{D}$, deci $D = \dfrac{1{,}22\lambda}{\Delta\varphi\,(\text{rad})} \approx 292{,}61$ m.
 
@@ -70,4 +73,4 @@ Timpul sideral coincide pentru toate obiectele: $H + \alpha = H_\odot + \alpha_\
 $$t = H_\odot + 12\text{h} + 3\text{h} - L^h + \eta = 10\text{h}\,51\text{min}\,29\text{s}.$$
 
 **7)** Pe suprafața găurii negre $E = \dfrac{mv^2}{2} - \dfrac{G m\cdot 3M}{R_{GN}} = 0$ cu $v = c$, deci
-$$R_{GN} = \frac{6GM}{c^2} \approx 1{,}46\cdot 10^{-6}\ \text{m}.$$
+$$R_{GN} = \frac{6GM}{c^2} \approx 1{,}45\cdot 10^{4}\ \text{m} \approx 14{,}5\ \text{km}.$$

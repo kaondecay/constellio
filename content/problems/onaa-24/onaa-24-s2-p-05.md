@@ -6,7 +6,8 @@ year: 2024
 round: Seniori 2
 topics: [Planetary science, Celestial mechanics]
 difficulty: 4
-answer: a) $L = \dfrac{r^2v_0^2}{2\beta KM_\odot}$; b) minimă la periheliu ($L \propto r$); c) $v_0 \approx 290$ m/s; $t = \dfrac{r^2 v_0}{\beta K M_\odot}$ (barem: 13,6 h); d) $\theta = \dfrac{vt\sin\phi}{2\Delta}$ (barem: $\approx 0{,}4''$)
+answer: a) $L = \dfrac{r^2v_0^2}{2\beta KM_\odot}$; b) minimă la periheliu ($L \propto r$); c) $v_0 \approx 290$ m/s; $t = \dfrac{r^2 v_0}{\beta K M_\odot} \approx 217$ h (baremul: $13{,}6$ h); d) $\theta = \dfrac{v_0t\sin\phi}{2\Delta} \approx 7''$ (baremul: $\approx 0{,}4''$)
+numericParts: [{"label": {"en": "c) Time interval at 4 AU", "ro": "c) Intervalul de timp la 4 UA"}, "value": 217, "unit": "h", "tolerance": 0.03}, {"label": {"en": "d) Angular size of the coma", "ro": "d) Dimensiunea unghiulară a coamei"}, "value": 7.04, "unit": "''", "tolerance": 0.04}]
 ---
 
 ## Problem
@@ -47,15 +48,15 @@ Lungimea coamei este direct proporțională cu distanța heliocentrică, deci va
 $$v_0(4\ \text{UA}) = v_0(1\ \text{UA})\sqrt{\frac{1\ \text{UA}}{4\ \text{UA}}} = 290\ \text{m/s}.$$
 Intervalul de timp: $t = \dfrac{r^2v_0}{\beta KM_\odot}$.
 
-Baremul înlocuiește $r = 1{,}5\cdot 10^{11}$ m (adică 1 UA):
-$$t = \frac{(1{,}5\cdot 10^{11})^2\cdot 290}{1\cdot 6{,}67\cdot 10^{-11}\cdot 2\cdot 10^{30}} \approx 13{,}6\ \text{h},$$
-ceea ce corespunde distanței de 1 UA, nu celei de 4 UA din enunț. Cu $r = 4\ \text{UA} = 6\cdot 10^{11}$ m se obține
+Cu $r = 4\ \text{UA} = 6\cdot 10^{11}$ m se obține
 $$t = \frac{(6\cdot 10^{11})^2\cdot 290}{6{,}67\cdot 10^{-11}\cdot 2\cdot 10^{30}} \approx 7{,}8\cdot 10^5\ \text{s} \approx 9\ \text{zile} \ (\approx 217\ \text{h}).$$
 
-**d)** Lungimea coamei: $L = \dfrac{v_0t}{2}$. (Baremul obține $L \approx 7000$ km, cu $t = 13{,}6$ h; cu $t \approx 7{,}8\cdot 10^5$ s rezultă $L \approx 1{,}1\cdot 10^8$ m $\approx 1{,}1\cdot 10^5$ km.)
+**Notă:** Baremul înlocuiește $r = 1{,}5\cdot 10^{11}$ m, adică 1 UA în loc de 4 UA cât cere enunțul, și obține $13{,}6$ h. De aici provin și lungimea de $7000$ km și unghiul de $0{,}4''$ de la d).
+
+**d)** Lungimea coamei: $L = \dfrac{v_0t}{2}$. Cu $t \approx 7{,}8\cdot 10^5$ s rezultă $L \approx 1{,}13\cdot 10^8$ m $\approx 1{,}13\cdot 10^5$ km (baremul: $7000$ km, cu $t = 13{,}6$ h).
 
 Lungimea aparentă depinde de unghiul de fază $\phi$ (unghiul Soare–cometă–Pământ). Din triunghiul Soare–Pământ–cometă, cu distanța heliocentrică $r = 4$ UA, distanța geocentrică $\Delta = 4{,}5$ UA și Soare–Pământ $= 1$ UA, teorema cosinusului dă
 $$\cos\phi = \frac{\Delta^2 + r^2 - r_{PS}^2}{2r\Delta} = \frac{4{,}5^2 + 4^2 - 1^2}{2\cdot 4{,}5\cdot 4} = 0{,}97916 \Rightarrow \phi = 11{,}7^\circ.$$
 Lungimea aparentă este proiecția pe planul cerului, $L_{ap} = L\sin\phi$, iar dimensiunea unghiulară
 $$\theta = \frac{L\sin\phi}{\Delta} = \frac{v_0t\sin\phi}{2\Delta}.$$
-Cu valorile din barem ($L \approx 7000$ km): $\theta = \dfrac{7000\ \text{km}\cdot\sin 11{,}7^\circ}{4{,}5\cdot 1{,}5\cdot 10^8\ \text{km}}\cdot 206265 \approx 0{,}4''$. Cu $L \approx 1{,}1\cdot 10^5$ km (calculat pentru $r = 4$ UA) se obține $\theta \approx 7''$.
+Numeric: $\theta = \dfrac{1{,}13\cdot 10^5\ \text{km}\cdot\sin 11{,}7^\circ}{4{,}5\cdot 1{,}5\cdot 10^8\ \text{km}}\cdot 206265'' \approx 7''$ (baremul, cu $L \approx 7000$ km: $0{,}4''$).

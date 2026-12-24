@@ -7,6 +7,7 @@ round: Juniori 1
 topics: [Celestial mechanics]
 difficulty: 3
 answer: a) 30 de ani; A: 5, B: 10, C: 2 rotații; b) după 5 ani
+numericParts: [{"label": {"en": "a) Years until the next identical conjunction", "ro": "a) Anii până la următoarea conjuncție identică"}, "value": 30, "unit": "ani", "toleranceAbs": 0.1}, {"label": {"en": "a) Revolutions of planet A", "ro": "a) Rotațiile planetei A"}, "value": 5, "toleranceAbs": 0.1}, {"label": {"en": "a) Revolutions of planet B", "ro": "a) Rotațiile planetei B"}, "value": 10, "toleranceAbs": 0.1}, {"label": {"en": "a) Revolutions of planet C", "ro": "a) Rotațiile planetei C"}, "value": 2, "toleranceAbs": 0.1}, {"label": {"en": "b) Years until the distance A–C is greatest", "ro": "b) Anii până când distanța A–C este maximă"}, "value": 5, "unit": "ani", "toleranceAbs": 0.1}]
 ---
 
 ## Problem

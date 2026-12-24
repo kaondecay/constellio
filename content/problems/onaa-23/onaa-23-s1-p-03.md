@@ -7,6 +7,7 @@ round: Seniori 1
 topics: [Spherical astronomy, Coordinates, Time]
 difficulty: 4
 answer: a) Săgetător; b) $\varphi = 66^\circ 33'$ (pe Cercul Polar de Nord); c) la amiază, $A = 0$, $h = 0$; d) o dată pe zi, la timpul sideral $s = 18^h$; f) $A = 66^\circ 33'$, $\Delta t \approx 2$ min
+numericParts: [{"label": {"en": "b) Latitude $\\varphi$", "ro": "b) Latitudinea $\\varphi$"}, "value": 66.55, "unit": "°", "toleranceAbs": 0.15}, {"label": {"en": "c) Azimuth of the Sun, measured from the south", "ro": "c) Azimutul Soarelui, măsurat de la sud"}, "value": 0, "unit": "°", "toleranceAbs": 0.5}, {"label": {"en": "d) Number of times per year", "ro": "d) De câte ori într-un an"}, "value": 366, "toleranceAbs": 0.3}, {"label": {"en": "f) Azimuth of sunset, measured from the south", "ro": "f) Azimutul apusului, măsurat de la sud"}, "value": 66.55, "unit": "°", "toleranceAbs": 0.3}, {"label": {"en": "f) Duration of the sunset", "ro": "f) Durata apusului"}, "value": 2, "unit": "min", "range": [1.95, 2.25]}]
 ---
 
 ## Problem

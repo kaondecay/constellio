@@ -7,6 +7,7 @@ round: Juniori
 topics: [Celestial mechanics]
 difficulty: 4
 answer: a) $T_N \approx 27$ milioane de ani; b) $a \approx 9\cdot 10^4$ UA $= 13{,}5\cdot 10^{12}$ km
+numericParts: [{"label": {"en": "a) Orbital period", "ro": "a) Perioada mișcării"}, "value": 2.7e7, "unit": "ani", "tolerance": 0.03}, {"label": {"en": "b) Semi-major axis", "ro": "b) Semiaxa mare"}, "value": 90000, "unit": "UA", "tolerance": 0.03}]
 ---
 
 ## Problem

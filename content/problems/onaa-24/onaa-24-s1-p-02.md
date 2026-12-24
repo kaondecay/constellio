@@ -7,6 +7,7 @@ round: Seniori 1
 topics: [Binaries and Variables, Magnitudes]
 difficulty: 3
 answer: a) $\Delta m \approx 0{,}42^m$; b) $\Delta m' \approx 0{,}1^m$
+numericParts: [{"label": {"en": "a) Magnitude drop in the primary eclipse", "ro": "a) Scăderea în eclipsa principală"}, "value": 0.425, "unit": "mag", "toleranceAbs": 0.015}, {"label": {"en": "b) Magnitude drop in the secondary eclipse", "ro": "b) Scăderea în eclipsa secundară"}, "value": 0.098, "unit": "mag", "toleranceAbs": 0.006}]
 ---
 
 ## Problem

@@ -7,6 +7,7 @@ round: Juniori 1
 topics: [Planetary science, Celestial mechanics]
 difficulty: 2
 answer: a) $M \approx 6{,}07\cdot 10^{24}$ kg; b) $\rho \approx 5614$ kg/m³; c) $g_{Marte} \approx 3{,}92$ m/s²
+numericParts: [{"label": {"en": "a) Mass of the Earth", "ro": "a) Masa Pământului"}, "value": 6.07e24, "unit": "kg", "tolerance": 0.015}, {"label": {"en": "b) Mean density of the Earth", "ro": "b) Densitatea medie a Pământului"}, "value": 5610, "unit": "kg/m^3", "tolerance": 0.015}, {"label": {"en": "c) Gravitational acceleration on Mars", "ro": "c) Accelerația gravitațională pe Marte"}, "value": 3.92, "unit": "m/s^2", "tolerance": 0.015}]
 ---
 
 ## Problem

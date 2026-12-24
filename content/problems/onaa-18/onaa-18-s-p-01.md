@@ -7,6 +7,7 @@ round: Seniori
 topics: [Magnitudes, Planetary science, Radiation]
 difficulty: 4
 answer: a) $m \approx 17{,}9$; b) după $\approx 280$ ani, $m \approx 15{,}1$
+numericParts: [{"label": {"en": "a) Magnitude of Eris near aphelion", "ro": "a) Magnitudinea lui Eris aproape de afeliu"}, "value": 17.94, "unit": "mag", "toleranceAbs": 0.08}, {"label": {"en": "b) Time until the great opposition of Eris", "ro": "b) Timpul până la marea opoziție a lui Eris"}, "value": 280, "unit": "ani", "tolerance": 0.02}]
 ---
 
 ## Problem

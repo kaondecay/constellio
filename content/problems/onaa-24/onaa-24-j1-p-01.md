@@ -7,6 +7,7 @@ round: Juniori 1
 topics: [Stellar physics]
 difficulty: 1
 answer: a) 110; b) 6; c) 8; d) 63; e) 6; f) 2016
+numericParts: [{"label": "a) $R_\\odot / R_\\oplus$", "value": 110, "tolerance": 0.005}, {"label": "b) $R_{Capella} / R_{Sirius}$", "value": 6, "tolerance": 0.005}, {"label": {"en": "c) $R_{Polaris} / R_{Vega}$", "ro": "c) $R_{Polara} / R_{Vega}$"}, "value": 8, "tolerance": 0.005}, {"label": "d) $R_{Deneb} / R_{Regulus}$", "value": 63, "tolerance": 0.005}, {"label": {"en": "e) $R_{Aldebaran} / R_{Polaris}$", "ro": "e) $R_{Aldebaran} / R_{Polara}$"}, "value": 6, "tolerance": 0.005}, {"label": "f) $R_{VY\\,CMa} / R_\\odot$", "value": 2016, "tolerance": 0.005}]
 ---
 
 ## Problem

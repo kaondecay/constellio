@@ -7,6 +7,7 @@ round: Juniori 1
 topics: [Celestial mechanics, Distance Ladder]
 difficulty: 1
 answer: a) $\approx 8$ min $20$ s; b) $\approx 5$ h $28$ min $17$ s; c) $\approx 39{,}4$ ori
+numericParts: [{"label": {"en": "a) Sun–Earth light travel time", "ro": "a) Timpul de la Soare la Pământ"}, "value": 8.31, "unit": "min", "tolerance": 0.02}, {"label": {"en": "b) Sun–Pluto light travel time (decimal hours)", "ro": "b) Timpul de la Soare la Pluto (ore, cu zecimale)"}, "value": 5.47, "unit": "h", "tolerance": 0.02}, {"label": {"en": "c) Ratio of the two times", "ro": "c) Raportul celor doi timpi"}, "value": 39.5, "tolerance": 0.01}]
 ---
 
 ## Problem

@@ -7,6 +7,7 @@ round: Juniori
 topics: [Celestial mechanics]
 difficulty: 4
 answer: a) $\dfrac{m}{M} = \dfrac{\sqrt{3}-\sqrt{2}}{\sqrt{3}\,(\sqrt{2}-1)} \approx 0{,}44$; b) $\Delta v = \sqrt{g_{0L}R_L}\,(\sqrt{2}-1)$; c) $\eta = \dfrac{\Delta v}{v_r + \Delta v}$
+numericParts: [{"label": {"en": "a) Ratio $m/M$", "ro": "a) Raportul $m/M$"}, "value": 0.443, "tolerance": 0.03}]
 ---
 
 ## Problem

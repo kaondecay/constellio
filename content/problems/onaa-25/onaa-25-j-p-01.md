@@ -7,6 +7,7 @@ round: Juniori
 topics: [Celestial mechanics, Planetary science]
 difficulty: 4
 answer: a) $T \approx 47980$ s $\approx 13{,}3$ h; $a = 12R_M$, $b = R_M\sqrt{80}$, $c = 8R_M$, $e = 2/3$. b) o zi marțiană ar trebui să dureze $\approx 64{,}9$ h, iar $v \approx 1{,}05$ km/s
+numericParts: [{"label": {"en": "a) Period on the circular orbit", "ro": "a) Perioada pe orbita circulară"}, "value": 13.33, "unit": "h", "tolerance": 0.01}, {"label": {"en": "a) Semi-major axis $a$", "ro": "a) Semiaxa mare $a$"}, "value": 12, "unit": "R_M", "tolerance": 0.01}, {"label": {"en": "a) Semi-minor axis $b$", "ro": "a) Semiaxa mică $b$"}, "value": 8.94, "unit": "R_M", "tolerance": 0.01}, {"label": {"en": "a) Focal distance $c$", "ro": "a) Semidistanța focală $c$"}, "value": 8, "unit": "R_M", "tolerance": 0.01}, {"label": {"en": "a) Eccentricity $e$", "ro": "a) Excentricitatea $e$"}, "value": 0.667, "toleranceAbs": 0.008}, {"label": {"en": "b) Length of the day needed on Mars", "ro": "b) Durata necesară a zilei pe Marte"}, "value": 65.5, "unit": "h", "tolerance": 0.015}, {"label": {"en": "b) Speed of the satellite", "ro": "b) Viteza satelitului"}, "value": 1.045, "unit": "km/s", "tolerance": 0.015}]
 ---
 
 ## Problem

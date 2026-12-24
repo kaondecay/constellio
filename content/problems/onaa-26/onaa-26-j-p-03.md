@@ -7,6 +7,7 @@ round: Juniori
 topics: [Binaries and Variables, Magnitudes, Distance Ladder]
 difficulty: 4
 answer: a) $P_A = 15$ zile; b) $m_A \approx 26{,}73$; d) $P_B = 10$ zile; e) $m_B = 24{,}23$; f) $M_A \approx -4{,}78$, $M_B \approx -4{,}26$; g) $a \approx -2{,}90$, $b \approx -1{,}36$
+numericParts: [{"label": {"en": "a) Period $P_A$", "ro": "a) Perioada $P_A$"}, "value": 15, "unit": "zile", "toleranceAbs": 0.5}, {"label": {"en": "b) Mean magnitude of Cepheid A", "ro": "b) Magnitudinea medie a Cefeidei A"}, "value": 26.73, "unit": "mag", "toleranceAbs": 0.04}, {"label": {"en": "d) Period $P_B$", "ro": "d) Perioada $P_B$"}, "value": 10, "unit": "zile", "toleranceAbs": 0.2}, {"label": {"en": "e) Mean magnitude of Cepheid B", "ro": "e) Magnitudinea medie a Cefeidei B"}, "value": 24.23, "unit": "mag", "toleranceAbs": 0.02}, {"label": {"en": "f) Mean absolute magnitude $M_A$", "ro": "f) Magnitudinea absolută medie $M_A$"}, "value": -4.78, "unit": "mag", "toleranceAbs": 0.05}, {"label": {"en": "f) Mean absolute magnitude $M_B$", "ro": "f) Magnitudinea absolută medie $M_B$"}, "value": -4.265, "unit": "mag", "toleranceAbs": 0.03}, {"label": {"en": "g) Coefficient $a$", "ro": "g) Coeficientul $a$"}, "value": -2.9, "range": [-3.13, -2.67]}, {"label": {"en": "g) Coefficient $b$", "ro": "g) Coeficientul $b$"}, "value": -1.367, "range": [-1.6, -1.13]}]
 ---
 
 ## Problem

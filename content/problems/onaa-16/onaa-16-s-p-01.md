@@ -6,7 +6,8 @@ year: 2016
 round: Seniori
 topics: [Celestial mechanics]
 difficulty: 3
-answer: a) $T \approx 22{,}6\cdot10^6$ ani; b) $e \approx 0{,}99999379$; c) $a \approx 80000{,}25$ UA, $b \approx 282{,}85$ UA
+answer: a) $T \approx 22{,}6\cdot10^6$ ani; b) $e \approx 0{,}99999375$ (baremul: $0{,}99999379$); c) $a \approx 80000{,}25$ UA, $b \approx 282{,}85$ UA
+numericParts: [{"label": {"en": "a) Orbital period", "ro": "a) Perioada de revoluție"}, "value": 2.263e7, "unit": "ani", "tolerance": 0.02}, {"label": {"en": "b) Eccentricity (at least 6 decimals)", "ro": "b) Excentricitatea (cel puțin 6 zecimale)"}, "value": 0.99999375, "toleranceAbs": 5e-7}, {"label": {"en": "c) Semi-major axis $a$", "ro": "c) Semiaxa mare $a$"}, "value": 80000.25, "unit": "UA", "tolerance": 0.005}, {"label": {"en": "c) Semi-minor axis $b$", "ro": "c) Semiaxa mică $b$"}, "value": 282.84, "unit": "UA", "tolerance": 0.01}]
 ---
 
 ## Problem
@@ -33,7 +34,9 @@ $$\frac{a_P^3}{T_P^2} \approx \frac{a_N^3}{T_N^2},\qquad a_N = \frac{r_{min}+r_{
 
 $$T_N = T_P\sqrt{\left(\frac{a_N}{a_P}\right)^3} = 1\ \text{an}\cdot\sqrt{80000{,}25^3} \approx 22{,}6\cdot10^6\ \text{ani}.$$
 
-**b)** $$e = \frac{r_{max}-r_{min}}{r_{max}+r_{min}} = \frac{r_{max}/r_{min}-1}{r_{max}/r_{min}+1} = \frac{320000-1}{320000+1} \approx 0{,}99999379.$$
+**b)** $$e = \frac{r_{max}-r_{min}}{r_{max}+r_{min}} = \frac{r_{max}/r_{min}-1}{r_{max}/r_{min}+1} = \frac{320000-1}{320000+1} \approx 0{,}99999375.$$
+
+**Notă:** Baremul scrie $0{,}99999379$; raportul $319999/320001 = 1 - 2/320001$ este $0{,}99999375$.
 
 **c)** $a = 80000{,}25$ UA, iar
 

@@ -7,6 +7,7 @@ round: Seniori
 topics: [Black Holes, Cosmology, Stellar physics]
 difficulty: 3
 answer: a) de 8 ori; b) $\approx 5{,}8$ ani; c) $\approx 3{,}7\cdot 10^{11}$ ani
+numericParts: [{"label": {"en": "a) Growth factor of the volume", "ro": "a) De câte ori a crescut volumul"}, "value": 8, "toleranceAbs": 0.05}, {"label": {"en": "b) Time needed", "ro": "b) Timpul necesar"}, "value": 5.83, "unit": "ani", "tolerance": 0.02}, {"label": {"en": "c) Time the Sun would have to shine", "ro": "c) Timpul cât ar trebui să strălucească Soarele"}, "value": 3.7e11, "unit": "ani", "tolerance": 0.03}]
 ---
 
 ## Problem

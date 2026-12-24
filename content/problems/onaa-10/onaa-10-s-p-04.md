@@ -7,6 +7,7 @@ round: Seniori
 topics: [Planetary science]
 difficulty: 2
 answer: a) $E \approx 3{,}5 \cdot 10^{18}$ J; b) aproximativ 57 de bombe
+numericParts: [{"label": {"en": "a) Energy released", "ro": "a) Energia degajată"}, "value": 3.54e18, "unit": "J", "tolerance": 0.03}]
 ---
 
 ## Problem

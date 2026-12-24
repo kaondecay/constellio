@@ -7,6 +7,7 @@ round: Seniori 2
 topics: [Spectroscopy, Radiation]
 difficulty: 5
 answer: a) $r_n = \dfrac{4\pi\varepsilon_0n^2\hbar^2}{Ze^2m_e}$; b) $E_n = -\dfrac{Z^2e^4m_e}{32\pi^2\varepsilon_0^2n^2\hbar^2}$, $R = 1{,}096\cdot 10^7\ \text{m}^{-1}$; c) $\alpha = \beta = 2$, $\gamma = -3$, $\delta = -1$; d) $\tau_{Ly-\alpha} \approx 9{,}0\cdot 10^{-9}$ s; e) $\Delta E \approx \hbar/\tau$, $\Delta\lambda \approx \lambda_0^2/(2\pi c\tau)$
+numericParts: [{"label": {"en": "b) Rydberg constant $R$", "ro": "b) Constanta Rydberg $R$"}, "value": 1.096e7, "unit": "\\text{m}^{-1}", "tolerance": 0.01}, {"label": "c) $\\alpha$", "value": 2, "toleranceAbs": 0.01}, {"label": "c) $\\beta$", "value": 2, "toleranceAbs": 0.01}, {"label": "c) $\\gamma$", "value": -3, "toleranceAbs": 0.01}, {"label": "c) $\\delta$", "value": -1, "toleranceAbs": 0.01}, {"label": {"en": "d) Lifetime $\\tau$ for Ly–$\\alpha$", "ro": "d) Durata de viață $\\tau$ pentru Ly–$\\alpha$"}, "value": 9e-9, "unit": "s", "tolerance": 0.03}]
 ---
 
 ## Problem

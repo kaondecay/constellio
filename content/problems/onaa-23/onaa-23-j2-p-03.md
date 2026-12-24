@@ -6,7 +6,8 @@ year: 2023
 round: Juniori 2
 topics: [Planetary science, Celestial mechanics]
 difficulty: 3
-answer: c) 5,2 UA; d) Uranus; e) 77,2 UA; f) 9,5 UA; g) $\approx 302$ ani; h) $e = 0{,}17$, $d_{max} = 52{,}65$ UA, $d_{min} = 37{,}35$ UA; i) $8{,}125$
+answer: c) 5,2 UA; d) Uranus; e) 77,2 UA; f) 9,5 UA (baremul: 0,5 UA); g) $\approx 302$ ani; h) $e = 0{,}17$, $d_{max} = 52{,}65$ UA, $d_{min} = 37{,}35$ UA; i) $8{,}125$
+numericParts: [{"label": {"en": "c) Distance of Jupiter", "ro": "c) Distanța lui Jupiter"}, "value": 5.2, "unit": "UA", "tolerance": 0.01}, {"label": {"en": "e) Distance for $i = 8$", "ro": "e) Distanța pentru $i = 8$"}, "value": 77.2, "unit": "UA", "tolerance": 0.005}, {"label": {"en": "f) Deviation from the real distance", "ro": "f) Abaterea față de distanța reală"}, "value": 9.5, "unit": "UA", "toleranceAbs": 0.1}, {"label": {"en": "g) Orbital period of Makemake", "ro": "g) Perioada orbitală a lui Makemake"}, "value": 302, "unit": "ani", "tolerance": 0.01}, {"label": {"en": "h) Eccentricity $e$", "ro": "h) Excentricitatea $e$"}, "value": 0.1667, "toleranceAbs": 0.004}, {"label": "h) $d_{max}$", "value": 52.5, "unit": "UA", "tolerance": 0.01}, {"label": "h) $d_{min}$", "value": 37.5, "unit": "UA", "tolerance": 0.01}, {"label": {"en": "i) Ratio $g_M/g_{MK2}$", "ro": "i) Raportul $g_M/g_{MK2}$"}, "value": 8.125, "tolerance": 0.01}]
 ---
 
 ## Problem
@@ -51,7 +52,9 @@ i) (2 puncte) Planeta pitică Makemake are un satelit, numit S/2015 (136472) 1 (
 
 **e)** $i = 8$: $d = 0{,}4 + 0{,}3\cdot 256 = 77{,}2$ UA.
 
-**f)** Abaterea: $77{,}2 - 67{,}7 = 9{,}5$ UA. (Baremul scrie $0{,}5$ UA, ceea ce nu corespunde diferenței $77{,}2 - 67{,}7$.)
+**f)** Abaterea: $77{,}2 - 67{,}7 = 9{,}5$ UA.
+
+**Notă:** Baremul scrie $0{,}5$ UA, ceea ce nu corespunde diferenței $77{,}2 - 67{,}7$.
 
 **g)** Legea a III-a a lui Kepler, pentru Pământ și Makemake (masele planetelor neglijabile față de a Soarelui):
 $$T_P^2 \simeq \frac{4\pi^2a_P^3}{GM_\odot},\quad T_M^2 \simeq \frac{4\pi^2a_M^3}{GM_\odot} \Rightarrow T_M^2 = \frac{T_P^2a_M^3}{a_P^3} = \frac{1\cdot 45^3}{1} \Rightarrow T_M \simeq 302\ \text{ani}.$$

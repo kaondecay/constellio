@@ -7,6 +7,7 @@ round: Seniori
 topics: [Celestial mechanics]
 difficulty: 5
 answer: $m/M \approx 0{,}05$ (pentru $k = 10$) sau $m/M \approx 0{,}15$ (pentru $k = 11$)
+numericParts: [{"label": {"en": "Smaller value of $m/M$", "ro": "Valoarea mai mică a raportului $m/M$"}, "value": 0.0476, "range": [0.045, 0.051]}, {"label": {"en": "Larger value of $m/M$", "ro": "Valoarea mai mare a raportului $m/M$"}, "value": 0.1526, "tolerance": 0.03}]
 ---
 
 ## Problem

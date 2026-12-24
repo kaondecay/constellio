@@ -7,6 +7,7 @@ round: Juniori
 topics: [Distance Ladder, Spherical astronomy]
 difficulty: 3
 answer: a) $H \approx 118{,}2$ km; b) $R_C \approx 167{,}2$ km, $R_M \approx 136{,}5$ km
+numericParts: [{"label": {"en": "a) Altitude", "ro": "a) Altitudinea"}, "value": 118.3, "unit": "km", "tolerance": 0.01}, {"label": {"en": "b) Distance from Cosy", "ro": "b) Distanța de la Cosy"}, "value": 167.3, "unit": "km", "tolerance": 0.01}, {"label": {"en": "b) Distance from Mumo", "ro": "b) Distanța de la Mumo"}, "value": 136.6, "unit": "km", "tolerance": 0.01}]
 ---
 
 ## Problem

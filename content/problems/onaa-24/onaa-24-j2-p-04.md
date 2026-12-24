@@ -6,7 +6,8 @@ year: 2024
 round: Juniori 2
 topics: [Binaries and Variables, Optics and Detectors, Magnitudes]
 difficulty: 4
-answer: a) nu, $\Delta \approx 0{,}017'' < 0{,}12''$; b) $m_s \approx 0{,}938^m$, vizibil cu ochiul liber; c) $m_{lim} \approx 17{,}54^m$; d) $h_{min} \approx 69^\circ 16' 11''$ sub orizont, nu este circumpolară
+answer: a) nu, $\Delta \approx 0{,}017'' < 0{,}12''$; b) $m_s \approx 0{,}938^m$, vizibil cu ochiul liber; c) $m_{lim} \approx 17{,}51^m$ (baremul: $17{,}54^m$); d) $h_{min} \approx 69^\circ 16' 11''$ sub orizont, nu este circumpolară
+numericParts: [{"label": {"en": "b) Magnitude of the system (3 decimals)", "ro": "b) Magnitudinea sistemului (3 zecimale)"}, "value": 0.938, "unit": "mag", "toleranceAbs": 0.008}, {"label": {"en": "c) Limiting magnitude of the telescope (naked-eye limit: 6)", "ro": "c) Magnitudinea limită a telescopului (limita ochiului liber: 6)"}, "value": 17.51, "unit": "mag", "toleranceAbs": 0.04}, {"label": {"en": "d) Altitude at lower culmination, with or without sign", "ro": "d) Înălțimea la culminația inferioară, cu sau fără semn"}, "value": -69.27, "unit": "°", "toleranceAbs": 0.1, "acceptAbs": true}]
 ---
 
 ## Problem
@@ -36,7 +37,9 @@ $$m_s - m_1 = -2{,}5\lg\frac{E}{E_1} = -2{,}5\lg\frac{L_1 + L_2}{L_1} \Rightarro
 Între cele două stele: $\dfrac{L_2}{L_1} = 10^{-0{,}4(m_2 - m_1)} \approx 47{,}863$. Rezultă $m_s \approx 0{,}938^m < 6^m$, deci sistemul poate fi văzut cu ochiul liber.
 
 **c)** Magnitudinea limită:
-$$m_{lim} = 6 + 5\lg\frac{D}{d} = 6 + 5\lg\frac{1220}{6{,}1} \approx 17{,}54^m.$$
+$$m_{lim} = 6 + 5\lg\frac{D}{d} = 6 + 5\lg\frac{1220}{6{,}1} \approx 17{,}51^m.$$
+
+**Notă:** Baremul scrie $17{,}54^m$; $6 + 5\lg 200 = 17{,}505$.
 
 **d)** Din figura meridianului ceresc se obține $90^\circ = \varphi + \delta + h_{min}$, deci
 $$h_{min} = 90^\circ - \delta - \varphi = 90^\circ + 26^\circ 25' 55'' - 47^\circ 9' 44'' = 69^\circ 16' 11''.$$

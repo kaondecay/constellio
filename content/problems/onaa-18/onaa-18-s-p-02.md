@@ -7,6 +7,7 @@ round: Seniori
 topics: [Radiation, Stellar physics]
 difficulty: 3
 answer: a) $T_S \approx 6083$ K; b) $\lambda_1 \approx 3{,}2\ \mu$m, $\lambda_2 \approx 2{,}4\ \mu$m
+numericParts: [{"label": {"en": "a) Surface temperature of the Sun", "ro": "a) Temperatura suprafeței Soarelui"}, "value": 6083, "unit": "K", "tolerance": 0.02}, {"label": {"en": "b) $\\lambda_1$ for the sunspots, from $hc/\\lambda = k_BT$", "ro": "b) $\\lambda_1$ pentru petele solare, din $hc/\\lambda = k_BT$"}, "value": 3.2, "unit": "μm", "tolerance": 0.02}, {"label": {"en": "b) $\\lambda_2$ for the photosphere, from $hc/\\lambda = k_BT$", "ro": "b) $\\lambda_2$ pentru fotosferă, din $hc/\\lambda = k_BT$"}, "value": 2.4, "unit": "μm", "tolerance": 0.02}]
 ---
 
 ## Problem

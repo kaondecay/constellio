@@ -7,6 +7,7 @@ round: Seniori
 topics: [Binaries and Variables, Distance Ladder]
 difficulty: 2
 answer: $m_1 \approx 1{,}28\,M_\odot$, $m_2 \approx 5{,}12\,M_\odot$
+numericParts: [{"label": {"en": "Mass of the lighter star", "ro": "Masa stelei mai ușoare"}, "value": 1.28, "unit": "M_\\odot", "tolerance": 0.03}, {"label": {"en": "Mass of the heavier star", "ro": "Masa stelei mai grele"}, "value": 5.12, "unit": "M_\\odot", "tolerance": 0.03}]
 ---
 
 ## Problem

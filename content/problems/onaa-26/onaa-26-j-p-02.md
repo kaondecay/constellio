@@ -7,6 +7,7 @@ round: Juniori
 topics: [Spherical astronomy, Coordinates, Time]
 difficulty: 4
 answer: a) $\varphi \approx 55^\circ 10'$; b) $N \approx 2{,}26$; c) $N \in [0{,}423;\,2{,}646]$; d) $7^h 40^m$; e) 26 aprilie, $\pm 1$ zi
+numericParts: [{"label": {"en": "a) Latitude", "ro": "a) Latitudinea"}, "value": 55.17, "unit": "°", "toleranceAbs": 0.15}, {"label": {"en": "c) Smallest day/night ratio, with refraction and the Sun's radius", "ro": "c) Raportul zi/noapte minim, cu refracția și raza Soarelui"}, "value": 0.423, "toleranceAbs": 0.007}, {"label": {"en": "c) Largest day/night ratio, with refraction and the Sun's radius", "ro": "c) Raportul zi/noapte maxim, cu refracția și raza Soarelui"}, "value": 2.646, "toleranceAbs": 0.04}, {"label": {"en": "d) Longest observing time (decimal hours)", "ro": "d) Durata maximă de observare (ore, cu zecimale)"}, "value": 7.67, "unit": "h", "toleranceAbs": 0.08}]
 ---
 
 ## Problem
@@ -28,7 +29,7 @@ e) [4 p] În ce perioadă (zi, lună) este posibil acest lucru?
 **a)** Steaua este sub orizont o treime dintr-o zi siderală ($8^h$), deci timpul deasupra orizontului este $16^h$ și semiarcul diurn este $t = 120^\circ$. Din condiția de răsărit/apus $\cos t = -\tan\varphi\tan\delta$:
 $$\varphi = \arctan\left(-\frac{\cos t}{\tan\delta}\right) = \arctan\left(-\frac{\cos 120^\circ}{\tan 19^\circ 11'}\right) = 55^\circ 10'.$$
 
-**b)** Noua latitudine este $\varphi/2 = 27^\circ 35'$. Timpul petrecut sub orizont devine de $N$ ori mai mic decât inițial:
+**b)** Noua latitudine este $\varphi/2 = 27^\circ 35'$. Timpul petrecut sub orizont crește și este de $N$ ori mai mic decât ziua siderală:
 $$N = \frac{180^\circ}{180^\circ - \arccos\left(-\tan\delta\tan\frac{\varphi}{2}\right)} \approx 2{,}26\ \text{ori}.$$
 
 **c)** Raportul zi/noapte variază între extremele solstițiilor. Distanța zenitală a centrului Soarelui la apus este $z_s = 90^\circ 51'$ (include refracția de $35'$ și raza aparentă de $16'$), iar declinația Soarelui la solstiții este $\delta_{1,2} = \pm 23^\circ 26'$. Unghiurile orare de apus:

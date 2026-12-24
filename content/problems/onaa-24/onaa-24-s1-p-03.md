@@ -7,6 +7,7 @@ round: Seniori 1
 topics: [Spherical astronomy, Coordinates, Time]
 difficulty: 4
 answer: a) $\delta \approx -6^\circ 24'$, 4 martie; b) $H = \mp 5^h 35^m 15^s$, $A = \mp 81{,}11^\circ$; c) răsărit $6^h 49^m 45^s$, apus $18^h 0^m 15^s$
+numericParts: [{"label": {"en": "a) Declination $\\delta$ of the Sun", "ro": "a) Declinația $\\delta$ a Soarelui"}, "value": -6.4, "unit": "°", "toleranceAbs": 0.1}, {"label": {"en": "b) Hour angle at rising or setting (degrees)", "ro": "b) Unghiul orar la răsărit sau apus (în grade)"}, "value": 83.81, "unit": "°", "toleranceAbs": 0.3, "acceptAbs": true}, {"label": {"en": "b) Azimuth at rising or setting, measured from the south", "ro": "b) Azimutul la răsărit sau apus, măsurat de la sud"}, "value": 81.12, "unit": "°", "toleranceAbs": 0.3, "acceptAbs": true}]
 ---
 
 ## Problem

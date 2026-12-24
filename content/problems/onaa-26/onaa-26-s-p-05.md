@@ -7,6 +7,7 @@ round: Seniori
 topics: [Exoplanets, Spherical astronomy, Photometry]
 difficulty: 5
 answer: a) $\Delta h_{alt} = 2{,}86^\circ$, $h \approx -2{,}86^\circ$; b) $a \approx 0{,}029$ UA, steaua se mișcă mai repede ($18^\circ$/h față de $9^\circ$/h); c) $\Delta m \approx 3{,}6\cdot 10^{-5}$ mag, mai mică decât pentru Pământ; d) $\approx 20{,}63$ h; e) $F_p/F_* \approx 5{,}25\cdot 10^{-8}$ (planeta este vizibilă direct)
+numericParts: [{"label": {"en": "a) Dip of the horizon", "ro": "a) Coborârea orizontului"}, "value": 2.86, "unit": "°", "toleranceAbs": 0.05}, {"label": {"en": "a) Astronomical altitude $h$ of the star", "ro": "a) Înălțimea astronomică $h$ a stelei"}, "value": -2.86, "unit": "°", "toleranceAbs": 0.05}, {"label": {"en": "b) Orbital radius of Supra-Tyche", "ro": "b) Raza orbitei planetei Supra-Tyche"}, "value": 0.0292, "unit": "UA", "tolerance": 0.02}, {"label": {"en": "b) Apparent angular speed of Supra-Tyche", "ro": "b) Viteza unghiulară aparentă a planetei Supra-Tyche"}, "value": 9, "unit": "°/h", "toleranceAbs": 0.1}, {"label": {"en": "c) Transit depth $\\Delta m$", "ro": "c) Adâncimea tranzitului $\\Delta m$"}, "value": 3.59e-5, "unit": "mag", "tolerance": 0.03}, {"label": {"en": "d) Time above the visible horizon", "ro": "d) Timpul cât planeta este vizibilă"}, "value": 20.64, "unit": "h", "toleranceAbs": 0.1}]
 ---
 
 ## Problem

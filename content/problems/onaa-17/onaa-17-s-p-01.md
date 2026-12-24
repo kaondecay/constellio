@@ -6,7 +6,8 @@ year: 2017
 round: Seniori
 topics: [Celestial mechanics, Planetary science]
 difficulty: 4
-answer: a) $\Delta t \approx 5\cdot10^7$ ani; b) $\pm52{,}4^\circ$ (opoziție), $\pm48{,}7^\circ$ (conjuncție); c) $23{,}5^\circ$, $\Delta t \approx 1{,}86$ h; d) $v_{PS}\approx26{,}3$ km/s, $v_{DS}\approx25{,}5$ km/s $< 34{,}0$ km/s
+answer: a) $\Delta t \approx 5\cdot10^7$ ani; b) $\pm52{,}4^\circ$ (opoziție), $\pm48{,}7^\circ$ (conjuncție); c) $23{,}5^\circ$, $\Delta t \approx 1{,}90$ h (baremul: $1{,}86$ h); d) $v_{PS}\approx26{,}3$ km/s, $v_{DS}\approx25{,}5$ km/s $< 34{,}0$ km/s
+numericParts: [{"label": {"en": "a) Time $\\Delta t$ until the ring can form", "ro": "a) Timpul $\\Delta t$ după care s-ar putea forma inelul"}, "value": 4.99e7, "unit": "ani", "range": [4.5e7, 5.1e7]}, {"label": {"en": "b) Deimos at opposition: angle between the radius vectors of Phobos and Deimos", "ro": "b) Deimos la opoziție: unghiul dintre razele vectoare ale lui Phobos și Deimos"}, "value": 52.1, "unit": "°", "toleranceAbs": 0.6, "acceptAbs": true}, {"label": {"en": "b) Deimos at conjunction: angle between the radius vectors of Phobos and Deimos", "ro": "b) Deimos la conjuncție: unghiul dintre razele vectoare ale lui Phobos și Deimos"}, "value": 48.2, "unit": "°", "toleranceAbs": 0.7, "acceptAbs": true}, {"label": {"en": "c) 1) Maximum angular separation Mars–Phobos seen from Deimos", "ro": "c) 1) Deschiderea unghiulară maximă Marte–Phobos, văzută de pe Deimos"}, "value": 23.52, "unit": "°", "toleranceAbs": 0.3}, {"label": {"en": "c) 2) Time from opposition to quadrature", "ro": "c) 2) Timpul dintre opoziție și cvadratură"}, "value": 1.9, "unit": "h", "toleranceAbs": 0.05}, {"label": {"en": "d) Speed needed to leave the Solar System", "ro": "d) Viteza necesară pentru a părăsi Sistemul Solar"}, "value": 34.1, "unit": "km/s", "tolerance": 0.01}, {"label": {"en": "d) Maximum speed of Phobos relative to the Sun", "ro": "d) Viteza maximă a lui Phobos față de Soare"}, "value": 26.27, "unit": "km/s", "tolerance": 0.01}, {"label": {"en": "d) Maximum speed of Deimos relative to the Sun", "ro": "d) Viteza maximă a lui Deimos față de Soare"}, "value": 25.5, "unit": "km/s", "tolerance": 0.01}]
 ---
 
 ## Problem
@@ -55,10 +56,12 @@ $$\cos\alpha' = \frac{(v_{MS}-v_{DM})^2 - v_{PM}^2 - v_{MS}^2}{2v_{PM}v_{MS}} \a
 
 **c)** 1) Deschiderea unghiulară maximă se obține când vizarea de pe Deimos este tangentă la orbita lui Phobos: $\sin\alpha = d_{PM}/d_{DM} = 9380/23500 = 0{,}399$, deci $\alpha \approx 23{,}52^\circ$.
 
-2) De pe Phobos, Deimos este în opoziție când cei doi sateliți sunt pe aceeași rază și în cvadratură când unghiul dintre razele lor este $\Delta\alpha$ cu $\cos\Delta\alpha = d_{PM}/d_{DM} = 0{,}399$, adică $\Delta\alpha \approx 66{,}48^\circ \approx 1{,}15$ rad. Din
+2) De pe Phobos, Deimos este în opoziție când cei doi sateliți sunt pe aceeași rază și în cvadratură când unghiul dintre razele lor este $\Delta\alpha$ cu $\cos\Delta\alpha = d_{PM}/d_{DM} = 0{,}399$, adică $\Delta\alpha \approx 66{,}48^\circ \approx 1{,}16$ rad. Din
 $\Delta\alpha = (\omega_P - \omega_D)\Delta t = 2\pi\left(\dfrac{1}{T_P} - \dfrac{1}{T_D}\right)\Delta t$ cu $T_P = 25200 + 2400 = 27600$ s și $T_D = 108000$ s:
 
-$$\Delta t \approx 6{,}7\cdot10^{3}\ \text{s} \approx 1{,}86\ \text{h}.$$
+$$\Delta t \approx 6{,}85\cdot10^{3}\ \text{s} \approx 1{,}90\ \text{h}.$$
+
+**Notă:** Baremul ia $66{,}48^\circ \approx 1{,}15$ rad și obține $1{,}86$ h; conversia corectă este $1{,}160$ rad, deci $\Delta t \approx 6846$ s $\approx 1{,}90$ h.
 
 **d)** Viteza de evadare din Sistemul Solar la distanța lui Marte este $v_{ev} = \sqrt{2KM_{Sun}/d_{MS}} = \sqrt2\,v_{MS} \approx 34{,}02$ km/s (sateliții sunt aproximativ la distanța Marte–Soare). Vitezele față de Soare sunt maxime în opoziție:
 

@@ -6,7 +6,8 @@ year: 2024
 round: Seniori 1
 topics: [Celestial mechanics, Planetary science]
 difficulty: 4
-answer: A) $\phi = 30^\circ$, $E_{tot} \approx -6{,}31\cdot 10^8$ J, $x_{max} = R_M\sqrt 3 \approx 5870$ km, $e = 0{,}5$. B) $T \approx 1{,}92$ ani, $a \approx 1{,}6\cdot 10^6$ km, $b \approx 1{,}06\cdot 10^6$ km, $v \approx 0{,}17$ km/s (baremul: $a = 193862$ km, $b = 172537$ km, cu erori de calcul). C) $T_S \approx 18{,}62$ h, $d_{OS} = 2\sqrt6 R_M \approx 16622$ km, $t_{dir} \approx 33{,}1$ h, $t_{inv} \approx 4{,}59$ h
+answer: A) $\phi = 30^\circ$, $E_{tot} \approx -6{,}31\cdot 10^8$ J (baremul: $-6{,}31\cdot 10^{11}$ J), $x_{max} = R_M\sqrt 3 \approx 5870$ km, $e = 0{,}5$. B) $T \approx 1{,}92$ ani, $a \approx 1{,}6\cdot 10^6$ km, $b \approx 1{,}06\cdot 10^6$ km, $v \approx 0{,}17$ km/s (baremul: $a = 193862$ km, $b = 172537$ km, $v = 0{,}2$ km/s, cu erori de calcul). C) $T_S \approx 18{,}62$ h, $d_{OS} = 2\sqrt6 R_M \approx 16622$ km, $t_{dir} \approx 33{,}1$ h, $t_{inv} \approx 4{,}59$ h
+numericParts: [{"label": {"en": "A. b) Total energy", "ro": "A. b) Energia totală"}, "value": -6.31e8, "unit": "J", "tolerance": 0.02}, {"label": {"en": "B. a) Period of the satellite", "ro": "B. a) Perioada satelitului"}, "value": 1.914, "unit": "ani", "tolerance": 0.02}, {"label": {"en": "B. b) Semi-major axis", "ro": "B. b) Semiaxa mare"}, "value": 1595000, "unit": "km", "tolerance": 0.02}, {"label": {"en": "B. c) Semi-minor axis", "ro": "B. c) Semiaxa mică"}, "value": 1055000, "unit": "km", "tolerance": 0.02}, {"label": {"en": "B. c) Speed at the end of the minor axis", "ro": "B. c) Viteza la capătul axei mici"}, "value": 0.166, "unit": "km/s", "tolerance": 0.03}, {"label": {"en": "C. a) Period of the satellite", "ro": "C. a) Perioada satelitului"}, "value": 18.64, "unit": "h", "tolerance": 0.01}, {"label": {"en": "C. b) Distance from the observer at satellite rise", "ro": "C. b) Distanța până la satelit la răsărit"}, "value": 16622, "unit": "km", "tolerance": 0.01}, {"label": {"en": "C. c) Time above the horizon, orbiting with the planet's rotation", "ro": "C. c) Timpul dintre răsărit și apus, în sensul rotației planetei"}, "value": 33.4, "unit": "h", "tolerance": 0.02}, {"label": {"en": "C. c) Time above the horizon, orbiting against the planet's rotation", "ro": "C. c) Timpul dintre răsărit și apus, în sens invers rotației planetei"}, "value": 4.62, "unit": "h", "tolerance": 0.02}]
 ---
 
 ## Problem
@@ -37,7 +38,9 @@ Rezolvarea urmează baremul oficial; unde baremul conține erori de calcul, ele 
 
 **b)** Pentru ca proiectilul să fie cooptat pe o orbită închisă, energia totală trebuie să fie negativă. Lansat cu prima viteză cosmică $v_0 = \sqrt{KM/R}$:
 $$E_{tot} = \frac{mv_0^2}{2} - \frac{KMm}{R} = -\frac{KMm}{2R} < 0.$$
-Numeric: $E_{tot} = -\dfrac{6{,}67\cdot 10^{-11}\cdot 6{,}421\cdot 10^{23}\cdot 100}{2\cdot 3{,}393\cdot 10^6} \approx -6{,}31\cdot 10^8$ J $\approx -631$ MJ. (Baremul scrie $-6{,}31123\cdot 10^{11}$ J; ordinul de mărime corect, recalculat, este $10^8$ J.)
+Numeric: $E_{tot} = -\dfrac{6{,}67\cdot 10^{-11}\cdot 6{,}421\cdot 10^{23}\cdot 100}{2\cdot 3{,}393\cdot 10^6} \approx -6{,}31\cdot 10^8$ J $\approx -631$ MJ.
+
+**Notă:** Baremul scrie $-6{,}31123\cdot 10^{11}$ J; ordinul de mărime corect, recalculat, este $10^8$ J.
 
 **c)** $\cos\phi = \dfrac{b}{R}$, deci $b = R\dfrac{\sqrt3}{2}$, iar distanța dintre punctul de lansare și cel de cădere este $x_{max} = 2b = R\sqrt3 \approx 5870$ km (barem: $5869{,}89$ km).
 
@@ -50,7 +53,7 @@ $$\frac{\Delta A}{\Delta T} = \frac{A_{elipsa}}{T} \Rightarrow T = \frac{\pi ab\
 
 **b)** Legea a III-a a lui Kepler, față de Deimos ($T_{SM} = 30\ \text{h} = 0{,}00342$ ani, $a_{SM} = 23500$ km):
 $$\frac{T_{SM}^2}{a_{SM}^3} = \frac{T^2}{a^3} \Rightarrow a = a_{SM}\left(\frac{T}{T_{SM}}\right)^{2/3} = 23500\left(\frac{1{,}92}{0{,}00342}\right)^{2/3}\ \text{km} \approx 1{,}60\cdot 10^{6}\ \text{km}.$$
-(Baremul scrie $a = 23500\sqrt[3]{1{,}92/0{,}00342}\ \text{km} \cong 193862$ km, adică omite ridicarea la pătrat a raportului perioadelor; valoarea de mai sus rezultă din relația scrisă chiar în barem.)
+**Notă:** Baremul scrie $a = 23500\sqrt[3]{1{,}92/0{,}00342}\ \text{km} \cong 193862$ km, adică omite ridicarea la pătrat a raportului perioadelor; valoarea de mai sus rezultă din relația scrisă chiar în barem. Eroarea se transmite la semiaxa mică și la viteză.
 
 **c)** Distanța periastru–focar este $0{,}25a$, deci distanța focală este $c = a - 0{,}25a = 0{,}75a$ și
 $$b^2 = a^2 - (0{,}75a)^2 = 0{,}4375\,a^2,\qquad b \approx 0{,}66\,a \approx 1{,}06\cdot 10^{6}\ \text{km}.$$

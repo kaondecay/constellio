@@ -7,6 +7,7 @@ round: Seniori 1
 topics: [Galaxies, Magnitudes, Stellar physics]
 difficulty: 5
 answer: a) $N(m) = 0{,}839\cdot 10^{0{,}6m}$, $N_{1000\,pc} = 5{,}86\cdot 10^8$ stele; b) $\approx 4$; c) $r' \approx 2r$, concentrație subestimată de 8 ori; d) $r \approx 17{,}65$ pc; e) $V \approx 2\cdot 10^{52}$ m³ $\approx 7\cdot 10^2$ pc³ (baremul: $5{,}16\cdot 10^{45}$ m³)
+numericParts: [{"label": {"en": "a) Number of stars within 1000 pc", "ro": "a) Numărul de stele până la 1000 pc"}, "value": 5.86e8, "tolerance": 0.02}, {"label": {"en": "b) Ratio $N(m+1)/N(m)$", "ro": "b) Raportul $N(m+1)/N(m)$"}, "value": 3.98, "toleranceAbs": 0.04}, {"label": {"en": "c) Factor by which the concentration is wrong", "ro": "c) De câte ori este greșită concentrația"}, "value": 7.94, "toleranceAbs": 0.1}, {"label": {"en": "d) Distance for $m = 6$", "ro": "d) Distanța pentru $m = 6$"}, "value": 17.65, "unit": "pc", "toleranceAbs": 0.1}, {"label": {"en": "d) Opacity of the medium", "ro": "d) Opacitatea mediului"}, "value": 0.00138, "unit": "\\text{pc}^{-1}", "tolerance": 0.03}]
 ---
 
 ## Problem

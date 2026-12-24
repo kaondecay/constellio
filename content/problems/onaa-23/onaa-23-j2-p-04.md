@@ -6,7 +6,8 @@ year: 2023
 round: Juniori 2
 topics: [Magnitudes, Optics and Detectors, Time]
 difficulty: 4
-answer: a) $m \approx 1{,}98$; b) $D \approx 10$ mm; c) $G = 2$; d) $x \approx 7{,}45$ m; e) $s = 17^h4^m$; f) $5^h14^m$; g) $3^h14^m$
+answer: a) $m \approx 1{,}99$ (baremul: $1{,}98$); b) $D \approx 10$ mm; c) $G = 2$; d) $x \approx 7{,}45$ m; e) $s = 17^h4^m$; f) $5^h14^m$; g) $3^h14^m$
+numericParts: [{"label": {"en": "a) Magnitude of the binary system (2 decimals)", "ro": "a) Magnitudinea sistemului binar (2 zecimale)"}, "value": 1.99, "unit": "mag", "range": [1.978, 1.996]}, {"label": {"en": "b) Diameter of the objective (naked-eye limit: magnitude 6)", "ro": "b) Diametrul obiectivului (limita ochiului liber: magnitudinea 6)"}, "value": 9.96, "unit": "mm", "tolerance": 0.02}, {"label": {"en": "c) Magnification", "ro": "c) Grosismentul"}, "value": 2, "toleranceAbs": 0.05}, {"label": {"en": "d) Distance to the ladybird", "ro": "d) Distanța până la mămăruță"}, "value": 7.45, "unit": "m", "tolerance": 0.02}]
 ---
 
 ## Problem
@@ -33,7 +34,9 @@ g) (1 punct) Timpul universal.
 
 ## Solution
 
-**a)** $\dfrac{E_1}{E_2} = 2{,}5^{m_2 - m_1} = 2{,}5^{5{,}1} = 107{,}03 \Rightarrow E_1 = 107{,}03\,E_2$, $E = E_1 + E_2 = 108{,}03\,E_2$. Din $\dfrac{E_1}{E} = 2{,}5^{m - m_1}$: $\dfrac{107{,}03}{108{,}03} = 2{,}5^{m-2}$, deci $m = 1{,}98$.
+**a)** $\dfrac{E_1}{E_2} = 2{,}5^{m_2 - m_1} = 2{,}5^{5{,}1} = 107{,}03 \Rightarrow E_1 = 107{,}03\,E_2$, $E = E_1 + E_2 = 108{,}03\,E_2$. Din $\dfrac{E_1}{E} = 2{,}5^{m - m_1}$: $\dfrac{107{,}03}{108{,}03} = 2{,}5^{m-2}$, deci $m = 2 - 0{,}010 = 1{,}99$.
+
+**Notă:** Baremul scrie $1{,}98$, dar $\lg(107{,}03/108{,}03)/\lg 2{,}5 \approx -0{,}010$, deci $m = 1{,}99$.
 
 **b)** $m = 6 + 5\lg\dfrac{D}{d}$: $7{,}1 = 6 + 5\lg\dfrac{D}{6}$, de unde $D = 9{,}95$ mm, aproximativ 10 mm.
 

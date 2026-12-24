@@ -7,6 +7,7 @@ round: Seniori 1
 topics: [Celestial mechanics, Planetary science]
 difficulty: 5
 answer: a) $r_{LP} \approx 0{,}7$ ua; b) $r_{LN} \approx 1{,}7$ ua (baremul: $\approx 1{,}8$ ua); c) ambele centre de curbură se află pe dreapta Soare–Pământ, înspre Soare
+numericParts: [{"label": {"en": "a) Radius of curvature at full moon, for the mean Earth–Moon distance", "ro": "a) Raza de curbură la Lună Plină, pentru distanța medie Pământ–Lună"}, "value": 0.737, "unit": "UA", "range": [0.695, 0.77]}, {"label": {"en": "b) Radius of curvature at new moon, for the mean Earth–Moon distance", "ro": "b) Raza de curbură la Lună Nouă, pentru distanța medie Pământ–Lună"}, "value": 1.7, "unit": "UA", "range": [1.6, 1.85]}]
 ---
 
 ## Problem

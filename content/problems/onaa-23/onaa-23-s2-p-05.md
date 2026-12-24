@@ -7,6 +7,7 @@ round: Seniori 2
 topics: [Planetary science, Celestial mechanics, Spectroscopy]
 difficulty: 5
 answer: a) $r_H = a_J(1-e_J)\sqrt[3]{M_J/3M_\odot} \approx 5{,}05\cdot 10^{10}$ m, $r_{max} \approx 4{,}67\cdot 10^{10}$ m $< r_H$; b) $d_R \approx 2{,}44\cdot 10^8$ m $> r_{min}$; c) i) $2\Delta\lambda \approx 5{,}12\cdot 10^{-2}$ nm; ii) $v_T/v_{II} \approx 0{,}0084 < 0{,}1$
+numericParts: [{"label": {"en": "a) Radius of Jupiter's Hill sphere (Jupiter at perihelion)", "ro": "a) Raza sferei Hill a lui Jupiter (Jupiter la periheliu)"}, "value": 5.05e10, "unit": "m", "tolerance": 0.02}, {"label": {"en": "c) i) Shift between the two opposite points", "ro": "c) i) Deplasarea dintre cele două puncte opuse"}, "value": 0.0513, "unit": "nm", "tolerance": 0.03}, {"label": {"en": "c) ii) Ratio $v_T/v_{II}$, with the root-mean-square speed", "ro": "c) ii) Raportul $v_T/v_{II}$, cu viteza pătratică medie"}, "value": 0.00837, "tolerance": 0.03}]
 ---
 
 ## Problem

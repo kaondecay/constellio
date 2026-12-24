@@ -6,7 +6,8 @@ year: 2023
 round: Seniori 1
 topics: [Optics and Detectors, Magnitudes, Instruments]
 difficulty: 5
-answer: a) $m_{ast} \approx 10{,}6^m$; b) $\approx 1$ pixel (disc Airy), $\approx 2\times 2$ pixeli cu seeing-ul de $2''$; c) $0{,}928''$/pixel, $\Delta t \approx 650$ s, $v_t \approx 5{,}59$ km/s; d) $S/N \approx 9{,}7$, $\Delta m \approx 0{,}11^m$ (baremul: $6{,}4$; $0{,}16^m$); e) $\approx 82$ s (baremul: $36$ s)
+answer: a) $m_{ast} \approx 10{,}6^m$; b) $\approx 1$ pixel (disc Airy), $\approx 2\times 2$ pixeli cu seeing-ul de $2''$; c) $0{,}928''$/pixel, $\Delta t \approx 650$ s (baremul: $63{,}1$ s), $v_t \approx 5{,}59$ km/s; d) $S/N \approx 9{,}7$, $\Delta m \approx 0{,}11^m$ (baremul: $6{,}4$; $0{,}16^m$); e) $\approx 82$ s (baremul: $36$ s)
+numericParts: [{"label": {"en": "a) Apparent magnitude, with extinction", "ro": "a) Magnitudinea aparentă, cu extincție"}, "value": 10.6, "unit": "mag", "toleranceAbs": 0.08}, {"label": {"en": "b) Diameter of the image on the sensor, seeing included", "ro": "b) Diametrul imaginii pe senzor, cu tot cu seeing"}, "value": 2.15, "unit": "pixeli", "range": [1.9, 2.5]}, {"label": {"en": "c) Longest time on the sensor", "ro": "c) Durata maximă pe senzor"}, "value": 650, "unit": "s", "tolerance": 0.02}, {"label": {"en": "c) Tangential speed", "ro": "c) Viteza tangențială"}, "value": 5.59, "unit": "km/s", "tolerance": 0.02}, {"label": {"en": "d) S/N, for an image on 4 pixels", "ro": "d) S/N, pentru o imagine pe 4 pixeli"}, "value": 9.69, "range": [9.2, 10.2]}, {"label": {"en": "d) Magnitude error, for an image on 4 pixels", "ro": "d) Eroarea magnitudinii, pentru o imagine pe 4 pixeli"}, "value": 0.107, "unit": "mag", "range": [0.1, 0.118]}, {"label": {"en": "e) Exposure time that halves the error", "ro": "e) Timpul de expunere care înjumătățește eroarea"}, "value": 82, "unit": "s", "range": [76, 86]}]
 ---
 
 ## Problem
@@ -46,12 +47,12 @@ Stelele ar trebui, teoretic, să aibă toate aceeași dimensiune pe senzorul CCD
 
 **c)** Scara pixelului: $P = \dfrac{206265\cdot\mu(\mu\text{m})}{1000\cdot f(\text{mm})} = 0{,}928''/\text{pixel}$. Deoarece CCD-ul are $3354\times 2529$ pixeli, câmpul telescopului este $0{,}865^\circ \times 0{,}652^\circ$ (baremul scrie $0{,}598^\circ$ pentru latura mică) cu o diagonală $d \approx 1{,}08^\circ \approx 3900''$. Imaginea asteroidului se deplasează pe diagonala senzorului, cu viteza unghiulară $\omega = 360''/\text{min}$, deci
 $$\Delta t = \frac{d}{\omega} \approx \frac{3900''}{360''/\text{min}} \approx 10{,}8\ \text{min} \approx 650\ \text{s}.$$
-(Baremul, cu $d = 3786''$, scrie $63{,}1$ s; împărțirea corectă este $\approx 631$ s.)
+**Notă:** Baremul, cu $d = 3786''$, scrie $63{,}1$ s; împărțirea corectă este $\approx 631$ s, iar cu diagonala corectă rezultă $\approx 650$ s.
 
 Viteza tangențială: $v_t = \omega_{ast}\cdot\dfrac{a_L}{2} = 5{,}59$ km/s.
 
 **d)** Câștigul camerei: $g = \dfrac{FWC}{2^{16}} = \dfrac{26000\ e^-}{65536} = 0{,}397\ e^-/\text{ADU}$. Imaginea se formează pe $n_{pix} = 4$. Curentul de întuneric: $N_{ADU\,dark}\cdot g = 0{,}1\cdot 20 = 2\ e^-/\text{pixel}$ pentru 20 s. Înlocuind în ecuația CCD ($N_{ADU} = 2000$, $N_{ADU\,cer} = 3600$, $R = 7\ e^-$): numitorul este $\sqrt{794 + 4(1429 + 2 + 49)} \approx 82$ și
 $$\frac{S}{N} \approx 9{,}7, \qquad \Delta m = 2{,}5\lg\left(1 + \frac{N}{S}\right) \approx 0{,}11.$$
-(Baremul obține $S/N = 6{,}4$ și $\Delta m = 0{,}16$, ceea ce corespunde unei imagini pe aproximativ 10 pixeli, nu pe 4 cum scrie baremul.)
+**Notă:** Baremul obține $S/N = 6{,}4$ și $\Delta m = 0{,}16$, ceea ce corespunde unei imagini pe aproximativ 10 pixeli, nu pe 4 cum scrie baremul. De aici diferă și timpul de la e): $36$ s în barem, $\approx 82$ s recalculat.
 
 **e)** Eroarea trebuie înjumătățită, $\Delta m' = \Delta m/2$, de unde din $\Delta m = 2{,}5\lg(1 + N/S)$ se află $(S/N)'$ (baremul: $\Delta m' = 0{,}08$, $(S/N)' = 13{,}07$, pornind de la $S/N = 6{,}4$). Zgomotul de citire nu depinde de timp, celelalte semnale fiind direct proporționale cu timpul de expunere; rezolvând ecuația CCD în raport cu $t$, baremul obține $\Delta t' \cong 36$ s. Cu valorile de la d) recalculate ($S/N = 9{,}7$, $\Delta m' \approx 0{,}053$, deci $(S/N)' \approx 19{,}9$) se obține un timp de expunere de aproximativ $82$ s.

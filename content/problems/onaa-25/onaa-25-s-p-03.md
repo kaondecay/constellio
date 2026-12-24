@@ -7,6 +7,7 @@ round: Seniori
 topics: [Instruments, Optics and Detectors]
 difficulty: 2
 answer: a) $d_{px} = 10\ \mu$m, $\theta_{px} \approx 103''$; b) $\approx 240$ pixeli; c) zoom $\approx 88$
+numericParts: [{"label": {"en": "a) Pixel size", "ro": "a) Dimensiunea unui pixel"}, "value": 10, "unit": "μm", "tolerance": 0.01}, {"label": {"en": "a) Angle covered by one pixel", "ro": "a) Unghiul subîntins de un pixel"}, "value": 103.1, "unit": "''", "tolerance": 0.015}, {"label": {"en": "b) Pixels covered by the full moon (area)", "ro": "b) Pixelii ocupați de Luna Plină (arie)"}, "value": 239, "unit": "pixeli", "tolerance": 0.025}, {"label": {"en": "c) Minimum optical zoom", "ro": "c) Zoom-ul optic minim"}, "value": 87.5, "tolerance": 0.02}]
 ---
 
 ## Problem

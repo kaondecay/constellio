@@ -7,6 +7,7 @@ round: Seniori
 topics: [Planetary science, Celestial mechanics]
 difficulty: 5
 answer: a) $v_{I,planeta} = \sqrt{3/2}\,v_{I,Pamant} \approx 9{,}63$ km/s; b) $h \approx 1{,}27\cdot10^8$ m; c) $H \approx 14500$ km
+numericParts: [{"label": {"en": "a) First cosmic speed $v_{I,planeta}$", "ro": "a) Prima viteză cosmică $v_{I,planeta}$"}, "value": 9.68, "unit": "km/s", "tolerance": 0.02}, {"label": {"en": "b) Altitude of the stationary satellite", "ro": "b) Altitudinea satelitului staționar"}, "value": 1.27e8, "unit": "m", "tolerance": 0.02}, {"label": {"en": "c) Length $H$ of the planet", "ro": "c) Lungimea $H$ a planetei"}, "value": 14500, "unit": "km", "tolerance": 0.03}]
 ---
 
 ## Problem

@@ -7,6 +7,7 @@ round: Seniori
 topics: [Planetary science, Radiation]
 difficulty: 3
 answer: a) $T_0 \approx 287$ K ($14\,^\circ$C), $T_1 \approx 241$ K ($-32\,^\circ$C); b) $T_0 \approx 302$ K ($29\,^\circ$C)
+numericParts: [{"label": {"en": "a) Mean temperature of the Earth $T_0$, in degrees Celsius", "ro": "a) Temperatura medie a Pământului $T_0$, în grade Celsius"}, "value": 13.7, "unit": "°C", "toleranceAbs": 1.5}, {"label": {"en": "a) Mean temperature of the atmosphere $T_1$, in degrees Celsius", "ro": "a) Temperatura medie a atmosferei $T_1$, în grade Celsius"}, "value": -32, "unit": "°C", "toleranceAbs": 1.5}, {"label": {"en": "b) Mean temperature of the Earth $T_0$, in degrees Celsius", "ro": "b) Temperatura medie a Pământului $T_0$, în grade Celsius"}, "value": 28.7, "unit": "°C", "toleranceAbs": 1.5}]
 ---
 
 ## Problem

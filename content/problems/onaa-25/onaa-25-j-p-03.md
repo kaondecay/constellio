@@ -7,6 +7,7 @@ round: Juniori
 topics: [Magnitudes, Photometry, Stellar physics]
 difficulty: 4
 answer: a) $d \approx 194{,}75$ kpc; b) $T/T_\odot \approx 3{,}86$; c) $l \approx 3{,}20\cdot 10^{14}$ km
+numericParts: [{"label": {"en": "a) Distance $d$ to the cluster", "ro": "a) Distanța $d$ până la roi"}, "value": 194.75, "unit": "kpc", "tolerance": 0.03}, {"label": {"en": "b) Temperature of a star, $T/T_\\odot$", "ro": "b) Temperatura unei stele, $T/T_\\odot$"}, "value": 3.86, "tolerance": 0.02}, {"label": {"en": "c) Mean distance between the stars", "ro": "c) Distanța medie dintre stele"}, "value": 3.2e14, "unit": "km", "tolerance": 0.03}]
 ---
 
 ## Problem

@@ -7,6 +7,7 @@ round: Seniori
 topics: [Magnitudes]
 difficulty: 2
 answer: a) $m_{UE} \approx -1{,}70^m$, $m_{SUA} \approx -2{,}25^m$; b) $m \approx -0{,}03^m$
+numericParts: [{"label": {"en": "a) Magnitude for the European Union flag", "ro": "a) Magnitudinea pentru steagul Uniunii Europene"}, "value": -1.698, "unit": "mag", "toleranceAbs": 0.02}, {"label": {"en": "a) Magnitude for the United States flag", "ro": "a) Magnitudinea pentru steagul Statelor Unite"}, "value": -2.247, "unit": "mag", "toleranceAbs": 0.02}, {"label": {"en": "b) Magnitude for the flag of China", "ro": "b) Magnitudinea pentru steagul Chinei"}, "value": -0.034, "unit": "mag", "toleranceAbs": 0.015}]
 ---
 
 ## Problem

@@ -7,6 +7,7 @@ round: Seniori
 topics: [Stellar physics, Radiation]
 difficulty: 3
 answer: $L \approx 1{,}85 \cdot 10^{30}$ W, $T \approx 1{,}27 \cdot 10^{7}$ K, radiație X cu $\lambda \sim 1$–$2$ nm
+numericParts: [{"label": {"en": "1. Bolometric luminosity", "ro": "1. Luminozitatea bolometrică"}, "value": 1.86e30, "unit": "W", "tolerance": 0.03}, {"label": {"en": "2. Temperature $T$", "ro": "2. Temperatura $T$"}, "value": 1.27e7, "unit": "K", "tolerance": 0.03}]
 ---
 
 ## Problem

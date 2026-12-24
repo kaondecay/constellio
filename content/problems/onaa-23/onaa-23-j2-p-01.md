@@ -7,6 +7,7 @@ round: Juniori 2
 topics: [Distance Ladder]
 difficulty: 3
 answer: a) $d \approx 1{,}30\cdot 10^3$ ani lumină; b) $P_J \approx 0{,}026''$; c) avantaj: unghiuri mai mari; dezavantaj: un an jupiterian durează peste 11 ani terestri
+numericParts: [{"label": {"en": "a) Distance $d$", "ro": "a) Distanța $d$"}, "value": 1305, "unit": "ani lumină", "tolerance": 0.02}, {"label": {"en": "b) Angle $P_J$, measured like $P_P$, across the diameter of Jupiter's orbit", "ro": "b) Unghiul $P_J$, măsurat la fel ca $P_P$, pe diametrul orbitei lui Jupiter"}, "value": 0.026, "unit": "''", "tolerance": 0.03}]
 ---
 
 ## Problem

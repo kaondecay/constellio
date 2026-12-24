@@ -6,7 +6,8 @@ year: 2014
 round: Seniori
 topics: [Spherical astronomy, Celestial mechanics]
 difficulty: 4
-answer: A) $\tau_{echinox} = \dfrac{\theta T_P}{2\pi\cos\varphi} \approx \dfrac{2\,\text{m}\,8\,\text{s}}{\cos\varphi}$, $\tau_{min} = 2\,\text{m}\,8\,\text{s}$; solstițiu: $\tau = \dfrac{\theta T_P}{2\pi\sqrt{\cos^2\varphi-\sin^2\varepsilon}}$, $\tau_{min} \approx 2\,\text{m}\,19{,}5\,\text{s}$ la ecuator; B) $v \approx 16{,}7$ km/s; C) $v \approx 32$ km/s, $t \approx 5{,}6\cdot10^6$ s
+answer: A) $\tau_{echinox} = \dfrac{\theta T_P}{2\pi\cos\varphi} \approx \dfrac{2\,\text{m}\,8\,\text{s}}{\cos\varphi}$, $\tau_{min} = 2\,\text{m}\,8\,\text{s}$; solstițiu: $\tau = \dfrac{\theta T_P}{2\pi\sqrt{\cos^2\varphi-\sin^2\varepsilon}}$, $\tau_{min} \approx 2\,\text{m}\,19{,}5\,\text{s}$ la ecuator (baremul: $2\,\text{m}\,32{,}4\,\text{s}$); B) $v \approx 16{,}7$ km/s; C) $v \approx 32$ km/s, $t \approx 5{,}6\cdot10^6$ s
+numericParts: [{"label": {"en": "A. b) Minimum duration at the equinoxes", "ro": "A. b) Durata minimă la echinocții"}, "value": 128, "unit": "s", "toleranceAbs": 1}, {"label": {"en": "A. d) Minimum duration at the solstices", "ro": "A. d) Durata minimă la solstiții"}, "value": 139.5, "unit": "s", "toleranceAbs": 1}, {"label": {"en": "B. Third cosmic speed", "ro": "B. A treia viteză cosmică"}, "value": 16.7, "unit": "km/s", "tolerance": 0.02}, {"label": {"en": "C. Minimum speed relative to the Earth", "ro": "C. Viteza minimă față de Pământ"}, "value": 32, "unit": "km/s", "range": [29.5, 32.5]}]
 ---
 
 ## Problem

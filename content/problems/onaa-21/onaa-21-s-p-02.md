@@ -7,6 +7,7 @@ round: Seniori
 topics: [Spherical astronomy, Time]
 difficulty: 3
 answer: a) $\approx 226\ \mathrm{s}$ (3 min 46 s) în toate cele trei zile; b) $\approx 187\ \mathrm{s}$; c) $\approx 231\ \mathrm{s}$; d) durata este minimă la echinocții și maximă la solstiții
+numericParts: [{"label": {"en": "a) Duration on 25, 26 and 27 July", "ro": "a) Durata în 25, 26 și 27 iulie"}, "value": 225.4, "unit": "s", "toleranceAbs": 2}, {"label": {"en": "b) Duration at the equinoxes", "ro": "b) Durata la echinocții"}, "value": 187.4, "unit": "s", "range": [184, 191.5]}, {"label": {"en": "c) Duration at the solstices", "ro": "c) Durata la solstiții"}, "value": 230.6, "unit": "s", "toleranceAbs": 2}]
 ---
 
 ## Problem

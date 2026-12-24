@@ -7,6 +7,7 @@ round: Seniori
 topics: [Exoplanets, Radiation]
 difficulty: 3
 answer: a) $T \approx 262$ K; b) $R$ nu influențează rezultatul; c) $\lambda_{max} \approx 11\ \mu$m; d) $T \approx 329$ K
+numericParts: [{"label": {"en": "a) Surface temperature $T$", "ro": "a) Temperatura la suprafață $T$"}, "value": 261.5, "unit": "K", "tolerance": 0.02}, {"label": {"en": "c) Wavelength of maximum emission", "ro": "c) Lungimea de undă a maximului de emisie"}, "value": 11.1, "unit": "μm", "tolerance": 0.02}, {"label": {"en": "d) Temperature of the lit side", "ro": "d) Temperatura părții luminate"}, "value": 329, "unit": "K", "tolerance": 0.02}]
 ---
 
 ## Problem

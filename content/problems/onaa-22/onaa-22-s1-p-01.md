@@ -7,6 +7,7 @@ round: Seniori 1
 topics: [Stellar physics, Magnitudes, Distance Ladder]
 difficulty: 3
 answer: a) $R_\Sigma / R_S = 40$; b) $\Delta \approx 5\cdot 10^8$ pc $\approx 500$ Mpc
+numericParts: [{"label": {"en": "a) Ratio $R_\\Sigma / R_S$", "ro": "a) Raportul $R_\\Sigma / R_S$"}, "value": 40, "tolerance": 0.01}, {"label": {"en": "b) Distance to the galaxy", "ro": "b) Distanța până la galaxie"}, "value": 494, "unit": "Mpc", "tolerance": 0.03}]
 ---
 
 ## Problem

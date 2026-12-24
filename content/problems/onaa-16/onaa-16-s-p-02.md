@@ -7,6 +7,7 @@ round: Seniori
 topics: [Binaries and Variables, Magnitudes]
 difficulty: 5
 answer: a) $a \approx 23{,}37$ UA, $b \approx 19{,}98$ UA, $e \approx 0{,}505$, $i \approx 30^\circ$; b) anul 2080; c) $m_{1,2}$ prin relația lui Pogson; d) $m = m_1 - 2{,}5\log\left(1+10^{0{,}4(m_1-m_2)}\right)$; e) $r_B < x = r_{min}\sqrt[3]{\dfrac{M_B}{3M_A+M_B}}$
+numericParts: [{"label": {"en": "a) Eccentricity $e$ (from the lengths measured in the figure)", "ro": "a) Excentricitatea $e$ (din lungimile măsurate pe figură)"}, "value": 0.505, "range": [0.49, 0.54]}]
 ---
 
 ## Problem

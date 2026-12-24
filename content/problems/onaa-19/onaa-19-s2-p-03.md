@@ -7,6 +7,7 @@ round: Seniori 2
 topics: [Instruments, Optics and Detectors]
 difficulty: 4
 answer: a) $\mu \approx 4{,}5\cdot10^{-3}\ \text{s}^{-1}$; b) $\omega_{min} \approx 8{,}1\cdot10^3$ rad/s; c) $\Delta l = \dfrac{\rho l^2\Delta g}{2E} \approx 1{,}9\cdot10^{-27}$ m
+numericParts: [{"label": {"en": "a. Constant $\\mu$", "ro": "a. Constanta $\\mu$"}, "value": 0.00446, "unit": "\\text{s}^{-1}", "tolerance": 0.03}, {"label": "b. $\\omega_{min}$", "value": 8055, "unit": "rad/s", "tolerance": 0.02}, {"label": {"en": "c. Change in length $\\Delta l$", "ro": "c. Variația lungimii $\\Delta l$"}, "value": 1.9e-27, "unit": "m", "tolerance": 0.05}]
 ---
 
 ## Problem

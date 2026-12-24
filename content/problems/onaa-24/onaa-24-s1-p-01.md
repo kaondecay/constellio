@@ -7,6 +7,7 @@ round: Seniori 1
 topics: [Spherical astronomy, Planetary science]
 difficulty: 3
 answer: a) curbura Pământului; b) $v \approx 33$ km/h; c) $R \approx 6400$ km
+numericParts: [{"label": {"en": "b) Speed of the ship", "ro": "b) Viteza navei"}, "value": 33.7, "unit": "km/h", "tolerance": 0.04}, {"label": {"en": "c) Radius of the Earth", "ro": "c) Raza Pământului"}, "value": 6406, "unit": "km", "tolerance": 0.02}]
 ---
 
 ## Problem
