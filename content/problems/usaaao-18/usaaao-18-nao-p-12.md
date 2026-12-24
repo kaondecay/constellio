@@ -7,6 +7,7 @@ round: NAO
 topics: [Exoplanets, Data analysis]
 difficulty: 4
 answer: a) $a \approx 5.35\times10^{9}$ m $= 0.0357$ AU, b) $\rho \approx 4.8\times10^{3}$ kg m$^{-3}$, c) $e \approx 0.096$
+numericParts: [{"label": {"en": "(a) Semi-major axis", "ro": "(a) Semiaxa mare"}, "value": 0.0357, "unit": "AU", "tolerance": 0.02}, {"label": {"en": "(b) Density of WASP-14b, from the values marked on the plots", "ro": "(b) Densitatea lui WASP-14b, din valorile marcate pe grafice"}, "value": 4850, "unit": "\\text{kg/m}^3", "tolerance": 0.06}, {"label": {"en": "(c) Eccentricity", "ro": "(c) Excentricitatea"}, "value": 0.096, "toleranceAbs": 0.008}]
 ---
 
 ## Problem

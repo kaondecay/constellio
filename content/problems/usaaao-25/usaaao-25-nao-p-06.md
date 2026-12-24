@@ -6,7 +6,8 @@ year: 2025
 round: NAO
 topics: [Stellar physics, Galaxies, Magnitudes]
 difficulty: 4
-answer: a) 7100 pc, $3''$, 4 cm, b) $R_f = R_i/2\approx 13.4$ pc, c) $\tau = v^3/(4\pi G^2nm^2)\approx 5\times10^{10}$ yr, d) $\mu\approx 0.60$, e) about $0.0030$ of the solar ratio, f) about 13 to 14 Gyr, halo
+answer: a) 7100 pc, $3''$, 4 cm, b) $R_f = R_i/2\approx 13.4$ pc, c) $\tau = v^3/(4\pi G^2nm^2)\approx 5\times10^{10}$ yr (official key: 1.3 Gyr), d) $\mu\approx 0.60$, e) about $0.0030$ of the solar ratio, f) about 13 to 14 Gyr, halo
+numericParts: [{"label": {"en": "(a) Distance", "ro": "(a) Distanța"}, "value": 7100, "unit": "pc", "range": [6850, 7450]}, {"label": {"en": "(a) Mean angular separation", "ro": "(a) Separarea unghiulară medie"}, "value": 3.1, "unit": "''", "range": [2.85, 3.6]}, {"label": {"en": "(a) Diameter of the lens", "ro": "(a) Diametrul obiectivului"}, "value": 0.041, "unit": "m", "range": [0.035, 0.05]}, {"label": {"en": "(b) New radius", "ro": "(b) Raza nouă"}, "value": 13.4, "unit": "pc", "range": [12.9, 14.2]}, {"label": {"en": "(d) Mean molecular weight of the Sun, fully ionized", "ro": "(d) Masa moleculară medie a Soarelui, complet ionizat"}, "value": 0.6, "toleranceAbs": 0.01}, {"label": {"en": "(e) $(N_{Fe}/N_H)$ of the cluster / solar value", "ro": "(e) $(N_{Fe}/N_H)$ al roiului / valoarea solară"}, "value": 0.00295, "tolerance": 0.04}, {"label": {"en": "(f) Age of the cluster", "ro": "(f) Vârsta roiului"}, "value": 13.5, "unit": "Gyr", "range": [12.4, 14.5]}]
 ---
 ## Problem
 A spherical star cluster, which appears from Earth under a solid angle of $4.5\times10^{-5}$ sr, contains approximately $2\times10^5$ stars and has an apparent bolometric magnitude of $m_{bol} = 5.8$ mag. The spherical cluster is at rest, meaning the velocities of the stars are zero.
@@ -56,7 +57,9 @@ $$
 \tau = \frac{v^3}{4\pi G^2nm^2}
 $$
 
-From the virial theorem $v = \sqrt{3GNm/(5R_f)}\approx 6.2$ km/s, and $n = 3N/(4\pi R_f^3)\approx 20\ \mathrm{pc^{-3}}$. With $m = M_\odot$ these give $\tau\approx 5\times10^{10}$ yr. (The official solution prints 1.3 Gyr, which does not follow from its own expression.)
+From the virial theorem $v = \sqrt{3GNm/(5R_f)}\approx 6.2$ km/s, and $n = 3N/(4\pi R_f^3)\approx 20\ \mathrm{pc^{-3}}$. With $m = M_\odot$ these give $\tau\approx 5\times10^{10}$ yr.
+
+**Note:** the official solution prints 1.3 Gyr, which does not follow from its own expression. Part (c) has no answer box, because the accepted expressions give very different times.
 
 An alternative accepted expression uses the radius $R_\star$ of a star in the gravitationally focused cross section, $\tau = v/(\pi GnmR_\star)$, which gives a far longer time, of order $10^{15}$ yr.
 

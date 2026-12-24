@@ -7,6 +7,7 @@ round: NAO
 topics: [Planetary science, Stellar physics]
 difficulty: 4
 answer: b) $\tau \approx 3.4\times10^5$ yr at 1 AU and $3.4\times10^7$ yr at 100 AU
+numericParts: [{"label": {"en": "(b) Diffusion timescale at $1$ AU", "ro": "(b) Timpul de difuzie la $1$ UA"}, "value": 343000, "unit": "years", "tolerance": 0.05}, {"label": {"en": "(b) Diffusion timescale at $100$ AU", "ro": "(b) Timpul de difuzie la $100$ UA"}, "value": 3.43e7, "unit": "years", "tolerance": 0.05}]
 ---
 ## Problem
 The exact source of viscosity for accretion disks is unknown, so astrophysicists often use a parameterization for the viscosity such that the viscosity is $\nu = \alpha c_s^2\Omega^{-1}$, where $\alpha$ is a free parameter, $c_s$ the disk sound speed, and $\Omega$ the disk rotation rate.

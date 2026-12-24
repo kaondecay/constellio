@@ -7,6 +7,7 @@ round: NAO
 topics: [Stellar physics]
 difficulty: 2
 answer: $t(10\,M_\odot) \approx 3.16\times10^{7}$ yr, $t(0.1\,M_\odot) \approx 3.16\times10^{12}$ yr
+numericParts: [{"label": {"en": "Lifetime for $0.1\\,M_\\odot$", "ro": "Durata de viață pentru $0{,}1\\,M_\\odot$"}, "value": 3.16e12, "unit": "yr", "tolerance": 0.03}, {"label": {"en": "Lifetime for $10\\,M_\\odot$", "ro": "Durata de viață pentru $10\\,M_\\odot$"}, "value": 3.16e7, "unit": "yr", "tolerance": 0.03}]
 ---
 
 ## Problem

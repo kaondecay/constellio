@@ -7,6 +7,7 @@ round: NAO
 topics: [Stellar physics, Magnitudes]
 difficulty: 3
 answer: a) $\approx 547\,R_\odot$, b) $\approx 2.13\times10^{-8}$ rad/s
+numericParts: [{"label": {"en": "(a) New radius", "ro": "(a) Raza nouă"}, "value": 547, "unit": "R_\\odot", "tolerance": 0.01}, {"label": {"en": "(b) New angular velocity", "ro": "(b) Noua viteză unghiulară"}, "value": 2.13e-8, "unit": "rad/s", "tolerance": 0.03}]
 ---
 
 ## Problem

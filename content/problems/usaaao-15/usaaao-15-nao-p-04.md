@@ -7,6 +7,7 @@ round: NAO
 topics: [Stellar physics, Distance Ladder]
 difficulty: 2
 answer: $d \approx 108$ pc, age $\approx 10$ Gyr
+numericParts: [{"label": {"en": "Distance $d$", "ro": "Distanța $d$"}, "value": 108, "unit": "pc", "range": [100, 135]}, {"label": {"en": "Age of the cluster", "ro": "Vârsta roiului"}, "value": 10, "unit": "Gyr", "range": [7, 12]}]
 ---
 ## Problem
 What is the distance to a star cluster whose stars at the main sequence turn-off point have an apparent magnitude of $m = 10$ and an effective temperature of $T_{eff} \approx 6000$ K? How old is this cluster?

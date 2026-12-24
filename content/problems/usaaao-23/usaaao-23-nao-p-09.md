@@ -7,6 +7,7 @@ round: NAO
 topics: [Spherical astronomy, Coordinates]
 difficulty: 5
 answer: a) $17.96^\circ$, b) $10^\circ$, d) $6.25^\circ$, e) $31.4^\circ$, f) $14^\circ$, g) $6.06^\circ$, i) $\approx 45$ s
+numericParts: [{"label": {"en": "(a) Angular distance $\\gamma\\chi$", "ro": "(a) Distanța unghiulară $\\gamma\\chi$"}, "value": 17.96, "unit": "°", "toleranceAbs": 0.05}, {"label": {"en": "(b) Minimum zenith distance at rest", "ro": "(b) Distanța zenitală minimă în repaus"}, "value": 10, "unit": "°", "toleranceAbs": 0.1}, {"label": {"en": "(d) Zenith distance at the north-south meridian", "ro": "(d) Distanța zenitală la meridianul nord-sud"}, "value": 6.25, "unit": "°", "toleranceAbs": 0.03}, {"label": {"en": "(e) Zenith distance at the east-west meridian", "ro": "(e) Distanța zenitală la meridianul est-vest"}, "value": 31.4, "unit": "°", "toleranceAbs": 0.2}, {"label": {"en": "(f) Angle $\\chi XN$", "ro": "(f) Unghiul $\\chi XN$"}, "value": 14, "unit": "°", "toleranceAbs": 0.2}, {"label": {"en": "(g) Minimum zenith distance when sailing north", "ro": "(g) Distanța zenitală minimă la navigarea spre nord"}, "value": 6.06, "unit": "°", "toleranceAbs": 0.05}, {"label": "(i) $t - 20$ h", "value": 46, "unit": "s", "range": [40, 54]}]
 ---
 
 ## Problem

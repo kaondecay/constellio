@@ -7,6 +7,7 @@ round: NAO
 topics: [Spherical astronomy, Coordinates]
 difficulty: 4
 answer: a) yes, he is farther north, b) 0.988, c) 0.012, d) June, e) 2.15 m/s
+numericParts: [{"label": {"en": "(b) Portion of the path above the Tropic of Cancer", "ro": "(b) Partea din drum aflată la nord de Tropicul Racului"}, "value": 0.988, "toleranceAbs": 0.002}, {"label": {"en": "(c) Portion of the path where the Sun can be overhead", "ro": "(c) Partea din drum unde Soarele poate fi la zenit"}, "value": 0.0118, "toleranceAbs": 8e-4}, {"label": {"en": "(e) Speed of the balloon", "ro": "(e) Viteza balonului"}, "value": 2.15, "unit": "\\text{m/s}", "toleranceAbs": 0.03}]
 ---
 ## Problem
 You may attempt subsections without attempting the previous parts by making appropriate assumptions and justifying them.

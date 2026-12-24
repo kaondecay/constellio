@@ -7,6 +7,7 @@ round: NAO
 topics: [Planetary science, Celestial mechanics]
 difficulty: 3
 answer: (a) escapes Enceladus but stays bound to Saturn; (b) $\approx 8.3\times10^7$ Pa; (c) $\approx 2.5\times10^6$ Pa, not sufficient
+numericParts: [{"label": {"en": "(b) Pressure at the top of the ocean", "ro": "(b) Presiunea la suprafața oceanului"}, "value": 8.28e7, "unit": "Pa", "tolerance": 0.015}, {"label": {"en": "(c) Hydrostatic pressure of the ice shell", "ro": "(c) Presiunea hidrostatică a stratului de gheață"}, "value": 2530000, "unit": "Pa", "tolerance": 0.03}]
 ---
 ## Problem
 ![Cassini image of geysers erupting from Enceladus (NASA)](/problems/usaaao-26-nao-p-05-enceladus.png)

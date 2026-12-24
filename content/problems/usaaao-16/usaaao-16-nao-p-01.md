@@ -7,6 +7,7 @@ round: NAO
 topics: [Celestial mechanics]
 difficulty: 2
 answer: aphelion $\approx 89.6$ AU, $v_p \approx 188$ km/s
+numericParts: [{"label": {"en": "Aphelion distance", "ro": "Distanța la afeliu"}, "value": 89.6, "unit": "AU", "tolerance": 0.02}, {"label": {"en": "Speed at perihelion", "ro": "Viteza la periheliu"}, "value": 188.3, "unit": "km/s", "tolerance": 0.02}]
 ---
 ## Problem
 A comet has an orbital period of 300 years. If at perihelion, the comet is 0.05 AU from the Sun, what is the aphelion distance? Determine the orbital velocity of the comet at its closest approach to the Sun.

@@ -7,6 +7,7 @@ round: NAO
 topics: [Planetary science, Data analysis]
 difficulty: 4
 answer: b) $\mu = \frac{e}{2m}L$, c) $8.79\times10^{10}$ C kg$^{-1}$ (electron), $0$ (neutron), f) $\kappa \approx 5\times10^{-18}$ (Mercury), $3\times10^{-19}$ (Sun) T m s kg$^{-1}$, g) $\alpha \approx 0.8$
+numericParts: [{"label": {"en": "(c) Gyromagnetic ratio of the electron (magnitude)", "ro": "(c) Raportul giromagnetic al electronului (în modul)"}, "value": 8.79e10, "unit": "\\text{C kg}^{-1}", "tolerance": 0.02, "acceptAbs": true}, {"label": {"en": "(c) Gyromagnetic ratio of the neutron", "ro": "(c) Raportul giromagnetic al neutronului"}, "value": 0, "unit": "\\text{C kg}^{-1}", "toleranceAbs": 1}, {"label": {"en": "(f) $\\kappa$ for Mercury", "ro": "(f) $\\kappa$ pentru Mercur"}, "value": 5e-18, "unit": "\\text{T m s kg}^{-1}", "range": [4.5e-18, 6.5e-18]}, {"label": {"en": "(f) $\\kappa$ for the Sun", "ro": "(f) $\\kappa$ pentru Soare"}, "value": 3e-19, "unit": "\\text{T m s kg}^{-1}", "range": [2.4e-19, 3.5e-19]}, {"label": {"en": "(g) $\\alpha$ from the figure", "ro": "(g) $\\alpha$ din figură"}, "value": 0.82, "range": [0.75, 0.92]}, {"label": {"en": "(g) $\\alpha$ expected from the model", "ro": "(g) $\\alpha$ prezis de model"}, "value": 1, "toleranceAbs": 0.01}]
 ---
 
 ## Problem

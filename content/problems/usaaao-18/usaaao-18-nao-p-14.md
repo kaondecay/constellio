@@ -7,6 +7,7 @@ round: NAO
 topics: [Cosmology, Radiation]
 difficulty: 4
 answer: a) $T \approx 4.40$ K, b) $\lambda \approx 0.66$ mm (microwave), c) $t \approx 2.3\times10^{3}$ Gyr, far longer than the age of the universe
+numericParts: [{"label": {"en": "(a) Temperature", "ro": "(a) Temperatura"}, "value": 4.4, "unit": "K", "tolerance": 0.02}, {"label": {"en": "(b) Peak wavelength", "ro": "(b) Lungimea de undă a maximului"}, "value": 0.659, "unit": "mm", "tolerance": 0.03}, {"label": {"en": "(c) Time needed", "ro": "(c) Timpul necesar"}, "value": 2290, "unit": "Gyr", "tolerance": 0.05}]
 ---
 
 ## Problem

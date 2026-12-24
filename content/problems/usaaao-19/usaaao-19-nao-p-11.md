@@ -7,6 +7,7 @@ round: NAO
 topics: [Black Holes, Binaries and Variables]
 difficulty: 5
 answer: a) $e = 0.0265$, b) $a_1 = 9.23\times10^9$ m, c) $M \approx 12.1\,M_\odot$, d) $T_{peak} \approx 4.0\times10^6$ K, e) $r_{last} \approx 68$ km, f) $a_* \approx 0.6$
+numericParts: [{"label": {"en": "(a) Eccentricity", "ro": "(a) Excentricitatea"}, "value": 0.0265, "toleranceAbs": 6e-4}, {"label": {"en": "(b) Semi-major axis of the orbit of HDE 226868", "ro": "(b) Semiaxa mare a orbitei lui HDE 226868"}, "value": 9.23e9, "unit": "m", "tolerance": 0.01}, {"label": {"en": "(c) Mass of Cygnus X-1", "ro": "(c) Masa lui Cygnus X-1"}, "value": 12.1, "unit": "M_\\odot", "toleranceAbs": 0.15}, {"label": {"en": "(d) $T_{peak}$, using Wien's law for the wavelength", "ro": "(d) $T_{peak}$, cu legea lui Wien pentru lungimea de undă"}, "value": 4000000, "unit": "K", "range": [3450000, 4350000]}]
 ---
 
 ## Problem

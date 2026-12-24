@@ -7,6 +7,7 @@ round: NAO
 topics: [Cosmology, Spectroscopy]
 difficulty: 3
 answer: a) $z \approx 4.50$ to $5.58$, b) $v \approx 281000$ to $286000$ km/s, $d \approx 4010$ to $4090$ Mpc
+numericParts: [{"label": {"en": "(a) Lowest redshift", "ro": "(a) Deplasarea spre roșu minimă"}, "value": 4.5, "toleranceAbs": 0.03}, {"label": {"en": "(a) Highest redshift", "ro": "(a) Deplasarea spre roșu maximă"}, "value": 5.58, "toleranceAbs": 0.03}, {"label": {"en": "(b) Lowest velocity (relativistic Doppler formula)", "ro": "(b) Viteza minimă (formula Doppler relativistă)"}, "value": 280600, "unit": "km/s", "tolerance": 0.005}, {"label": {"en": "(b) Highest velocity (relativistic Doppler formula)", "ro": "(b) Viteza maximă (formula Doppler relativistă)"}, "value": 286300, "unit": "km/s", "tolerance": 0.005}, {"label": {"en": "(b) Smallest distance, $v/H_0$ with $H_0 = 70$ km/s/Mpc", "ro": "(b) Distanța minimă, $v/H_0$ cu $H_0 = 70$ km/s/Mpc"}, "value": 4009, "unit": "Mpc", "tolerance": 0.007}, {"label": {"en": "(b) Largest distance, $v/H_0$ with $H_0 = 70$ km/s/Mpc", "ro": "(b) Distanța maximă, $v/H_0$ cu $H_0 = 70$ km/s/Mpc"}, "value": 4090, "unit": "Mpc", "tolerance": 0.007}]
 ---
 
 ## Problem

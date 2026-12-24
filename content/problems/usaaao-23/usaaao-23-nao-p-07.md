@@ -7,6 +7,7 @@ round: NAO
 topics: [Spherical astronomy, Time, Data analysis]
 difficulty: 5
 answer: a) greater, b) less, g) $6^\circ$ from vertical towards azimuth $240^\circ$
+numericParts: [{"label": {"en": "(g) Tilt from the vertical", "ro": "(g) Înclinarea față de verticală"}, "value": 6, "unit": "°", "toleranceAbs": 0.15}, {"label": {"en": "(g) Azimuth towards which the stick leans (from north through east)", "ro": "(g) Azimutul spre care este înclinat bățul (de la nord spre est)"}, "value": 240, "unit": "°", "toleranceAbs": 1}]
 ---
 
 ## Problem

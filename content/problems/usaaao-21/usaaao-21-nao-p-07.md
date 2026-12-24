@@ -7,6 +7,7 @@ round: NAO
 topics: [Celestial mechanics]
 difficulty: 4
 answer: b) $T = \frac12\left(\frac{r_E+r_J}{2}\right)^{3/2} \approx 2.6$ yr, c) unlimited, d) $\approx 20.7$ yr, g) Hohmann
+numericParts: [{"label": {"en": "(b) Time to reach Jupiter", "ro": "(b) Timpul până la Jupiter"}, "value": 2.6, "unit": "yr", "tolerance": 0.02}, {"label": {"en": "(d) Time to reach Jupiter by the bi-elliptic transfer", "ro": "(d) Timpul până la Jupiter prin transferul bieliptic"}, "value": 20.7, "unit": "yr", "tolerance": 0.01}]
 ---
 
 ## Problem

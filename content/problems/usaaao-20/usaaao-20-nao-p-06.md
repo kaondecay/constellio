@@ -7,6 +7,7 @@ round: NAO
 topics: [Instruments, Binaries and Variables]
 difficulty: 3
 answer: a) $1.7^\circ$, b) $12.3$ mag, c) $5.16\times10^{-6}$ rad, d) $3.08\times10^{-9}$ rad, e) NO
+numericParts: [{"label": {"en": "(a) Field of view of the telescope", "ro": "(a) Câmpul vizual al telescopului"}, "value": 1.73, "unit": "°", "range": [1.68, 1.84]}, {"label": {"en": "(b) Limiting magnitude", "ro": "(b) Magnitudinea limită"}, "value": 12.34, "unit": "mag", "toleranceAbs": 0.08}, {"label": {"en": "(c) Angular resolution", "ro": "(c) Rezoluția unghiulară"}, "value": 5.16e-6, "unit": "rad", "tolerance": 0.02}, {"label": {"en": "(d) Largest angular separation of the stars", "ro": "(d) Separarea unghiulară maximă a stelelor"}, "value": 3.08e-9, "unit": "rad", "tolerance": 0.02}]
 ---
 
 ## Problem

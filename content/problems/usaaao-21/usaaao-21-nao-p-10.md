@@ -7,6 +7,7 @@ round: NAO
 topics: [Celestial mechanics, Photometry, Instruments]
 difficulty: 4
 answer: a) yes, b) yes, c) no, d) $D \geq 3.8\times10^{-4}$ m, e) $m \approx -1.99$, f) $\Delta m \approx 0.019$
+numericParts: [{"label": {"en": "(d) Smallest aperture", "ro": "(d) Diametrul minim al obiectivului"}, "value": 3.78e-4, "unit": "m", "tolerance": 0.03}, {"label": {"en": "(e) Total apparent magnitude", "ro": "(e) Magnitudinea aparentă totală"}, "value": -1.99, "unit": "mag", "toleranceAbs": 0.03}, {"label": {"en": "(f) Difference in magnitude", "ro": "(f) Diferența de magnitudine"}, "value": 0.0192, "unit": "mag", "toleranceAbs": 8e-4, "acceptAbs": true}]
 ---
 
 ## Problem

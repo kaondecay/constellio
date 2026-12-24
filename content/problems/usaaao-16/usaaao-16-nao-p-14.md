@@ -7,6 +7,7 @@ round: NAO
 topics: [Cosmology, Radiation]
 difficulty: 4
 answer: a) $u = 4.2\times10^{-14}$ J/m$^3$, $\Omega_{CMB} = 5.1\times10^{-5}h_{70}^{-2}$, c) $z_{eq} \approx 5900$, d) $t_{eq} \approx 3\times10^4$ yr
+numericParts: [{"label": {"en": "(a) Energy density $u$", "ro": "(a) Densitatea de energie $u$"}, "value": 4.2e-14, "unit": "\\text{J/m}^3", "tolerance": 0.05}, {"label": {"en": "(a) $\\Omega_{CMB}$, for $h_{70} = 1$", "ro": "(a) $\\Omega_{CMB}$, pentru $h_{70} = 1$"}, "value": 5.08e-5, "tolerance": 0.05}, {"label": {"en": "(b) Mean energy of a photon", "ro": "(b) Energia medie a unui foton"}, "value": 6.4e-4, "unit": "eV", "range": [6e-4, 7.3e-4]}, {"label": {"en": "(b) Number density of photons", "ro": "(b) Densitatea numerică a fotonilor"}, "value": 411, "unit": "\\text{cm}^{-3}", "range": [360, 435]}, {"label": {"en": "(f) Mean energy of a photon then", "ro": "(f) Energia medie a unui foton atunci"}, "value": 3.5, "unit": "keV", "range": [3.4, 4]}]
 ---
 ## Problem
 The energy density of blackbody radiation is given by $u = 4\sigma T^4/c$, where $\sigma$ is the Stefan-Boltzmann constant. Assume the temperature of the CMB today is $T_{CMB} = 2.73$ K and the critical density today is $\rho_{crit} = 0.921\times10^{-29}\,h_{70}^2\ \mathrm{g\,cm^{-3}}$.

@@ -7,6 +7,7 @@ round: NAO
 topics: [Stellar physics, Data analysis, Distance Ladder]
 difficulty: 4
 answer: [Fe/H] $= -2$; age about 12 to 14 Gyr; distance about 5 kpc; globular cluster
+numericParts: [{"label": "(b) (i) [Fe/H]", "value": -2, "toleranceAbs": 0.2}, {"label": {"en": "(b) (ii) Age of the cluster", "ro": "(b) (ii) Vârsta roiului"}, "value": 13, "unit": "Gyr", "range": [11.5, 14.5]}, {"label": {"en": "(b) (iii) Distance to the cluster", "ro": "(b) (iii) Distanța până la roi"}, "value": 5, "unit": "kpc", "range": [3.9, 6.4]}]
 ---
 ## Problem
 The following table contains the apparent visual magnitudes $m_v$ and color indices $B-V$ for a sample of stars in a cluster.

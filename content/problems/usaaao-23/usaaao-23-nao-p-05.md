@@ -6,7 +6,8 @@ year: 2023
 round: NAO
 topics: [Stellar physics]
 difficulty: 4
-answer: a) $\approx 5.6\times10^9$ K, b) $\approx 650$ fm, d) $\approx 28$ MeV, e) $P \approx 10^{-31}$, f) $\approx 8\times10^7$ K
+answer: a) $\approx 5.6\times10^9$ K, b) $\approx 650$ fm, d) $\approx 28$ MeV (official key: 29.7 MeV), e) $P \approx 10^{-31}$, f) $\approx 8\times10^7$ K
+numericParts: [{"label": "(a) $T_{classical}$", "value": 5.57e9, "unit": "K", "tolerance": 0.03}, {"label": "(b) $\\lambda_{dB}$", "value": 650, "unit": "fm", "tolerance": 0.02}, {"label": {"en": "(d) Energy released per He-4 nucleus", "ro": "(d) Energia eliberată pentru un nucleu de He-4"}, "value": 28.3, "unit": "MeV", "range": [27.2, 29]}, {"label": "(e) $P_{fusion}$", "value": 1.4e-31, "range": [1e-31, 1.7e-31]}, {"label": "(f) $T_{quantum}$", "value": 8.2e7, "unit": "K", "range": [7.8e7, 8.7e7]}]
 ---
 
 ## Problem
@@ -39,7 +40,9 @@ In Figure 1, we see that it is classically impossible for a nucleus to make it t
 
 **(c)** $k$ is real before and after the barrier and imaginary inside it.
 
-**(d)** The mass defect $2m_p + 2m_n - m_{He}$ is about $28\ \text{MeV}/c^2$, so about $4.5\times10^{-12}$ J is released. (The official solution quotes $29.7\ \text{MeV}/c^2$ and $4.75\times10^{-12}$ J; the measured binding energy of He-4 is 28.3 MeV.)
+**(d)** The mass defect $2m_p + 2m_n - m_{He}$ is about $28\ \text{MeV}/c^2$, so about $4.5\times10^{-12}$ J is released.
+
+**Note:** the official solution quotes $29.7\ \text{MeV}/c^2$ and $4.75\times10^{-12}$ J, but the masses give $2(938.27) + 2(939.57) - 3727.38 = 28.3\ \text{MeV}/c^2$, the measured binding energy of He-4. The answer box checks this value.
 
 **(e)** The collision rate per proton is $R_c = n_c\pi\lambda_{dB}^2v_{rms} \approx 5\times10^{13}\ \text{s}^{-1}$, with $v_{rms} = \sqrt{3k_BT_c/m_p}$. The number of fusions per second is $N = L_\odot/\Delta E \approx 8\times10^{37}\ \text{s}^{-1}$, which per available proton is $N/(0.01M_\odot/m_p) \approx 6.7\times10^{-18}\ \text{s}^{-1}$. Hence $P_{fusion} \approx 10^{-31}$.
 

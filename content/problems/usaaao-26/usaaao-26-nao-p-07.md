@@ -6,7 +6,8 @@ year: 2026
 round: NAO
 topics: [Celestial mechanics, Spherical astronomy, Magnitudes]
 difficulty: 4
-answer: (a) $\approx 8.22\times10^5$ kg; (b) $\approx 15.2$ km/s; (c) $\approx 68$ h; (d) $m\approx -5.0$
+answer: (a) $\approx 8.22\times10^5$ kg; (b) $\approx 15.2$ km/s; (c) $\approx 68$ h; (d) $m\approx -5.0$ (official key: $-4.89$)
+numericParts: [{"label": {"en": "(a) Mass of the fuel", "ro": "(a) Masa combustibilului"}, "value": 822000, "unit": "kg", "tolerance": 0.01}, {"label": {"en": "(b) Smallest $\\Delta v$", "ro": "(b) $\\Delta v$ minim"}, "value": 15.2, "unit": "km/s", "tolerance": 0.015}, {"label": {"en": "(c) Free-fall time from $2R$", "ro": "(c) Timpul de cădere liberă de la $2R$"}, "value": 67.9, "unit": "h", "tolerance": 0.01}, {"label": {"en": "(d) Apparent magnitude of Mimosa", "ro": "(d) Magnitudinea aparentă a lui Mimosa"}, "value": -4.99, "unit": "mag", "toleranceAbs": 0.05}]
 ---
 ## Problem
 Kirara is traveling to some stars in the constellation Crux, starting from Earth, and then visiting Gacrux (γ Crucis), Ginan (ε Crucis), Acrux (α Crucis), and Mimosa (β Crucis) in that order. To pass the time, she does some astronomy on each leg of the trip.
@@ -68,4 +69,4 @@ $$
 m = 1.25 - 5\log_{10}\frac{352}{19.9}\approx -4.99
 $$
 
-Note: the official solution quotes an angular separation of $4.4^\circ$ and a distance of 41.6 ly, which lead to $m = -4.89$. These do not follow from the coordinates in the table; the values above are the recomputed ones.
+**Note:** the official solution quotes an angular separation of $4.4^\circ$ and a distance of 41.6 ly, which lead to $m = -4.89$. These do not follow from the coordinates in the table; the values above are the recomputed ones, and the answer box checks them.

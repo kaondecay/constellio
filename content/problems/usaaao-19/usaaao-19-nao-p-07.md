@@ -7,6 +7,7 @@ round: NAO
 topics: [Stellar physics, Black Holes]
 difficulty: 4
 answer: a) $\alpha = \frac{3\gamma-4}{\gamma-2}$, mass independent of $R$ for $\gamma = 4/3$, b) $\beta = 3$, c) $M \approx 10^{-8}$ kg
+numericParts: [{"label": {"en": "(a) Exponent $\\gamma$ for a mass independent of $R$", "ro": "(a) Exponentul $\\gamma$ pentru care masa nu depinde de $R$"}, "value": 1.3333, "toleranceAbs": 0.01}, {"label": {"en": "(b) Exponent $\\beta$", "ro": "(b) Exponentul $\\beta$"}, "value": 3, "toleranceAbs": 0.01}, {"label": {"en": "(c) Smallest mass, order of magnitude", "ro": "(c) Masa minimă, ordin de mărime"}, "value": 9.7e-9, "unit": "kg", "range": [6e-9, 1.5e-8]}]
 ---
 
 ## Problem

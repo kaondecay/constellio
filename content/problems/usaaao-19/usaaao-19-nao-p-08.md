@@ -7,6 +7,7 @@ round: NAO
 topics: [Cosmology]
 difficulty: 5
 answer: a) $\approx 15$ Gyr, b) $t$ tends to a finite limit, $\approx 34$ Gyr
+numericParts: [{"label": {"en": "(a) Present age", "ro": "(a) Vârsta actuală"}, "value": 15.2, "unit": "Gyr", "range": [14.4, 15.6]}, {"label": {"en": "(b) Limit of $t$ for $a \\to \\infty$", "ro": "(b) Limita lui $t$ pentru $a \\to \\infty$"}, "value": 34, "unit": "Gyr", "tolerance": 0.03}]
 ---
 
 ## Problem

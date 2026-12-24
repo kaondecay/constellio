@@ -7,6 +7,7 @@ round: NAO
 topics: [Magnitudes, Binaries and Variables]
 difficulty: 3
 answer: $m_A \approx 0.05$, $m_B \approx 1.22$
+numericParts: [{"label": "$m_A$", "value": 0.05, "unit": "mag", "toleranceAbs": 0.04}, {"label": "$m_B$", "value": 1.22, "unit": "mag", "toleranceAbs": 0.07}]
 ---
 ## Problem
 Alpha Centauri is a binary system located 4.37 ly from Earth with a total apparent magnitude of -0.27. If Alpha Centauri A and B have temperatures of 5790 and 5260 K, respectively, and radii of 1.227 and 0.865 solar radii, respectively, find the apparent magnitude of Alpha Centauri A and B individually.

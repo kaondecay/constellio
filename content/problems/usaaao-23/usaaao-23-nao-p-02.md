@@ -7,6 +7,7 @@ round: NAO
 topics: [Cosmology, Galaxies]
 difficulty: 2
 answer: a) $2.62\times10^5$ m/s, receding, b) 3.7 Mpc, c) no
+numericParts: [{"label": {"en": "(a) Radial velocity (positive if receding)", "ro": "(a) Viteza radială (pozitivă la îndepărtare)"}, "value": 262000, "unit": "\\text{m/s}", "tolerance": 0.01}, {"label": {"en": "(b) Distance from Hubble's law", "ro": "(b) Distanța din legea lui Hubble"}, "value": 3.75, "unit": "Mpc", "range": [3.5, 3.95]}]
 ---
 
 ## Problem

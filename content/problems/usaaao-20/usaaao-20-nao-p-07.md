@@ -7,6 +7,7 @@ round: NAO
 topics: [Galaxies, Data analysis]
 difficulty: 4
 answer: a) $T \approx 3.34\times10^8$ yr, $M \approx 7.88\times10^{10}\,M_\odot$, b) $\omega \approx 1.08\times10^{-15}$ rad/s, c) $\sigma = \frac{V_0^2}{2\pi Gr}$, d) $\approx 85\%$
+numericParts: [{"label": {"en": "(a) Period at $10$ kpc", "ro": "(a) Perioada la $10$ kpc"}, "value": 3.34e8, "unit": "yr", "tolerance": 0.03}, {"label": {"en": "(a) Mass within $10$ kpc", "ro": "(a) Masa din interiorul a $10$ kpc"}, "value": 7.88e10, "unit": "M_\\odot", "tolerance": 0.03}, {"label": {"en": "(b) Angular velocity near the centre", "ro": "(b) Viteza unghiulară lângă centru"}, "value": 1.08e-15, "unit": "rad/s", "tolerance": 0.03}, {"label": {"en": "(d) Dark matter share of the mass", "ro": "(d) Ponderea materiei întunecate în masă"}, "value": 85.2, "unit": "%", "toleranceAbs": 1.2}]
 ---
 
 ## Problem

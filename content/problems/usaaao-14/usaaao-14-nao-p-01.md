@@ -7,6 +7,7 @@ round: NAO
 topics: [Celestial mechanics]
 difficulty: 3
 answer: a) $0.707$ yr, b) elongation $\approx 95^\circ$
+numericParts: [{"label": {"en": "(a) Travel time", "ro": "(a) Durata călătoriei"}, "value": 0.707, "unit": "yr", "tolerance": 0.02}, {"label": {"en": "(b) Elongation of Mars at launch", "ro": "(b) Elongația lui Marte la lansare"}, "value": 95, "unit": "°", "toleranceAbs": 1.5}]
 ---
 ## Problem
 One way to send a spacecraft to Mars would be to employ an elliptical orbit with Earth at its perihelion and Mars at its aphelion. You may assume that Mars revolves around the Sun in a circular orbit of radius 1.52 AU.

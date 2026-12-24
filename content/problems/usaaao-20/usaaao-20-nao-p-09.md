@@ -7,6 +7,7 @@ round: NAO
 topics: [Black Holes, Celestial mechanics]
 difficulty: 4
 answer: a) only the law of areas, b) $r = \frac{L^2}{2GMm^2}\left(1+\sqrt{1-\frac{12G^2M^2m^2}{L^2c^2}}\right)$, c) $R_{ISCO} = 6GM/c^2 \approx 0.21$ AU, d) $v_p \approx 5.2\times10^7$ m/s, $v_a \approx 7.0\times10^6$ m/s
+numericParts: [{"label": {"en": "(c) $R_{ISCO}$ of Sagittarius A*", "ro": "(c) $R_{ISCO}$ pentru Sagittarius A*"}, "value": 0.213, "unit": "AU", "tolerance": 0.02}, {"label": {"en": "(d) Speed at periapsis", "ro": "(d) Viteza la periapsidă"}, "value": 5.23e7, "unit": "m/s", "tolerance": 0.01}, {"label": {"en": "(d) Speed at apoapsis", "ro": "(d) Viteza la apoapsidă"}, "value": 6970000, "unit": "m/s", "range": [6800000, 7050000]}]
 ---
 
 ## Problem

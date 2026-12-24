@@ -7,6 +7,7 @@ round: NAO
 topics: [Stellar physics, Data analysis]
 difficulty: 5
 answer: a) $\approx 2.7$ Gyr, b) $\approx 20$ kpc, c) $\approx 2.0\,M_\odot$, d) $A \approx 1.7\times10^4$, e) $N_{min} \approx 3.8\times10^5$, f) $\approx 0.1\,M_\odot$
+numericParts: [{"label": {"en": "(a) Age of the cluster", "ro": "(a) Vârsta roiului"}, "value": 2.75, "unit": "Gyr", "range": [2.2, 3.4]}, {"label": {"en": "(b) Distance", "ro": "(b) Distanța"}, "value": 20600, "unit": "pc", "range": [18500, 24000]}, {"label": {"en": "(c) Mass of the most massive post-main-sequence star", "ro": "(c) Masa celei mai masive stele ieșite din secvența principală"}, "value": 2.02, "unit": "M_\\odot", "range": [1.8, 2.22]}, {"label": {"en": "(d) Constant $A$", "ro": "(d) Constanta $A$"}, "value": 19000, "range": [16000, 23000]}, {"label": {"en": "(e) Minimum number of stars (at least $2$ in the beam through the centre)", "ro": "(e) Numărul minim de stele (cel puțin $2$ în fasciculul prin centru)"}, "value": 380000, "tolerance": 0.08}, {"label": {"en": "(f) Smallest stellar mass", "ro": "(f) Masa minimă a unei stele"}, "value": 0.11, "unit": "M_\\odot", "range": [0.095, 0.13]}]
 ---
 
 ## Problem

@@ -7,6 +7,7 @@ round: NAO
 topics: [Stellar physics, Exoplanets, Magnitudes]
 difficulty: 3
 answer: a) $5/2$, limb darkening, b) about 151 K, too cold for life, c) $9.46\times10^4$ s, d) $m\approx 10.0$, not visible to the naked eye
+numericParts: [{"label": {"en": "(a) Intensity at the centre / at the edge", "ro": "(a) Intensitatea în centru / la margine"}, "value": 2.5, "toleranceAbs": 0.03}, {"label": {"en": "(b) Equilibrium temperature", "ro": "(b) Temperatura de echilibru"}, "value": 151, "unit": "K", "toleranceAbs": 2}, {"label": {"en": "(c) Duration of the transit", "ro": "(c) Durata tranzitului"}, "value": 94600, "unit": "s", "tolerance": 0.01}, {"label": {"en": "(d) Apparent magnitude", "ro": "(d) Magnitudinea aparentă"}, "value": 10, "unit": "mag", "toleranceAbs": 0.06}]
 ---
 ## Problem
 You may attempt subsections without attempting the previous parts by making appropriate assumptions.

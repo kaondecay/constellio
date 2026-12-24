@@ -7,6 +7,7 @@ round: NAO
 topics: [Celestial mechanics, Planetary science]
 difficulty: 5
 answer: a) $R_{eff}\approx 1.61R_\oplus$ with $v = 8.8$ km/s, b) $6.5\times10^{16}$ J, c) 12.5 cm/s, d) along or against the velocity, e) 4100 km, f) 7.6 min and $1.37\times10^4$ km, g) $46^\circ$, h) about $1.03R_{eff}$, a narrow miss
+numericParts: [{"label": {"en": "(a) Relative velocity $v$", "ro": "(a) Viteza relativă $v$"}, "value": 8.82, "unit": "km/s", "tolerance": 0.015}, {"label": "(a) $R_{eff}$", "value": 10300, "unit": "km", "tolerance": 0.015}, {"label": {"en": "(b) Kinetic energy of the collision", "ro": "(b) Energia cinetică a impactului"}, "value": 6.5e16, "unit": "J", "tolerance": 0.03}, {"label": "(c) $\\Delta v$", "value": 12.5, "unit": "cm/s", "tolerance": 0.02}, {"label": {"en": "(e) Distance $PP'$", "ro": "(e) Distanța $PP'$"}, "value": 4100, "unit": "km", "tolerance": 0.03}, {"label": "(f) $|t'-t|$", "value": 7.65, "unit": "min", "tolerance": 0.03}, {"label": {"en": "(f) Distance of the Earth from $P$ at $t'$", "ro": "(f) Distanța Pământului față de $P$ la momentul $t'$"}, "value": 13700, "unit": "km", "tolerance": 0.03}, {"label": {"en": "(g) Angle to the ecliptic plane", "ro": "(g) Unghiul față de planul eclipticii"}, "value": 46, "unit": "°", "toleranceAbs": 1}, {"label": {"en": "(h) Minimum approach distance $d$", "ro": "(h) Distanța minimă de apropiere $d$"}, "value": 10600, "unit": "km", "tolerance": 0.02}]
 ---
 ## Problem
 Oh no! Asteroid B612 is on a collision course with the Earth. Its relevant orbital and physical parameters are as follows:

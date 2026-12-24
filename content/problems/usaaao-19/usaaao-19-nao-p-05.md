@@ -7,6 +7,7 @@ round: NAO
 topics: [Coordinates, Celestial mechanics]
 difficulty: 4
 answer: a) $25776$, $8188$, $4867, \ldots$ years, b) $\approx 0.055''$ per day, c) $\approx 25$ km, d) $\approx 2.8\times10^{12}$ kN
+numericParts: [{"label": {"en": "(a) Longest possible period", "ro": "(a) Perioada maximă posibilă"}, "value": 25776, "unit": "years", "tolerance": 0.01}, {"label": {"en": "(a) Second longest possible period", "ro": "(a) A doua perioadă posibilă, în ordine descrescătoare"}, "value": 8188, "unit": "years", "tolerance": 0.01}, {"label": {"en": "(b) Motion of the pole on the sky per day", "ro": "(b) Deplasarea polului pe cer într-o zi"}, "value": 0.0549, "unit": "''", "tolerance": 0.03}, {"label": {"en": "(c) Baseline (with or without the factor $1.22$)", "ro": "(c) Baza interferometrului (cu sau fără factorul $1{,}22$)"}, "value": 25, "unit": "km", "range": [24, 31.5]}, {"label": {"en": "(d) Force, with the Earth's radius as lever arm", "ro": "(d) Forța, cu raza Pământului ca braț al forței"}, "value": 2.82e12, "unit": "kN", "range": [2.6e12, 3.6e12]}]
 ---
 
 ## Problem

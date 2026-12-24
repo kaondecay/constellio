@@ -7,6 +7,7 @@ round: NAO
 topics: [Binaries and Variables, Black Holes, Celestial mechanics]
 difficulty: 4
 answer: a) $L = \frac{2G^4M^5}{5c^5R^5}$, b) $\frac{dR}{dt} = -\frac{8G^3M^3}{5c^5R^3}$, c) $1.50\,M_\odot$, d) $-1.1\times10^{-18}$, e) $7.6\times10^{24}$ s $\approx 2.4\times10^{17}$ yr
+numericParts: [{"label": {"en": "(c) Mass of each star", "ro": "(c) Masa fiecărei stele"}, "value": 1.5, "unit": "M_\\odot", "tolerance": 0.02}, {"label": "(d) $\\frac{dR/dt}{R/P}$", "value": -1.1e-18, "tolerance": 0.05, "acceptAbs": true}, {"label": {"en": "(e) Time to merger, in seconds", "ro": "(e) Timpul până la contopire, în secunde"}, "value": 7.57e24, "unit": "s", "tolerance": 0.04}, {"label": {"en": "(e) Time to merger, in years", "ro": "(e) Timpul până la contopire, în ani"}, "value": 2.4e17, "unit": "yr", "tolerance": 0.04}]
 ---
 ## Problem
 In a binary neutron star system, two identical neutron stars of mass $M$ each undergo a circular orbit of radius $R$ around their center of mass. This problem explores the general relativistic effect of gravitational waves on this system, but the system can be approximated as Newtonian circular orbits which radiate energy but remain very nearly circular even though the radius is changing very slowly over time.

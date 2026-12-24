@@ -7,6 +7,7 @@ round: NAO
 topics: [Coordinates, Spherical astronomy]
 difficulty: 3
 answer: a) $\approx 10840$ km, b) $\approx 0.47$
+numericParts: [{"label": {"en": "(a) Shortest distance", "ro": "(a) Distanța minimă"}, "value": 10837, "unit": "km", "tolerance": 0.01}, {"label": {"en": "(b) Fraction of the path inside the Arctic circle", "ro": "(b) Fracția din drum aflată în interiorul Cercului Polar"}, "value": 0.473, "toleranceAbs": 0.01}]
 ---
 
 ## Problem

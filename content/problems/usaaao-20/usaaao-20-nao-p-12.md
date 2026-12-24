@@ -7,6 +7,7 @@ round: NAO
 topics: [Data analysis, Stellar physics]
 difficulty: 4
 answer: a) III, b) $26^\circ$ to $29^\circ$, d) $61.1^\circ$, $89.7^\circ$, $29.2^\circ$, e) disk/spot $\approx 1.9\times10^6$, f) yes, g) $\approx 1.0\times10^{10}$ yr
+numericParts: [{"label": {"en": "(b) Latitude of the sunspots (absolute value)", "ro": "(b) Latitudinea petelor solare (valoare absolută)"}, "value": 27, "unit": "°", "range": [24, 30], "acceptAbs": true}, {"label": {"en": "(d) Angle opposite the side of $0.176°$", "ro": "(d) Unghiul opus laturii de $0{,}176°$"}, "value": 61.1, "unit": "°", "toleranceAbs": 0.4}, {"label": {"en": "(d) Angle opposite the side of $0.201°$", "ro": "(d) Unghiul opus laturii de $0{,}201°$"}, "value": 89.7, "unit": "°", "toleranceAbs": 0.4}, {"label": {"en": "(d) Angle opposite the side of $0.0981°$", "ro": "(d) Unghiul opus laturii de $0{,}0981°$"}, "value": 29.2, "unit": "°", "toleranceAbs": 0.4}, {"label": {"en": "(e) Area of the disk / observed area of the sunspot", "ro": "(e) Aria discului / aria observată a petei"}, "value": 1940000, "tolerance": 0.06}, {"label": {"en": "(g) Time on the main sequence", "ro": "(g) Timpul petrecut pe secvența principală"}, "value": 1.01e10, "unit": "yr", "range": [9.6e9, 1.08e10]}]
 ---
 
 ## Problem

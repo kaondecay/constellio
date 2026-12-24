@@ -7,6 +7,7 @@ round: NAO
 topics: [Radiation]
 difficulty: 2
 answer: $P \approx 733$ W, $\lambda_{max} \approx 9.4\,\mu\text{m}$ (infrared)
+numericParts: [{"label": {"en": "Power radiated", "ro": "Puterea radiată"}, "value": 733, "unit": "W", "range": [685, 745]}, {"label": {"en": "Peak wavelength", "ro": "Lungimea de undă a maximului"}, "value": 9.35, "unit": "\\mu\\text{m}", "range": [9.2, 9.55]}]
 ---
 
 ## Problem

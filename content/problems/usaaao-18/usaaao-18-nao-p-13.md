@@ -7,6 +7,7 @@ round: NAO
 topics: [Spherical astronomy, Magnitudes]
 difficulty: 4
 answer: a) $\approx 1.41^\circ$, b) $\approx 47.0$ pc, c) $\approx 177.7^\circ$, d) $\approx 54$ times
+numericParts: [{"label": {"en": "(a) Angular distance", "ro": "(a) Distanța unghiulară"}, "value": 1.411, "unit": "°", "toleranceAbs": 0.02}, {"label": {"en": "(b) Distance between the stars", "ro": "(b) Distanța dintre stele"}, "value": 47, "unit": "pc", "toleranceAbs": 0.3}, {"label": {"en": "(c) Angular separation of Sualocin and the Sun", "ro": "(c) Separarea unghiulară dintre Sualocin și Soare"}, "value": 177.66, "unit": "°", "toleranceAbs": 0.15}, {"label": {"en": "(d) Flux of Sualocin / flux of the Sun", "ro": "(d) Fluxul de la Sualocin / fluxul de la Soare"}, "value": 54, "range": [48, 56]}]
 ---
 
 ## Problem

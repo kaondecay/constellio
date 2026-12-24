@@ -7,6 +7,7 @@ round: NAO
 topics: [Celestial mechanics, Stellar physics]
 difficulty: 3
 answer: a) yes, b) $G\prime M = 4.39\times10^8\ \text{m}^3/\text{s}^2$, c) $G\prime = 9.4\times10^{-6}$, d) $4.7\times10^{13}$ kg, e) $\approx 3\times10^5$ yr
+numericParts: [{"label": "(b) $G'M$", "value": 4.39e8, "unit": "\\text{m}^3/\\text{s}^2", "tolerance": 0.05}, {"label": "(c) $G'$", "value": 9.4e-6, "unit": "\\text{m}^3 \\text{kg}^{-1} \\text{s}^{-2}", "tolerance": 0.03}, {"label": {"en": "(d) Mass of the star", "ro": "(d) Masa stelei"}, "value": 4.67e13, "unit": "kg", "tolerance": 0.06}, {"label": {"en": "(e) Lifetime of the star", "ro": "(e) Durata de viață a stelei"}, "value": 310000, "unit": "yr", "range": [260000, 350000]}]
 ---
 
 ## Problem

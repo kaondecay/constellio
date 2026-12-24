@@ -7,6 +7,7 @@ round: NAO
 topics: [Exoplanets, Data analysis]
 difficulty: 3
 answer: a) $\approx 1.28\,R_J$, b) $\approx 2\times10^{-3}$, c) $\approx 1.8$, d) atmospheric circulation (winds shifting the hottest region)
+numericParts: [{"label": {"en": "(a) Radius of the planet", "ro": "(a) Raza planetei"}, "value": 1.26, "unit": "R_J", "range": [1.2, 1.32]}, {"label": {"en": "(b) Flux of the planet / flux of the star", "ro": "(b) Fluxul planetei / fluxul stelei"}, "value": 0.002, "range": [0.0017, 0.0023]}, {"label": {"en": "(c) Dayside flux / nightside flux of the planet", "ro": "(c) Fluxul părții de zi / fluxul părții de noapte ale planetei"}, "value": 1.9, "range": [1.6, 2.3]}]
 ---
 
 ## Problem

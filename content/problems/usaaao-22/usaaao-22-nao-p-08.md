@@ -7,6 +7,7 @@ round: NAO
 topics: [Celestial mechanics, Instruments]
 difficulty: 5
 answer: b) $R\sqrt[3]{m/3M} \approx 1.50\times10^6$ km, c) $\approx 1.34\times10^4$ km, d) $\frac{GM}{R^3}(9\delta x\,\hat i - 3\delta y\,\hat j)$, f) $\approx 0.28$ N
+numericParts: [{"label": {"en": "(b) Distance of $L_2$ from the Earth", "ro": "(b) Distanța de la Pământ la $L_2$"}, "value": 1500000, "unit": "km", "tolerance": 0.01}, {"label": {"en": "(c) Smallest orbital radius $r$ outside the shadow", "ro": "(c) Raza minimă $r$ a orbitei în afara umbrei"}, "value": 13400, "unit": "km", "tolerance": 0.02}, {"label": {"en": "(f) Average force", "ro": "(f) Forța medie"}, "value": 0.284, "unit": "N", "tolerance": 0.03}]
 ---
 
 ## Problem

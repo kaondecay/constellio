@@ -6,7 +6,8 @@ year: 2015
 round: NAO
 topics: [Binaries and Variables, Spectroscopy, Black Holes]
 difficulty: 5
-answer: a) $R_1/R_2 = 13.7$, $L_1/L_2 \approx 934$, d) $d \approx 5.2$ pc, f) a companion of about $16\,M_\odot$, probably a black hole
+answer: a) $R_1/R_2 = 13.7$, $L_1/L_2 \approx 934$, d) $d \approx 5.2$ pc (official key: 5.94 pc), f) a companion of about $16\,M_\odot$, probably a black hole
+numericParts: [{"label": {"en": "(a) Ratio of the radii $R_1/R_2$ (larger over smaller)", "ro": "(a) Raportul razelor $R_1/R_2$ (mare / mic)"}, "value": 13.67, "tolerance": 0.02}, {"label": {"en": "(a) Ratio of the luminosities $L_1/L_2$ (the larger star is the hotter)", "ro": "(a) Raportul luminozităților $L_1/L_2$ (steaua mare este cea fierbinte)"}, "value": 934, "tolerance": 0.05}, {"label": {"en": "(b) Semi-major axis of star 1 (larger)", "ro": "(b) Semiaxa mare a stelei 1 (cea mare)"}, "value": 0.045, "unit": "AU", "range": [0.0415, 0.0485]}, {"label": {"en": "(b) Semi-major axis of star 2 (smaller)", "ro": "(b) Semiaxa mare a stelei 2 (cea mică)"}, "value": 0.077, "unit": "AU", "range": [0.072, 0.082]}, {"label": {"en": "(b) Mass of star 1", "ro": "(b) Masa stelei 1"}, "value": 1.2, "unit": "M_\\odot", "range": [1, 1.4]}, {"label": {"en": "(b) Mass of star 2", "ro": "(b) Masa stelei 2"}, "value": 0.7, "unit": "M_\\odot", "range": [0.59, 0.82]}, {"label": {"en": "(c) Radius of star 1", "ro": "(c) Raza stelei 1"}, "value": 1.35, "unit": "R_\\odot", "tolerance": 0.06}, {"label": {"en": "(c) Luminosity of star 1", "ro": "(c) Luminozitatea stelei 1"}, "value": 2.54, "unit": "L_\\odot", "range": [2.2, 2.9]}, {"label": {"en": "(d) Distance to the system", "ro": "(d) Distanța până la sistem"}, "value": 5.16, "unit": "pc", "range": [4.8, 5.55]}, {"label": {"en": "(e) Angular separation of the two stars", "ro": "(e) Separarea unghiulară a celor două stele"}, "value": 0.0237, "unit": "''", "range": [0.022, 0.0255]}, {"label": {"en": "(e) Smallest separation resolved at this distance", "ro": "(e) Separarea minimă rezolvată la această distanță"}, "value": 0.089, "unit": "AU", "range": [0.082, 0.097]}, {"label": {"en": "(f) Mass of the unseen companion", "ro": "(f) Masa companionului nevăzut"}, "value": 15.6, "unit": "M_\\odot", "range": [13.5, 18]}]
 ---
 ## Problem
 Astronomers use an 8-meter telescope to observe a star with an apparent flux of $3.068\times10^{-9}\ \mathrm{W/m^2}$. A spectral analysis reveals a blackbody spectrum with two apparent peaks, one at 690.5 nm and the other at 461.8 nm. Sustained spectroscopic observations of the hydrogen alpha line (rest wavelength 656.3 nm) results in the following plot, in which two periodic variations have been identified and marked. Note: the x-axis is in days, and the y-axis is in nanometers.
@@ -44,7 +45,7 @@ $$\frac{L_1}{L_2} = \left(\frac{R_1}{R_2}\right)^2\left(\frac{T_1}{T_2}\right)^4
 
 $$d = \sqrt{\frac{2.543\times1366}{3.068\times10^{-9}}}\text{ AU} = 1.06\times10^6\text{ AU} \approx 5.2\text{ pc}$$
 
-(The official solution gives 5.94 pc.)
+**Note:** the official solution gives 5.94 pc, which does not follow from its own luminosity, $2.54\,L_\odot$, and the given flux. The answer boxes check the recomputed distance, and the angles and separations in (e) that depend on it.
 
 (e) The separation of 0.122 AU subtends $0.024''$. The diffraction limit is
 
