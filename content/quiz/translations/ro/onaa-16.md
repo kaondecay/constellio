@@ -116,3 +116,21 @@ S-a estimat că steaua Algol are aproximativ aceeași luminozitate ca steaua Ald
 
 ## Solution
 Temperatura lui Rigel (peste 10.000 K) arată că Algol este o stea fierbinte, alb-albăstruie, ceea ce exclude o gigantă roșie sau o pitică roșie. Cu o luminozitate de sute de ori mai mare decât a Soarelui, ca a lui Aldebaran, nu poate fi nici pitică albă: o stea fierbinte și luminoasă de acest fel se află în partea superioară a secvenței principale (Algol A este o stea B8 V). Baremul oficial acceptă și varianta c. Răspuns: **a**.
+
+=== onaa-16-s-g-10
+În figură este reprezentat spectrul unei substanțe martor:
+
+![Spectrul substanței martor](/problems/onaa-16-s-g-10-martor.png)
+
+Care spectru provine de la o stea care se depărtează de Pământ și care conține elementul martor?
+
+![Variantele de răspuns, notate a, b, c și d](/problems/onaa-16-s-g-10-spectre.png)
+
+## Choices
+- Spectrul a
+- Spectrul b
+- Spectrul c
+- Spectrul d
+
+## Solution
+Pentru o stea care se depărtează, liniile spectrale sunt deplasate spre roșu (efect Doppler) și își păstrează așezarea relativă. În spectrul **b**, liniile substanței martor sunt deplasate împreună spre capătul roșu. Răspuns: **b**.

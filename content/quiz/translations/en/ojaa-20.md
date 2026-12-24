@@ -207,6 +207,27 @@ With the given data:
 $$ \frac{M_1}{M_2} = 3 \cdot 2^2 = 12 $$
 Correct answer: **d**.
 
+=== ojaa-20-s1-g-06
+At what time does Betelgeuse ($\alpha=5^\text{h}56^\text{m}$; $\delta=7^\circ 24'$) rise today (1 February 2020) for an observer in the city of Constanța ($\phi=44^\circ 10'$; $L=28^\circ 38'$)? Neglect the equation of time.
+
+## Choices
+- $12^\text{h}45^\text{m}$
+- $14^\text{h}30^\text{m}$
+- (missing in the original paper)
+- $16^\text{h}15^\text{m}$
+
+## Solution
+On 1 February the Sun's right ascension is approximately $\alpha_\odot \approx 21^\text{h}$.
+The hour angle of Betelgeuse at rising follows from:
+$$ \cos H = -\tan(\phi) \tan(\delta) $$
+Taking $H > 0$ ($H \approx 6^\text{h}29^\text{m}$), the sidereal time at rising is $t_s = \alpha - H = \alpha_\odot + H_\odot$, so $t_s \approx 23^\text{h}27^\text{m}$ and $H_\odot \approx 2^\text{h}27^\text{m}$.
+The legal time (TL) is:
+$$ TL = 12^\text{h} + H_\odot - L + 2^\text{h} $$
+Neglecting the equation of time, Betelgeuse rises at $TL \approx 14^\text{h}30^\text{m}$ (at setting, $t_s = \alpha + H$ gives a legal time of $3^\text{h}30^\text{m}$).
+Correct answer: **b**.
+
+**Note:** In the original paper, choice **c** is blank and the list also has a choice **e** ($20^\text{h}40^\text{m}$), which is wrong and is left out here.
+
 === ojaa-20-s1-g-07
 The magnitude of a pulsating star varies between $M_1=3.0$ and $M_2=2.0$, while its radius doubles. By how much does its temperature drop?
 

@@ -142,6 +142,7 @@ sourceUrl: https://example.org/paper.pdf
 | `numericRange` | no    | Accepted interval, `[1e14, 5e14]` or `1e14..5e14`; must contain the target. Set at most one of this and the two tolerances |
 | `numericAcceptAbs` | no | `true` ignores the sign (amplitudes). Default `false` |
 | `numericParts` | no    | Several labelled boxes, replacing all the other `numeric…` fields: a JSON array on one line, `[{"label": "$R_\\star$", "value": 5, "unit": "km"}]`. Optional per part: `unit`, `tolerance`, `toleranceAbs`, `range` (`[min, max]`), `acceptAbs`. `label` is text or `{"en": …, "ro": …}`. Double the backslashes of LaTeX |
+| `mcq` | no             | `true` grades the a)–d) options of a file without `-g-` in its id, with a one-letter `answer`; the number box is off and the file stays out of the quiz. Default `false` |
 
 Leave out optional fields rather than writing them empty.
 

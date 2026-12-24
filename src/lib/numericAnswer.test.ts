@@ -785,7 +785,6 @@ describe("reviewed checkers (audit bucket A)", () => {
     ["ioaa-10-07", ["8.4e-5", "1e-4", "0.0084%"], ["9.16e-3", "1e-5", "0.0084"]],
     ["ioaa-10-09", ["26", "25.6", "30 photons/s"], ["266", "64", "3"]],
     ["ioaa-09-03", ["1786", "1800", "2000", "1.8 km", "2 km"], ["900", "6378 km", "1.8"]],
-    ["ioaajr-22-01-5", ["1109", "1000", "1e3 ani"], ["1e4", "1e5", "6967"]],
     ["ojaa-13-j-p-03", ["8147", "9057", "8150 ani"], ["7300", "10000"]],
     ["ioaajr-23-06", ["0.848", "84.8%", "84.8", "0.8493"], ["0.92", "92%", "0.823", "0.848%"]],
     ["ioaa-12-05", ["3.23", "3.92", "3.9"], ["0.31", "2.7", "25.8"]],
@@ -815,8 +814,6 @@ describe("reviewed checkers (audit bucket A)", () => {
     ["ioaa-11-09", ["3.1e-12", "3e-12", "3.5e-12", "3.7e-12"], ["1.2e-11", "7.8e-13"]],
     ["ioaa-12-12", ["9.0", "12.3 cm", "0.09 m", "6.7"], ["18", "24.7", "4.5"]],
     ["ioaa-15-08", ["1.5e26", "6.0e26"], ["3.8e25", "1e27"]],
-    ["ioaajr-22-01-9", ["568.88", "570.6 km", "517"], ["675.25", "763.23", "837.44"]],
-    ["ioaajr-22-01-2", ["31.9", "33.7", "32'", "0.53°"], ["23.7", "43.7", "16"]],
     ["ojaa-23-s1-p-01", ["280", "280,2 K", "270"], ["396", "255", "300"]],
     ["onaa-10-s-p-03", ["1,58", "1.57", "1.6^m"], ["1.24", "0.58", "1.75"]],
     ["usaaao-15-nao-p-11", ["38.7", "39 pc", "38.67"], ["49", "49.0 pc", "19.3"]],
@@ -839,6 +836,12 @@ describe("reviewed checkers (audit bucket A)", () => {
     // Two accepted sign conventions (0.023 and 0.040); several DMS results.
     expect(await box("ioaa-13-19")).toBeNull();
     expect(await box("ioaajr-26-10")).toBeNull();
+  });
+
+  it("has no checker where the options are graded instead", async () => {
+    for (const id of ["ioaajr-22-01-2", "ioaajr-22-01-5", "ioaajr-22-01-9"]) {
+      expect(await box(id), id).toBeNull();
+    }
   });
 
   it("does not take arcminutes for minutes of time", async () => {

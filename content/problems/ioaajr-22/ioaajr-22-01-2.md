@@ -6,10 +6,8 @@ year: 2022
 round: Theory
 topics: [Coordinates, Optics and Detectors]
 difficulty: 1
-answer: $\rho_{r,max} \approx 31.9^{\prime}$ (closest choice: d, $33.7^{\prime}$)
-numericAnswer: 31.9
-numericUnit: arcmin
-numericRange: [31.5, 34.2]
+mcq: true
+answer: d
 ---
 
 ## Problem
@@ -25,7 +23,7 @@ c) $\rho_{r,max}=53,7^{\prime};$ d) $\rho_{r,max}=33,7^{\prime}$.
 
 ## Solution
 
-**Note:** The official solution writes $2R_s/d = 0,0098$ rad, a slip for $0,00928$ rad, and so gets $33,7^{\prime}$ (choice d). The data of the statement give $\approx 31,9^{\prime}$; d is still the closest choice. The answer box accepts both values.
+**Note:** The official solution writes $2R_s/d = 0,0098$ rad, a slip for $0,00928$ rad, and so gets $33,7^{\prime}$ (choice d). The exact value from the data of the statement is $\approx 31,9^{\prime}$, so d is the nearest option.
 
 ![Tux, the Linux mascot](/problems/ioaajr-22-01-2-sol-1.png)
 

@@ -6,9 +6,8 @@ year: 2022
 round: Theory
 topics: [Instruments, Celestial mechanics, Galaxies]
 difficulty: 2
-answer: $10^3$ years
-numericAnswer: 1109
-numericUnit: years
+mcq: true
+answer: b
 ---
 
 ## Problem
@@ -25,6 +24,8 @@ a) $10^{4}$ ani; b) $10^{3}$ ani; c) $10^{5}$ ani; d) $10^{4}$ ani.
 ## Hint
 
 ## Solution
+
+**Note:** Options a and d are identical ($10^{4}$ years); both are wrong, so the answer b is not affected.
 
 From the study of light diffraction it is known that the angular distance between two objects for which they can be observed separately is approximately. $\lambda/D$. It means that the change in the position of the constellation Andromeda can be observed if its angular displacement is:
 

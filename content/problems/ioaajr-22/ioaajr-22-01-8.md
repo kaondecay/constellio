@@ -6,7 +6,8 @@ year: 2022
 round: Theory
 topics: [Celestial mechanics]
 difficulty: 2
-answer: $t \approx 5.6 \cdot 10^6 \text{ s}$
+mcq: true
+answer: c
 ---
 
 ## Problem

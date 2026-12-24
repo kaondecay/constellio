@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { contestAndYearFromPath, parseProblem, toSummary } from "./problemParse";
 
 describe("folder-based contest and year", () => {
@@ -99,5 +99,49 @@ Egalăm forțele.
       expect(toSummary(p)).not.toHaveProperty("titleRo");
       expect(p.statement).toBe("Find the diameter.");
     }
+  });
+});
+
+describe("mcq", () => {
+  /** Parses a problem with these fields; returns it with the warnings. */
+  function parse(id: string, ...fields: string[]) {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      const raw = `---\ntitle: T\n${fields.join("\n")}\n---\n## Problem\nx\n`;
+      return { p: parseProblem(raw, id), warnings: warn.mock.calls.map(([text]) => String(text)) };
+    } finally {
+      warn.mockRestore();
+    }
+  }
+
+  it("is on only for true, and turns the number box off", () => {
+    const on = parse("ioaa-19-60", "mcq: true", "answer: $5$ km");
+    expect(on.p.mcq).toBe(true);
+    expect(on.p.numeric).toBeNull();
+    expect(on.p.numericParts).toBeNull();
+    expect(on.warnings).toEqual([]);
+
+    for (const fields of [["mcq: false"], []]) {
+      const off = parse("ioaa-19-61", ...fields, "answer: $5$ km");
+      expect(off.p).not.toHaveProperty("mcq");
+      expect(off.p.numeric?.value).toBe(5);
+      expect(off.warnings).toEqual([]);
+    }
+  });
+
+  it("warns about any other value and ignores it", () => {
+    ["yes", "True", "1", ""].forEach((value, i) => {
+      const { p, warnings } = parse(`ioaa-19-5${i}`, `mcq: ${value}`, "answer: a");
+      expect(p, value).not.toHaveProperty("mcq");
+      expect(warnings, value).toHaveLength(1);
+      expect(warnings[0]).toContain(`mcq ${JSON.stringify(value)} is not true or false`);
+    });
+  });
+
+  it("warns about number fields it replaces", () => {
+    const { p, warnings } = parse("ioaa-19-62", "mcq: true", "answer: b", "numericAnswer: 5");
+    expect(p.numeric).toBeNull();
+    expect(warnings).toHaveLength(1);
+    expect(warnings[0]).toMatch(/numericAnswer ignored: mcq replaces it/);
   });
 });

@@ -316,6 +316,24 @@ Care dintre următoarele stele nu este aproape niciodată vizibilă pentru obser
 ## Solution
 O astfel de stea trebuie să fie foarte aproape de polul sud ceresc. Sigma Octantis este steaua polară sudică.
 
+=== usaaao-19-r1-g-24
+Doi astronomi amatori, A și B, care locuiesc în Ecuador, se află pe Ecuator, în Insulele Galápagos (altitudine 0 m, longitudine $91^\circ$ V), respectiv pe vulcanul Cayambe (altitudine 5790 m, longitudine $78^\circ$ V). Care sunt diferențele (în grade) dintre înălțimile Soarelui deasupra orizontului și dintre distanțele zenitale ale Soarelui, măsurate de cei doi pe 20 martie 2019, când este amiaza locală pentru observatorul B? Neglijați refracția și rotunjiți răspunsul la cel mai apropiat grad.
+
+## Choices
+- Diferența înălțimilor: 15, diferența distanțelor zenitale: 13.
+- Diferența înălțimilor: 13, diferența distanțelor zenitale: 13.
+- Diferența înălțimilor: 13, diferența distanțelor zenitale: 15.
+- Diferența înălțimilor: 11, diferența distanțelor zenitale: 13.
+
+## Solution
+**Notă:** Baremul oficial marchează greșit varianta **d** (11 și 13). El folosește o depresiune a orizontului de $1{,}7^\circ$ și o scade, dar un orizont coborât mărește înălțimea măsurată.
+
+La echinocțiu, Soarele se află pe ecuatorul ceresc. La amiaza locală a lui B, Soarele este la zenitul lui B, iar pentru A se află la $91^\circ - 78^\circ = 13^\circ$ de zenit. Diferența distanțelor zenitale este deci $13^\circ$.
+
+Înălțimile se măsoară de la orizontul vizibil. B se află la altitudinea de $5790$ m, deci orizontul lui este coborât cu
+$$\sqrt{\frac{2h}{R_\oplus}} = 0{,}0426\text{ rad} = 2{,}4^\circ$$
+B măsoară $90^\circ + 2{,}4^\circ = 92{,}4^\circ$, iar A măsoară $77^\circ$, o diferență de $15{,}4^\circ \approx 15^\circ$. Aceasta este varianta **a**.
+
 === usaaao-19-r1-g-25
 Spectrele a două stele, A și B, au maximul la 500 nm, respectiv 250 nm. Care este raportul luminozităților lor, dacă ele devin găuri negre cu razele Schwarzschild în raportul 8:1? Presupuneți că densitățile lor erau uniforme și egale înainte de colaps și că nu au pierdut masă în timpul formării găurilor negre.
 

@@ -6,7 +6,7 @@ year: 2015
 round: Juniori, Seniori
 topics: [Celestial mechanics]
 difficulty: 1
-answer: a (Conform baremului - marcat A mare)
+answer: a
 ---
 
 ## Problem

@@ -21,6 +21,11 @@ Care spectru provine de la o stea care se depărtează de Pământ și care con�
 
 ![Variantele de răspuns a–d](/problems/onaa-16-s-g-10-spectre.png)
 
+a) Spectrul a
+b) Spectrul b
+c) Spectrul c
+d) Spectrul d
+
 ## Solution
 
 Pentru o stea care se depărtează, liniile spectrale sunt deplasate spre roșu (efect Doppler), păstrându-și aranjamentul relativ. Spectrul **b** are liniile substanței martor deplasate împreună spre capătul roșu. Răspuns: **b**.

@@ -6,7 +6,7 @@ year: 2020
 round: First Round
 topics: [Planetary science, Spherical astronomy]
 difficulty: 3
-answer: c (approximate: II is really about 9h 11min)
+answer: c
 ---
 
 ## Problem

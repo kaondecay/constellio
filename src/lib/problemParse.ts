@@ -32,6 +32,8 @@ export type ParsedProblem = {
   answer: string | null;
   solution: string | null;
   sourceUrl: string | null;
+  /** `mcq: true`: multiple choice although the id has no `-g-` (`quizChoices.ts`). */
+  mcq?: true;
   /**
    * Target of the numerical answer checker, and its labelled targets when a
    * problem has several (`numeric…` fields, described in `numericAnswer.ts`).
@@ -209,6 +211,18 @@ function numericFields(id: string, meta: Record<string, string>): NumericFields 
   return fields;
 }
 
+/**
+ * The `mcq` field: `true` grades the a)–d) options of a file whose id has no
+ * `-g-` segment. Anything but `true` or `false` is reported and counts as unset.
+ */
+function mcqField(id: string, meta: Record<string, string>): boolean {
+  const value = meta["mcq"] === undefined ? "false" : stripQuotes(meta["mcq"]);
+  if (value !== "true" && value !== "false") {
+    warnField(id, `mcq ${JSON.stringify(value)} is not true or false: it is ignored.`);
+  }
+  return value === "true";
+}
+
 function joinSections(blocks: ReturnType<typeof sections>, names: string[]) {
   return blocks
     .filter((b) => names.includes(b.name))
@@ -262,6 +276,12 @@ export function parseProblem(
   const parsedYear = Number(meta["year"] ?? 0);
   const answer = meta["answer"] ? formatAnswer(stripQuotes(meta["answer"])) : answerSection;
 
+  const mcq = mcqField(id, meta);
+  const numeric = numericFields(id, meta);
+  if (mcq && Object.keys(numeric).length) {
+    warnField(id, `${Object.keys(numeric).join(", ")} ignored: mcq replaces it.`);
+  }
+
   const contest =
     fromFolder?.contest ?? contestFromId(id) ?? stripQuotes(meta["contest"] ?? "Other");
 
@@ -285,11 +305,15 @@ export function parseProblem(
     answer,
     solution,
     sourceUrl: meta["sourceUrl"] ? stripQuotes(meta["sourceUrl"]) : null,
-    ...resolveNumericCheck(numericFields(id, meta), answer, {
-      // Romanian papers use a decimal comma ("3,64").
-      decimalComma: contest === "OJAA" || contest === "ONAA",
-      warn: (message) => warnField(id, message),
-    }),
+    ...(mcq && { mcq }),
+    // The options are the check: never a number box beside them.
+    ...(mcq
+      ? { numeric: null, numericParts: null }
+      : resolveNumericCheck(numeric, answer, {
+          // Romanian papers use a decimal comma ("3,64").
+          decimalComma: contest === "OJAA" || contest === "ONAA",
+          warn: (message) => warnField(id, message),
+        })),
   };
 }
 

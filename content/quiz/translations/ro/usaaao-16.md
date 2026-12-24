@@ -69,6 +69,25 @@ Estimați masa unui roi globular vechi, dacă viteza de evadare la marginea roiu
 ## Solution
 $$M = \frac{v_{esc}^2 R}{2G} \approx 1{,}67\times10^{36}\text{ kg} \approx 8{,}4\times10^5\,M_\odot$$
 
+=== usaaao-16-r1-g-07
+Ce variație de viteză ($\Delta v$) trebuie să realizeze o navă spațială aflată pe o orbită de parcare la 200 km altitudine în jurul Pământului pentru a trece pe o orbită de transfer cu apogeul la 35 786 km deasupra suprafeței Pământului? (Pământul are masa de $5{,}972\times10^{24}$ kg și raza de 6371 km.)
+
+## Choices
+- 2331 m/s
+- 2441 m/s
+- 2543 m/s
+- 2778 m/s
+- 2846 m/s
+
+## Solution
+**Notă:** Baremul oficial marchează greșit varianta **c** (2543 m/s), care nu rezultă din datele problemei.
+
+Razele sunt $r_1 = 6571$ km și $r_2 = 42157$ km.
+
+$$\Delta v = \sqrt{\frac{GM}{r_1}}\left(\sqrt{\frac{2r_2}{r_1+r_2}} - 1\right) \approx 7788\times(1{,}3154-1) \approx 2457\text{ m/s}$$
+
+Cea mai apropiată variantă este **b** (2441 m/s).
+
 === usaaao-16-r1-g-08
 O sondă are viteza de 20 km/s când se află la 100 UA de Soare. Pe ce tip de orbită se află sonda? Masa Soarelui este $1{,}99\times10^{30}$ kg.
 

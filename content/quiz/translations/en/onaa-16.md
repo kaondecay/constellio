@@ -116,3 +116,21 @@ Algol is estimated to have about the same luminosity as Aldebaran and about the 
 
 ## Solution
 Rigel's temperature (over 10,000 K) makes Algol a hot, blue-white star, which rules out a red giant or a red dwarf. With a luminosity of hundreds of Suns, like Aldebaran's, it cannot be a white dwarf either: a hot, luminous star of this kind lies on the upper main sequence (Algol A is a B8 V star). The official key also accepted c. Answer: **a**.
+
+=== onaa-16-s-g-10
+The figure shows the spectrum of a reference substance:
+
+![Spectrum of the reference substance](/problems/onaa-16-s-g-10-martor.png)
+
+Which spectrum comes from a star that is moving away from the Earth and contains the reference element? (In the figures, "Violet" and "Roșu" mark the violet and the red end.)
+
+![Answer options a to d](/problems/onaa-16-s-g-10-spectre.png)
+
+## Choices
+- Spectrum a
+- Spectrum b
+- Spectrum c
+- Spectrum d
+
+## Solution
+For a star moving away from us, the spectral lines are shifted towards the red (Doppler effect) and keep their relative arrangement. In spectrum **b**, the lines of the reference substance are shifted together towards the red end. Answer: **b**.

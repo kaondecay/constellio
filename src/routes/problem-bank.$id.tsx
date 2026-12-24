@@ -147,9 +147,9 @@ function ProblemDetail() {
   }, [prev, next, navigate]);
 
   // A grilă: the a)–d) options become answer rows; the stem stays as written.
-  // Only -g- files are grile: theory problems also label their parts (a)–(d).
+  // Only -g- files and `mcq: true` ones: theory problems also label their parts (a)–(d).
   const grila = useMemo(
-    () => (data ? problemChoices(data.id, data.contest, statement, data.answer) : null),
+    () => (data ? problemChoices(data.id, data.contest, statement, data.answer, data.mcq) : null),
     [data, statement],
   );
 

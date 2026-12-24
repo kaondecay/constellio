@@ -64,10 +64,24 @@ describe("multiple-choice problem bank imports", () => {
     expect(importedProblemIds.has("ojaa-20-j-g-01")).toBe(true);
     // No answer field.
     expect(SKIPPED_PROBLEM_IDS).toContain("onaa-19-s1-g-07");
-    // Choices only in a picture.
-    expect(SKIPPED_PROBLEM_IDS).toContain("onaa-16-s-g-10");
-    // Options a, b, c, e.
-    expect(SKIPPED_PROBLEM_IDS).toContain("ojaa-20-s1-g-06");
+    // Spectra in a picture, labelled a–d like the choices.
+    expect(importedProblemIds.has("onaa-16-s-g-10")).toBe(true);
+    // Choice c is blank in the paper and labelled so; Seniori 2 repeats the question.
+    expect(importedProblemIds.has("ojaa-20-s1-g-06")).toBe(true);
+    expect(DUPLICATE_PROBLEM_IDS.has("ojaa-20-s2-g-06")).toBe(true);
+  });
+
+  it("keeps problems marked mcq: true out of the quiz", () => {
+    const marked = fs
+      .readdirSync("content/problems", { recursive: true, encoding: "utf8" })
+      .filter((f) => f.endsWith(".md") && !/(README|TEMPLATE)\.md$/i.test(f))
+      .filter((f) =>
+        /^mcq:\s*true\s*$/m.test(fs.readFileSync(path.join("content/problems", f), "utf8")),
+      )
+      .map((f) => path.basename(f, ".md"));
+    expect(marked).toContain("ioaajr-22-01-1");
+    const leaked = QUIZ_QUESTIONS.filter((q) => marked.some((id) => q.id.endsWith(`/${id}`)));
+    expect(leaked.map((q) => q.id)).toEqual([]);
   });
 
   it("gives every question usable choices and a valid answer", () => {

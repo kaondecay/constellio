@@ -141,6 +141,30 @@ Principalul motiv pentru care Io are activitate vulcanică este:
 ## Solution
 Io este cel mai apropiat de Jupiter dintre sateliții mari ai acestuia și este puternic deformat de mareele lui Jupiter, care îi încălzesc interiorul. Orbita sa ușor excentrică, menținută de rezonanțe, este cea care face ca mareea să varieze.
 
+=== usaaao-20-r1-g-12
+Știind că distanța dintre Soare și Uranus este de $2{,}87\times10^9$ km și că perioada de rotație a lui Uranus este de 17h 14min, determinați cât timp se află, aproximativ, Soarele deasupra orizontului pentru un observator de pe Uranus în următoarele situații.
+
+I. La polul sud.
+
+II. La latitudinea de $30^\circ5'$ N, când declinația Soarelui este de $10^\circ$ N.
+
+## Choices
+- I = 84 de ani și II = 17h 14min
+- I = 21 de ani și II = 12h 47min
+- I = 42 de ani și II = 9h 28min
+- I = 21 de ani și II = 8h 37min
+- I = 42 de ani și II = 14h 53min
+
+## Solution
+**I.** Din legea a treia a lui Kepler rezultă o perioadă orbitală de aproximativ 84 de ani. Axa lui Uranus este înclinată cu aproape $90^\circ$, deci la pol Soarele se află deasupra orizontului circa jumătate din perioada orbitală, adică 42 de ani.
+
+**II.** La răsărit și la apus
+$$\cos H = -\tan\varphi\tan\delta = -\tan30^\circ5'\tan10^\circ = -0{,}102$$
+deci $H = 95{,}9^\circ$, iar ziua durează
+$$\frac{2\times95{,}9^\circ}{360^\circ}\times17^h14^m \approx 9^h11^m$$
+
+Nicio variantă nu se potrivește exact. Soluția oficială ia $H = 98{,}9^\circ$ (o mică eroare de calcul) și obține astfel 9h 28min; a treia variantă este cea mai apropiată.
+
 === usaaao-20-r1-g-13
 Diametrul unghiular al stelei A, cu magnitudinea bolometrică aparentă 2, este de 2,5 ori mai mare decât cel al stelei B, cu magnitudinea bolometrică aparentă 7. Care este raportul dintre temperatura stelei A și cea a stelei B?
 

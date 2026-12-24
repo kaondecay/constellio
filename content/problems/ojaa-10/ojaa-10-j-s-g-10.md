@@ -16,10 +16,10 @@ A. azimutul și declinația
 B. azimutul și înălțimea
 C. declinația și ascensia dreaptă
 D. declinația și înălțimea
-E. azimutul și ascensia dreaptă
-F. declinația și azimutul
 
 ## Solution
 
 Sistemul de coordonate orizontale folosește pentru determinarea poziției unui astru înălțimea deasupra orizontului (altitudinea) și azimutul. Răspuns corect: **B**.
+
+**Notă:** Subiectul original are încă două variante, ambele greșite: E (azimutul și ascensia dreaptă) și F (declinația și azimutul). Aici sunt păstrate primele patru.
 

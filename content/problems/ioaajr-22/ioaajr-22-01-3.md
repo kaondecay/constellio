@@ -6,7 +6,8 @@ year: 2022
 round: Theory
 topics: [Celestial mechanics]
 difficulty: 2
-answer: $v_B \approx 42.42 \frac{\text{km}}{\text{s}}$
+mcq: true
+answer: d (official solution; $42.42$ km/s is relative to the Sun, no option is correct relative to the Earth)
 ---
 
 ## Problem
@@ -20,12 +21,13 @@ It is known that: $\frac{M_{Earth}}{R_{Earh}}<<\frac{M_{Sun}}{R_{Earh-Sun}}$
 The variation of the kinetic energy of the body, in relation to the Sun, is neglected during the evolution of the body from the surface of the Earth to the limit of the gravitational attraction of the Earth.
 The approximate minimum escape velocity that must be imparted to a body, B, relative to the Earth, launched from the Earth so that it leaves the Solar System forever (the third cosmic velocity), is:
 a) $v_{B}\approx45,52\frac{km}{s};$ b) $v_{B}\approx32,32\frac{km}{s}$
-C) $v_{B}\approx22,22\frac{km}{s};d$ ) $v_{B}\approx42,42\frac{km}{s}$
+c) $v_{B}\approx22,22\frac{km}{s};$ d) $v_{B}\approx42,42\frac{km}{s}$
 
 ## Hint
 
 ## Solution
 
+**Note:** The official solution gives $42,42$ km/s (choice d), but this speed is relative to the Sun, while the question asks for the speed relative to the Earth, which is $\sqrt{(42,42-30)^{2}+2\cdot7,9^{2}}\approx16,7$ km/s. No option matches, so the question is not graded.
 
 ![Tux, the Linux mascot](/problems/ioaajr-22-01-3-sol-1.png)
 

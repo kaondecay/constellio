@@ -243,6 +243,23 @@ $$H_0 = \frac{cz}{d} = \frac{0{,}03\times 3{,}0\times10^5}{130} \approx 69\ \mat
 
 $$t_H = \frac{1}{H_0} \approx 1{,}41\times10^{10}\text{ ani}$$
 
+=== usaaao-15-r1-g-20
+Linia H-alfa a hidrogenului, care are în mod normal lungimea de undă de 656,3 nm, este observată în spectrul unei stele la 662,5 nm. Care este viteza radială a stelei față de Pământ?
+
+## Choices
+- $2{,}83\times10^6$ m/s
+- $-2{,}83\times10^6$ m/s
+- 0,00945 m/s
+- -0,00945 m/s
+- $-2{,}83\times10^3$ m/s
+
+## Solution
+**Notă:** Baremul oficial marchează greșit varianta **b**, care are semnul opus.
+
+$$v = c\,\frac{\Delta\lambda}{\lambda} = 3{,}0\times10^8\times\frac{6{,}2}{656{,}3} = 2{,}83\times10^6\text{ m/s}$$
+
+Linia este deplasată spre roșu, deci steaua se îndepărtează, iar prin convenția obișnuită viteza radială de îndepărtare este pozitivă (**a**).
+
 === usaaao-15-r1-g-21
 În interiorul stelelor de tip M, căldura se transferă în principal prin:
 

@@ -6,7 +6,8 @@ year: 2022
 round: Theory
 topics: [Planetary science, Spherical astronomy]
 difficulty: 1
-answer: $\alpha_{\text{Sun-Saturn}} \approx 0.001$ radians
+mcq: true
+answer: a
 ---
 
 ## Problem

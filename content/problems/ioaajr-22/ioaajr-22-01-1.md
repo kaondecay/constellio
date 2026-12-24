@@ -1,12 +1,13 @@
 ---
 id: ioaajr-22-01-1
 title: Grid 1. The stars observed with the telescope
-contest: 
-year: 
-round: 
+contest: IOAA-jr
+year: 2022
+round: Theory
 topics: [Instruments]
 difficulty: 1
-answer: $g_c = 2500$
+mcq: true
+answer: a
 ---
 
 ## Problem

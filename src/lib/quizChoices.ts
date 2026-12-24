@@ -39,18 +39,20 @@ export function isGrilaId(id: string): boolean {
 }
 
 /**
- * Answer rows for a problem-bank page: only for a grilă id whose statement
- * ends in a clean a)–d) list (USAAAO: up to a–e). Anything else is `null` and
- * the statement is shown exactly as written. `correct` is null when the key
- * is disputed or has notes; the rows still work, without a verdict.
+ * Answer rows for a problem-bank page: only for a grilă id, or a file that opts
+ * in with `mcq: true`, whose statement ends in a clean a)–d) list (USAAAO: up to
+ * a–e). Anything else is `null` and the statement is shown exactly as written.
+ * `correct` is null when the key is disputed or has notes; the rows still work,
+ * without a verdict.
  */
 export function problemChoices(
   id: string,
   contest: string,
   statement: string | null | undefined,
   answer: string | null | undefined,
+  mcq = false,
 ): { text: string; choices: string[]; correct: number | null } | null {
-  if (!statement || !isGrilaId(id)) return null;
+  if (!statement || !(mcq || isGrilaId(id))) return null;
   const max = contest === "USAAAO" ? 5 : 4;
   const split = splitChoices(statement, max);
   return split ? { ...split, correct: parseAnswerLetter(answer, max) } : null;

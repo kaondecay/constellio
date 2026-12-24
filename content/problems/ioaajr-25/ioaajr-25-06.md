@@ -6,7 +6,7 @@ year: 2025
 round: Theory
 topics: [Spherical astronomy, Time]
 difficulty: 3
-
+answer: a) 13h20m, b) 1 May, c) 14h12m (14h10m to 14h18m accepted)
 ---
 
 ## Problem

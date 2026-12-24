@@ -84,14 +84,45 @@ describe("problemChoices", () => {
     expect(problemChoices(p!.id, p!.contest, p!.statementRo, p!.answer)).toBeNull();
   });
 
-  it("shows choices for no non-grilă problem in the whole bank", () => {
+  it("splits a problem without -g- in its id only when it opts in", () => {
+    expect(problemChoices("ioaajr-22-01-4", "IOAA Jr.", GRILA, "a")).toBeNull();
+    expect(problemChoices("ioaajr-22-01-4", "IOAA Jr.", GRILA, "a", false)).toBeNull();
+    const opted = problemChoices("ioaajr-22-01-4", "IOAA Jr.", GRILA, "a", true);
+    expect(opted?.choices).toHaveLength(4);
+    expect(opted?.correct).toBe(0);
+  });
+
+  it("grades the IOAA Jr. 2022 grid, with no number box beside it", () => {
+    const grid = corpus.filter((p) => p.mcq);
+    const key = grid.map((p) => {
+      const got = problemChoices(p.id, p.contest, p.statement, p.answer, p.mcq);
+      expect(got?.choices, p.id).toHaveLength(4);
+      expect(p.numeric ?? p.numericParts, p.id).toBeNull();
+      return [p.id, got!.correct === null ? null : "abcd"[got!.correct]];
+    });
+    expect(Object.fromEntries(key)).toEqual({
+      "ioaajr-22-01-1": "a",
+      "ioaajr-22-01-2": "d",
+      // No option matches the question, so there is no verdict.
+      "ioaajr-22-01-3": null,
+      "ioaajr-22-01-4": "a",
+      "ioaajr-22-01-5": "b",
+      "ioaajr-22-01-6": "a",
+      "ioaajr-22-01-7": "a",
+      "ioaajr-22-01-8": "c",
+      "ioaajr-22-01-9": "b",
+      "ioaajr-22-01-10": "a",
+    });
+  });
+
+  it("shows choices for no other non-grilă problem in the whole bank", () => {
     expect(corpus.length).toBeGreaterThan(1000);
     const wrong = corpus
-      .filter((p) => !isGrilaId(p.id))
+      .filter((p) => !isGrilaId(p.id) && !p.id.startsWith("ioaajr-22-01-"))
       .filter(
         (p) =>
-          problemChoices(p.id, p.contest, p.statement, p.answer) ||
-          problemChoices(p.id, p.contest, p.statementRo, p.answer),
+          problemChoices(p.id, p.contest, p.statement, p.answer, p.mcq) ||
+          problemChoices(p.id, p.contest, p.statementRo, p.answer, p.mcq),
       )
       .map((p) => p.id);
     expect(wrong).toEqual([]);
