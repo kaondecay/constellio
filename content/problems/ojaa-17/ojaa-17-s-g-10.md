@@ -15,7 +15,7 @@ Satelitul Phobos al planetei Marte se apropie de planetÄƒ cu circa 1,8 m/secol È
 a) $4,24 \cdot 10^3\text{ km}$
 b) $5,84 \cdot 10^3\text{ km}$
 c) $6,73 \cdot 10^3\text{ km}$
-d) $6,3 \cdot 10^3\text{ km}$
+d) $7,63 \cdot 10^3\text{ km}$
 
 ## Solution
 

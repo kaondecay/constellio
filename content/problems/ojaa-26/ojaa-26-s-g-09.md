@@ -14,7 +14,7 @@ answer: d (barem oficial; unghiul depinde de ora observației, care nu este dat�
 Cât este unghiul dintre planul eclipticii și raza terestră pentru un observator aflat la latitudinea de $66^\circ$ la 1 ianuarie. Se știe că la 22 decembrie Soarele se află la $\epsilon = -23^\circ 27'$.
 a) $68,66^\circ$
 b) $71,22^\circ$
-c) $73^\circ$
+c) $75,73^\circ$
 d) $86,61^\circ$
 
 ## Solution

@@ -1,6 +1,6 @@
 ---
 rating: 1000
-answer: 3
+answer: 1
 ---
 
 care din următoarele afirmații este adevărată?

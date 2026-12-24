@@ -9,4 +9,4 @@ Satelitul Phobos al planetei Marte se apropie de planetÄƒ cu circa 1,8 m/secol È
 - $4,24 \cdot 10^3\text{ km}$
 - $5,84 \cdot 10^3\text{ km}$
 - $6,73 \cdot 10^3\text{ km}$
-- $6,3 \cdot 10^3\text{ km}$
+- $7,63 \cdot 10^3\text{ km}$

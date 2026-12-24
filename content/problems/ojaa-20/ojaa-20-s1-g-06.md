@@ -14,7 +14,8 @@ answer: b
 La ce oră răsare Betelgeuse ($\alpha=5^\text{h}56^\text{m}$; $\delta=7^\circ 24'$) astăzi pentru un observator aflat în orașul Constanța ($\phi=44^\circ 10'$; $L=28^\circ 38'$)? Se neglijează ecuația timpului.
 a. $12^\text{h}45^\text{m}$
 b. $14^\text{h}30^\text{m}$
-c. $16^\text{h}15^\text{m}$
+c. (variantă necompletată în original)
+d. $16^\text{h}15^\text{m}$
 e. $20^\text{h}40^\text{m}$
 
 ## Solution

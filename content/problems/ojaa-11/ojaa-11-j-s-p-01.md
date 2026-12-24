@@ -21,6 +21,8 @@ Se consideră luminozitatea soarelui $L_\odot=3,86\cdot 10^{26}\text{ W}$, $M_\o
 
 ## Solution
 
+**Notă:** La d), rezultatul oficial $15,27 M_\odot$ este greșit: relația masă-luminozitate este valabilă pe secvența principală, deci trebuie folosită luminozitatea inițială $L_i \approx 255,9 L_\odot$, nu cea a gigantei. Rezultă $M' \approx 4,3 M_\odot$ (cu exponentul 3,8 din barem; cu exponentul 3,5, $\approx 4,9 M_\odot$).
+
 **a)**
 Magnitudinea limită a unui instrument vizual este dată de ecuația referitoare la ochiul liber, plus câștigul dat de diametrul obiectivului:
 $m_e = 6 + 5 \log_{10} \frac{D}{d_{ochi}}$.
@@ -51,6 +53,6 @@ $m_f = M_f - 5 + 5 \log_{10}(d_{pc})$.
 $m_f = -6,48 + 5 \log_{10}(12000) - 5 = -6,48 + 20,396 - 5 = 8,916 \approx 8,90$ (conform valorii intermediare exacte din barem).
 
 **d)**
-Din relația masă-luminozitate aplicată stelei pe secvența principală (presupunând că masa nu se pierde masiv):
-$\frac{L_i}{L_\odot} = \left(\frac{M'}{M_\odot}\right)^{3,5}$ (sau cu exponentul 2.8 folosit uneori pentru anumite benzi de masă. Conform baremului se aplică $\frac{L_i}{L_\odot} = \left(\frac{M'}{M_\odot}\right)^{2,8}$ dar folosește accidental $L_f$ în textul baremului: $\frac{L_i}{L_\odot} = (\frac{M'}{M_\odot})^{2.8} \implies M' = 15,27 M_\odot$). (Valoarea numerică provine din $255,85 = M^{2.8} \implies M = 255,85^{1/2.8} \approx 7.03$. Există o inconsistență în barem care deduce 15,27 $M_\odot$, probabil folosind exponentul $3.5$ pe alte variabile). Răspuns cerut de barem: $M' = 15,27 M_\odot$.
+Baremul aplică relația masă-luminozitate cu exponentul 3,8, dar folosește în ea luminozitatea gigantei, $L_f$:
+$$ \frac{L_f}{L_\odot} = \left(\frac{M'}{M_\odot}\right)^{3,8} \implies M' \approx 15,27 M_\odot $$
 

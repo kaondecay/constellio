@@ -14,8 +14,8 @@ Conform baremului, steaua a fost descoperită în constelația Auriga. Răspuns 
 Paralaxa diurnă orizontală a unui astru este $\alpha=0{,}0025''$, iar raza Pământului este $R=6400\text{ km}$. Cât este paralaxa astrului exprimată în radiani?
 
 ## Choices
-- $3{,}15 \cdot 10^{-9}\pi\text{ rad}$
-- $4{,}42 \cdot 10^{-9}\text{ rad}$
+- $4{,}15 \cdot 10^{-9}\pi\text{ rad}$
+- $4{,}42 \cdot 10^{-9}\pi\text{ rad}$
 - $3{,}85 \cdot 10^{-9}\pi\text{ rad}$
 - $5{,}13 \cdot 10^{-9}\pi\text{ rad}$
 
@@ -59,7 +59,7 @@ Satelitul Phobos al planetei Marte se apropie de planetă cu circa 1,8 m pe seco
 - $4{,}24 \cdot 10^3\text{ km}$
 - $5{,}84 \cdot 10^3\text{ km}$
 - $6{,}73 \cdot 10^3\text{ km}$
-- $6{,}3 \cdot 10^3\text{ km}$
+- $7{,}63 \cdot 10^3\text{ km}$
 
 ## Solution
 Limita Roche pentru corpuri rigide este $d = 1{,}25 \cdot R \cdot \sqrt[3]{\frac{\rho_M}{\rho_m}}$.

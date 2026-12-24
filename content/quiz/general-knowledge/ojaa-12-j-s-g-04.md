@@ -1,6 +1,6 @@
 ---
 rating: 1400
-answer: 1
+answer: 3
 ---
 
 Se dau următoarele două afirmații:

@@ -218,7 +218,6 @@ export const EXCLUDED_PROBLEMS: Record<string, string> = {
   "ojaa-12-j-s-g-08": "key A (noon); the Sun is never at the zenith in Romania, so the situation is impossible (B)",
   "ojaa-15-j-s-g-05": "key B (Small Magellanic Cloud); M31 is the Andromeda Galaxy (D)",
   "ojaa-15-j-s-g-06": "key D (much more than 80%); dark matter is about 85% of all matter",
-  "ojaa-17-s-g-01": "key A (3·10⁻³ AU); the Hill radius 1.52·(m/3M)^(1/3) is ≈ 7.2·10⁻³ AU, matching no choice",
   "ojaa-17-s-g-07": "key A (29.39·10⁴ km); R₁ = 20 km·√(T₁/T₂) ≈ 18.6·10⁴ km, matching no choice",
   "ojaa-18-j-g-06": "key B (94,333 km) needs 0.7° rounded to 0.012 rad; 384,000 − 2R/tan 0.7° ≈ 99,500 km (closest D)",
   "ojaa-18-j-g-07": "key D (200 km); the outer Van Allen belt reaches about 60,000 km (B)",
@@ -238,6 +237,7 @@ export const EXCLUDED_PROBLEMS: Record<string, string> = {
   "ojaa-16-j-g-01": "key was copied as A, the official key is D (December-January); fixed, waiting for review",
   "ojaa-16-s-g-03": "key was copied as D, the official key is B (Sagittarius); fixed, but the stem does not give the year (2016)",
   "ojaa-19-j-g-01": "key was copied as B, the official key is D (last quarter); fixed, waiting for review",
+  "ojaa-17-s-g-01": "option A was copied as 3·10⁻³ AU, the official 7.23·10⁻³ AU (key A) is right; bank fixed, the hand-written quiz copy is still stale",
   // No single defensible answer.
   "ojaa-11-j-s-g-01": "the options were edited in transcription and the solution names a different key (C) than the quiz (D)",
   "ojaa-12-j-s-g-02": "key A only, but B, C and D are also valid distance methods",

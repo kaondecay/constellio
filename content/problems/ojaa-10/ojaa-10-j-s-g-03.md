@@ -14,7 +14,7 @@ answer: B
 Care dintre afirmațiile de mai jos definește corect poluarea luminoasă?
 A. Distrugerea stratului de ozon și pătrunderea în atmosferă a unei cantități mai mari de radiație luminoasă provenită din spațiul cosmic;
 B. Influența luminii artificiale terestre și a Lunii asupra observațiilor astronomice pe timpul nopții;
-C. (opțiune lipsă)
+C. Formarea aurorei boreale;
 D. Reflexia luminii solare de către praful cosmic pe timpul nopții;
 
 ## Solution

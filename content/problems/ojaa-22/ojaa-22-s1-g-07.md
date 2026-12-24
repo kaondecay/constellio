@@ -27,5 +27,5 @@ Distanța planetei X de la Soare este:
 $$ d_X = 10^{2,82} \approx 660,69\text{ UA} $$
 Aplicăm legea a III-a a lui Kepler ($T^2 = a^3$ cu $T$ în ani și $a$ în UA):
 $$ T_X = d_X^{3/2} = (660,69)^{1,5} \approx 1699,7\text{ ani} $$
-Aproximativ 1700 ani. *(Notă: Barem-ul are rubrica 7 goală, însă calculul indică univoc răspunsul c).*
+Aproximativ 1700 ani. *(Baremul oficial indică, la întrebarea 7, varianta c.)*
 Răspuns corect: **c**.

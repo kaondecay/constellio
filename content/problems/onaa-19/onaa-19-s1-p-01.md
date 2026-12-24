@@ -6,7 +6,7 @@ year: 2019
 round: Seniori 1
 topics: [Celestial mechanics]
 difficulty: 3
-answer: a) $94{,}63$ zile (Mercur), $447{,}58$ zile (Venus), $554{,}74$ zile (Marte); c) $T_{sin}$: Mercur $115{,}87$ zile, Venus $583{,}8$ zile, Marte $780{,}1$ zile
+answer: a) $94{,}63$ zile (Mercur), $447{,}58$ zile (Venus), $554{,}74$ zile (Marte); b) unghiurile parcurse de celelalte două planete: 1) Venus $151{,}61^\circ$, Marte $49{,}59^\circ$; 2) Mercur $31{,}63^\circ$, Marte $234{,}54^\circ$; 3) Mercur $110{,}16^\circ$, Venus $168{,}77^\circ$; c) $T_{sin}$: Mercur $115{,}87$ zile, Venus $583{,}8$ zile, Marte $780{,}1$ zile
 ---
 
 ## Problem

@@ -1,6 +1,6 @@
 ---
 rating: 1000
-answer: 4
+answer: 2
 ---
 
 Pământul este înconjurat de două centuri Van Allen. Centura exterioară se întinde până la altitudinea de:

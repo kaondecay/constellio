@@ -24,6 +24,8 @@ g) Știind că ochii pământenilor s-au dezvoltat să aibă sensibilitatea maxi
 
 ## Solution
 
+**Notă:** La c), rezultatul oficial $28^\circ$ este greșit: baremul folosește $\tan y = a_1/a_2$ în loc de $\sin y = a_1/a_2$. Corect, $y = \arcsin(12,5/23,5) \approx 32,1^\circ$.
+
 **a)** Energia în unitatea de timp (luminozitatea incidentă) care ajunge de la stea pe suprafața planetei este:
 $$ L_{inc} = \frac{L_{stea}}{4\pi a^2} \pi R^2 $$
 unde $L_{stea} = 4\pi R_{stea}^2 \sigma T_{stea}^4$.

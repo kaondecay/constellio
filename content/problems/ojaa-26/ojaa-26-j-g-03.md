@@ -6,23 +6,19 @@ year: 2026
 round: Juniori
 topics: [Instruments, Distance Ladder]
 difficulty: 3
-answer: c/d (Notă explicativă)
+answer: a (barem oficial; enunțul spune „paralaxă diurnă”, pentru care distanța ar fi circa 5,3·10¹¹ km, fără variantă corectă)
 ---
 
 ## Problem
 
 Paralaxa diurnă orizontală a unui astru este $\alpha=0,0025^{\prime\prime}$. La ce distanță se găsește astrul față de Pământ?
-a) $10^7$ UA
+a) $8,25 \cdot 10^7$ UA
 b) $9,53 \cdot 10^{11}$ km
 c) 400 AL
 d) 1304 Pc
 
 ## Solution
 
-**Notă:** Există o greșeală frecventă de tipar în acest tip de problemă. Termenul "diurnă" este probabil o eroare, intenția fiind "anuală". 
-Calculând distanța folosind paralaxa anuală ($p = 0,0025^{\prime\prime}$):
-$$ d = \frac{1}{p} = \frac{1}{0,0025} = 400 \text{ pc} $$
-Transformând în ani-lumină:
-$$ 400 \text{ pc} \times 3,26 \text{ AL/pc} \approx 1304 \text{ AL} $$
-Opțiunile oferite sunt c) 400 AL și d) 1304 Pc, ambele având unitățile de măsură inversate. Fie autorul a intenționat $400 \text{ pc}$ (și a scris AL), fie $1304 \text{ AL}$ (și a scris Pc). Din punct de vedere numeric, 400 derivă direct din formula de bază, iar 1304 este conversia corectă. 
-Răspuns vizat probabil: **c** sau **d**.
+**Notă:** Baremul oficial indică varianta **a**. Enunțul vorbește despre paralaxa „diurnă” orizontală, însă $8,25 \cdot 10^7$ UA corespunde paralaxei anuale:
+$$ d = \frac{1}{0,0025} = 400\text{ pc} \approx 8,25 \cdot 10^7\text{ UA} $$
+Pentru paralaxa diurnă, distanța ar fi $d = R_P/\alpha \approx 5,3 \cdot 10^{11}\text{ km}$, valoare care nu apare printre variante.

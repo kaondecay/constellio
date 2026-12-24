@@ -19,6 +19,8 @@ Se va presupune că masa galactică este uniform distribuită spațial.
 
 ## Solution
 
+**Notă:** La c), rezultatul oficial „19 ori” este greșit. Citind „8,6 bilioane” ca $8,6 \cdot 10^9$ ani, $N = 8,6 \cdot 10^9 / (2,37 \cdot 10^8) \approx 36$ de rotații; valoarea 19 ar corespunde unei vârste de circa $4,6 \cdot 10^9$ ani.
+
 **Ipoteză inițială:** Deoarece masa este uniform distribuită, putem aproxima forța de atracție exclusiv prin masa M concentrată în centru, corespunzătoare interiorului sferei de rază r.
 
 **a.** Forța centripetă echivalează forța de atracție gravitațională:

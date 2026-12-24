@@ -19,6 +19,8 @@ d. Asemănător planetelor pentru care se poate defini o mărime numită perioad
 
 ## Solution
 
+**Notă:** La c), valorile oficiale 1,26 h și 0,60 h sunt greșite: baremul ia unghiul de vizibilitate egal cu $R_P/r$ în loc de $\arccos(R_P/r)$. Corect, cu $r = 3,32 R_P$ din barem, satelitul este vizibil $\approx 5,30$ h (același sens de rotație), respectiv $\approx 2,53$ h (sens opus).
+
 **a.** Din geometria pe meridian (teorema sinusurilor în $\triangle O'OS$ format de centrul Pământului, observator și satelit):
 Unghiul de la centrul Pământului este $\phi = 45^\circ$, iar distanța zenitală dă un unghi intern $180^\circ - z = 120^\circ$.
 Unghiul din vârful satelitului $\alpha = 180^\circ - (120^\circ + 45^\circ) = 15^\circ$.

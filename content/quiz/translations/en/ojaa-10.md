@@ -4,7 +4,7 @@ Which of the statements below correctly defines light pollution?
 ## Choices
 - The destruction of the ozone layer, which lets more light from space into the atmosphere
 - The effect of artificial light on Earth and of the Moon on astronomical observations at night
-- (option missing in the original paper)
+- The formation of the aurora borealis
 - The reflection of sunlight by cosmic dust at night
 
 ## Solution

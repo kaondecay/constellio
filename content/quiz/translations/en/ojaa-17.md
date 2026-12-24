@@ -64,8 +64,8 @@ Correct answer: **b**.
 The horizontal diurnal parallax of a celestial body is $\alpha=0.0025''$ and the radius of the Earth is $R=6400\text{ km}$. What is the parallax of the body in radians?
 
 ## Choices
-- $3.15 \cdot 10^{-9}\pi\text{ rad}$
-- $4.42 \cdot 10^{-9}\text{ rad}$
+- $4.15 \cdot 10^{-9}\pi\text{ rad}$
+- $4.42 \cdot 10^{-9}\pi\text{ rad}$
 - $3.85 \cdot 10^{-9}\pi\text{ rad}$
 - $5.13 \cdot 10^{-9}\pi\text{ rad}$
 
@@ -151,7 +151,7 @@ Mars' moon Phobos is approaching the planet by about 1.8 m per century and shoul
 - $4.24 \cdot 10^3\text{ km}$
 - $5.84 \cdot 10^3\text{ km}$
 - $6.73 \cdot 10^3\text{ km}$
-- $6.3 \cdot 10^3\text{ km}$
+- $7.63 \cdot 10^3\text{ km}$
 
 ## Solution
 The Roche limit for rigid bodies is $d = 1.25 \cdot R \cdot \sqrt[3]{\frac{\rho_M}{\rho_m}}$.

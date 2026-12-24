@@ -22,4 +22,6 @@ d) Pitică roșie
 
 ## Solution
 
-Baremul oficial acceptă ca valabile răspunsurile **a** sau **c** (în grila de răspuns este marcat „A sau C corect”). Răspuns: **a** (**c** este de asemenea acceptat).
+**Notă:** Baremul oficial acceptă atât răspunsul **A**, cât și răspunsul **C** (în grila de răspuns este marcat „A sau C corect”). Varianta **a** este cea mai bună din punct de vedere fizic: componenta principală a sistemului Algol este o stea din secvența principală, de tip spectral B8 V.
+
+Răspuns: **a**.

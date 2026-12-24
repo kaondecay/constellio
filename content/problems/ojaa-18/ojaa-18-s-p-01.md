@@ -6,7 +6,7 @@ year: 2018
 round: Seniori
 topics: [Stellar physics, Celestial mechanics]
 difficulty: 4
-answer: a) T_1 = 2 \cdot 10^{12} s, b) \rho > 1,1083 \cdot 10^{11} kg/m^3, c) (formulă trigonometrică de detectare)
+answer: a) T_1 = 2 \cdot 10^{12} s, b) \rho > 1,1083 \cdot 10^{11} kg/m^3, c) \alpha \approx 4,05^\circ
 ---
 
 ## Problem
@@ -18,6 +18,8 @@ b) Care este densitatea maximă a pulsarului cunoscând $k=6,67 \cdot 10^{-11}\t
 c) Pulsarul aflat la mare distanță de Pământ, emite radiații numai prin doi poli diametrali opuși, formând un fascicul de emisie omogen de forma unui dublu con cu unghiul la vârf $\alpha$. Știind că între axa de rotație a pulsarului și axa de simetrie a fasciculelor conice emise există unghiul $\beta=45^\circ$ și presupunând cunoscută probabilitatea de detectare a pulsurilor față de observator $p=2A_P(r)/(4\pi r^2)=5\%$, determinați unghiul $\alpha$ al unui fascicul conic. Considerăm suma ariilor celor două pălării sferice $2A_P(r)$.
 
 ## Solution
+
+**Notă:** La b), valoarea oficială $1,1083 \cdot 10^{11}\text{ kg/m}^3$ (reprodusă în răspuns și mai jos) este greșită: baremul folosește $3\pi^2$ în loc de $3\pi$. Formula corectă $\rho > \dfrac{3\pi}{k T^2}$ dă $\rho > 3,53 \cdot 10^{10}\text{ kg/m}^3$.
 
 **a)** Din conservarea fluxului magnetic suprafeței sferice, scriem $\phi = B_1 S_1 = B_2 S_2 = \text{ct}$. 
 $$ B_1 \pi R_1^2 = B_2 \pi R_2^2 \implies \frac{R_1}{R_2} = \sqrt{\frac{B_2}{B_1}} = \sqrt{10^{12}} = 10^6 $$
@@ -32,11 +34,12 @@ $$ \rho > \frac{3\pi}{k T^2} = \frac{3\pi}{6,67 \cdot 10^{-11} \cdot 2^2} \appro
 
 **c)** Suma ariilor descrise de emisie în spațiu poate fi corelată cu unghiurile geometrice. Aria pălăriei sferice vizibile are legătură cu unghiul fasciculului $\alpha$ și înclinarea $\beta$:
 $$ p = \frac{2 A_p(r)}{4\pi r^2} $$
-Se consideră $A_p(r) = 2\pi r (H - h)$, unde se extrag limitele din vizibilitatea conică de-a lungul rotației $H = r - r \cos(\beta - \frac{\alpha}{2})$ și $h = r - r \cos(\beta + \frac{\alpha}{2})$.
+Se consideră $A_p(r) = 2\pi r (h - H)$, unde se extrag limitele din vizibilitatea conică de-a lungul rotației $H = r - r \cos(\beta - \frac{\alpha}{2})$ și $h = r - r \cos(\beta + \frac{\alpha}{2})$.
 $$ A_p(r) = 2\pi r^2 \left[ \cos\left(\beta - \frac{\alpha}{2}\right) - \cos\left(\beta + \frac{\alpha}{2}\right) \right] $$
 Transformând prin formule trigonometrice (diferență de cosinusuri):
 $$ \cos\left(\beta - \frac{\alpha}{2}\right) - \cos\left(\beta + \frac{\alpha}{2}\right) = 2 \sin(\beta) \sin\left(\frac{\alpha}{2}\right) $$
 Probabilitatea de detectare devine:
-$$ p = \sin(\beta) \sin\left(\frac{\alpha}{2}\right) $$
+$$ p = 2 \sin(\beta) \sin\left(\frac{\alpha}{2}\right) $$
 Pentru $\beta = 45^\circ$ (unde $\sin(45^\circ) = \frac{\sqrt{2}}{2}$) și $p = 0,05$:
-$$ \sin\left(\frac{\alpha}{2}\right) = \frac{0,05}{\sin(45^\circ)} = 0,05 \sqrt{2} \implies \alpha = 2 \arcsin(0,05 \sqrt{2}) $$
+$$ \sin\left(\frac{\alpha}{2}\right) = \frac{0,05}{2\sin(45^\circ)} = \frac{0,05}{\sqrt{2}} \approx 0,0354 \implies \alpha \approx 4,05^\circ $$
+(Baremul obține $\approx 4,06^\circ$ deoarece rotunjește $\sqrt{2} \approx 1,41$.)
