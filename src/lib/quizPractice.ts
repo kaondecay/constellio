@@ -8,6 +8,12 @@ import { MAX_QUIZ_DURATION_MS } from "./quizTimeLimit";
 export type Topic = (typeof TOPICS)[number];
 
 export const PRACTICE_CONTESTS = ["all", "ONAA", "OJAA", "USAAAO"] as const;
+export type PracticeContest = Exclude<(typeof PRACTICE_CONTESTS)[number], "all">;
+/** Every individual contest, in display order (the "all" chip excluded). */
+export const PRACTICE_CONTEST_LIST: readonly PracticeContest[] = PRACTICE_CONTESTS.filter(
+  (c): c is PracticeContest => c !== "all",
+);
+export const PRACTICE_DIFFICULTIES = [1, 2, 3, 4, 5] as const;
 export const PRACTICE_COUNTS = [5, 10, 15, 20] as const;
 /** Upper bound for a custom count; the server then deals at most what matches. */
 export const MAX_PRACTICE_COUNT = 1000;
@@ -104,15 +110,24 @@ export function withoutImmediateRepeat<T>(candidates: T[], isLast: (c: T) => boo
   return candidates.every(isLast) ? [] : candidates;
 }
 
+/**
+ * Contest, chapter and difficulty are multi-select. A list is "OR" inside
+ * itself, the three lists are "AND"ed together, and an empty list is the
+ * "All" chip: no filter. A list that names every option is the same as "All",
+ * so the setup screen and `validateSettings` collapse it to `[]`.
+ */
 export type PracticeFilters = {
   /**
    * Language the questions are shown in. With "all" contests it also keeps
    * out questions not yet translated into it.
    */
   lang?: QuizLang;
-  contest: (typeof PRACTICE_CONTESTS)[number];
-  topic: Topic | "all";
-  difficulty: number | "mixed"; // 1–5
+  /** Empty = all contests. */
+  contests: PracticeContest[];
+  /** Empty = all chapters. */
+  topics: Topic[];
+  /** Stars 1–5. Empty = all difficulties. */
+  difficulties: number[];
 };
 
 export type PracticeSettings = PracticeFilters & {
@@ -145,34 +160,62 @@ export function practiceEligible(q: { problem?: unknown }) {
 export function matchesFilters(q: PoolEntry, f: PracticeFilters) {
   const langs = q.langs ?? [contestLanguage(q.contest)];
   return (
-    (f.contest === "all"
+    (f.contests.length === 0
       ? !f.lang || langs.includes(f.lang)
-      : q.contest === f.contest) &&
-    (f.topic === "all" || q.topics.includes(f.topic)) &&
-    (f.difficulty === "mixed" || q.difficulty === f.difficulty)
+      : f.contests.includes(q.contest as PracticeContest)) &&
+    (f.topics.length === 0 || f.topics.some((t) => q.topics.includes(t))) &&
+    (f.difficulties.length === 0 || f.difficulties.includes(q.difficulty))
   );
 }
 
-/** Throws on anything a hand-edited request could send that the UI can't. */
+/**
+ * One click on an option of a multi-select filter. `selected` is empty while
+ * "All" is on. Picking an option turns "All" off and selects just it; picking
+ * more adds them; unclicking the last one, or ending up with every option,
+ * goes back to "All" (`[]`). Results keep the order of `all`.
+ */
+export function toggleSelection<T>(selected: readonly T[], value: T, all: readonly T[]): T[] {
+  const next = selected.includes(value)
+    ? selected.filter((v) => v !== value)
+    : [...selected, value];
+  return normalizeSelection(next, all);
+}
+
+/** Dedupes, orders like `all`, and turns "everything picked" into `[]`. */
+export function normalizeSelection<T>(selected: readonly T[], all: readonly T[]): T[] {
+  const kept = all.filter((v) => selected.includes(v));
+  return kept.length === all.length ? [] : kept;
+}
+
+/** A hand-edited request's list, checked against the options. Throws on a stranger. */
+function checkedList<T>(input: unknown, all: readonly T[], error: string): T[] {
+  if (input === undefined) return [];
+  if (!Array.isArray(input) || input.some((v) => !all.includes(v))) throw new Error(error);
+  return normalizeSelection(input as T[], all);
+}
+
+/**
+ * Throws on anything a hand-edited request could send that the UI can't. A tab
+ * opened before the filters became multi-select still sends one `contest`,
+ * `topic` and `difficulty` ("all" / "mixed" = no filter); those are read too.
+ */
 export function validateSettings(input: PracticeSettings): PracticeSettings {
-  const {
-    contest,
-    topic,
-    difficulty,
-    count,
-    minutes,
-    lang: rawLang,
-  } = input ?? ({} as PracticeSettings);
+  const raw = (input ?? {}) as Record<string, unknown>;
+  const { count, minutes, lang: rawLang } = raw;
   const lang = coerceLang(rawLang);
-  if (!PRACTICE_CONTESTS.includes(contest)) throw new Error("Bad contest");
-  if (topic !== "all" && !(TOPICS as readonly string[]).includes(topic))
-    throw new Error("Bad topic");
-  if (
-    difficulty !== "mixed" &&
-    !(Number.isInteger(difficulty) && difficulty >= 1 && difficulty <= 5)
-  )
-    throw new Error("Bad difficulty");
+  const single = (v: unknown, none: string) => (v === undefined || v === none ? undefined : [v]);
+  const contests = checkedList(
+    raw.contests ?? single(raw.contest, "all"),
+    PRACTICE_CONTEST_LIST,
+    "Bad contest",
+  );
+  const topics = checkedList(raw.topics ?? single(raw.topic, "all"), TOPICS, "Bad topic");
+  const difficulties = checkedList(
+    raw.difficulties ?? single(raw.difficulty, "mixed"),
+    PRACTICE_DIFFICULTIES,
+    "Bad difficulty",
+  );
   if (!isValidCount(count)) throw new Error("Bad count");
   if (!isValidMinutes(minutes)) throw new Error("Bad timer");
-  return { contest, topic, difficulty, count, minutes, lang };
+  return { contests, topics, difficulties, count, minutes, lang };
 }

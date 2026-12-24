@@ -270,13 +270,13 @@ describe("practice tests", () => {
   it("counts each filter as the sum of both categories", () => {
     const gk = eligible.filter((q) => q.category === "general-knowledge");
     const sp = eligible.filter((q) => q.category === "short-problems");
-    const all: PracticeFilters = { contest: "all", topic: "all", difficulty: "mixed" };
+    const all: PracticeFilters = { contests: [], topics: [], difficulties: [] };
     const filters: PracticeFilters[] = [
       all,
       ...(["en", "ro"] as const).map((lang) => ({ ...all, lang })),
-      ...(["ONAA", "OJAA", "USAAAO"] as const).map((contest) => ({ ...all, contest })),
-      ...TOPICS.map((topic) => ({ ...all, topic })),
-      ...[1, 2, 3, 4, 5].map((difficulty) => ({ ...all, difficulty })),
+      ...(["ONAA", "OJAA", "USAAAO"] as const).map((contest) => ({ ...all, contests: [contest] })),
+      ...TOPICS.map((topic) => ({ ...all, topics: [topic] })),
+      ...[1, 2, 3, 4, 5].map((difficulty) => ({ ...all, difficulties: [difficulty] })),
     ];
     for (const f of filters)
       expect(count(eligible, f), JSON.stringify(f)).toBe(count(gk, f) + count(sp, f));
@@ -284,7 +284,7 @@ describe("practice tests", () => {
     expect(count(eligible, { ...all, lang: "en" })).toBe(eligible.length);
     expect(count(eligible, { ...all, lang: "ro" })).toBe(eligible.length);
     const byContest = (["ONAA", "OJAA", "USAAAO"] as const).map((contest) =>
-      count(eligible, { ...all, contest }),
+      count(eligible, { ...all, contests: [contest] }),
     );
     expect(byContest.reduce((a, b) => a + b, 0)).toBe(eligible.length);
   });

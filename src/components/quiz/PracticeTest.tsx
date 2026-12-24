@@ -35,11 +35,13 @@ import { getPracticePool, gradePracticeTest, startPracticeTest } from "@/lib/qui
 import {
   clampCount,
   matchesFilters,
-  PRACTICE_CONTESTS,
+  PRACTICE_CONTEST_LIST,
+  PRACTICE_DIFFICULTIES,
   PRACTICE_COUNTS,
   PRACTICE_TIMERS,
   QUIZ_LANGS,
   quizLang,
+  toggleSelection,
   isValidMinutes,
   shownVersion,
   MAX_PRACTICE_COUNT,
@@ -54,9 +56,9 @@ type Graded = Awaited<ReturnType<typeof gradePracticeTest>>;
 
 const LETTERS = ["a", "b", "c", "d", "e", "f"];
 const DEFAULTS: PracticeSettings = {
-  contest: "all",
-  topic: "all",
-  difficulty: "mixed",
+  contests: [],
+  topics: [],
+  difficulties: [],
   count: 10,
   minutes: 0,
 };
@@ -133,7 +135,7 @@ export function PracticeTest() {
         <Results
           test={test}
           graded={graded}
-          allChapters={settings.topic === "all"}
+          allChapters={settings.topics.length === 0}
           onRetry={() => begin()}
           onSettings={reset}
           busy={busy}
@@ -208,10 +210,12 @@ function Setup({
   // One mono line that reads back the chosen test, like an observing plan.
   const plan = [
     `${testSize} ${t("pt.questionUnit")}`,
-    settings.contest === "all" ? t("pt.all") : settings.contest,
-    ...(settings.contest === "all" ? [String(settings.lang).toUpperCase()] : []),
-    settings.topic === "all" ? t("pt.allChapters") : topicLabel(settings.topic, lang),
-    settings.difficulty === "mixed" ? t("pt.mixed") : `${settings.difficulty}★`,
+    settings.contests.length === 0 ? t("pt.all") : settings.contests.join(" + "),
+    ...(settings.contests.length === 0 ? [String(settings.lang).toUpperCase()] : []),
+    chaptersText(settings.topics, t, lang),
+    settings.difficulties.length === 0
+      ? t("pt.all")
+      : settings.difficulties.map((d) => `${d}★`).join(" "),
     settings.minutes === 0 ? t("pt.untimed") : t("pt.minutes", { n: settings.minutes }),
   ];
 
@@ -230,30 +234,44 @@ function Setup({
 
       <dl className="mt-8 border-t border-white/[0.08]">
         <Field label={t("pt.contest")}>
-          {PRACTICE_CONTESTS.map((c) => (
-            <button
-              key={c}
-              type="button"
-              aria-pressed={settings.contest === c}
-              onClick={() => set("contest", c)}
-              className={chip(settings.contest === c)}
-            >
-              {c !== "all" ? (
-                <span aria-hidden="true" className={`size-1.5 rounded-full ${contestStyle(c).dot}`} />
-              ) : null}
-              <span className={c === "all" ? "" : `${mono} text-[12.5px] tracking-wider`}>
-                {c === "all" ? t("pt.all") : c}
+          <button
+            type="button"
+            aria-pressed={settings.contests.length === 0}
+            onClick={() => set("contests", [])}
+            className={chip(settings.contests.length === 0)}
+          >
+            <span>{t("pt.all")}</span>
+            {pool ? (
+              <span className={`${mono} text-[10.5px] tabular-nums opacity-60`}>
+                {count({ contests: [] })}
               </span>
-              {pool ? (
-                <span className={`${mono} text-[10.5px] tabular-nums opacity-60`}>
-                  {count({ contest: c })}
-                </span>
-              ) : null}
-            </button>
-          ))}
+            ) : null}
+          </button>
+          {PRACTICE_CONTEST_LIST.map((c) => {
+            const on = settings.contests.includes(c);
+            return (
+              <button
+                key={c}
+                type="button"
+                aria-pressed={on}
+                onClick={() =>
+                  set("contests", toggleSelection(settings.contests, c, PRACTICE_CONTEST_LIST))
+                }
+                className={chip(on)}
+              >
+                <span aria-hidden="true" className={`size-1.5 rounded-full ${contestStyle(c).dot}`} />
+                <span className={`${mono} text-[12.5px] tracking-wider`}>{c}</span>
+                {pool ? (
+                  <span className={`${mono} text-[10.5px] tabular-nums opacity-60`}>
+                    {count({ contests: [c] })}
+                  </span>
+                ) : null}
+              </button>
+            );
+          })}
         </Field>
 
-        {settings.contest === "all" ? (
+        {settings.contests.length === 0 ? (
           <Field label={t("pt.lang")}>
             {QUIZ_LANGS.map((l) => (
               <button
@@ -276,37 +294,42 @@ function Setup({
 
         <Field label={t("pt.chapter")}>
           <ChapterPicker
-            value={settings.topic}
-            onChange={(topic) => set("topic", topic)}
-            countFor={(topic) => count({ topic })}
+            value={settings.topics}
+            onChange={(topics) => set("topics", topics)}
+            countFor={(topics) => count({ topics })}
           />
         </Field>
 
         <Field label={t("pt.difficulty")}>
           <button
             type="button"
-            aria-pressed={settings.difficulty === "mixed"}
-            onClick={() => set("difficulty", "mixed")}
-            className={chip(settings.difficulty === "mixed")}
+            aria-pressed={settings.difficulties.length === 0}
+            onClick={() => set("difficulties", [])}
+            className={chip(settings.difficulties.length === 0)}
           >
-            {t("pt.mixed")}
+            {t("pt.all")}
           </button>
-          {[1, 2, 3, 4, 5].map((d) => (
-            <button
-              key={d}
-              type="button"
-              aria-pressed={settings.difficulty === d}
-              aria-label={t(`pb.diff.${d}` as TKey)}
-              title={t(`pb.diff.${d}` as TKey)}
-              onClick={() => set("difficulty", d)}
-              className={chip(settings.difficulty === d)}
-            >
-              <span aria-hidden="true" className={`inline-flex items-center gap-1 ${mono} text-[12.5px] tabular-nums`}>
-                {d}
-                <Star size={11} strokeWidth={1.8} className={settings.difficulty === d ? "fill-current" : ""} />
-              </span>
-            </button>
-          ))}
+          {PRACTICE_DIFFICULTIES.map((d) => {
+            const on = settings.difficulties.includes(d);
+            return (
+              <button
+                key={d}
+                type="button"
+                aria-pressed={on}
+                aria-label={t(`pb.diff.${d}` as TKey)}
+                title={t(`pb.diff.${d}` as TKey)}
+                onClick={() =>
+                  set("difficulties", toggleSelection(settings.difficulties, d, PRACTICE_DIFFICULTIES))
+                }
+                className={chip(on)}
+              >
+                <span aria-hidden="true" className={`inline-flex items-center gap-1 ${mono} text-[12.5px] tabular-nums`}>
+                  {d}
+                  <Star size={11} strokeWidth={1.8} className={on ? "fill-current" : ""} />
+                </span>
+              </button>
+            );
+          })}
         </Field>
 
         <Field label={t("pt.questions")}>
@@ -502,6 +525,17 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
+/** The chapters as one phrase: "All chapters", one or two names, else a count. */
+function chaptersText(
+  topics: PracticeSettings["topics"],
+  t: ReturnType<typeof useI18n>["t"],
+  lang: Parameters<typeof topicLabel>[1],
+) {
+  if (topics.length === 0) return t("pt.allChapters");
+  if (topics.length <= 2) return topics.map((topic) => topicLabel(topic, lang)).join(", ");
+  return t("pt.chaptersN", { n: topics.length });
+}
+
 /**
  * Chapter choice: a pill that opens a floating list (night popover, hairline,
  * floating-menu shadow), each chapter with its Polar Blue question count.
@@ -511,24 +545,23 @@ function ChapterPicker({
   onChange,
   countFor,
 }: {
-  value: PracticeSettings["topic"];
-  onChange: (topic: PracticeSettings["topic"]) => void;
-  countFor: (topic: PracticeSettings["topic"]) => number | null;
+  /** Chosen chapters; empty = "All chapters". */
+  value: PracticeSettings["topics"];
+  onChange: (topics: PracticeSettings["topics"]) => void;
+  countFor: (topics: PracticeSettings["topics"]) => number | null;
 }) {
   const { t, lang } = useI18n();
   const [open, setOpen] = useState(false);
-  const options: PracticeSettings["topic"][] = ["all", ...TOPICS];
-  const label = (topic: PracticeSettings["topic"]) =>
-    topic === "all" ? t("pt.allChapters") : topicLabel(topic, lang);
+  const all = value.length === 0;
   const current = countFor(value);
 
   return (
     <PopoverPrimitive.Root open={open} onOpenChange={setOpen}>
       <PopoverPrimitive.Trigger
-        aria-label={`${t("pt.chapter")}: ${label(value)}`}
-        className={`group ${chip(value !== "all")} pr-3 data-[state=open]:border-white/25`}
+        aria-label={`${t("pt.chapter")}: ${chaptersText(value, t, lang)}`}
+        className={`group ${chip(!all)} pr-3 data-[state=open]:border-white/25`}
       >
-        <span>{label(value)}</span>
+        <span>{chaptersText(value, t, lang)}</span>
         {current !== null ? (
           <span className={`${mono} text-[10.5px] tabular-nums opacity-60`}>{current}</span>
         ) : null}
@@ -547,17 +580,20 @@ function ChapterPicker({
         >
           <p className={`border-b border-white/[0.06] px-4 py-2.5 ${monoLabel}`}>{t("pt.chapter")}</p>
           <ul className="max-h-[min(60vh,24rem)] overflow-y-auto p-1.5 scroll-dark">
-            {options.map((topic) => {
-              const on = value === topic;
-              const n = countFor(topic);
+            {(["all", ...TOPICS] as const).map((topic) => {
+              const on = topic === "all" ? all : value.includes(topic);
+              const picked = topic === "all" ? [] : [topic];
+              const n = countFor(picked);
               return (
                 <li key={topic}>
                   <button
                     type="button"
                     aria-pressed={on}
                     onClick={() => {
-                      onChange(topic);
-                      setOpen(false);
+                      if (topic === "all") {
+                        onChange([]);
+                        setOpen(false);
+                      } else onChange(toggleSelection(value, topic, TOPICS));
                     }}
                     className={`flex min-h-11 w-full items-center gap-3 rounded-lg px-2.5 text-left text-[13.5px] transition lg:min-h-9 ${focusRing} ${
                       on
@@ -568,7 +604,9 @@ function ChapterPicker({
                     <span className="inline-flex w-4 shrink-0 justify-center" aria-hidden="true">
                       {on ? <Check size={13} strokeWidth={2.5} /> : null}
                     </span>
-                    <span className="min-w-0 flex-1">{label(topic)}</span>
+                    <span className="min-w-0 flex-1">
+                      {topic === "all" ? t("pt.allChapters") : topicLabel(topic, lang)}
+                    </span>
                     {n !== null ? (
                       <span
                         className={`${mono} text-[11px] tabular-nums ${on ? "text-baby-blue" : "text-muted-foreground/60"}`}
