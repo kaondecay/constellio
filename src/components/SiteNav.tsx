@@ -1,5 +1,6 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { ChevronDown, Menu } from "lucide-react";
+import { useState, type MouseEventHandler } from "react";
 
 import { CelestialMark } from "@/components/CelestialMark";
 import { GlobalSearch } from "@/components/GlobalSearch";
@@ -101,9 +102,15 @@ export function LanguageToggle() {
   );
 }
 
-function Brand() {
+/** `onClick` lets the drawer's SheetClose close it from the link itself. */
+function Brand({ onClick }: { onClick?: MouseEventHandler }) {
   return (
-    <Link to="/" className="flex shrink-0 items-center gap-2" aria-label="Constellio, home">
+    <Link
+      to="/"
+      onClick={onClick}
+      className="flex shrink-0 items-center gap-2"
+      aria-label="Constellio, home"
+    >
       <StarMark className="h-6 w-6" />
       {/* Script baseline sits high; nudge it down to align with the mark. */}
       <Wordmark variant="nav" className="translate-y-1 text-[2.1rem]" />
@@ -175,10 +182,15 @@ function DesktopItem({ item }: { item: NavLink }) {
   );
 }
 
+/** The drawer below lg: top-level pages, each sub-list behind its own chevron. */
 function MobileMenu() {
   const { t } = useI18n();
+  const [expanded, setExpanded] = useState<string[]>([]);
+  const toggle = (to: string) =>
+    setExpanded((open) => (open.includes(to) ? open.filter((x) => x !== to) : [...open, to]));
   return (
-    <Sheet>
+    // Every open and close starts with all sub-lists collapsed.
+    <Sheet onOpenChange={() => setExpanded([])}>
       <SheetTrigger
         className="inline-flex size-11 items-center justify-center rounded-full border border-white/[0.1] text-muted-foreground transition hover:text-foreground focus-visible:ring-2 focus-visible:ring-baby-blue focus-visible:outline-none"
         aria-label="Open menu"
@@ -191,48 +203,72 @@ function MobileMenu() {
       >
         <SheetTitle className="sr-only">Menu</SheetTitle>
         <div className="mt-2">
-          <Brand />
+          <SheetClose asChild>
+            <Brand />
+          </SheetClose>
         </div>
         <nav className="mt-8 flex flex-col border-t border-white/[0.06]" aria-label="Main">
-          {[{ to: "/", key: "nav.home" as TKey } as NavLink, ...LINKS].map((l, i) => (
-            <div key={l.to} className="border-b border-white/[0.06]">
-              <SheetClose asChild>
-                <Link
-                  to={l.to}
-                  activeOptions={{ exact: l.to === "/" }}
-                  activeProps={{ className: "text-primary" }}
-                  inactiveProps={{ className: "text-muted-foreground" }}
-                  className="group flex min-h-12 items-center gap-4 text-[15px] font-medium transition hover:text-foreground focus-visible:bg-white/[0.04] focus-visible:outline-none"
-                >
-                  <span className="w-6 font-[family-name:var(--font-mono)] text-[10.5px] text-muted-foreground/50 tabular-nums">
-                    {String(i).padStart(2, "0")}
-                  </span>
-                  {t(l.key)}
-                </Link>
-              </SheetClose>
-              {l.items ? (
-                <ul className="-mt-1 pb-2 pl-10">
-                  {l.items.map((sub) => (
-                    <li key={sub.key}>
-                      <SheetClose asChild>
-                        <Link
-                          to={sub.to}
-                          search={sub.search}
-                          hash={sub.hash}
-                          activeOptions={{ includeSearch: true, includeHash: Boolean(sub.hash) }}
-                          activeProps={{ className: "text-primary" }}
-                          inactiveProps={{ className: "text-muted-foreground/80" }}
-                          className="flex min-h-9 items-center text-[13.5px] transition hover:text-foreground focus-visible:text-foreground focus-visible:outline-none"
-                        >
-                          {t(sub.key)}
-                        </Link>
-                      </SheetClose>
-                    </li>
-                  ))}
-                </ul>
-              ) : null}
-            </div>
-          ))}
+          {[{ to: "/", key: "nav.home" as TKey } as NavLink, ...LINKS].map((l, i) => {
+            const isOpen = expanded.includes(l.to);
+            const listId = `mobile-sub${l.to.replaceAll("/", "-")}`;
+            return (
+              <div key={l.to} className="border-b border-white/[0.06]">
+                <div className="flex items-center gap-2">
+                  <SheetClose asChild>
+                    <Link
+                      to={l.to}
+                      activeOptions={{ exact: l.to === "/" }}
+                      activeProps={{ className: "text-primary" }}
+                      inactiveProps={{ className: "text-muted-foreground" }}
+                      className="group flex min-h-12 min-w-0 flex-1 items-center gap-4 text-[15px] font-medium transition hover:text-foreground focus-visible:bg-white/[0.04] focus-visible:outline-none"
+                    >
+                      <span className="w-6 font-[family-name:var(--font-mono)] text-[10.5px] text-muted-foreground/50 tabular-nums">
+                        {String(i).padStart(2, "0")}
+                      </span>
+                      {t(l.key)}
+                    </Link>
+                  </SheetClose>
+                  {l.items ? (
+                    <button
+                      type="button"
+                      onClick={() => toggle(l.to)}
+                      aria-expanded={isOpen}
+                      aria-controls={listId}
+                      aria-label={t("nav.submenu", { name: t(l.key) })}
+                      className="inline-flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition hover:text-foreground focus-visible:ring-2 focus-visible:ring-baby-blue focus-visible:outline-none"
+                    >
+                      <ChevronDown
+                        size={16}
+                        aria-hidden="true"
+                        className={`transition-transform duration-200 ease-in-out motion-reduce:transition-none ${isOpen ? "rotate-180" : ""}`}
+                      />
+                    </button>
+                  ) : null}
+                </div>
+                {l.items ? (
+                  <ul id={listId} hidden={!isOpen} className="pb-2 pl-10">
+                    {l.items.map((sub) => (
+                      <li key={sub.key}>
+                        <SheetClose asChild>
+                          <Link
+                            to={sub.to}
+                            search={sub.search}
+                            hash={sub.hash}
+                            activeOptions={{ includeSearch: true, includeHash: Boolean(sub.hash) }}
+                            activeProps={{ className: "text-primary" }}
+                            inactiveProps={{ className: "text-muted-foreground/80" }}
+                            className="flex min-h-11 items-center text-[13.5px] transition hover:text-foreground focus-visible:text-foreground focus-visible:outline-none"
+                          >
+                            {t(sub.key)}
+                          </Link>
+                        </SheetClose>
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
+              </div>
+            );
+          })}
         </nav>
       </SheetContent>
     </Sheet>

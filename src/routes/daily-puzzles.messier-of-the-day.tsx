@@ -301,7 +301,7 @@ function MessierOfTheDay() {
         </dl>
       </div>
 
-      <div className="relative z-0 mx-auto mt-1 w-full max-w-5xl flex-1 px-2 md:px-4">
+      <div className="relative z-0 mx-auto mt-1 w-full max-w-5xl px-2 md:px-4 lg:landscape:flex-1">
         <div className="relative h-full min-h-[45vh] w-full md:min-h-[58vh]">
           <ClientOnly fallback={null}>
             <ConstellioGlobe
@@ -318,9 +318,10 @@ function MessierOfTheDay() {
           </ClientOnly>
           {/* Soft vignette at the bottom to blend into the play panel. */}
           <div
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-16"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-16 [mask-image:linear-gradient(to_right,transparent,black_20%,black_80%,transparent)]"
             style={{
-              background: "linear-gradient(to bottom, transparent, oklch(0.14 0.03 265) 90%)",
+              background:
+                "linear-gradient(to bottom, transparent, oklch(0.14 0.03 265 / 0.85) 60%, transparent)",
             }}
           />
         </div>
