@@ -21,8 +21,11 @@ export function ChoiceList({
   correct,
   revealed,
   onCorrect,
+  lang,
 }: {
   choices: string[];
+  /** Language of the option texts, when it may differ from the page's. */
+  lang?: string;
   /** Index 0–4 (USAAAO has an e) of the right option, or null when the answer isn't one letter. */
   correct: number | null;
   /** The final answer has been revealed: show the right row. */
@@ -100,7 +103,7 @@ export function ChoiceList({
                   {LETTERS[i]}
                 </span>
                 <span className="sr-only">{t("pb.choice.option", { letter: LETTERS[i] })}: </span>
-                <MathInline text={choice} className="min-w-0 flex-1 [overflow-wrap:anywhere]" />
+                <MathInline lang={lang} text={choice} className="min-w-0 flex-1 [overflow-wrap:anywhere]" />
                 {state === "correct" ? (
                   <>
                     <Check size={16} strokeWidth={2.5} aria-hidden="true" className="shrink-0 text-[#86efac]" />

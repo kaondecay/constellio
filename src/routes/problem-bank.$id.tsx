@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
-import { createFileRoute, Link, useNavigate, useRouterState } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Check, ChevronLeft, ChevronRight, X } from "lucide-react";
 
@@ -20,6 +20,7 @@ import {
 } from "@/lib/numericAnswer";
 import { useProblemCompletions } from "@/lib/problemCompletions";
 import type { ProblemBankSearch } from "@/lib/problems";
+import { problemDescription } from "@/lib/problemSeo";
 import {
   checkProblemAnswer,
   checkProblemParts,
@@ -27,39 +28,49 @@ import {
   PROBLEM_STALE_TIME,
   type ProblemView,
 } from "@/lib/problems.functions";
+import { contestLanguage } from "@/lib/quizPractice";
 import { canonicalUrl } from "@/lib/seo";
 
 export const Route = createFileRoute("/problem-bank/$id")({
-  loader: ({ params }) => getProblemById({ data: params.id }),
+  loader: async ({ params }) => {
+    const { problem, siblings } = await getProblemById({ data: params.id });
+    // A real HTTP 404 for an id no file has, not a 200 with an error message.
+    if (!problem) throw notFound();
+    return { problem, siblings };
+  },
   staleTime: PROBLEM_STALE_TIME,
   // Each problem gets its own tab title, so tabs, history and shares differ.
   head: ({ loaderData }) => {
-    const p = loaderData?.problem;
-    const title = p
-      ? `${p.title} · ${p.contest}${p.year ? ` ${p.year}` : ""} · Constellio`
-      : "Problem · Constellio problem bank";
-    // Only a problem that exists gets a canonical address.
-    const canonical = p ? canonicalUrl(`/problem-bank/${encodeURIComponent(p.id)}`) : null;
+    // No loader data: the problem does not exist. Keep it out of search results.
+    if (!loaderData) {
+      return {
+        meta: [
+          { title: "Problem · Constellio problem bank" },
+          { name: "robots", content: "noindex" },
+        ],
+      };
+    }
+    const p = loaderData.problem;
+    const title = `${p.title} · ${p.contest}${p.year ? ` ${p.year}` : ""} · Constellio`;
+    const description = problemDescription(p);
+    const canonical = canonicalUrl(`/problem-bank/${encodeURIComponent(p.id)}`);
     return {
-      links: canonical ? [{ rel: "canonical", href: canonical }] : [],
+      links: [{ rel: "canonical", href: canonical }],
       meta: [
-        ...(canonical ? [{ property: "og:url", content: canonical }] : []),
+        { property: "og:url", content: canonical },
         { title },
-        {
-          name: "description",
-          content: "An astronomy olympiad problem with the final answer and a worked solution.",
-        },
+        { name: "description", content: description },
         { property: "og:title", content: title },
-        {
-          property: "og:description",
-          content: "An astronomy olympiad problem with the final answer and a worked solution.",
-        },
+        { property: "og:description", content: description },
         { property: "og:type", content: "article" },
         { name: "twitter:card", content: "summary_large_image" },
+        { name: "twitter:title", content: title },
+        { name: "twitter:description", content: description },
       ],
     };
   },
   component: ProblemDetail,
+  notFoundComponent: ProblemNotFound,
 });
 
 const mono = "font-[family-name:var(--font-mono)]";
@@ -93,19 +104,59 @@ function focusSoon(ref: RefObject<HTMLElement | null>) {
   requestAnimationFrame(() => ref.current?.focus({ preventScroll: true }));
 }
 
+/** The list's last filters and page (this tab), for the archive link. */
+function useListSearch() {
+  const [search, setSearch] = useState<ProblemBankSearch & { page?: number }>({});
+  useEffect(() => {
+    setSearch(recallListSearch() as ProblemBankSearch & { page?: number });
+  }, []);
+  return search;
+}
+
+function BackLink({ search }: { search: ProblemBankSearch }) {
+  const { t } = useI18n();
+  return (
+    <Link
+      to="/problem-bank"
+      search={search}
+      aria-label={t("pb.backLabel")}
+      className={`group -ml-3 inline-flex ${TAP} items-center gap-2 rounded-full px-3 ${mono} text-[11px] tracking-[0.2em] text-muted-foreground uppercase transition hover:text-foreground ${focusRing}`}
+    >
+      <ArrowLeft
+        size={14}
+        aria-hidden="true"
+        className="transition-transform duration-200 group-hover:-translate-x-0.5"
+      />
+      {t("pb.back")}
+    </Link>
+  );
+}
+
+function ProblemNotFound() {
+  const { t } = useI18n();
+  const search = useListSearch();
+  return (
+    <PageShell narrow lead={<BackLink search={search} />} title={t("pb.notFound")}>
+      <Link to="/problem-bank" className={ghostPill}>
+        {t("pb.backToBank")}
+        <ArrowRight size={14} aria-hidden="true" className={nudge} />
+      </Link>
+    </PageShell>
+  );
+}
+
 function ProblemDetail() {
   const { id } = Route.useParams();
   const { problem: data, siblings } = Route.useLoaderData();
   // "en" on the server and on first paint; a saved "ro" applies after mount.
   const { t, lang } = useI18n();
-  const title = data ? titleIn(lang, data) : "";
-  const statement = (lang === "ro" && data?.statementRo) || data?.statement || "";
-  const solution = (lang === "ro" && data?.solutionRo) || data?.solution;
+  const title = titleIn(lang, data);
+  const statement = (lang === "ro" && data.statementRo) || data.statement;
+  const solution = (lang === "ro" && data.solutionRo) || data.solution;
   const [hintsShown, setHintsShown] = useState(0);
   const [showAnswer, setShowAnswer] = useState(false);
   const [showSolution, setShowSolution] = useState(false);
-  // The archive link returns to the list's last filters and page (this tab).
-  const [backSearch, setBackSearch] = useState<ProblemBankSearch & { page?: number }>({});
+  const backSearch = useListSearch();
 
   const lastHintRef = useRef<HTMLDivElement>(null);
   const answerRef = useRef<HTMLDivElement>(null);
@@ -117,14 +168,10 @@ function ProblemDetail() {
     setShowSolution(false);
   }, [id]);
 
-  useEffect(() => {
-    setBackSearch(recallListSearch() as ProblemBankSearch & { page?: number });
-  }, []);
-
   const { signedIn, markCompleted } = useProblemCompletions();
   const navigate = useNavigate();
 
-  const position = data ? siblings.findIndex((p) => p.id === data.id) : -1;
+  const position = siblings.findIndex((p) => p.id === data.id);
   const prev = position > 0 ? siblings[position - 1] : null;
   const next = position >= 0 && position < siblings.length - 1 ? siblings[position + 1] : null;
 
@@ -149,36 +196,16 @@ function ProblemDetail() {
   // A grilă: the a)–d) options become answer rows; the stem stays as written.
   // Only -g- files and `mcq: true` ones: theory problems also label their parts (a)–(d).
   const grila = useMemo(
-    () => (data ? problemChoices(data.id, data.contest, statement, data.answer, data.mcq) : null),
+    () => problemChoices(data.id, data.contest, statement, data.answer, data.mcq),
     [data, statement],
   );
 
-  const backLink = (
-    <Link
-      to="/problem-bank"
-      search={backSearch}
-      aria-label={t("pb.backLabel")}
-      className={`group -ml-3 inline-flex ${TAP} items-center gap-2 rounded-full px-3 ${mono} text-[11px] tracking-[0.2em] text-muted-foreground uppercase transition hover:text-foreground ${focusRing}`}
-    >
-      <ArrowLeft
-        size={14}
-        aria-hidden="true"
-        className="transition-transform duration-200 group-hover:-translate-x-0.5"
-      />
-      {t("pb.back")}
-    </Link>
-  );
+  const backLink = <BackLink search={backSearch} />;
 
-  if (!data) {
-    return (
-      <PageShell narrow lead={backLink} title={t("pb.notFound")}>
-        <Link to="/problem-bank" className={ghostPill}>
-          {t("pb.backToBank")}
-          <ArrowRight size={14} aria-hidden="true" className={nudge} />
-        </Link>
-      </PageShell>
-    );
-  }
+  // The language of the text on show. The page around it stays in the visitor's
+  // interface language, so the tag goes on the problem text, not on <html>.
+  const paperLang = contestLanguage(data.contest);
+  const textLang = (translated?: string) => (lang === "ro" && translated ? "ro" : paperLang);
 
   const paperName = `${data.contest}${data.year ? ` ${data.year}` : ""}`;
   const level =
@@ -285,7 +312,11 @@ function ProblemDetail() {
     <PageShell
       narrow
       lead={lead}
-      title={<MathInline text={title} />}
+      title={
+        <span lang={textLang(data.titleRo)}>
+          <MathInline text={title} />
+        </span>
+      }
       titleClassName="text-foreground [overflow-wrap:anywhere]"
       titleSuffix={<CompletionToggle problemId={data.id} size="md" />}
       meta={meta}
@@ -294,10 +325,12 @@ function ProblemDetail() {
         {/* Problem statement: open text on the sky, figures in a hairline frame */}
         <section aria-labelledby="pb-statement">
           <SectionLabel id="pb-statement">{t("pb.statement")}</SectionLabel>
-          <MathText
-            text={grila ? grila.text : statement}
-            className="mt-5 text-[16px] leading-[1.8] text-foreground/90 [&_.katex]:text-[1.04em] [&_.katex-display]:my-7 [&_img]:mx-auto [&_img]:my-7 [&_img]:rounded-xl [&_img]:border [&_img]:border-white/[0.08] [&_img]:bg-white/[0.02] [&_img]:p-2 sm:[&_img]:p-3"
-          />
+          <div lang={textLang(data.statementRo)}>
+            <MathText
+              text={grila ? grila.text : statement}
+              className="mt-5 text-[16px] leading-[1.8] text-foreground/90 [&_.katex]:text-[1.04em] [&_.katex-display]:my-7 [&_img]:mx-auto [&_img]:my-7 [&_img]:rounded-xl [&_img]:border [&_img]:border-white/[0.08] [&_img]:bg-white/[0.02] [&_img]:p-2 sm:[&_img]:p-3"
+            />
+          </div>
           {data.images.map((src, i) => (
             <figure
               key={src}
@@ -319,6 +352,7 @@ function ProblemDetail() {
           {grila ? (
             <div role="group" aria-label={t("pb.choices")} className="mt-8">
               <ChoiceList
+                lang={textLang(data.statementRo)}
                 key={data.id}
                 choices={grila.choices}
                 correct={grila.correct}
@@ -356,7 +390,9 @@ function ProblemDetail() {
                           <span className={`mr-2 ${mono} text-[10.5px] tracking-[0.18em] text-baby-blue/80 uppercase`}>
                             {t("pb.hintN", { n: i + 1 })}
                           </span>
-                          <MathText text={hint} className="inline [&>p]:inline" />
+                          <span lang={paperLang}>
+                            <MathText text={hint} className="inline [&>p]:inline" />
+                          </span>
                         </div>
                       </li>
                     ))}
@@ -407,6 +443,7 @@ function ProblemDetail() {
                       </span>
                     ) : null}
                     <MathInline
+                      lang={paperLang}
                       text={answerLetter !== null && grila ? grila.choices[answerLetter] : data.answer}
                       className={`min-w-0 ${mono} text-[15px] leading-snug text-[#ffc547] tabular-nums [overflow-wrap:anywhere] [text-shadow:0_0_16px_rgba(255,197,71,0.2)]`}
                     />
@@ -443,10 +480,12 @@ function ProblemDetail() {
                 tabIndex={-1}
                 className={`relative mt-6 pl-6 outline-none before:absolute before:top-1 before:bottom-0 before:left-0 before:w-0.5 before:rounded-full before:bg-gradient-to-b before:from-[#ffc547]/60 before:via-[#ffc547]/25 before:to-[#ffc547]/5 sm:pl-8 ${reveal}`}
               >
-                <MathText
-                  text={solution}
-                  className="space-y-5 text-[15.5px] leading-[1.85] text-foreground/85 [&_.katex]:text-[1.04em] [&_.katex-display]:my-6 [&_.katex-display]:py-1 [&_img]:mx-auto [&_img]:my-7 [&_img]:rounded-xl [&_img]:border [&_img]:border-white/[0.08] [&_img]:bg-white/[0.02] [&_img]:p-2"
-                />
+                <div lang={textLang(data.solutionRo)}>
+                  <MathText
+                    text={solution}
+                    className="space-y-5 text-[15.5px] leading-[1.85] text-foreground/85 [&_.katex]:text-[1.04em] [&_.katex-display]:my-6 [&_.katex-display]:py-1 [&_img]:mx-auto [&_img]:my-7 [&_img]:rounded-xl [&_img]:border [&_img]:border-white/[0.08] [&_img]:bg-white/[0.02] [&_img]:p-2"
+                  />
+                </div>
               </div>
             ) : (
               <div className="mt-5 flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between sm:gap-8">
