@@ -36,11 +36,13 @@ Semiaxa mică: $b = a\sqrt{1 - e^2} \approx 24\sqrt{1 - 0,58^2} \approx 19,55 \t
 Aplicând legea a III-a a lui Kepler (sau proporționalitatea rezultată din barem):
 $$ \frac{a^3}{T_{AA-25}^2} = 4 \implies T_{AA-25} = \sqrt{\frac{24^3}{4}} \approx 58,8 \text{ ani} $$
 
-**Notă:** baremul oficial indică $12$ ani, dar legea a III-a a lui Kepler, cu $a = 24 \text{ UA}$ și $M_S = 4 M_{Soare}$, dă $\approx 58,8$ ani. Căsuța de răspuns verifică valoarea recalculată. Rezultatul de la c), $60$ de ani, pornește de la cei $12$ ani și nu are căsuță de răspuns.
+**Notă:** baremul oficial indică $12$ ani, dar legea a III-a a lui Kepler, cu $a = 24 \text{ UA}$ și $M_S = 4 M_{Soare}$, dă $\approx 58,8$ ani. Căsuța de răspuns verifică valoarea recalculată.
 
 **c)** După eveniment, noua perioadă pentru OJ-20 este $T_{OJ-20} = 4 \times 1,25 = 5 \text{ ani}$. 
 Pentru a reveni în exact aceeași configurație, este necesar ca ambele planete să completeze un număr întreg de orbite. Intervalul de timp este cel mai mic multiplu comun al perioadelor lor:
 $$ \Delta t = \text{cmmmc}(5, 12) = 60 \text{ ani} $$
+
+**Notă:** punctul c) nu are căsuță de răspuns. Cei $60$ de ani din baremul oficial pornesc de la perioada greșită de $12$ ani a planetei AA-25. Cu perioada corectă, $\approx 58,8$ ani, și $5$ ani pentru OJ-20 nu există un multiplu comun mic, deci întrebarea nu are un răspuns simplu.
 
 **d)** Distanța se calculează folosind paralaxa:
 $$ d = \frac{1}{p} = \frac{1}{0,12} = 8,33 \text{ pc} $$

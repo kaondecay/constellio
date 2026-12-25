@@ -6,8 +6,8 @@ year: 2018
 round: Seniori
 topics: [Magnitudes, Planetary science, Radiation]
 difficulty: 4
-answer: a) $m \approx 17{,}9$; b) după $\approx 280$ ani, $m \approx 15{,}1$
-numericParts: [{"label": {"en": "a) Magnitude of Eris near aphelion", "ro": "a) Magnitudinea lui Eris aproape de afeliu"}, "value": 17.94, "unit": "mag", "toleranceAbs": 0.08}, {"label": {"en": "b) Time until the great opposition of Eris", "ro": "b) Timpul până la marea opoziție a lui Eris"}, "value": 280, "unit": "ani", "tolerance": 0.02}]
+answer: a) $m \approx 17{,}9$; b) după $\approx 280$ ani, $m \approx 13{,}8$ (baremul: $\approx 15{,}1$)
+numericParts: [{"label": {"en": "a) Magnitude of Eris near aphelion", "ro": "a) Magnitudinea lui Eris aproape de afeliu"}, "value": 17.94, "unit": "mag", "toleranceAbs": 0.08}, {"label": {"en": "b) Time until the great opposition of Eris", "ro": "b) Timpul până la marea opoziție a lui Eris"}, "value": 280, "unit": "ani", "tolerance": 0.02}, {"label": {"en": "b) Magnitude of Eris at the great opposition", "ro": "b) Magnitudinea lui Eris la marea opoziție"}, "value": 13.8, "unit": "mag", "toleranceAbs": 0.08}]
 ---
 
 ## Problem
@@ -34,8 +34,10 @@ $$\frac{\phi_{Eris}}{\phi_{Saturn}} = \frac{\alpha_{Eris}}{\alpha_{Saturn}}\left
 
 $$m_{max,Eris} = m_{min,Saturn} - 2{,}5\log\frac{\phi_{Eris}}{\phi_{Saturn}} \approx 17{,}9.$$
 
-**b)** Eris la periheliu: $r_{S-Er} = a_{Er}(1-e_{Er}) \approx 37{,}9$ UA, $r_{P-Er} = r_{S-Er} - r_{S-P} \approx 36{,}9$ UA. Conform baremului, Saturn este de cealaltă parte a Soarelui față de Pământ: $r_{P-Saturn} = r_{S-P} + r_{S-Saturn} = 10{,}58$ UA, iar $m_{Saturn} = m_{max,Saturn} = 1{,}47$. Rezultă $\phi_{Eris}/\phi_{Saturn} \approx 3{,}7\cdot10^{-6}$ și
+**b)** Eris la periheliu: $r_{S-Er} = a_{Er}(1-e_{Er}) \approx 37{,}9$ UA, $r_{P-Er} = r_{S-Er} - r_{S-P} \approx 36{,}9$ UA. Saturn este în opoziție, pe o orbită circulară, deci la aceeași distanță ca la a): $r_{P-Saturn} = 9{,}58 - 1 = 8{,}58$ UA, $m_{Saturn} = m_{min,Saturn} = -0{,}24$. Rezultă $\phi_{Eris}/\phi_{Saturn} \approx 2{,}4\cdot10^{-6}$ și
 
-$$m_{min,Eris} = m_{max,Saturn} - 2{,}5\log\frac{\phi_{Eris}}{\phi_{Saturn}} \approx 15{,}1.$$
+$$m_{min,Eris} = m_{min,Saturn} - 2{,}5\log\frac{\phi_{Eris}}{\phi_{Saturn}} \approx 13{,}8.$$
+
+**Notă:** baremul așază la b) Saturn de cealaltă parte a Soarelui față de Pământ, cu $r_{P-Saturn} = 10{,}58$ UA și $m_{max,Saturn} = 1{,}47$, de unde $m \approx 15{,}06$. Aceea este o conjuncție, nu opoziția din enunț. Verificare: între afeliu și periheliu, magnitudinea lui Eris scade cu $5\log\dfrac{97{,}5\cdot96{,}5}{37{,}9\cdot36{,}9} \approx 4{,}14$, adică de la $17{,}94$ la $13{,}80$, oricare ar fi poziția lui Saturn. Căsuța de răspuns verifică valoarea recalculată.
 
 Valorile numerice au fost recalculate pornind de la formulele din barem (baremul nu dă rezultatele numerice).

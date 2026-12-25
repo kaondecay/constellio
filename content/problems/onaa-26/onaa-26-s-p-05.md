@@ -45,5 +45,7 @@ Pentru Pământ: $f_\oplus = \left(\dfrac{6371}{696000}\right)^2 \approx 8{,}4\c
 $$t_{viz} = \frac{185{,}72^\circ}{9^\circ/\text{oră}} \approx 20{,}63\ \text{ore}.$$
 
 **e)** Raportul fluxurilor este $\dfrac{F_p}{F_*} = \dfrac{A\Phi}{8}\left(\dfrac{R_{sup}}{d}\right)^2$. La opoziție $\Phi = 1$ și $d \simeq a$:
-$$\frac{F_p}{F_*} = \frac{A}{8}\left(\frac{R_{sup}}{a}\right)^2 = 0{,}5\cdot\left(\frac{4000}{4{,}36\cdot 10^6}\right)^2 \approx 5{,}25\cdot 10^{-8} > 10^{-8},$$
+$$\frac{F_p}{F_*} = \frac{A}{8}\left(\frac{R_{sup}}{a}\right)^2 = \frac{0{,}5}{8}\cdot\left(\frac{4000}{4{,}36\cdot 10^6}\right)^2 \approx 5{,}25\cdot 10^{-8} > 10^{-8},$$
 deci planeta poate fi detectată direct.
+
+**Notă:** punctul e) nu are căsuță de răspuns, deoarece raportul depinde de convenția pentru lumina reflectată, pe care enunțul nu o precizează. Baremul folosește factorul $A/8$, fără justificare. Cu factorul uzual $A$ (albedo geometric) rezultă $4{,}2\cdot 10^{-7}$, iar cu $A/4$ (reflexie uniformă în toate direcțiile) $1{,}05\cdot 10^{-7}$. Concluzia (planeta este detectabilă) este aceeași.

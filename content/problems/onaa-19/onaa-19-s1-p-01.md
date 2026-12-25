@@ -49,6 +49,8 @@ Ordinea alinierilor: 1) Pământ – Mercur – Soare; 2) Pământ – Venus –
 
 (valorile au fost recalculate din perioadele date).
 
+**Notă:** punctul b) nu are căsuță de răspuns. Enunțul cere pozițiile planetelor în raport cu linia alinierii, iar baremul dă doar unghiurile parcurse de fiecare planetă de la momentul din figură. Pozițiile față de linie cer și unghiurile inițiale, care nu sunt date și trebuie măsurate pe figură; o diferență de $5^\circ$ la citire schimbă momentul alinierii cu Marte cu circa 11 zile și poziția lui Mercur față de linie cu circa $35^\circ$.
+
 **c)** Alinierea se repetă după o perioadă sinodică, $\dfrac{1}{T_{sin}} = \left|\dfrac{1}{T_{planetă}} - \dfrac{1}{T_{Pământ}}\right|$:
 
 $$T_{sin,Mercur} = 115{,}87\ \text{zile},\qquad T_{sin,Venus} = 583{,}8\ \text{zile},\qquad T_{sin,Marte} = 780{,}1\ \text{zile}.$$

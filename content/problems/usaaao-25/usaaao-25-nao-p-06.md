@@ -59,9 +59,9 @@ $$
 
 From the virial theorem $v = \sqrt{3GNm/(5R_f)}\approx 6.2$ km/s, and $n = 3N/(4\pi R_f^3)\approx 20\ \mathrm{pc^{-3}}$. With $m = M_\odot$ these give $\tau\approx 5\times10^{10}$ yr.
 
-**Note:** the official solution prints 1.3 Gyr, which does not follow from its own expression. Part (c) has no answer box, because the accepted expressions give very different times.
+An alternative accepted expression uses the radius $R_\star$ of a star in the gravitationally focused cross section, $\tau = v/(\pi GnmR_\star)$, which gives a far longer time, $\tau\approx 1\times10^{15}$ yr.
 
-An alternative accepted expression uses the radius $R_\star$ of a star in the gravitationally focused cross section, $\tau = v/(\pi GnmR_\star)$, which gives a far longer time, of order $10^{15}$ yr.
+**Note:** part (c) has no answer box, because the two accepted expressions give very different times, about $5\times10^{10}$ yr and $1\times10^{15}$ yr. The official solution prints 1.3 Gyr, which does not follow from its own expression.
 
 (d) $X+Y+Z = 1$, so $Y_\odot = 0.249$. For fully ionized gas each species has $\mu = A/(Z+1)$: $\frac12$ for H, $\frac43$ for He and about 2 for metals. Hence
 

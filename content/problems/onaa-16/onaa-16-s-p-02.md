@@ -71,4 +71,4 @@ $$x = r_{min}\sqrt[3]{\frac{M_B}{3M_A+M_B}},\qquad y = r_{min}\sqrt[3]{\frac{M_A
 
 Orbitele circulare stabile ale planetelor trebuie să aibă razele $r_{p,B} < x$ în jurul lui B și $r_{p,A} < y$ în jurul lui A (unde $y$ este distanța analogă față de A).
 
-*Notă a redactorilor:* baremul oficial publicat se încheie la deducerea condițiilor $r_A < y$, $r_B < x$ și nu dă valorile numerice finale la punctele c) și e); masele $M_A$ și $M_B$ nu sunt date în enunț.
+**Notă:** la a) are căsuță de răspuns doar excentricitatea; pentru $a$, $b$ și $i$ baremul folosește $\cos i = \sqrt{1-e^2}$, relație care nu are o justificare (înclinarea nu depinde de excentricitate). Punctele b) și e) nu au căsuțe de răspuns: anul depinde de acest $a$ și de masele $M_A$ și $M_B$, care nu sunt date în enunț, iar la e) sunt necesare aceleași mase. Baremul oficial publicat se încheie la deducerea condițiilor $r_A < y$, $r_B < x$ și nu dă valorile numerice finale la punctele c) și e).

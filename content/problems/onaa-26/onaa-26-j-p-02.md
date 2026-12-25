@@ -32,6 +32,8 @@ $$\varphi = \arctan\left(-\frac{\cos t}{\tan\delta}\right) = \arctan\left(-\frac
 **b)** Noua latitudine este $\varphi/2 = 27^\circ 35'$. Timpul petrecut sub orizont crește și este de $N$ ori mai mic decât ziua siderală:
 $$N = \frac{180^\circ}{180^\circ - \arccos\left(-\tan\delta\tan\frac{\varphi}{2}\right)} \approx 2{,}26\ \text{ori}.$$
 
+**Notă:** punctul b) nu are căsuță de răspuns. Enunțul întreabă cum se schimbă condițiile de observare și nu definește un raport; valoarea $2{,}26$ din barem este raportul dintre ziua siderală și timpul petrecut sub orizont. Același rezultat, spus altfel: steaua stă sub orizont circa $10{,}6$ ore siderale în loc de $8$, deci este vizibilă circa $13{,}4$ ore în loc de $16$.
+
 **c)** Raportul zi/noapte variază între extremele solstițiilor. Distanța zenitală a centrului Soarelui la apus este $z_s = 90^\circ 51'$ (include refracția de $35'$ și raza aparentă de $16'$), iar declinația Soarelui la solstiții este $\delta_{1,2} = \pm 23^\circ 26'$. Unghiurile orare de apus:
 $$t_s = \arccos\frac{\cos z_s - \sin\varphi\sin\delta}{\cos\varphi\cos\delta}:\quad t_{s1} \approx 8{,}709^h,\quad t_{s2} \approx 3{,}568^h.$$
 Raportul zi/noapte $N = \dfrac{2t_s}{24^h - 2t_s}$ ia valorile $N_1 = 2{,}646$ și $N_2 = 0{,}423$, deci $N \in [0{,}423;\,2{,}646]$.

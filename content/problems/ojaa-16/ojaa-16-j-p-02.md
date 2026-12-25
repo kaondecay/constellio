@@ -31,4 +31,6 @@ Folosind datele problemei, lungimea conului este de aproximativ $1.386.036$ km.
 **c.** Lungimea traseului pe orbită este produsul dintre viteză și timpul de tranzit (convertit în secunde):
 $$ L = v \cdot t = 1,02 \text{ km/s} \cdot (3 \cdot 3600 + 19,8 \cdot 60)\text{ s} \approx 12227,76 \text{ km} $$
 
+**Notă:** întrebarea „cu câte grade s-a deplasat Luna” nu are căsuță de răspuns: baremul nu dă niciun rezultat, iar enunțul nu dă distanța Pământ-Lună. Cu viteza unghiulară medie a Lunii ($360^\circ$ în 27,32 zile) rezultă circa $1,83^\circ$; cu distanța de la perigeu, circa $356.900$ km, rezultă circa $1,96^\circ$.
+
 **d.** Pământul se rotește în jurul Soarelui de la Vest la Est, la fel cum Luna se rotește în jurul Pământului (sens direct trigonometric). Din această cauză (dinamica relativă fiindcă viteza unghiulară proprie a Lunii este mai mare decât deplasarea umbrei), umbra Pământului va întâlni Luna inițial pe latura ei estică.
