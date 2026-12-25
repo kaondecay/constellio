@@ -98,6 +98,7 @@ function Privacy() {
               "privacy.account.google",
               "privacy.account.quiz",
               "privacy.account.solved",
+              "privacy.account.streak",
               "privacy.account.meta",
             ]}
           />

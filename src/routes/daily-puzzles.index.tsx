@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import { useEffect, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 
+import { StreakBadge } from "@/components/daily/StreakBadge";
 import { PageShell } from "@/components/PageShell";
 import { dailySeed } from "@/lib/constellio";
 import {
@@ -12,6 +13,7 @@ import {
   type Difficulty,
 } from "@/lib/dailyGames";
 import { DAILY_PUZZLES } from "@/lib/dailyPuzzles";
+import type { StreakGame } from "@/lib/dailyStreak";
 import { useI18n, type TKey } from "@/lib/i18n";
 import { useSkyClock } from "@/lib/skyClock";
 import { canonicalUrl } from "@/lib/seo";
@@ -106,6 +108,7 @@ function DailyPuzzlesHub() {
       <div className="grid gap-x-14 pt-6 lg:grid-cols-2 [&>*+*]:mt-20 lg:[&>*+*]:mt-0">
         <Plate
           id="constellio"
+          game="constellio"
           to="/daily-puzzles/constellio"
           fallbackTitle="Constellio"
           kind="daily.constellio.kind"
@@ -119,6 +122,7 @@ function DailyPuzzlesHub() {
         />
         <Plate
           id="messier-of-the-day"
+          game="motd"
           to="/daily-puzzles/messier-of-the-day"
           fallbackTitle="Messier of the Day"
           kind="daily.messier.kind"
@@ -224,6 +228,7 @@ const ACCENT: Record<Accent, { text: string; line: string }> = {
  */
 function Plate({
   id,
+  game,
   to,
   fallbackTitle,
   kind,
@@ -236,6 +241,7 @@ function Plate({
   unit,
 }: {
   id: string;
+  game: StreakGame;
   to: "/daily-puzzles/constellio" | "/daily-puzzles/messier-of-the-day";
   fallbackTitle: string;
   kind: TKey;
@@ -280,7 +286,7 @@ function Plate({
     <Link
       to={to}
       aria-labelledby={`plate-${id}-title plate-${id}-cta`}
-      aria-describedby={`plate-${id}-desc plate-${id}-log`}
+      aria-describedby={`plate-${id}-streak plate-${id}-desc plate-${id}-log`}
       onMouseMove={track}
       onMouseLeave={reset}
       style={{ "--px": 0, "--py": 0 } as CSSProperties}
@@ -298,12 +304,15 @@ function Plate({
       </figure>
 
       <p className={`eyebrow mt-8 max-w-xl ${colors.text} opacity-80`}>{t(kind)}</p>
-      <h2
-        id={`plate-${id}-title`}
-        className="mt-3 max-w-xl text-3xl font-semibold tracking-[-0.03em] text-foreground md:text-4xl"
-      >
-        {title}
-      </h2>
+      <div className="mt-3 flex max-w-xl items-center gap-3 md:gap-4">
+        <h2
+          id={`plate-${id}-title`}
+          className="min-w-0 text-3xl font-semibold tracking-[-0.03em] text-foreground md:text-4xl"
+        >
+          {title}
+        </h2>
+        <StreakBadge id={`plate-${id}-streak`} game={game} />
+      </div>
       <p
         id={`plate-${id}-desc`}
         className="mt-4 max-w-xl text-[15px] leading-relaxed text-muted-foreground"

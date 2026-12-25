@@ -14,6 +14,28 @@ export type Database = {
   }
   public: {
     Tables: {
+      daily_puzzle_wins: {
+        Row: {
+          day: string
+          game: string
+          user_id: string
+          won_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          day?: string
+          game: string
+          user_id: string
+          won_at?: string
+        }
+        Update: {
+          day?: string
+          game?: string
+          user_id?: string
+          won_at?: string
+        }
+        Relationships: []
+      }
       problem_completions: {
         Row: {
           completed_at: string
@@ -205,6 +227,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      daily_puzzle_record_win: {
+        Args: { p_day: string; p_game: string }
+        Returns: boolean
+      }
       quiz_record: {
         Args: {
           p_category: string

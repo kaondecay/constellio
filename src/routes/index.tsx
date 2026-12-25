@@ -212,7 +212,7 @@ function Home() {
 
 /**
  * Closing call to action: create an account (or log in) to keep progress.
- * Signed-in visitors get a way back to the problems instead. Held invisible
+ * Signed-in visitors get today's puzzles instead. Held invisible
  * until the session is known, so the wrong button never flashes.
  *
  * Open sky, no card: a gold orbit arc with a few stars rises over the
@@ -266,7 +266,7 @@ function AccountCta() {
           className="pointer-events-none absolute top-1/2 left-1/2 h-20 w-[125%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(255,197,71,0.11),rgba(255,197,71,0.03)_55%,transparent)] blur-md"
         />
         {signedIn ? (
-          <Link to="/problem-bank" className={goldPillLarge}>
+          <Link to="/daily-puzzles" className={goldPillLarge}>
             {t("home.account.continue")}
             <ArrowRight size={16} className="transition-transform group-hover:translate-x-0.5" />
           </Link>

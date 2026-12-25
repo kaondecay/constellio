@@ -33,6 +33,8 @@ import {
   puzzlePrimary,
 } from "@/components/daily/PuzzleControls";
 import { ResultPlate, Trail, type ResultRow } from "@/components/daily/ResultPlate";
+import { StreakBadge } from "@/components/daily/StreakBadge";
+import { useRecordDailyWin } from "@/lib/dailyStreakStore";
 import { useI18n } from "@/lib/i18n";
 import { canonicalUrl } from "@/lib/seo";
 
@@ -134,6 +136,10 @@ function Constellio() {
   useEffect(() => {
     if (status === "playing" && solvedPath) setStatus("won");
   }, [solvedPath, status]);
+
+  // `solvedPath` too: right after a difficulty switch the status can still be
+  // the other game's.
+  useRecordDailyWin("constellio", daily.key, status === "won" && solvedPath !== null);
 
   const perfect = !!solvedPath && stepsTaken === optimalLen;
 
@@ -249,16 +255,26 @@ function Constellio() {
           {t("game.tagline")}
         </p>
         {/* Constellation names keep the serif display face (Fraunces). */}
-        <h1 className="mt-2 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 font-serif text-xl leading-tight tracking-normal md:gap-x-5 md:text-[1.75rem]">
-          <span className="text-[color:var(--star-warm)]">{CONSTELLIO.names[puzzle.start]}</span>
-          <span aria-hidden="true" className="flex items-center">
-            <span className="size-1 rounded-full bg-[color:var(--star-warm)]/70" />
-            <span className="h-px w-8 border-t border-dashed border-white/25 md:w-12" />
-            <span className="size-1 rotate-45 border-t border-r border-[color:var(--star-cool)]/80" />
-          </span>
-          <span className="sr-only"> → </span>
-          <span className="text-[color:var(--star-cool)]">{CONSTELLIO.names[puzzle.target]}</span>
-        </h1>
+        {/* From md up the streak hangs off the heading, which stays centred. */}
+        <div className="mt-2 flex justify-center">
+          <div className="relative flex min-w-0 items-center gap-3">
+            <h1 className="flex min-w-0 flex-wrap items-center justify-center gap-x-4 gap-y-1 font-serif text-xl leading-tight tracking-normal md:gap-x-5 md:text-[1.75rem]">
+              <span className="text-[color:var(--star-warm)]">
+                {CONSTELLIO.names[puzzle.start]}
+              </span>
+              <span aria-hidden="true" className="flex items-center">
+                <span className="size-1 rounded-full bg-[color:var(--star-warm)]/70" />
+                <span className="h-px w-8 border-t border-dashed border-white/25 md:w-12" />
+                <span className="size-1 rotate-45 border-t border-r border-[color:var(--star-cool)]/80" />
+              </span>
+              <span className="sr-only"> → </span>
+              <span className="text-[color:var(--star-cool)]">
+                {CONSTELLIO.names[puzzle.target]}
+              </span>
+            </h1>
+            <StreakBadge game="constellio" className="md:absolute md:left-full md:ml-4" />
+          </div>
+        </div>
         <dl
           className={`mt-1.5 inline-flex items-center gap-x-4 ${mono} text-[10.5px] tracking-[0.2em] text-muted-foreground uppercase tabular-nums`}
         >

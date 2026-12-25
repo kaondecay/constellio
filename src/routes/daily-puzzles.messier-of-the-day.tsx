@@ -12,6 +12,7 @@ import {
   puzzlePrimary,
 } from "@/components/daily/PuzzleControls";
 import { ResultPlate, Trail } from "@/components/daily/ResultPlate";
+import { StreakBadge } from "@/components/daily/StreakBadge";
 import { Starfield } from "@/components/Starfield";
 import {
   EASY_MESSIERS,
@@ -29,6 +30,7 @@ import {
   type Difficulty,
   type MessierObject as M,
 } from "@/lib/dailyGames";
+import { useRecordDailyWin } from "@/lib/dailyStreakStore";
 import { useI18n } from "@/lib/i18n";
 import { canonicalUrl } from "@/lib/seo";
 
@@ -208,6 +210,8 @@ function MessierOfTheDay() {
     });
   }
 
+  useRecordDailyWin("motd", key, status === "won");
+
   const revealed = status === "forfeited" || status === "failed";
   const points = [
     ...guesses.map((g) => ({
@@ -263,9 +267,15 @@ function MessierOfTheDay() {
         <p className={`${mono} text-[10.5px] tracking-[0.28em] text-primary/80 uppercase`}>
           {t("messier.target")} · {t(difficulty === "easy" ? "game.easy" : "game.hard")}
         </p>
-        <h1 className="mt-3 font-[family-name:var(--font-display)] text-2xl font-semibold tracking-[-0.03em] text-baby-blue md:text-4xl">
-          {t("messier.title")}
-        </h1>
+        {/* From md up the streak hangs off the title, which stays centred. */}
+        <div className="mt-3 flex justify-center">
+          <div className="relative flex min-w-0 items-center gap-3">
+            <h1 className="min-w-0 font-[family-name:var(--font-display)] text-2xl font-semibold tracking-[-0.03em] text-baby-blue md:text-4xl">
+              {t("messier.title")}
+            </h1>
+            <StreakBadge game="motd" className="md:absolute md:left-full md:ml-4" />
+          </div>
+        </div>
         <dl
           className={`mt-4 inline-flex flex-wrap items-center justify-center gap-x-5 gap-y-2 ${mono} text-[10.5px] tracking-[0.2em] text-muted-foreground uppercase tabular-nums`}
         >

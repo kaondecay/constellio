@@ -57,7 +57,7 @@ const en = {
   "home.orbit.desc.resources": "Books and links we recommend, chapter by chapter",
   "home.orbit.desc.contact": "Questions, corrections or ideas? Write to us",
   "home.hero.headline": "Astronomy, reimagined to be",
-  "home.hero.headlineAccent": "modern, dynamic, and gamified.",
+  "home.hero.headlineAccent": "dynamic and gamified.",
   "home.hero.only": "only on",
   "home.hero.lede":
     "Dive into our dynamic astronomy olympiad archive, practice multiple-choice questions on quizzes, or try our daily observational puzzles!",
@@ -128,6 +128,8 @@ const en = {
   "daily.cta.resume": "Resume today's game",
   "daily.cta.review": "Review today's results",
   "daily.local": "Progress is kept in this browser and resets with the sky.",
+  "streak.done": "{game}: daily streak (UTC days): {n}. Today's puzzle is solved.",
+  "streak.pending": "{game}: daily streak (UTC days): {n}. Today is still pending: solve Easy or Hard.",
 
   "res.title": "Resources",
   "res.intro":
@@ -324,7 +326,7 @@ const en = {
   "credits.title": "Credits",
   "credits.icons.title": "Icon Credits",
   "privacy.title": "Privacy Policy",
-  "privacy.updated": "Last updated: December 22, 2026",
+  "privacy.updated": "Last updated: December 25, 2026",
   "privacy.intro":
     "Constellio is a free astronomy platform built by students. This page explains, in plain words, what we store about you and why. In short: we keep only what the site needs to work, and we never sell your data.",
   "privacy.who.title": "Who runs Constellio",
@@ -341,6 +343,7 @@ const en = {
   "privacy.account.quiz":
     "Your rated quiz rating and history: which questions you answered, whether you were right, how long you took and how your rating changed.",
   "privacy.account.solved": "The problems you mark as solved in the problem bank, with the date.",
+  "privacy.account.streak": "The days on which you solved each daily puzzle, for your streak.",
   "privacy.account.meta": "Basic account records, such as when your account was created and when you last signed in.",
   "privacy.browser.title": "Stored in your browser",
   "privacy.browser.lead":
@@ -696,7 +699,7 @@ const ro: Record<TKey, string> = {
   "home.orbit.desc.resources": "Cărți și resurse recomandate, pe capitole",
   "home.orbit.desc.contact": "Întrebări, corecturi sau idei? Scrie-ne",
   "home.hero.headline": "Astronomia, reimaginată să fie",
-  "home.hero.headlineAccent": "modernă, dinamică și gamificată.",
+  "home.hero.headlineAccent": "dinamică și gamificată.",
   "home.hero.only": "doar pe",
   "home.hero.lede":
     "Explorează arhiva noastră dinamică de olimpiade de astronomie, exersează întrebări grilă în quizuri sau încearcă puzzle-urile noastre zilnice de observație!",
@@ -768,6 +771,8 @@ const ro: Record<TKey, string> = {
   "daily.cta.resume": "Continuă jocul de azi",
   "daily.cta.review": "Vezi rezultatele de azi",
   "daily.local": "Progresul se păstrează în acest browser și se resetează odată cu cerul.",
+  "streak.done": "{game}: serie zilnică (zile UTC): {n}. Puzzle-ul de azi este rezolvat.",
+  "streak.pending": "{game}: serie zilnică (zile UTC): {n}. Azi nu este încă rezolvat: rezolvă modul Ușor sau Greu.",
 
   "res.title": "Resurse",
   "res.intro":
@@ -964,7 +969,7 @@ const ro: Record<TKey, string> = {
   "credits.title": "Credite",
   "credits.icons.title": "Credite pictograme",
   "privacy.title": "Politica de confidențialitate",
-  "privacy.updated": "Ultima actualizare: 22 decembrie 2026",
+  "privacy.updated": "Ultima actualizare: 25 decembrie 2026",
   "privacy.intro":
     "Constellio este o platformă gratuită de astronomie, construită de elevi. Pagina aceasta explică, pe înțelesul tuturor, ce date păstrăm despre tine și de ce. Pe scurt: păstrăm doar ce e necesar ca site-ul să funcționeze și nu îți vindem niciodată datele.",
   "privacy.who.title": "Cine se ocupă de Constellio",
@@ -981,6 +986,7 @@ const ro: Record<TKey, string> = {
   "privacy.account.quiz":
     "Ratingul și istoricul tău la quiz-ul cu rating: la ce întrebări ai răspuns, dacă ai răspuns corect, cât timp ți-a luat și cum s-a schimbat ratingul.",
   "privacy.account.solved": "Problemele pe care le marchezi ca rezolvate în banca de probleme, cu data.",
+  "privacy.account.streak": "Zilele în care ai rezolvat fiecare puzzle zilnic, pentru seria ta.",
   "privacy.account.meta": "Informații de bază despre cont, cum ar fi data creării și data ultimei conectări.",
   "privacy.browser.title": "Salvate în browserul tău",
   "privacy.browser.lead":
