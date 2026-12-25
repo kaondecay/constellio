@@ -6,7 +6,7 @@ year: 2019
 round: NAO
 topics: [Black Holes, Binaries and Variables]
 difficulty: 5
-answer: a) $e = 0.0265$, b) $a_1 = 9.23\times10^9$ m, c) $M \approx 12.1\,M_\odot$, d) $T_{peak} \approx 4.0\times10^6$ K, e) $r_{last} \approx 68$ km, f) $a_* \approx 0.6$
+answer: a) $e = 0.0265$, b) $a_1 = 9.23\times10^9$ m, c) $M \approx 12.1\,M_\odot$, d) $T_{peak} \approx 4.0\times10^6$ K, e) $r_{last} \approx 68$ km, f) $a_* \approx 0.6$ (e and f have no answer box: the statement's $r_{peak} = \eta r_{last}$ appears to be misprinted)
 numericParts: [{"label": {"en": "(a) Eccentricity", "ro": "(a) Excentricitatea"}, "value": 0.0265, "toleranceAbs": 6e-4}, {"label": {"en": "(b) Semi-major axis of the orbit of HDE 226868", "ro": "(b) Semiaxa mare a orbitei lui HDE 226868"}, "value": 9.23e9, "unit": "m", "tolerance": 0.01}, {"label": {"en": "(c) Mass of Cygnus X-1", "ro": "(c) Masa lui Cygnus X-1"}, "value": 12.1, "unit": "M_\\odot", "toleranceAbs": 0.15}, {"label": {"en": "(d) $T_{peak}$, using Wien's law for the wavelength", "ro": "(d) $T_{peak}$, cu legea lui Wien pentru lungimea de undă"}, "value": 4000000, "unit": "K", "range": [3450000, 4350000]}]
 ---
 
@@ -48,7 +48,9 @@ $$T_{color} = \frac{Eb}{hc} = 3.50\times10^6\text{ K}, \qquad T_{peak} = \frac{T
 
 **(e)** With $L = 2.2\times10^{30}$ W,
 $$r_{peak} = \frac{1}{T_{peak}^2}\sqrt{\frac{L}{4\pi\sigma}} = 108\text{ km}$$
-The relation in the statement, $r_{peak} = \eta r_{last}$, appears to be misprinted: it would put the temperature peak inside the inner edge of the disk, and would give $r_{last} = 171$ km, for which no spin with $|a_*| \le 1$ exists in part (f). The official solution uses $r_{last} = \eta r_{peak} = 68$ km, which is adopted here.
+The official solution then uses $r_{last} = \eta r_{peak} = 68$ km, which is adopted here.
+
+**Note:** the relation in the statement, $r_{peak} = \eta r_{last}$, appears to be misprinted: it would put the temperature peak inside the inner edge of the disk, and would give $r_{last} = 171$ km, for which no spin with $|a_*| \le 1$ exists in part (f). Parts (e) and (f) depend on this reading, so they have no answer box.
 
 **(f)** The official solution file stops at part (e). With $M = 12.1\,M_\odot$, $GM/c^2 = 17.9$ km, so $r_{isco}/(GM/c^2) = 3.80$. Then
 $$(2-a_*)^2 = 1 + \frac{(3.80-1)^2}{8.354} = 1.94$$

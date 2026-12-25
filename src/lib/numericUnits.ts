@@ -9,6 +9,8 @@
  *   meant: "KM" is km, but "MPA" could be mPa or MPa and is not read.
  * - Anything else is a unit of its own: it equals itself and never converts.
  *   So do "sidereal days", which must not pass for solar days, and magnitudes.
+ * - °C and K differ by an offset, applied only between two plain temperatures
+ *   ("17 °C" to K). Inside a compound unit (°C/km) a degree is a kelvin.
  */
 
 export function normaliseMinus(text: string) {
@@ -29,6 +31,7 @@ function readSuperscript(run: string) {
 export function normaliseInput(input: string) {
   return normaliseMinus(input)
     .replace(/[\u200b\u2060\ufeff]/g, "")
+    .replace(/A\u030a|\u212b/g, "Å")
     .replace(SUPERSCRIPT_RE, (run) => `^{${readSuperscript(run)}}`)
     .replace(/\{,\}/g, ",")
     .replace(/\\[,;:! ]/g, " ")
@@ -50,6 +53,8 @@ type Unit = { dims: Dimensions; factor: number };
  *   ly     9.4607304725808e15 m       exact, c × one Julian year
  *   pc     3.0856775814913673e16 m    exact, 648000/π AU, IAU 2015 B2
  *   yr     365.25 × 86400 s           Julian year
+ *   month  yr / 12 = 30.4375 d        so 6 months are exactly half a year
+ *   Å      1e-10 m, erg 1e-7 J        exact
  *   R☉     6.957e8 m, L☉ 3.828e26 W   nominal, IAU 2015 B3
  *   R⊕     6.3781e6 m                 nominal equatorial, IAU 2015 B3
  *   R_J    7.1492e7 m                 nominal equatorial, IAU 2015 B3
@@ -62,6 +67,8 @@ const AU = 1.495978707e11;
 const DAY = 86400;
 const YEAR = 365.25 * DAY;
 const DEGREE = Math.PI / 180;
+/** 0 °C in kelvins. */
+const ZERO_CELSIUS = 273.15;
 
 const LENGTH: Dimensions = { m: 1 };
 const MASS: Dimensions = { kg: 1 };
@@ -110,17 +117,22 @@ const PREFIXED: Record<string, Unit> = {
 
 const PLAIN: Record<string, Unit> = {
   AU: { dims: LENGTH, factor: AU },
+  Å: { dims: LENGTH, factor: 1e-10 },
   Rsun: { dims: LENGTH, factor: 6.957e8 },
   Rearth: { dims: LENGTH, factor: 6.3781e6 },
   Rjup: { dims: LENGTH, factor: 7.1492e7 },
   min: { dims: TIME, factor: 60 },
   h: { dims: TIME, factor: 3600 },
   d: { dims: TIME, factor: DAY },
+  month: { dims: TIME, factor: YEAR / 12 },
   t: { dims: MASS, factor: 1e3 },
   Msun: { dims: MASS, factor: 1.98841e30 },
   Mearth: { dims: MASS, factor: 5.97217e24 },
   Mjup: { dims: MASS, factor: 1.89812e27 },
+  erg: { dims: ENERGY, factor: 1e-7 },
   Lsun: { dims: POWER, factor: 3.828e26 },
+  // The size of a degree; convertUnit adds the offset of the scale.
+  degC: { dims: { K: 1 }, factor: 1 },
   rad: { dims: ANGLE, factor: 1 },
   deg: { dims: ANGLE, factor: DEGREE },
   arcmin: { dims: ANGLE, factor: DEGREE / 60 },
@@ -154,10 +166,13 @@ const WORDS = new Map<string, string>(
     "min mins minute minutes minut",
     "h hr hrs hour hours ora ore oră",
     "d day days zi zile",
+    "month months luna lună luni",
     "yr y year yrs years an ani",
     "m meter meters metre metres metru metri",
     "km kilometer kilometers kilometre kilometres kilometru kilometri",
     "AU ua",
+    "Å angstrom angstroms angstromi ångström ångströms",
+    "erg ergs ergi",
     "ly al",
     "pc parsec parsecs parseci",
     "mag mags magnitude magnitudes magnitudine magnitudini",
@@ -183,11 +198,16 @@ function symbolFor(name: string) {
   return WORDS.get(lower) ?? (SYMBOLS.has(name) ? name : (ANY_CASE.get(lower) ?? `?${lower}`));
 }
 
+/** The units under one slash: `/(kg K)`. */
+export const UNIT_GROUP_RE = /\/\s*\(([^()/]*)\)/g;
+
 /** `$\text{ km}$` → "km", `M_{\odot}` → "Msun", `''  per pixel` → "'' / pixel". */
 function plainUnit(raw: string) {
   return (
     normaliseInput(raw)
       .replace(/\$/g, " ")
+      // "\text{m}^{-2}\text{s}^{-1}" is two units, also without a space.
+      .replace(/([}\d])\s*\\(?:text|mathrm|rm)(?![a-z])/g, "$1 ")
       .replace(/\\(?:text|mathrm|rm)(?![a-z])/g, "")
       .replace(/\\odot|[⊙☉]/g, "sun")
       .replace(/\\oplus|⊕/g, "earth")
@@ -195,7 +215,11 @@ function plainUnit(raw: string) {
       .replace(/\\prime|′/g, "'")
       .replace(/″/g, "''")
       .replace(/\\mu(?![a-z])|µ/g, "μ")
-      .replace(/\\AA|\u212b/g, "å")
+      .replace(/\\AA(?![a-z])/gi, "Å")
+      .replace(/(?:deg(?:rees?)?|grade?)?\s*celsius(?!\p{L})/giu, " degC")
+      .replace(/(?:deg(?:rees?)?|grade?)\s*C(?!\p{L})/gu, " degC")
+      // "J/(kg K)" is J/kg/K.
+      .replace(UNIT_GROUP_RE, (_, group: string) => `/${group.trim().split(/[\s*]+/).join("/")}`)
       // A raised m is magnitudes: 1.58^m.
       .replace(/^\s*\^\s*\{?\s*m\s*\}?\s*$/, "mag")
       .replace(/light[\s-]years?|ani?[\s-]lumin[aă]/gi, "ly")
@@ -241,6 +265,8 @@ function sameDimensions(a: Dimensions, b: Dimensions) {
 export type UnitConversion = {
   /** Multiplies a value in the typed unit to give it in the expected one. */
   factor: number;
+  /** Added after the factor: 273.15 from °C to K, otherwise 0. Not for differences. */
+  offset: number;
   /** The two differ only in the case of a letter: "mpc" typed where Mpc is asked. */
   caseSlip: boolean;
 };
@@ -251,7 +277,7 @@ export type UnitConversion = {
  * which only "%" converts to.
  */
 export function convertUnit(typed: string, expected: string): UnitConversion | null {
-  const same = { factor: 1, caseSlip: false };
+  const same = { factor: 1, offset: 0, caseSlip: false };
   // The page's own spelling is always right, also "MJ" for M_J.
   const written = (raw: string) => raw.replace(/[\s$\\{}_]/g, "");
   if (written(typed) === written(expected)) return same;
@@ -262,8 +288,11 @@ export function convertUnit(typed: string, expected: string): UnitConversion | n
   // Magnitudes are shown as a raised m, which people type as a plain one.
   if (from.spelling === "m1" && to.spelling === "mag1") return same;
   if (!sameDimensions(from.dims, to.dims)) return null;
+  // Only a unit that is °C and nothing else has its zero elsewhere.
+  const zero = (unit: { spelling: string }) => (unit.spelling === "degC1" ? ZERO_CELSIUS : 0);
   return {
     factor: from.factor / to.factor,
+    offset: (zero(from) - zero(to)) / to.factor,
     caseSlip: from.spelling.toLowerCase() === to.spelling.toLowerCase(),
   };
 }

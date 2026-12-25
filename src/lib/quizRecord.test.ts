@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { clampRating, ratingChanges } from "./quizRating";
+import { applyRating, ratingChanges } from "./quizRating";
 
 // Execute the actual migration in isolated PostgreSQL, never in live user data.
 const sql = (name: string) => readFileSync(`drizzle/migrations/${name}`, "utf8");
@@ -45,6 +45,7 @@ beforeAll(async () => {
   await db.exec('DROP POLICY "read ratings" ON public.quiz_question_ratings; REVOKE SELECT ON public.quiz_question_ratings FROM authenticated;');
   await db.exec(sql("0007_authenticated_quiz_recording.sql"));
   await db.exec(sql("0009_quiz_forfeit_question.sql"));
+  await db.exec(sql("0010_quiz_min_user_rating.sql"));
   // Live Cloud has these grants, but no session policies: RLS must still hide answers.
   await db.exec("GRANT SELECT, UPDATE ON public.quiz_sessions TO authenticated");
   await db.query("INSERT INTO auth.users VALUES ($1), ($2)", [alice, bob]);
@@ -138,12 +139,53 @@ describe("authenticated quiz recording", () => {
     ["short-problems", 330, 1800, 1200, true],
     ["short-problems", 700, 1000, 1000, true],
     ["short-problems", 5, 1000, 1000, false],
+    ["general-knowledge", 5, 100, 100, false],
+    ["general-knowledge", 5, 105, 105, false],
+    ["general-knowledge", 5, 113, 113, false],
+    ["general-knowledge", 5, 100, 40, true],
+    ["short-problems", 5, 4999, 5000, true],
   ] as const)("matches existing scoring for %s at %ss, ratings %s/%s, correct=%s", async (category, seconds, userRating, questionRating, correct) => {
     await deal(alice, "test", category, category, seconds, userRating, questionRating);
     await signIn(alice);
     const result = await record("test", correct ? 1 : 0);
-    const expected = ratingChanges({ category, seconds: result.seconds, userRating, questionRating, correct });
-    expect(result).toMatchObject({ ...expected, correct, userRating: clampRating(userRating + expected.userDelta), questionRating: clampRating(questionRating + expected.questionDelta) });
+    expect(result).toMatchObject({ ...applyRating({ category, seconds: result.seconds, userRating, questionRating, correct }), correct });
+  });
+});
+
+describe("minimum player rating of 100", () => {
+  const stored = async (user = alice) => {
+    await db.exec("RESET ROLE");
+    return (await db.query<{ rating: number }>("SELECT rating FROM public.profiles WHERE id=$1", [user])).rows[0]?.rating;
+  };
+  it.each([[100, 100, 0], [105, 100, -5], [113, 101, -12]])("a wrong answer at %i leaves %i (%i)", async (before, after, delta) => {
+    await deal(alice, undefined, undefined, undefined, 5, before, before);
+    await signIn(alice);
+    expect(await record(undefined, 0)).toMatchObject({ correct: false, userRating: after, userDelta: delta });
+    expect(await stored()).toBe(after);
+    // The history holds the change that really happened.
+    expect((await db.query("SELECT user_delta FROM public.quiz_attempts")).rows).toEqual([{ user_delta: delta }]);
+  });
+  it("holds for End Quiz too", async () => {
+    await deal(alice, undefined, undefined, undefined, 5, 105, 105);
+    await signIn(alice);
+    const { rows } = await db.query<{ result: Result }>("SELECT public.quiz_forfeit_question('general-knowledge/test') AS result");
+    expect(rows[0]?.result).toMatchObject({ userRating: 100, userDelta: -5 });
+    expect(await stored()).toBe(100);
+  });
+  it("holds in the older service-role function", async () => {
+    await deal(alice, undefined, undefined, undefined, 5, 105, 105);
+    await db.exec("SET ROLE service_role");
+    await db.query("SELECT public.quiz_record($1,'general-knowledge/test','general-knowledge',1,false,5,-12,3)", [alice]);
+    expect(await stored()).toBe(100);
+  });
+  it("lifts players who are already below, and only them, also when run twice", async () => {
+    await db.query("UPDATE public.profiles SET rating = 40 WHERE id = $1", [alice]);
+    await db.exec(sql("0010_quiz_min_user_rating.sql"));
+    await db.exec(sql("0010_quiz_min_user_rating.sql"));
+    expect(await stored(alice)).toBe(100);
+    expect(await stored(bob)).toBe(1000);
+    await signIn(null, "anon");
+    await expect(record()).rejects.toThrow("permission denied");
   });
 });
 

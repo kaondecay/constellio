@@ -3,7 +3,7 @@ import { z } from "zod";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { Database } from "@/integrations/supabase/types";
-import { clampRating, ratingChanges, START_RATING, type QuizCategory } from "./quizRating";
+import { applyRating, clampUserRating, START_RATING, type QuizCategory } from "./quizRating";
 import {
   matchesFilters,
   practiceEligible,
@@ -167,7 +167,7 @@ function validateNext(input: NextInput) {
       seen: Array.isArray(h.seen) ? h.seen.filter((s) => typeof s === "string").slice(-5000) : [],
       rating:
         typeof h.rating === "number" && Number.isFinite(h.rating)
-          ? clampRating(Math.round(h.rating))
+          ? clampUserRating(Math.round(h.rating))
           : null,
     },
   };
@@ -488,24 +488,6 @@ export const forfeitQuestion = createServerFn({ method: "POST" })
     }
     return result === null ? null : answerResult.parse(result);
   });
-
-/**
- * The one place an answer turns into rating changes; the maths itself is
- * ratingChanges in quizRating.ts and is unchanged.
- *
- * TODO: rating will later combine the problem's stars (out of 5), its contest
- * (OJAA | ONAA) and a custom difficultyIndex. Change it here and in
- * quizRating.ts only.
- */
-function applyRating(input: Parameters<typeof ratingChanges>[0]) {
-  const { userDelta, questionDelta } = ratingChanges(input);
-  return {
-    userDelta,
-    questionDelta,
-    userRating: clampRating(input.userRating + userDelta),
-    questionRating: clampRating(input.questionRating + questionDelta),
-  };
-}
 
 // ---------------------------------------------------------------------------
 // Practice tests: unrated, a filtered set of OJAA/ONAA/USAAAO grile answered

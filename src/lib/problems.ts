@@ -5,7 +5,10 @@ export type Problem = ParsedProblem;
 
 export type ProblemListItem = ProblemSummary;
 
-/** Contests shown in the filter bar. Extend freely as the bank grows. */
+/**
+ * Contests shown in the filter bar and, without "Other", in the header's
+ * Problems menu (SiteNav). Extend freely as the bank grows.
+ */
 export const CONTESTS = [
   "IOAA",
   "IOAA Jr.",
@@ -14,6 +17,10 @@ export const CONTESTS = [
   "OJAA",
   "Other",
 ] as const;
+
+/** The olympiads themselves, without the catch-all "Other". */
+export const OLYMPIADS = CONTESTS.filter((c) => c !== "Other");
+export type Olympiad = (typeof OLYMPIADS)[number];
 
 export const FIRST_YEAR = 2007;
 export const LAST_YEAR = 2026;

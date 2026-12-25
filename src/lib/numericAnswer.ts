@@ -11,6 +11,9 @@
  *   (`numericUnits.ts`), or says why it can't.
  * - `checkNumericAnswer` grades it.
  *
+ * A temperature in °C typed for K (or the other way round) is shifted by
+ * 273.15. A temperature *change* must not be, so its box needs acceptAbs.
+ *
  * Frontmatter fields, one line each, all optional:
  *
  *   numericAnswer: 1.234e9        target; `none` turns the checker off
@@ -32,7 +35,13 @@
  * would be worse than none.
  */
 
-import { convertUnit, isPercent, normaliseInput, normaliseMinus } from "./numericUnits";
+import {
+  convertUnit,
+  isPercent,
+  normaliseInput,
+  normaliseMinus,
+  UNIT_GROUP_RE,
+} from "./numericUnits";
 
 /** How far from the target still counts; without any of these, ±10%. */
 export type NumericRules = {
@@ -101,7 +110,7 @@ const POWER_RE = /^\s*(?:\^|\*\*)\s*\{?\s*([+-]?\d+)\s*\}?/;
 /** Why a typed answer could not be read; each has its own hint on the page. */
 export type NumericInputProblem =
   | "empty"
-  /** Not one number: "5h 30min", "2+3", "1/0", "1.2.3", "NaN". */
+  /** Not one number: "2+3", "1/0", "1.2.3", "NaN", or "5h 30min" where no unit is shown. */
   | "invalid_format"
   /** Text after the number, on a problem that shows no unit ("%" is read). */
   | "unexpected_text"
@@ -147,6 +156,83 @@ const TYPED_POWER_RE = new RegExp(String.raw`^\s*\^\s*${EXPONENT_VALUE}`);
 /** A sign-less decimal, separators and all; `readDigits` checks the grouping. */
 const DIGITS_RE = /^(?:\d[\d.,' ]*|[.,]\d+)/;
 const PI_RE = /^(?:π|pi(?!\p{L}))/iu;
+/** `sqrt(2)`, `\sqrt{2}`, `√(2)` or `√2`, of a plain decimal. */
+const ROOT_RE =
+  /^(?:(?:\\?sqrt|√)\s*(?:\(\s*(\d+(?:[.,]\d+)?)\s*\)|\{\s*(\d+(?:[.,]\d+)?)\s*\})|√\s*(\d+(?:[.,]\d+)?))/i;
+
+/** π or a square root at the start of `text`, or null. */
+function takeConstant(text: string) {
+  const pi = PI_RE.exec(text);
+  if (pi) return { value: Math.PI, rest: text.slice(pi[0].length) };
+  const root = ROOT_RE.exec(text);
+  if (!root) return null;
+  const arg = (root[1] ?? root[2] ?? root[3]).replace(",", ".");
+  return { value: Math.sqrt(Number(arg)), rest: text.slice(root[0].length) };
+}
+
+/**
+ * "million", "de milioane", … between a number and its unit. Not "bilion",
+ * which is 10^12 in Romanian and easily taken for the English billion.
+ */
+const SCALE_RE =
+  /^\s*(?:de\s+)?(?:(thousand|mii)|(millions?|milion|milioane)|(billions?|miliard|miliarde))(?!\p{L})/iu;
+/** After a pure number: "36x", "36 de ori", or a year's "CE" (BCE is not read: its sign is open). */
+const NO_UNIT_RE = /^(?:[xX*]|times|ori|CE|AD|e\.\s?n\.|d\.\s?Hr\.)$/;
+
+const DECIMAL = String.raw`(\d+(?:[.,]\d+)?)\s*`;
+/** Each unit's name, its size in the last one, and its limit after a larger one. */
+const COMPOUNDS = [
+  {
+    base: "s",
+    sizes: [86400, 3600, 60, 1],
+    limits: [Infinity, 24, 60, 60],
+    pattern: new RegExp(
+      String.raw`^(?:${DECIMAL}(?:days?|zile|zi|d)\s*)?(?:${DECIMAL}(?:hours?|hrs?|or[aăe]|h)\s*)?` +
+        String.raw`(?:${DECIMAL}(?:minutes?|minut|mins?|m)\s*)?(?:${DECIMAL}(?:seconds?|secund[aăe]|sec|s))?$`,
+      "iu",
+    ),
+  },
+  {
+    base: "arcsec",
+    sizes: [3600, 60, 1],
+    limits: [Infinity, 60, 60],
+    pattern: new RegExp(
+      String.raw`^(?:${DECIMAL}(?:[°º˚∘]|degrees?|deg|grade?)\s*)?(?:${DECIMAL}(?:['′](?!')|arcminutes?|arcmin)\s*)?` +
+        String.raw`(?:${DECIMAL}(?:''|["″]|arcseconds?|arcsec))?$`,
+      "iu",
+    ),
+  },
+];
+
+/**
+ * "5h 30min 12s" or "4° 22' 10''" as one value in seconds or arcseconds. At
+ * least two parts, each with its unit; only the last may have decimals, and
+ * the later ones stay below 60 (24 hours). Anything else is null.
+ */
+function readCompound(text: string) {
+  const plain = text
+    .replace(/\\circ/g, "°")
+    .replace(/\\prime/g, "'")
+    .replace(/\^\s*\{?\s*((?:[a-z]+|[°'′″"]+))\s*\}?/gi, "$1 ")
+    .replace(/'\s+'/g, "''")
+    .trim();
+  for (const { base, sizes, limits, pattern } of COMPOUNDS) {
+    const parts = pattern.exec(plain)?.slice(1);
+    const given = parts?.flatMap((part, i) => (part === undefined ? [] : [i])) ?? [];
+    if (!parts || given.length < 2) continue;
+    const last = given[given.length - 1];
+    let value = 0;
+    for (const i of given) {
+      const n = Number(parts[i].replace(",", "."));
+      if (i !== last && /[.,]/.test(parts[i])) return null;
+      // Not "1'000''", which is 1000 with its thousands grouped.
+      if (i !== given[0] && (n >= limits[i] || /^\d{3}/.test(parts[i]))) return null;
+      value += n * sizes[i];
+    }
+    return { value, base };
+  }
+  return null;
+}
 
 /** Takes the digits at the start of `text`; null when they are not one number. */
 function takeDigits(text: string) {
@@ -188,7 +274,9 @@ function readDigits(raw: string): { digits: string; grouped: boolean } | null {
 /**
  * Reads a number typed by a visitor, without evaluating anything: a decimal,
  * scientific notation, a power of 10, a fraction of two decimals, or a simple
- * multiple/fraction of π, optionally after "m =" and before the expected unit.
+ * multiple/fraction of π or a square root, optionally after "m =" and before
+ * the expected unit. "27 million" and "36x" are read, and "5h 30min" or
+ * "4° 22'" on a box that asks for a time or an angle.
  *
  * The whole text must be understood. Leftovers are reported, never cut off:
  * "5h 30min" is not 5.
@@ -196,8 +284,13 @@ function readDigits(raw: string): { digits: string; grouped: boolean } | null {
  * `expectedUnit` is the unit the page shows beside the box (`NumericAnswer.unit`).
  * A typed unit of the same kind is converted to it; any other is rejected. A
  * box without a unit takes only "%": 84.8% is 0.848, and a bare 84.8 stays 84.8.
+ * `difference`: a change is asked, so 82 °C is 82 K (no offset between scales).
  */
-export function parseNumericInput(input: string, expectedUnit: string | null = null): NumericInput {
+export function parseNumericInput(
+  input: string,
+  expectedUnit: string | null = null,
+  { difference = false }: { difference?: boolean } = {},
+): NumericInput {
   const fail = (reason: NumericInputProblem): NumericInput => ({ ok: false, reason });
   const typed = String(input ?? "");
   if (!typed.trim()) return fail("empty");
@@ -210,9 +303,25 @@ export function parseNumericInput(input: string, expectedUnit: string | null = n
   if (sign) text = text.slice(1).trimStart();
   const signed = (n: number) => (sign === "-" ? -n : n);
 
+  const compound = readCompound(text);
+  if (compound) {
+    if (!expectedUnit) return fail("invalid_format");
+    const conversion = convertUnit(compound.base, expectedUnit);
+    if (!conversion) return fail("unit_mismatch");
+    return {
+      ok: true,
+      value: signed(compound.value) * conversion.factor,
+      thousandsValue: null,
+      fractionValue: null,
+      caseSlipValue: null,
+      unit: text.replace(/[\d.,\s]+/g, " ").trim(),
+    };
+  }
+
   let value: number;
   let thousandsValue: number | null = null;
   let rest: string;
+  let scalable = true;
 
   const first = takeDigits(text);
   if (first) {
@@ -220,8 +329,8 @@ export function parseNumericInput(input: string, expectedUnit: string | null = n
     value = Number(first.digits);
     const exp = TYPED_EXPONENT_RE.exec(rest);
     const power = first.digits === "10" ? TYPED_POWER_RE.exec(rest) : null;
-    const pi = /^\s*\*?\s*/.exec(rest)![0].length;
     if (exp || power) {
+      scalable = false;
       const match = (exp ?? power)!;
       const n = match.slice(1).find((g) => g !== undefined)!;
       const mantissa = exp ? first.digits : "1";
@@ -231,11 +340,11 @@ export function parseNumericInput(input: string, expectedUnit: string | null = n
       rest = rest.slice(match[0].length);
     } else {
       let grouped = first.grouped ? value * 1000 : null;
-      const piMatch = PI_RE.exec(rest.slice(pi));
-      if (piMatch) {
-        value *= Math.PI;
-        if (grouped !== null) grouped *= Math.PI;
-        rest = rest.slice(pi + piMatch[0].length);
+      const constant = takeConstant(rest.replace(/^\s*\*?\s*/, ""));
+      if (constant) {
+        value *= constant.value;
+        if (grouped !== null) grouped *= constant.value;
+        rest = constant.rest;
       }
       const over = divisor(rest);
       if (over) {
@@ -246,51 +355,74 @@ export function parseNumericInput(input: string, expectedUnit: string | null = n
       thousandsValue = grouped;
     }
   } else {
-    const pi = PI_RE.exec(text);
-    if (!pi) return fail("invalid_format");
-    value = Math.PI;
-    rest = text.slice(pi[0].length);
+    const constant = takeConstant(text);
+    if (!constant) return fail("invalid_format");
+    ({ value, rest } = constant);
     const over = divisor(rest);
     if (over) {
       value /= over.value;
       rest = over.rest;
     }
   }
+  const scale = scalable ? SCALE_RE.exec(rest) : null;
+  if (scale) {
+    const size = scale[1] ? 1e3 : scale[2] ? 1e6 : 1e9;
+    value *= size;
+    if (thousandsValue !== null) thousandsValue *= size;
+    rest = rest.slice(scale[0].length);
+  }
   if (!Number.isFinite(value)) return fail("invalid_format");
 
-  const unit = rest.trim().replace(/^\$([^$]*)\$$/, "$1").trim();
+  let unit = rest
+    .trim()
+    .replace(/^\$([^$]*)\$$/, "$1")
+    // Romanian counts "30 de zile"; a unit may stand in brackets: "5 (km/s)".
+    .replace(/^\s*de\s+(?=\p{L})/iu, "")
+    .replace(/^\(([^()]*)\)$|^\[([^[\]]*)\]$/, (_, round?: string, square?: string) => round ?? square ?? "")
+    .trim();
+  if (!expectedUnit && NO_UNIT_RE.test(unit)) unit = "";
   let factor = 1;
+  let offset = 0;
   let caseSlip = false;
   if (unit) {
-    if (!isUnitText(unit)) return fail("invalid_format");
+    const notThisUnit = expectedUnit ? "unit_mismatch" : "unexpected_text";
+    if (!isUnitText(unit.replace(UNIT_GROUP_RE, " $1"))) {
+      // Words with brackets, "5 stars (approx.)", are text after a number.
+      const words = /^[([]?\s*\p{L}/u.test(unit) && isUnitText(unit.replace(/[()[\]]/g, " ").trim());
+      return fail(words ? notThisUnit : "invalid_format");
+    }
     if (!expectedUnit && !isPercent(unit)) return fail("unexpected_text");
     const conversion = convertUnit(unit, expectedUnit ?? "");
     if (!conversion) return fail("unit_mismatch");
     ({ factor, caseSlip } = conversion);
+    if (!difference) offset = conversion.offset;
   }
   value = signed(value);
-  const converted = value * factor;
+  const converted = value * factor + offset;
   if (!Number.isFinite(converted)) return fail("invalid_format");
   return {
     ok: true,
     value: converted,
-    thousandsValue: thousandsValue === null ? null : signed(thousandsValue) * factor,
+    thousandsValue: thousandsValue === null ? null : signed(thousandsValue) * factor + offset,
     fractionValue: !unit && expectedUnit && isPercent(expectedUnit) ? value * 100 : null,
     caseSlipValue: caseSlip ? value : null,
     unit: unit || null,
   };
 }
 
-/** "/ 4" after a numerator. Dividing by 0 gives Infinity, which is rejected. */
+/** "/ 4" or "/ sqrt(2)" after a numerator. Dividing by 0 gives Infinity, which is rejected. */
 function divisor(text: string) {
-  const slash = /^\s*\/\s*(?=[\d.,])/.exec(text);
-  const number = slash && takeDigits(text.slice(slash[0].length));
+  const slash = /^\s*\/\s*/.exec(text);
+  if (!slash) return null;
+  const below = text.slice(slash[0].length);
+  if (ROOT_RE.test(below)) return takeConstant(below);
+  const number = takeDigits(below);
   return number && { value: Number(number.digits), rest: number.rest };
 }
 
 /** Could be a unit ("km", "M_\odot", "m/s^2", "°"), not more maths or another number. */
 function isUnitText(text: string) {
-  const withoutPowers = text.replace(/(\p{L}\}?)\^?(\{?)-?[1-9](\}?)(?![\d\p{L}.,])/gu, "$1");
+  const withoutPowers = text.replace(/(\p{L}(?:\}|\.(?=\^))?)\^?(\{?)-?[1-9](\}?)(?![\d\p{L}.,])/gu, "$1");
   return (
     !/^[*/]/.test(text) && !/[πΠ]/.test(text) && /^[\p{L}\s\\_{}^/°º˚∘⊙☉⊕′″"'%.*-]+$/u.test(withoutPowers)
     && !/(?:^|[^\p{L}])-|-(?!\p{L})/u.test(withoutPowers)
@@ -561,7 +693,8 @@ export function resolveNumericAnswer(
   return target && { ...target, ...rules };
 }
 
-const MAX_PARTS = 12;
+/** The longest list in the bank needs 18; the page shows one box per row. */
+const MAX_PARTS = 20;
 const PART_KEYS = ["label", "value", "unit", "tolerance", "toleranceAbs", "range", "acceptAbs"];
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
@@ -675,7 +808,7 @@ export type NumericCheck =
  * In the same way "750 mpc" (milliparsecs) for 750 Mpc is a question of units.
  */
 export function checkNumericAnswer(input: string, expected: NumericAnswer): NumericCheck {
-  const parsed = parseNumericInput(input, expected.unit);
+  const parsed = parseNumericInput(input, expected.unit, { difference: expected.acceptAbs });
   if (!parsed.ok) return { result: "invalid", reason: parsed.reason };
   const right = (value: number | null) => value !== null && accepts(expected, value);
   if (right(parsed.value) || right(parsed.fractionValue)) return { result: "correct" };

@@ -120,9 +120,6 @@ describe("parseNumericInput", () => {
 
   it("rejects what it does not fully understand instead of cutting it off", () => {
     for (const input of [
-      "5h 30min",
-      "5h30min",
-      "5h 3m",
       "2+3",
       "2-3",
       "2*3",
@@ -157,6 +154,10 @@ describe("parseNumericInput", () => {
       expect(read(input), input).toBe("invalid_format");
       // A unit on the page must not let them through either.
       expect(read(input, "h"), input).toBe("invalid_format");
+    }
+    // Hours and minutes need a box that asks for a time.
+    for (const input of ["5h 30min", "5h30min", "5h 3m"]) {
+      expect(read(input), input).toBe("invalid_format");
     }
     expect(read("")).toBe("empty");
     expect(read("  \u00a0")).toBe("empty");
@@ -312,6 +313,97 @@ describe("unit conversion", () => {
     ]);
   });
 
+  it("converts ångströms, ergs and months", () => {
+    expectConverted([
+      ["93548 Å", "$\\mu\\text{m}$", 9.3548],
+      ["5000 \u212b", "nm", 500],
+      ["5000 A\u030a", "nm", 500],
+      ["5000 \\AA", "nm", 500],
+      ["5000 angstrom", "nm", 500],
+      ["656 nm", "Å", 6560],
+      ["1e7 erg", "J", 1],
+      ["3.828e33 erg/s", "$L_\\odot$", 1],
+      ["1000 erg/s/cm^2", "W/m^2", 1],
+      ["1 J", "erg", 1e7],
+      // A month is a twelfth of a Julian year: 30.4375 days.
+      ["6 months", "years", 0.5],
+      ["6 luni", "ani", 0.5],
+      ["1 lună", "zile", 30.4375],
+      ["1 yr", "months", 12],
+    ]);
+    expect(read("5 Å", "s")).toBe("unit_mismatch");
+    expect(read("5 A", "nm")).toBe("unit_mismatch");
+    expect(read("5 erg", "W")).toBe("unit_mismatch");
+    expect(read("6 months", "km")).toBe("unit_mismatch");
+    expect(read("6 months", "$\\text{ sidereal days}$")).toBe("unit_mismatch");
+  });
+
+  it("converts fluxes, surface densities and dotted A.U.", () => {
+    for (const unit of ["$\\text{m}^{-2}\\text{s}^{-1}$", "$\\text{m}^{-2} \\text{s}^{-1}$", "1/m^2/s"]) {
+      if (unit !== "1/m^2/s") expectConverted([["6.4e10 cm^-2 s^-1", unit, 6.4e14]]);
+      expect(read("6.4e10 cm^-2", unit)).toBe("unit_mismatch");
+      expect(read("6.4e10 cm^-3 s^-1", unit)).toBe("unit_mismatch");
+    }
+    expectConverted([
+      ["6.4e10 cm⁻² s⁻¹", "$\\text{m}^{-2}\\text{s}^{-1}$", 6.4e14],
+      ["5 g/cm^2", "kg/m^2", 50],
+      ["5 kg/m²", "$\\text{kg/m}^2$", 5],
+      ["5 L☉/pc²", "$L_\\odot/\\text{kpc}^2$", 5e6],
+      ["5 M_sun yr^-1 kpc^-2", "$M_\\odot/\\text{yr}/\\text{kpc}^2$", 5],
+      ["5 M☉/an/kpc²", "$M_\\odot\\,\\text{yr}^{-1}\\,\\text{kpc}^{-2}$", 5],
+      ["5 AU/rad", "au/rad", 5],
+      ["1 pc/rad", "au/rad", 648000 / Math.PI],
+      ["3.1 A.U.^2/year", "$\\text{AU}^2/\\text{yr}$", 3.1],
+      ["3.1 U.A.²/an", "$\\text{AU}^2/\\text{yr}$", 3.1],
+    ]);
+    expect(read("5 kg/m^3", "kg/m^2")).toBe("unit_mismatch");
+    expect(read("5 L☉/kpc³", "$L_\\odot/\\text{kpc}^2$")).toBe("unit_mismatch");
+    expect(read("5 M☉/kpc²", "$M_\\odot/\\text{yr}/\\text{kpc}^2$")).toBe("unit_mismatch");
+    expect(read("5 AU", "au/rad")).toBe("unit_mismatch");
+    expect(read("3.1 A.U./year", "$\\text{AU}^2/\\text{yr}$")).toBe("unit_mismatch");
+  });
+
+  it("shifts between °C and K, for a temperature on its own", () => {
+    expectConverted([
+      ["17 °C", "K", 290.15],
+      ["-18,34 °C", "K", 254.81],
+      ["17 ^\\circ C", "$\\text{ K}$", 290.15],
+      ["17 deg C", "K", 290.15],
+      ["17 grade Celsius", "K", 290.15],
+      ["290.15 K", "°C", 17],
+      ["0.29015 kK", "°C", 17],
+      ["1 MK", "°C", 1e6 - 273.15],
+      ["17 °C", "°C", 17],
+      ["17 celsius", "°C", 17],
+      // Per kilometre or per watt, a degree is a kelvin.
+      ["6.5 °C/km", "K/km", 6.5],
+      ["6.5 K/km", "°C/km", 6.5],
+    ]);
+    expect(read("0 °C", "K")).toBe(273.15);
+    expect(read("17 °F", "K")).toBe("unit_mismatch");
+    expect(read("17 °", "K")).toBe("unit_mismatch");
+    expect(read("17 C", "K")).toBe("unit_mismatch");
+    expect(read("5 C/kg", "°C/kg")).toBe("unit_mismatch");
+
+    const check = (input: string, box: NumericAnswer) => checkNumericAnswer(input, box).result;
+    const kelvin = { value: 290, unit: "K", tolerance: 0.01 };
+    expect(check("17 °C", kelvin)).toBe("correct");
+    expect(check("290 °C", kelvin)).toBe("incorrect");
+    // The tolerance is that of the box, also close to 0 °C.
+    const celsius = { value: 0.5, unit: "°C", toleranceAbs: 1 };
+    expect(check("273.15 K", celsius)).toBe("correct");
+    expect(check("272 K", celsius)).toBe("incorrect");
+    expect(check("0.5 K", celsius)).toBe("incorrect");
+  });
+
+  it("does not shift a temperature change", () => {
+    const change = { value: 82, unit: "K", toleranceAbs: 1.2, acceptAbs: true };
+    expect(checkNumericAnswer("82 °C", change).result).toBe("correct");
+    expect(checkNumericAnswer("-82 °C", change).result).toBe("correct");
+    expect(checkNumericAnswer("-191.15 °C", change).result).toBe("incorrect");
+    expect(checkNumericAnswer("355 K", change).result).toBe("incorrect");
+  });
+
   it("does not convert sidereal days, magnitudes or unknown units", () => {
     expect(read("183 days", "$\\text{ sidereal days}$")).toBe("unit_mismatch");
     expect(read("183.5 sidereal days", "$\\text{ sidereal days}$")).toBe(183.5);
@@ -350,6 +442,155 @@ describe("unit conversion", () => {
       result: "invalid",
       reason: "unexpected_text",
     });
+  });
+});
+
+describe("other ways to type a number", () => {
+  it("reads hours, minutes and seconds where a time is asked", () => {
+    for (const [input, unit, value] of [
+      ["5h 30min", "h", 5.5],
+      ["5h30min", "ore", 5.5],
+      ["5 ore 30 minute", "h", 5.5],
+      ["4h 21m 7.2s", "h", 4 + 21 / 60 + 7.2 / 3600],
+      ["4^h 21^m 7,2^s", "h", 4 + 21 / 60 + 7.2 / 3600],
+      ["$4^{h} 21^{m}$", "h", 4.35],
+      ["t = 3 min 20 s", "s", 200],
+      ["2d 12h", "days", 2.5],
+      ["2 zile 12 ore", "h", 60],
+      ["5h 12s", "s", 18012],
+      ["-1h 30m", "h", -1.5],
+      ["0h 50m 52s", "min", 50 + 52 / 60],
+    ] as const) {
+      expect(read(input, unit), input).toBeCloseTo(value, 9);
+    }
+  });
+
+  it("reads degrees, minutes and seconds where an angle is asked", () => {
+    for (const [input, unit, value] of [
+      ["4° 1'", "°", 4 + 1 / 60],
+      ["21° 30' 15.9''", "$^\\circ$", 21 + 30 / 60 + 15.9 / 3600],
+      ["21°30′15,9″", "°", 21 + 30 / 60 + 15.9 / 3600],
+      ["21^\\circ 30^\\prime 15^{\\prime\\prime}", "°", 21 + 30 / 60 + 15 / 3600],
+      ['-16° 42\' 0"', "°", -16.7],
+      ["4 deg 30 arcmin", "°", 4.5],
+      ["39' 39''", "arcsec", 2379],
+      ["1° 30'", "rad", Math.PI / 120],
+    ] as const) {
+      expect(read(input, unit), input).toBeCloseTo(value, 9);
+    }
+    // An apostrophe that groups thousands stays one.
+    expect(read("1'000''", "arcsec")).toBe(1000);
+  });
+
+  it("does not guess at an incomplete or impossible one", () => {
+    for (const input of ["5h 30", "5h 75min", "5.5h 30min", "5h 30min 61s", "30min 5h", "1d 25h", "5h 5h"]) {
+      expect(read(input, "h"), input).toBe("invalid_format");
+    }
+    for (const input of ["4° 30", "4° 75'", "4.5° 30'", "4° 30' W"]) {
+      expect(read(input, "°"), input).toBe("invalid_format");
+    }
+    // 15° make an hour, but that is for the visitor to say.
+    expect(read("5h 30min", "°")).toBe("unit_mismatch");
+    expect(read("4° 30'", "h")).toBe("unit_mismatch");
+    expect(read("4° 30'", "°/h")).toBe("unit_mismatch");
+    expect(read("5h 30min", "$\\text{ sidereal days}$")).toBe("unit_mismatch");
+    expect(read("4° 30'")).toBe("invalid_format");
+    const box = { value: 4.25, unit: "h", tolerance: 0.01 };
+    expect(checkNumericAnswer("4h 15min", box).result).toBe("correct");
+    expect(checkNumericAnswer("4h 25min", box).result).toBe("incorrect");
+  });
+
+  it("reads number words before a unit, except the ambiguous bilion", () => {
+    for (const [input, unit, value] of [
+      ["27 milioane ani", "ani", 27e6],
+      ["27 de milioane de ani", "ani", 27e6],
+      ["1 milion de ani", "ani", 1e6],
+      ["27 million years", "Myr", 27],
+      ["13,8 miliarde de ani", "Gyr", 13.8],
+      ["13.8 billion years", "Gyr", 13.8],
+      ["80 mii de ani", "ani", 8e4],
+      ["27 milioane", "ani", 27e6],
+      ["27 milioane", null, 27e6],
+      ["1/2 million km", "km", 5e5],
+      ["30 de zile", "zile", 30],
+    ] as const) {
+      expect(read(input, unit), input).toBeCloseTo(value, 6);
+    }
+    expect(read("8,6 bilioane de ani", "ani")).toBe("unit_mismatch");
+    expect(read("27 milioane km", "ani")).toBe("unit_mismatch");
+    expect(read("2e7 million", "km")).toBe("unit_mismatch");
+    expect(read("27 mil", "ani")).toBe("unit_mismatch");
+    const box = { value: 27e6, unit: "ani", tolerance: 0.03 };
+    expect(checkNumericAnswer("27 mii de ani", box).result).toBe("incorrect");
+    expect(checkNumericAnswer("27 ani", box).result).toBe("incorrect");
+  });
+
+  it("reads square roots", () => {
+    expectValues([
+      ["1/sqrt(2)", Math.SQRT1_2],
+      ["1/\\sqrt{2}", Math.SQRT1_2],
+      ["1/√2", Math.SQRT1_2],
+      ["-1/√(2)", -Math.SQRT1_2],
+      ["sqrt(3)/2", Math.sqrt(3) / 2],
+      ["√2", Math.SQRT2],
+      ["2√3", 2 * Math.sqrt(3)],
+      ["2*sqrt(3)", 2 * Math.sqrt(3)],
+      ["sqrt(2,5)", Math.sqrt(2.5)],
+    ]);
+    expect(read("1/sqrt(2) km", "m")).toBeCloseTo(707.10678, 4);
+    for (const input of ["sqrt(-2)", "sqrt(1+1)", "sqrt(2", "sqrt 2", "1/2√3", "sqrt(2)+1", "1/sqrt(0)", "√2π", "cbrt(2)"]) {
+      expect(read(input), input).toBe("invalid_format");
+    }
+  });
+
+  it("reads 36x and a year's CE on a box without a unit", () => {
+    expectValues([
+      ["36x", 36],
+      ["36 ×", 36],
+      ["36X", 36],
+      ["36 times", 36],
+      ["36 de ori", 36],
+      ["1942 CE", 1942],
+      ["331 AD", 331],
+      ["331 e.n.", 331],
+      ["331 d.Hr.", 331],
+    ]);
+    expect(read("36x", "m")).toBe("unit_mismatch");
+    expect(read("36xy")).toBe("unexpected_text");
+    // −331, −330 or 331? Not guessed, and never graded as the year 331 CE.
+    for (const input of ["331 BCE", "331 BC", "331 î.Hr."]) {
+      expect(checkNumericAnswer(input, { value: 331, unit: null }), input).toEqual({
+        result: "invalid",
+        reason: "unexpected_text",
+      });
+    }
+  });
+
+  it("reads a unit in brackets, and answers odd words with a hint", () => {
+    expect(read("5 (km)", "km")).toBe(5);
+    expect(read("5 [km/s]", "km/s")).toBe(5);
+    expect(read("5 (m)", "km")).toBe(0.005);
+    expect(read("5 J/(kg K)", "$\\text{J}/\\text{kg}/\\text{K}$")).toBe(5);
+    expect(read("5 J/(kg·K)", "J kg^-1 K^-1")).toBe(5);
+    expect(read("5 J/(kg K)", "J/kg")).toBe("unit_mismatch");
+    for (const [input, unit, reason] of [
+      ["120 stars", null, "unexpected_text"],
+      ["120 (stars)", null, "unexpected_text"],
+      ["120 stars (approx.)", null, "unexpected_text"],
+      ["120 stele", null, "unexpected_text"],
+      ["120 (km)", null, "unexpected_text"],
+      ["6.4e14 neutrinos", "$\\text{m}^{-2}\\text{s}^{-1}$", "unit_mismatch"],
+      ["5 (kg)", "km", "unit_mismatch"],
+      ["5 km (approx.)", "km", "unit_mismatch"],
+      ["5 (km", "km", "unit_mismatch"],
+    ] as const) {
+      // The right number, but the text after it is never graded as wrong.
+      const value = Number.parseFloat(input);
+      expect(checkNumericAnswer(input, { value, unit }), input).toEqual({ result: "invalid", reason });
+    }
+    for (const input of ["5 (3)", "2(π+1)", "12 sin(30)", "5 ()3"]) {
+      expect(read(input, "km"), input).toBe("invalid_format");
+    }
   });
 });
 
@@ -511,7 +752,7 @@ describe("numericParts", () => {
     ]);
     expect(grade("5 kg", "5h 3m", "", "2 m")).toEqual([
       "unit_mismatch",
-      "invalid_format",
+      "unit_mismatch",
       "empty",
       "unexpected_text",
     ]);
@@ -519,6 +760,21 @@ describe("numericParts", () => {
       { result: "invalid", reason: "ambiguous_separator" },
     ]);
     expect(grade("5")).toEqual(["correct", "empty", "empty", "empty"]);
+  });
+
+  it("takes up to 20 parts", () => {
+    const field = (n: number) =>
+      JSON.stringify(Array.from({ length: n }, (_, i) => ({ label: `${i})`, value: i + 1 })));
+    const warn = vi.fn();
+    for (const n of [12, 13, 20]) {
+      const list = resolveNumericParts(field(n), warn)!;
+      expect(list).toHaveLength(n);
+      const inputs = list.map((p) => String(p.value));
+      expect(checkNumericParts(inputs, list).every((r) => r.result === "correct")).toBe(true);
+    }
+    expect(warn).not.toHaveBeenCalled();
+    expect(resolveNumericParts(field(21), warn)).toBeNull();
+    expect(warn.mock.lastCall?.[0]).toMatch(/more than 20 parts/);
   });
 
   it("rejects the whole field when any of it is wrong", () => {
@@ -900,7 +1156,7 @@ describe("reviewed checkers (audit bucket A)", () => {
     ["ioaa-14-10", ["4.94", "4.942", "4.946°", "4.95"], ["4.952", "4.827", "27.5"]],
     ["ioaa-19-12", ["65.8", "66", "4.198e5 km"], ["64.9", "1.1"]],
     // Units, signs, and a result that is very sensitive to rounding.
-    ["ioaa-07-07", ["3.1", "3.1 AU^2/year", "3.1 UA²/an"], ["0.99", "12.6"]],
+    ["ioaa-07-07", ["3.1", "3.1 AU^2/year", "3.1 UA²/an", "3.1 A.U.^2/year"], ["0.99", "12.6"]],
     ["ioaa-14-09", ["1.5", "-1.54", "1.54 mag"], ["1.19", "1.77", "4.1"]],
     ["ioaa-22-09", ["8.2", "8.28 days", "8.57"], ["4.1", "7.3"]],
     // Phase 4 batch B3b. Wrong: the other root of the sine, no K-correction, no
@@ -915,9 +1171,9 @@ describe("reviewed checkers (audit bucket A)", () => {
     // Ranges and constants the page leaves open; the key's own accepted years.
     ["ioaa-19-06", ["229", "250 m", "266"], ["426", "125"]],
     ["ioaa-19-14", ["9.72", "9.6", "9.88 mag"], ["11.6", "8.2"]],
-    ["ioaa-23-01", ["1941", "1942", "1943"], ["1940", "1944", "1859"]],
-    ["ioaa-25-02", ["331", "306", "340"], ["1694", "290"]],
-    ["ioaa-26-02", ["0.5", "1/2", "182.6 days"], ["1", "0.577", "6"]],
+    ["ioaa-23-01", ["1941", "1942 CE", "1943"], ["1940", "1944", "1859"]],
+    ["ioaa-25-02", ["331", "306", "331 CE"], ["1694", "290"]],
+    ["ioaa-26-02", ["0.5", "1/2", "182.6 days", "6 months", "6 luni"], ["1", "0.577", "6", "12 months"]],
   ])("%s", async (id, right, wrong) => {
     const target = await box(id);
     expect(target).not.toBeNull();
@@ -2054,6 +2310,7 @@ describe("reviewed checkers (audit bucket A)", () => {
       "onaa-25-s-p-07",
       [["-82.28", "-82,2 km/s"], ["82.3", "-100.6"]],
       [["100.57", "100,5 km/s"], ["-100.6", "82.3"]],
+      [["4.7", "4,80", "9.33e30 kg"], ["2.35", "5.4", "4.4"]],
       [["2.38", "2,43"], ["4.7", "1.19"]],
       [["2.32", "2,37"], ["2.03", "4.6"]],
       [["27", "29.19"], ["24", "13"]],
@@ -2067,7 +2324,7 @@ describe("reviewed checkers (audit bucket A)", () => {
     ],
     [
       "onaa-25-s-p-09",
-      [["14", "13,7"], ["287", "-18", "24"]],
+      [["14", "13,7", "287 K"], ["287", "-18", "24", "302 K"]],
       [["-32", "-32"], ["32", "241"]],
       [["29", "28,7"], ["302", "14"]],
     ],
@@ -3063,5 +3320,31 @@ describe("reviewed checkers (audit bucket A)", () => {
       result: "invalid",
       reason: "unit_mismatch",
     });
+  });
+
+  it("shifts °C to K only for temperatures, not for changes", async () => {
+    const root = "content/problems";
+    const { readdirSync, readFileSync } = await import("node:fs");
+    const celsius: string[] = [];
+    for (const dir of readdirSync(root, { withFileTypes: true })) {
+      if (!dir.isDirectory()) continue;
+      for (const file of readdirSync(`${root}/${dir.name}`)) {
+        const raw = readFileSync(`${root}/${dir.name}/${file}`, "utf8");
+        const line = /^numericParts: (.*)$/m.exec(raw)?.[1];
+        for (const part of (line && resolveNumericParts(line.trim())) || []) {
+          if (part.unit !== "K" && part.unit !== "°C") continue;
+          const name = `${file}: ${part.label.en}`;
+          if (/change|difference|increase|decrease|rise|drop|delta/i.test(part.label.en)) {
+            expect(part.acceptAbs, name).toBe(true);
+          }
+          // A percentage of a value in °C means nothing.
+          if (part.unit === "°C") {
+            expect(part.range ?? part.toleranceAbs, name).toBeDefined();
+            celsius.push(name);
+          }
+        }
+      }
+    }
+    expect(celsius).toHaveLength(6);
   });
 });

@@ -6,10 +6,20 @@ import { GlobalSearch } from "@/components/GlobalSearch";
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Wordmark } from "@/components/Wordmark";
 import { useI18n, type TKey } from "@/lib/i18n";
+import { OLYMPIADS, type Olympiad } from "@/lib/problems";
 
 /** `hash` jumps to that element id on the page (the router scrolls it into view). */
 type SubLink = { key: TKey; to: string; search?: Record<string, string>; hash?: string };
 type NavLink = { to: string; key: TKey; items?: SubLink[] };
+
+/** A label per olympiad: one added to the bank without it fails to compile. */
+const OLYMPIAD_KEYS: Record<Olympiad, TKey> = {
+  IOAA: "nav.contest.ioaa",
+  "IOAA Jr.": "nav.contest.ioaajr",
+  USAAAO: "nav.contest.usaaao",
+  ONAA: "nav.contest.onaa",
+  OJAA: "nav.contest.ojaa",
+};
 
 /**
  * Header links. Contact and Meet the team live in the footer (SiteFooter).
@@ -20,11 +30,11 @@ const LINKS: NavLink[] = [
   {
     to: "/problem-bank",
     key: "nav.problems",
-    items: [
-      { key: "nav.contest.ojaa", to: "/problem-bank", search: { contest: "OJAA" } },
-      { key: "nav.contest.onaa", to: "/problem-bank", search: { contest: "ONAA" } },
-      { key: "nav.contest.ioaa", to: "/problem-bank", search: { contest: "IOAA" } },
-    ],
+    items: OLYMPIADS.map((contest) => ({
+      key: OLYMPIAD_KEYS[contest],
+      to: "/problem-bank",
+      search: { contest },
+    })),
   },
   {
     to: "/quiz",
