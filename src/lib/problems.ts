@@ -1,4 +1,5 @@
 import type { ParsedProblem, ProblemSummary } from "./problemParse";
+import { isGrilaId } from "./quizChoices";
 
 /** A problem, parsed from its Markdown file in `content/problems/`. */
 export type Problem = ParsedProblem;
@@ -54,6 +55,11 @@ export const TOPICS = [
 
 export const PAGE_SIZE = 40;
 
+/** Multiple choice: a grilă id (`-g-`) or `mcq: true`, as on the problem page. */
+export function isMcqProblem(p: Pick<ProblemListItem, "id" | "mcq">) {
+  return p.mcq === true || isGrilaId(p.id);
+}
+
 export function difficultyLabel(stars: number) {
   return (
     ["Very easy", "Easy", "Medium", "Hard", "Very hard"][stars - 1] ?? "Medium"
@@ -73,6 +79,8 @@ export type ProblemBankSearch = {
   /** One round/category, matched exactly (it may contain commas, e.g. "Juniori, Seniori"). */
   round?: string;
   q?: string;
+  /** 1: multiple-choice problems are left out. Absent when off. */
+  nonmcq?: 1;
 };
 
 export type ProblemBankFilters = {
@@ -82,6 +90,7 @@ export type ProblemBankFilters = {
   difficulties: number[];
   round: string;
   search: string;
+  nonMcq: boolean;
 };
 
 function listOf(value: unknown): string[] {
@@ -107,6 +116,7 @@ export function parseProblemBankSearch(raw: Record<string, unknown>): ProblemBan
     difficulty: listOf(raw.difficulty).join(","),
     round: raw.round == null ? undefined : String(raw.round).trim() || undefined,
     q: raw.q == null ? undefined : String(raw.q),
+    nonmcq: String(raw.nonmcq) === "1" ? 1 : undefined,
   });
   return toProblemBankSearch(filters);
 }
@@ -132,6 +142,7 @@ export function readProblemBankFilters(search: ProblemBankSearch): ProblemBankFi
     difficulties: [...new Set(difficulties)],
     round: search.round ?? "",
     search: search.q ?? "",
+    nonMcq: search.nonmcq === 1,
   };
 }
 
@@ -147,5 +158,6 @@ export function toProblemBankSearch(f: ProblemBankFilters): ProblemBankSearch {
   if (difficulty !== undefined) out.difficulty = difficulty;
   if (f.round) out.round = f.round;
   if (f.search) out.q = f.search;
+  if (f.nonMcq) out.nonmcq = 1;
   return out;
 }

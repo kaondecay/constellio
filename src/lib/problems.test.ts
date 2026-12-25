@@ -1,9 +1,10 @@
-import { readdirSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { contestAndYearFromPath } from "./problemParse";
+import { contestAndYearFromPath, parseProblem, toSummary } from "./problemParse";
 import {
   CONTESTS,
   OLYMPIADS,
+  isMcqProblem,
   parseProblemBankSearch,
   readProblemBankFilters,
   toProblemBankSearch,
@@ -15,7 +16,7 @@ const bank = readdirSync("content/problems", { withFileTypes: true })
   .flatMap((d) =>
     readdirSync(`content/problems/${d.name}`)
       .filter((f) => f.endsWith(".md"))
-      .map((f) => ({ id: f, ...contestAndYearFromPath(`${d.name}/${f}`)! })),
+      .map((f) => ({ id: f, folder: d.name, ...contestAndYearFromPath(`${d.name}/${f}`)! })),
   );
 
 /** What the bank lists for a URL: contests and years, as in problem-bank.index.tsx. */
@@ -61,5 +62,43 @@ describe("contest filter", () => {
     const all = OLYMPIADS.join(",");
     expect(readProblemBankFilters(parseProblemBankSearch({ contest: all })).contests).toEqual(OLYMPIADS);
     expect(toProblemBankSearch(readProblemBankFilters({}))).toEqual({});
+  });
+});
+
+describe("Non-MCQ filter", () => {
+  const summaries = bank.map((p) => {
+    const file = `content/problems/${p.folder}/${p.id}`;
+    return toSummary(parseProblem(readFileSync(file, "utf8"), p.id.replace(/\.md$/, ""), file));
+  });
+  /** As problem-bank.index.tsx combines it with the contest filter. */
+  function shown(search: Record<string, unknown>) {
+    const { contests, nonMcq } = readProblemBankFilters(parseProblemBankSearch(search));
+    return summaries.filter(
+      (p) => (!contests.length || contests.includes(p.contest)) && !(nonMcq && isMcqProblem(p)),
+    );
+  }
+
+  it("is off by default, keeping both kinds and a clean URL", () => {
+    const all = shown({});
+    expect(all).toHaveLength(bank.length);
+    expect(all.some(isMcqProblem)).toBe(true);
+    expect(all.some((p) => !isMcqProblem(p))).toBe(true);
+    expect(toProblemBankSearch(readProblemBankFilters({}))).not.toHaveProperty("nonmcq");
+  });
+
+  it("leaves out grile and mcq: true files when on", () => {
+    const found = shown({ nonmcq: 1 });
+    expect(found.length).toBeGreaterThan(0);
+    expect(found.some(isMcqProblem)).toBe(false);
+    expect(found).toHaveLength(summaries.filter((p) => !isMcqProblem(p)).length);
+    expect(isMcqProblem({ id: "ioaajr-25-01", mcq: true })).toBe(true);
+    expect(parseProblemBankSearch({ nonmcq: "1" })).toEqual({ nonmcq: 1 });
+  });
+
+  it("intersects with the contest filter", () => {
+    const found = shown({ contest: "USAAAO", nonmcq: 1 });
+    expect(found.length).toBeGreaterThan(0);
+    expect(found.length).toBeLessThan(shown({ contest: "USAAAO" }).length);
+    expect(found.every((p) => p.contest === "USAAAO" && !isMcqProblem(p))).toBe(true);
   });
 });
