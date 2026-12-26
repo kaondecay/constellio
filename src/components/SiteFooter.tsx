@@ -6,13 +6,19 @@ import { Wordmark } from "@/components/Wordmark";
 import { CHANNELS } from "@/lib/contactChannels";
 import { useI18n } from "@/lib/i18n";
 
-/** Site-wide footer: contact channels and the way to the team page. */
+/**
+ * Site-wide footer: contact channels and the way to the team page, below a
+ * planet's curved gold rim (`.footer-horizon`, `.limb` in styles.css). It
+ * overlaps the bottom padding of the page, hence pointer-events.
+ */
 export function SiteFooter() {
   const { t } = useI18n();
 
   return (
-    <footer className="relative border-t border-white/[0.06] bg-background">
-      <div className="mx-auto grid max-w-7xl gap-10 px-5 py-10 md:grid-cols-[minmax(0,1fr)_auto] md:items-end md:px-8 md:py-12">
+    <footer className="footer-horizon pointer-events-none relative overflow-hidden">
+      <div aria-hidden="true" className="limb-glow" />
+      <div aria-hidden="true" className="limb" />
+      <div className="pointer-events-auto relative mx-auto grid max-w-7xl gap-8 px-5 pt-36 pb-8 min-[520px]:pt-44 md:grid-cols-[minmax(0,1fr)_auto] md:items-end md:gap-10 md:px-8">
         <div className="space-y-4">
           <Link to="/" className="inline-flex items-center gap-2" aria-label="Constellio, home">
             <CelestialMark className="mark-glow size-6 shrink-0 text-primary" />

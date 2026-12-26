@@ -1,8 +1,9 @@
 @import "tailwindcss" source(none);
 @source "../src";
 @import "tw-animate-css";
-/* Observatory type system: geometric sans for headings (Sora) and body
- * (Manrope), monospace (JetBrains Mono) for stats, dates and ratings. */
+/* Observatory type system: Archivo (below) for headings and body, monospace
+ * (JetBrains Mono) for stats, dates and ratings. Sora and Manrope are used
+ * only by the home hero (.hero-type). */
 @import "@fontsource-variable/sora";
 @import "@fontsource-variable/manrope";
 @import "@fontsource/jetbrains-mono/400.css";
@@ -11,6 +12,29 @@
  * constellation names in the Constellio game (header and hop trail). */
 @import "@fontsource/fraunces/400.css";
 @import "@fontsource/fraunces/500.css";
+
+/* Archivo (SIL OFL 1.1, see assets/fonts/archivo-OFL.txt) */
+@font-face {
+  font-family: "Archivo Variable";
+  src: url("./assets/fonts/archivo-latin-ext.woff2") format("woff2");
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
+}
+@font-face {
+  font-family: "Archivo Variable";
+  src: url("./assets/fonts/archivo-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
 
 /* The Constellio wordmark: the original Madelyn script, restored from before
  * the redesign. Used only for the brand name (nav, hero, sun emblem). */
@@ -38,8 +62,8 @@
  */
 
 @theme inline {
-  --font-display: "Sora Variable", "Manrope Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "Manrope Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Archivo Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Archivo Variable", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
   --font-script: "Madelyn", cursive;
   --font-serif: "Fraunces", ui-serif, Georgia, serif;
@@ -225,8 +249,25 @@
   h2,
   h3 {
     font-family: var(--font-display);
-    letter-spacing: -0.02em;
+    letter-spacing: -0.015em;
+    /* Archivo sets words closer than most display faces. */
+    word-spacing: 0.06em;
   }
+}
+
+/*
+ * The home hero's text column keeps its original faces (Sora headline, Manrope
+ * body); the rest of the site is Archivo. Redefining the two font variables
+ * here reaches the h1 rule and the var(--font-…) classes inside the column.
+ */
+.hero-type {
+  --font-display: "Sora Variable", "Manrope Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Manrope Variable", ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-sans);
+}
+/* The site-wide heading word-spacing is for Archivo only. */
+.hero-type h1 {
+  word-spacing: normal;
 }
 
 /*
@@ -409,6 +450,76 @@
   .sky-vignette.sky-home {
     background: radial-gradient(ellipse at center, transparent 70%, oklch(0.06 0.03 262 / 0.35) 100%);
   }
+}
+
+/*
+ * Footer horizon (SiteFooter.tsx): every page ends at a planet's edge seen
+ * from orbit, a very wide ellipse with a gold rim, brightest in the middle.
+ * The planet is the page background colour; the sky above it is the colour
+ * `.sky-base` ends on, faded in over the last 4rem of the page (the footer
+ * overlaps it by that much), so there is no seam.
+ */
+.footer-horizon {
+  margin-top: -4rem;
+  background: linear-gradient(transparent, oklch(0.115 0.018 270) 4rem);
+}
+.limb,
+.limb-glow::before {
+  position: absolute;
+  top: 6rem;
+  left: 50%;
+  width: max(190vw, 88rem);
+  height: 60rem;
+  translate: -50% 0;
+  border-radius: 50%;
+}
+.limb {
+  background: var(--background);
+}
+.limb-glow {
+  position: absolute;
+  inset: 0;
+  mask-image: radial-gradient(46rem 24rem at 50% 6rem, black 10%, transparent 100%);
+}
+.limb-glow::before {
+  content: "";
+  box-shadow:
+    0 -1px 0 0 oklch(0.9 0.11 88 / 0.95),
+    0 -2px 7px 0 oklch(0.83 0.13 90 / 0.55),
+    0 -9px 26px 2px oklch(0.6 0.12 62 / 0.3),
+    0 -26px 72px 6px oklch(0.4 0.1 262 / 0.34);
+}
+
+/*
+ * Header rim (SiteNav.tsx): the footer's gold rim drawn straight along the
+ * header's bottom edge, glow falling into the page. Warmer and a little
+ * narrower than `.limb-glow`: a straight 1px row holds its full strength,
+ * where the footer's curve softens it. The span reaches past the header so
+ * the mask does not cut the glow off.
+ */
+.header-rim {
+  position: absolute;
+  inset: 0 0 -8rem;
+  overflow: hidden;
+  pointer-events: none;
+  mask-image: radial-gradient(40rem 24rem at 50% 4rem, black 10%, transparent 100%);
+}
+.header-rim::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 4rem;
+  box-shadow:
+    0 1px 0 0 oklch(0.84 0.12 80 / 0.95),
+    0 2px 7px 0 oklch(0.75 0.13 74 / 0.55),
+    0 9px 26px 2px oklch(0.6 0.12 63 / 0.32),
+    0 26px 72px 6px oklch(0.28 0.06 268 / 0.36);
+}
+/* A practice test pins its own bar under the header: keep the bloom off it. */
+:root:has(main .sticky.top-16) .header-rim::before {
+  box-shadow:
+    0 1px 0 0 oklch(0.84 0.12 80 / 0.95),
+    0 2px 7px 0 oklch(0.75 0.13 74 / 0.45);
 }
 
 /*

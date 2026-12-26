@@ -101,7 +101,7 @@ function Home() {
         {/* Left: headline, signature, one-line lede, actions. Everything sits
             on one left edge so the lede and the buttons line up. */}
         <div
-          className={`${heroClass} max-w-xl`}
+          className={`hero-type ${heroClass} max-w-xl`}
           style={hero === "settle" ? { transitionDuration: `${HERO_FADE_MS}ms` } : undefined}
         >
           <h1 className="text-[2.6rem] leading-[1.04] font-semibold tracking-[-0.035em] text-balance text-foreground sm:text-[3.4rem] xl:text-[3.9rem]">
@@ -184,7 +184,7 @@ function Home() {
       {/* Mission: five ideas joined as a constellation */}
       <section
         aria-labelledby="mission-title"
-        className="relative mx-auto w-full max-w-6xl px-5 pt-10 pb-16 md:px-8 lg:pb-12"
+        className="relative mx-auto w-full max-w-6xl px-5 pt-10 pb-8 md:px-8 md:pb-10 lg:pb-0"
       >
         <div className="flex items-center gap-4">
           <Glint className="size-2.5 text-[#ffc547]/80" />
@@ -226,7 +226,7 @@ function AccountCta() {
   return (
     <section
       aria-labelledby="account-cta"
-      className={`relative mx-auto flex w-full max-w-6xl flex-col items-center px-5 pt-16 pb-20 text-center transition-opacity duration-500 md:px-8 md:pt-20 md:pb-24 ${
+      className={`relative mx-auto flex w-full max-w-6xl flex-col items-center px-5 pt-10 pb-16 text-center transition-opacity duration-500 md:px-8 md:pt-14 md:pb-20 lg:pt-10 ${
         ready ? "opacity-100" : "invisible opacity-0"
       }`}
     >
@@ -292,7 +292,10 @@ function CtaSky() {
     { x: 905, y: 211, r: 2.1 },
   ];
   return (
-    <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-x-0 -top-6 bottom-0 overflow-hidden lg:-top-10"
+    >
       {/* Warm glow behind the headline. */}
       <div className="absolute top-[20%] left-1/2 h-48 w-[min(36rem,100%)] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(255,190,80,0.06),transparent)]" />
       <svg

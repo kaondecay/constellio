@@ -285,10 +285,12 @@ export function SiteNav() {
     <header
       className={`z-40 h-16 ${
         isHome
-          ? "absolute inset-x-0 top-0 lg:fixed lg:border-b lg:border-white/[0.06] lg:bg-background/75 lg:backdrop-blur-md"
-          : "sticky top-0 border-b border-white/[0.06] bg-background/75 backdrop-blur-md"
+          ? "absolute inset-x-0 top-0 lg:fixed lg:bg-background/75 lg:backdrop-blur-md"
+          : "sticky top-0 bg-background/75 backdrop-blur-md"
       }`}
     >
+      {/* The footer's gold rim, straight, along the bottom edge. */}
+      <span aria-hidden="true" className="header-rim" />
       {/* Same container as the hero (max-w-7xl, px-5 md:px-8), so the logo and
           the right-hand controls line up with the content edges below. */}
       <div className="mx-auto flex h-full max-w-7xl items-center justify-between gap-4 px-5 md:px-8">

@@ -363,7 +363,7 @@ export function ConstellioGlobe(props: GlobeProps) {
       canvas.width = 512;
       canvas.height = 128;
       const ctx = canvas.getContext("2d")!;
-      ctx.font = "500 44px 'Sora Variable', 'Manrope Variable', sans-serif";
+      ctx.font = "500 44px 'Archivo Variable', sans-serif";
       ctx.fillStyle = color;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
@@ -480,7 +480,7 @@ export function ConstellioGlobe(props: GlobeProps) {
         canvas.width = 256;
         canvas.height = 96;
         const ctx = canvas.getContext("2d")!;
-        ctx.font = "600 44px 'Sora Variable', 'Manrope Variable', sans-serif";
+        ctx.font = "600 44px 'Archivo Variable', sans-serif";
         ctx.fillStyle = "#" + pt.color.toString(16).padStart(6, "0");
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";

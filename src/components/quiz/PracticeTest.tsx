@@ -147,6 +147,20 @@ export function PracticeTest() {
 
 // ---------------------------------------------------------------- setup
 
+/** One-line choice: options side by side in a hairline frame. */
+const segmentTrack =
+  "grid gap-0.5 rounded-[1.4rem] border border-white/[0.08] p-0.5 lg:rounded-full";
+const segmentCount = `${mono} text-[10.5px] tabular-nums opacity-60`;
+
+/** An option in a one-line choice (40px on touch, 34px with its frame on desktop). */
+function segment(on: boolean) {
+  return `inline-flex min-h-10 min-w-0 items-center justify-center gap-1.5 rounded-full border px-2 text-[13px] whitespace-nowrap transition duration-200 lg:min-h-7 ${focusRing} ${
+    on
+      ? "border-baby-blue/40 bg-baby-blue/[0.08] text-baby-blue"
+      : "border-transparent text-muted-foreground hover:bg-white/[0.04] hover:text-foreground"
+  }`;
+}
+
 function Setup({
   settings,
   onChange,
@@ -207,20 +221,33 @@ function Setup({
   }
 
   const testSize = customCount && available ? clampedCount() : size;
-  // One mono line that reads back the chosen test, like an observing plan.
-  const plan = [
-    `${testSize} ${t("pt.questionUnit")}`,
-    settings.contests.length === 0 ? t("pt.all") : settings.contests.join(" + "),
-    ...(settings.contests.length === 0 ? [String(settings.lang).toUpperCase()] : []),
-    chaptersText(settings.topics, t, lang),
-    settings.difficulties.length === 0
-      ? t("pt.all")
-      : settings.difficulties.map((d) => `${d}★`).join(" "),
-    settings.minutes === 0 ? t("pt.untimed") : t("pt.minutes", { n: settings.minutes }),
+  // The chosen test read back, one line per setting.
+  const plan: [string, string][] = [
+    [
+      t("pt.contest"),
+      settings.contests.length === 0 ? t("pt.all") : settings.contests.join(" + "),
+    ],
+    ...(settings.contests.length === 0
+      ? [[t("pt.lang"), String(settings.lang).toUpperCase()] as [string, string]]
+      : []),
+    [
+      t("pt.chapter"),
+      settings.topics.length === 0 ? t("pt.all") : chaptersText(settings.topics, t, lang),
+    ],
+    [
+      t("pt.difficulty"),
+      settings.difficulties.length === 0
+        ? t("pt.all")
+        : settings.difficulties.map((d) => `${d}★`).join(" "),
+    ],
+    [
+      t("pt.timer"),
+      settings.minutes === 0 ? t("pt.untimed") : t("pt.minutes", { n: settings.minutes }),
+    ],
   ];
 
   const fieldInput = (valid: boolean, invalidTone: "amber" | "red") =>
-    `${TAP} w-16 border-0 border-b bg-transparent px-0 py-1 text-center ${mono} text-sm text-foreground tabular-nums focus:ring-0 focus:outline-none ${
+    `h-10 w-16 border-0 border-b bg-transparent px-0 text-center ${mono} text-sm text-foreground tabular-nums focus:ring-0 focus:outline-none lg:h-8 ${
       valid
         ? "border-white/[0.15] focus:border-baby-blue/70"
         : invalidTone === "amber"
@@ -228,299 +255,350 @@ function Setup({
           : "border-[#fca5a5]/70"
     }`;
 
+  const anyDifficulty = settings.difficulties.length === 0;
+
   return (
     <section>
       <p className="max-w-2xl text-[15px] leading-relaxed text-muted-foreground">{t("pt.lead")}</p>
 
-      <dl className="mt-8 border-t border-white/[0.08]">
-        <Field label={t("pt.contest")}>
-          <button
-            type="button"
-            aria-pressed={settings.contests.length === 0}
-            onClick={() => set("contests", [])}
-            className={chip(settings.contests.length === 0)}
-          >
-            <span>{t("pt.all")}</span>
-            {pool ? (
-              <span className={`${mono} text-[10.5px] tabular-nums opacity-60`}>
-                {count({ contests: [] })}
-              </span>
-            ) : null}
-          </button>
-          {PRACTICE_CONTEST_LIST.map((c) => {
-            const on = settings.contests.includes(c);
-            return (
-              <button
-                key={c}
-                type="button"
-                aria-pressed={on}
-                onClick={() =>
-                  set("contests", toggleSelection(settings.contests, c, PRACTICE_CONTEST_LIST))
-                }
-                className={chip(on)}
+      {/* A slim form: one ruled line per setting. Stacked, the summary bar
+          sticks to the bottom of the screen; from lg up it is the right-hand
+          column. */}
+      <div className="mt-6 flex flex-col gap-5 lg:grid lg:grid-cols-[minmax(0,1fr)_14.5rem] lg:items-start lg:gap-x-8">
+        <dl className="border-t border-white/[0.08]">
+          <Field label={t("pt.contest")}>
+            <div className={`grid-cols-2 sm:grid-cols-4 ${segmentTrack}`}>
+              <ContestCell
+                on={settings.contests.length === 0}
+                n={count({ contests: [] })}
+                onClick={() => set("contests", [])}
               >
-                <span aria-hidden="true" className={`size-1.5 rounded-full ${contestStyle(c).dot}`} />
-                <span className={`${mono} text-[12.5px] tracking-wider`}>{c}</span>
-                {pool ? (
-                  <span className={`${mono} text-[10.5px] tabular-nums opacity-60`}>
-                    {count({ contests: [c] })}
-                  </span>
-                ) : null}
-              </button>
-            );
-          })}
-        </Field>
-
-        {settings.contests.length === 0 ? (
-          <Field label={t("pt.lang")}>
-            {QUIZ_LANGS.map((l) => (
-              <button
-                key={l}
-                type="button"
-                aria-pressed={settings.lang === l}
-                onClick={() => set("lang", l)}
-                className={chip(settings.lang === l)}
-              >
-                <span className={`${mono} text-[12.5px] tracking-wider`}>{l.toUpperCase()}</span>
-                {pool ? (
-                  <span className={`${mono} text-[10.5px] tabular-nums opacity-60`}>
-                    {count({ lang: l })}
-                  </span>
-                ) : null}
-              </button>
-            ))}
-          </Field>
-        ) : null}
-
-        <Field label={t("pt.chapter")}>
-          <ChapterPicker
-            value={settings.topics}
-            onChange={(topics) => set("topics", topics)}
-            countFor={(topics) => count({ topics })}
-          />
-        </Field>
-
-        <Field label={t("pt.difficulty")}>
-          <button
-            type="button"
-            aria-pressed={settings.difficulties.length === 0}
-            onClick={() => set("difficulties", [])}
-            className={chip(settings.difficulties.length === 0)}
-          >
-            {t("pt.all")}
-          </button>
-          {PRACTICE_DIFFICULTIES.map((d) => {
-            const on = settings.difficulties.includes(d);
-            return (
-              <button
-                key={d}
-                type="button"
-                aria-pressed={on}
-                aria-label={t(`pb.diff.${d}` as TKey)}
-                title={t(`pb.diff.${d}` as TKey)}
-                onClick={() =>
-                  set("difficulties", toggleSelection(settings.difficulties, d, PRACTICE_DIFFICULTIES))
-                }
-                className={chip(on)}
-              >
-                <span aria-hidden="true" className={`inline-flex items-center gap-1 ${mono} text-[12.5px] tabular-nums`}>
-                  {d}
-                  <Star size={11} strokeWidth={1.8} className={on ? "fill-current" : ""} />
-                </span>
-              </button>
-            );
-          })}
-        </Field>
-
-        <Field label={t("pt.questions")}>
-          {PRACTICE_COUNTS.map((n) => (
-            <button
-              key={n}
-              type="button"
-              aria-pressed={!customCount && settings.count === n}
-              onClick={() => {
-                setCustomCount(false);
-                set("count", n);
-              }}
-              className={`${chip(!customCount && settings.count === n)} ${mono} text-[12.5px] tabular-nums`}
-            >
-              {n}
-            </button>
-          ))}
-          <button
-            type="button"
-            aria-pressed={customCount}
-            onClick={() => {
-              setCustomCount(true);
-              setCountText(String(settings.count));
-            }}
-            className={chip(customCount)}
-          >
-            {t("pt.custom")}
-          </button>
-          {customCount ? (
-            <label className={`inline-flex items-center gap-2 text-sm text-muted-foreground ${reveal}`}>
-              <input
-                type="number"
-                inputMode="numeric"
-                min={1}
-                max={maxCount}
-                step={1}
-                autoFocus
-                value={countText}
-                onChange={(e) => {
-                  // No clamping while typing: only a whole number in range is taken live.
-                  setCountText(e.target.value);
-                  const n = Number(e.target.value);
-                  if (
-                    e.target.value.trim() !== "" &&
-                    Number.isInteger(n) &&
-                    n >= 1 &&
-                    n <= maxCount
-                  )
-                    set("count", n);
-                }}
-                onBlur={commitCount}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") commitCount();
-                }}
-                aria-invalid={!countInRange}
-                aria-label={t("pt.customCountLabel")}
-                className={fieldInput(countInRange, "amber")}
-              />
-              {t("pt.questionUnit")}
-              {!countInRange && available !== null && available > 0 ? (
-                <span className={`${mono} text-[11px] text-muted-foreground`}>
-                  {t("pt.customCountRange", { max: maxCount, n: clampedCount() })}
-                </span>
-              ) : null}
-            </label>
-          ) : null}
-        </Field>
-
-        <Field label={t("pt.timer")}>
-          {PRACTICE_TIMERS.map((m) => (
-            <button
-              key={m}
-              type="button"
-              aria-pressed={!custom && settings.minutes === m}
-              onClick={() => {
-                setCustom(false);
-                set("minutes", m);
-              }}
-              className={chip(!custom && settings.minutes === m)}
-            >
-              {m === 0 ? (
-                t("pt.untimed")
-              ) : (
-                <span className={`${mono} text-[12.5px] tabular-nums`}>{t("pt.minutes", { n: m })}</span>
-              )}
-            </button>
-          ))}
-          <button
-            type="button"
-            aria-pressed={custom}
-            onClick={() => {
-              setCustom(true);
-              if (customValid) set("minutes", Number(customText));
-            }}
-            className={chip(custom)}
-          >
-            {t("pt.custom")}
-          </button>
-          {custom ? (
-            <label className={`inline-flex items-center gap-2 text-sm text-muted-foreground ${reveal}`}>
-              <input
-                type="number"
-                inputMode="numeric"
-                min={1}
-                max={MAX_PRACTICE_MINUTES}
-                step={1}
-                autoFocus
-                value={customText}
-                onChange={(e) => {
-                  setCustomText(e.target.value);
-                  const m = Number(e.target.value);
-                  if (isValidMinutes(m) && m >= 1) set("minutes", m);
-                }}
-                aria-invalid={!customValid}
-                aria-label={t("pt.customLabel")}
-                className={fieldInput(customValid, "red")}
-              />
-              {t("pt.minUnit")}
-              {!customValid ? (
-                <span className={`text-xs ${WRONG}`}>
-                  {t("pt.customInvalid", { max: MAX_PRACTICE_MINUTES })}
-                </span>
-              ) : null}
-            </label>
-          ) : null}
-        </Field>
-      </dl>
-
-      {/* Launch: the readback of the test, its size and the one gold action */}
-      <div className="mt-8 grid gap-6 sm:grid-cols-[1fr_auto] sm:items-end" aria-live="polite">
-        <div className="min-w-0">
-          {loadFailed ? (
-            <p className={`text-sm ${WRONG}`}>{t("pt.loadError")}</p>
-          ) : available === null ? (
-            <p className={`${mono} text-[11px] tracking-[0.18em] text-muted-foreground uppercase`}>
-              {t("pt.counting")}
-            </p>
-          ) : available === 0 ? (
-            <p className="text-sm text-muted-foreground">{t("pt.none")}</p>
-          ) : (
-            <div className="flex flex-wrap items-end gap-x-10 gap-y-4">
-              <Readout
-                label={t("pt.matching")}
-                value={available}
-                tone="blue"
-                sub={available < settings.count ? t("pt.testSize", { n: available }) : undefined}
-              />
-              <div className="min-w-0">
-                <p className={monoLabel}>{t("pt.summary")}</p>
-                <p
-                  className={`mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1 ${mono} text-[12px] tracking-wide text-foreground/80 tabular-nums`}
+                {t("pt.all")}
+              </ContestCell>
+              {PRACTICE_CONTEST_LIST.map((c) => (
+                <ContestCell
+                  key={c}
+                  on={settings.contests.includes(c)}
+                  n={count({ contests: [c] })}
+                  dot={contestStyle(c).dot}
+                  onClick={() =>
+                    set("contests", toggleSelection(settings.contests, c, PRACTICE_CONTEST_LIST))
+                  }
                 >
-                  {plan.map((part, i) => (
-                    <span key={i} className="inline-flex items-center gap-x-2">
-                      {i > 0 ? (
-                        <span aria-hidden="true" className="text-muted-foreground/35">
-                          ·
-                        </span>
-                      ) : null}
-                      {part}
-                    </span>
-                  ))}
-                </p>
-              </div>
+                  {c}
+                </ContestCell>
+              ))}
             </div>
-          )}
-        </div>
-        <button
-          onClick={startTest}
-          disabled={busy || size === 0 || (custom && !customValid)}
-          className={btnPrimary}
-        >
-          {busy ? t("pt.preparing") : t("pt.start", { n: testSize })}
-          {!busy ? (
-            <ArrowRight
-              size={15}
-              aria-hidden="true"
-              className="transition-transform duration-200 group-hover:translate-x-0.5"
-            />
+          </Field>
+
+          {settings.contests.length === 0 ? (
+            <Field label={t("pt.lang")}>
+              <div className={`w-full grid-cols-2 sm:w-48 ${segmentTrack}`}>
+                {QUIZ_LANGS.map((l) => (
+                  <button
+                    key={l}
+                    type="button"
+                    aria-pressed={settings.lang === l}
+                    onClick={() => set("lang", l)}
+                    className={segment(settings.lang === l)}
+                  >
+                    {l.toUpperCase()}
+                    {pool ? (
+                      <span className={segmentCount}>{count({ lang: l })}</span>
+                    ) : null}
+                  </button>
+                ))}
+              </div>
+            </Field>
           ) : null}
-        </button>
+
+          <Field label={t("pt.chapter")}>
+            <ChapterPicker
+              value={settings.topics}
+              onChange={(topics) => set("topics", topics)}
+              countFor={(topics) => count({ topics })}
+            />
+          </Field>
+
+          <Field label={t("pt.difficulty")}>
+            <div className={`grid-cols-[1.3fr_repeat(5,minmax(0,1fr))] ${segmentTrack}`}>
+              <button
+                type="button"
+                aria-pressed={anyDifficulty}
+                onClick={() => set("difficulties", [])}
+                className={segment(anyDifficulty)}
+              >
+                {t("pt.all")}
+              </button>
+              {PRACTICE_DIFFICULTIES.map((d) => {
+                const on = settings.difficulties.includes(d);
+                const label = t(`pb.diff.${d}` as TKey);
+                return (
+                  <button
+                    key={d}
+                    type="button"
+                    aria-pressed={on}
+                    aria-label={label}
+                    title={label}
+                    onClick={() =>
+                      set(
+                        "difficulties",
+                        toggleSelection(settings.difficulties, d, PRACTICE_DIFFICULTIES),
+                      )
+                    }
+                    className={`${segment(on)} ${mono}`}
+                  >
+                    {d}
+                    <Star
+                      size={11}
+                      strokeWidth={1.75}
+                      aria-hidden="true"
+                      className={on ? "fill-current" : ""}
+                    />
+                  </button>
+                );
+              })}
+            </div>
+          </Field>
+
+          <Field label={t("pt.questions")}>
+            <div className={`grid-cols-[repeat(4,minmax(0,1fr))_minmax(0,1.6fr)] ${segmentTrack}`}>
+              {PRACTICE_COUNTS.map((n) => (
+                <button
+                  key={n}
+                  type="button"
+                  aria-pressed={!customCount && settings.count === n}
+                  onClick={() => {
+                    setCustomCount(false);
+                    set("count", n);
+                  }}
+                  className={`${segment(!customCount && settings.count === n)} ${mono}`}
+                >
+                  {n}
+                </button>
+              ))}
+              <button
+                type="button"
+                aria-pressed={customCount}
+                onClick={() => {
+                  setCustomCount(true);
+                  setCountText(String(settings.count));
+                }}
+                className={segment(customCount)}
+              >
+                {t("pt.custom")}
+              </button>
+            </div>
+            {customCount ? (
+              <label
+                className={`mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[13px] text-muted-foreground ${reveal}`}
+              >
+                <input
+                  type="number"
+                  inputMode="numeric"
+                  min={1}
+                  max={maxCount}
+                  step={1}
+                  autoFocus
+                  value={countText}
+                  onChange={(e) => {
+                    // No clamping while typing: only a whole number in range is taken live.
+                    setCountText(e.target.value);
+                    const n = Number(e.target.value);
+                    if (
+                      e.target.value.trim() !== "" &&
+                      Number.isInteger(n) &&
+                      n >= 1 &&
+                      n <= maxCount
+                    )
+                      set("count", n);
+                  }}
+                  onBlur={commitCount}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") commitCount();
+                  }}
+                  aria-invalid={!countInRange}
+                  aria-label={t("pt.customCountLabel")}
+                  className={fieldInput(countInRange, "amber")}
+                />
+                {t("pt.questionUnit")}
+                {!countInRange && available !== null && available > 0 ? (
+                  <span className={`${mono} text-[11px]`}>
+                    {t("pt.customCountRange", { max: maxCount, n: clampedCount() })}
+                  </span>
+                ) : null}
+              </label>
+            ) : null}
+          </Field>
+
+          <Field label={t("pt.timer")}>
+            <div className={`grid-cols-3 sm:grid-cols-[1.4fr_1fr_1fr_1fr_1.4fr] ${segmentTrack}`}>
+              {PRACTICE_TIMERS.map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  aria-pressed={!custom && settings.minutes === m}
+                  onClick={() => {
+                    setCustom(false);
+                    set("minutes", m);
+                  }}
+                  className={segment(!custom && settings.minutes === m)}
+                >
+                  {m === 0 ? t("pt.untimed") : t("pt.minutes", { n: m })}
+                </button>
+              ))}
+              <button
+                type="button"
+                aria-pressed={custom}
+                onClick={() => {
+                  setCustom(true);
+                  if (customValid) set("minutes", Number(customText));
+                }}
+                className={`${segment(custom)} max-sm:col-span-2`}
+              >
+                {t("pt.custom")}
+              </button>
+            </div>
+            {custom ? (
+              <label
+                className={`mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[13px] text-muted-foreground ${reveal}`}
+              >
+                <input
+                  type="number"
+                  inputMode="numeric"
+                  min={1}
+                  max={MAX_PRACTICE_MINUTES}
+                  step={1}
+                  autoFocus
+                  value={customText}
+                  onChange={(e) => {
+                    setCustomText(e.target.value);
+                    const m = Number(e.target.value);
+                    if (isValidMinutes(m) && m >= 1) set("minutes", m);
+                  }}
+                  aria-invalid={!customValid}
+                  aria-label={t("pt.customLabel")}
+                  className={fieldInput(customValid, "red")}
+                />
+                {t("pt.minUnit")}
+                {!customValid ? (
+                  <span className={`text-xs ${WRONG}`}>
+                    {t("pt.customInvalid", { max: MAX_PRACTICE_MINUTES })}
+                  </span>
+                ) : null}
+              </label>
+            ) : null}
+          </Field>
+        </dl>
+
+        <div className="contents lg:sticky lg:top-22 lg:block">
+          {/* The test being built: a card beside the options from lg up; below
+              that, a bar that stays in reach at the bottom of the screen. */}
+          <aside
+            aria-label={t("pt.summary")}
+            className="surface sticky bottom-3 z-20 flex items-center gap-4 p-3 pl-4 max-lg:border-white/[0.1] max-lg:bg-popover/95 max-lg:shadow-[0_24px_48px_-16px_rgba(0,0,0,0.7)] max-lg:backdrop-blur-xl lg:static lg:flex-col lg:items-stretch lg:p-4"
+          >
+            <div
+              aria-live="polite"
+              className="min-w-0 flex-1 text-[13px]"
+            >
+              {loadFailed ? (
+                <p className={WRONG}>{t("pt.loadError")}</p>
+              ) : available === null ? (
+                <p className="text-muted-foreground">{t("pt.counting")}</p>
+              ) : available === 0 ? (
+                <p className="text-muted-foreground">{t("pt.none")}</p>
+              ) : (
+                <>
+                  <h2 className={`${monoLabel} max-lg:sr-only`}>{t("pt.summary")}</h2>
+                  <p className="flex items-baseline gap-2 lg:mt-2.5">
+                    <span className={`${mono} text-2xl text-baby-blue tabular-nums lg:text-3xl`}>
+                      {testSize}
+                    </span>
+                    <span className="text-muted-foreground">{t("pt.questionUnit")}</span>
+                  </p>
+                  {available < settings.count ? (
+                    <p className="mt-0.5 text-xs text-muted-foreground lg:mt-1">
+                      {t("pt.testSize", { n: available })}
+                    </p>
+                  ) : null}
+                </>
+              )}
+            </div>
+            {available ? (
+              <dl className="order-last divide-y divide-white/[0.06] border-t border-white/[0.06] max-lg:hidden">
+                {plan.map(([label, value]) => (
+                  <PlanRow key={label} label={label}>
+                    {value}
+                  </PlanRow>
+                ))}
+                <PlanRow label={t("pt.matching")}>{available}</PlanRow>
+              </dl>
+            ) : null}
+            <button
+              onClick={startTest}
+              disabled={busy || size === 0 || (custom && !customValid)}
+              className={`${btnPrimary} shrink-0`}
+            >
+              {busy ? t("pt.preparing") : t("pt.start", { n: testSize })}
+              {!busy ? (
+                <ArrowRight
+                  size={15}
+                  aria-hidden="true"
+                  className="transition-transform duration-200 group-hover:translate-x-0.5"
+                />
+              ) : null}
+            </button>
+          </aside>
+        </div>
       </div>
     </section>
   );
 }
 
+/** One setting: its name in a narrow column, its control on the same line. */
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="grid gap-3 border-b border-white/[0.06] py-4 sm:grid-cols-[8.5rem_1fr] sm:items-center">
+    <div className="grid gap-x-6 gap-y-1.5 border-b border-white/[0.06] py-2.5 sm:grid-cols-[6.5rem_minmax(0,1fr)] sm:items-center lg:py-2">
       <dt className={monoLabel}>{label}</dt>
-      <dd className="flex flex-wrap items-center gap-2">{children}</dd>
+      <dd className="min-w-0">{children}</dd>
+    </div>
+  );
+}
+
+/** A contest and how many questions it brings with the other filters kept. */
+function ContestCell({
+  on,
+  n,
+  dot,
+  onClick,
+  children,
+}: {
+  on: boolean;
+  n: number | null;
+  dot?: string;
+  onClick: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <button type="button" aria-pressed={on} onClick={onClick} className={segment(on)}>
+      {dot ? (
+        <span
+          aria-hidden="true"
+          className={`size-1.5 rounded-full ${dot}`}
+        />
+      ) : null}
+      <span className={dot ? `${mono} tracking-wider` : ""}>{children}</span>
+      {n !== null ? <span className={segmentCount}>{n}</span> : null}
+    </button>
+  );
+}
+
+function PlanRow({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="flex items-baseline justify-between gap-5 py-1.5 text-[12.5px]">
+      <dt className="shrink-0 text-muted-foreground">{label}</dt>
+      <dd className="min-w-0 text-right text-foreground/85">{children}</dd>
     </div>
   );
 }
@@ -537,7 +615,7 @@ function chaptersText(
 }
 
 /**
- * Chapter choice: a pill that opens a floating list (night popover, hairline,
+ * Chapter choice: a slim pill that opens a floating list (night popover, hairline,
  * floating-menu shadow), each chapter with its Polar Blue question count.
  */
 function ChapterPicker({
@@ -559,11 +637,15 @@ function ChapterPicker({
     <PopoverPrimitive.Root open={open} onOpenChange={setOpen}>
       <PopoverPrimitive.Trigger
         aria-label={`${t("pt.chapter")}: ${chaptersText(value, t, lang)}`}
-        className={`group ${chip(!all)} pr-3 data-[state=open]:border-white/25`}
+        className={`group flex min-h-11 w-full items-center gap-1.5 rounded-full border px-4 text-[13px] transition duration-200 data-[state=open]:border-white/25 sm:w-72 lg:min-h-[2.125rem] ${focusRing} ${
+          all
+            ? "border-white/[0.08] text-foreground/85 hover:border-white/20 hover:text-foreground"
+            : "border-baby-blue/40 bg-baby-blue/[0.08] text-baby-blue"
+        }`}
       >
-        <span>{chaptersText(value, t, lang)}</span>
+        <span className="min-w-0 flex-1 truncate text-left">{chaptersText(value, t, lang)}</span>
         {current !== null ? (
-          <span className={`${mono} text-[10.5px] tabular-nums opacity-60`}>{current}</span>
+          <span className={segmentCount}>{current}</span>
         ) : null}
         <ChevronDown
           size={14}
