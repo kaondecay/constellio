@@ -713,8 +713,8 @@ const en = {
   "gym.mes.help.1": "The showpieces beside famous figures: M42, M45, M31, M13, M44, M57.",
   "gym.mes.help.2": "Adds bright clusters, nebulae and galaxies, mostly in constellations from the first two constellation tiers.",
   "gym.mes.help.3": "Adds the rest of the sky away from crowded fields, such as M3, M5, M46, M64 and M83.",
-  "gym.mes.help.4": "Adds faint objects and close companions such as M32 and M110, and a few landmarks of the Virgo Cluster.",
-  "gym.mes.help.5": "The full catalogue: tight Virgo Cluster groups, low Sagittarius globulars, and the oddities M40 and M73.",
+  "gym.mes.help.4": "Adds faint objects and close companions such as M32 and M110, and the double star M40.",
+  "gym.mes.help.5": "The full catalogue: the Virgo Cluster galaxies, low Sagittarius globulars, and the four-star oddity M73.",
   "gym.mixed": "Mixed",
   "gym.mixed.plus": "or your own mix",
   "gym.mes.mixed.help":
@@ -1542,8 +1542,8 @@ const ro: Record<TKey, string> = {
   "gym.mes.help.1": "Vedetele de lângă figurile celebre: M42, M45, M31, M13, M44, M57.",
   "gym.mes.help.2": "Adaugă roiuri, nebuloase și galaxii strălucitoare, mai ales din constelațiile primelor două niveluri.",
   "gym.mes.help.3": "Adaugă restul cerului din afara câmpurilor aglomerate, de exemplu M3, M5, M46, M64 și M83.",
-  "gym.mes.help.4": "Adaugă obiecte slabe și companioni apropiați, precum M32 și M110, plus câteva repere din roiul Virgo.",
-  "gym.mes.help.5": "Catalogul complet: grupurile strânse din roiul Virgo, roiurile globulare joase din Sagittarius și ciudățeniile M40 și M73.",
+  "gym.mes.help.4": "Adaugă obiecte slabe și companioni apropiați, precum M32 și M110, plus steaua dublă M40.",
+  "gym.mes.help.5": "Catalogul complet: galaxiile din roiul Virgo, roiurile globulare joase din Sagittarius și M73, o ciudățenie din patru stele.",
   "gym.mixed": "Mixt",
   "gym.mixed.plus": "sau propria ta listă",
   "gym.mes.mixed.help":

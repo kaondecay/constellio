@@ -43,19 +43,15 @@ const MESSIERS_ADDED: Record<SkyGymTier, number[]> = {
   // Bright objects in constellations from the first two tiers, plus M11 and
   // M16, famous ones just outside them (Scutum and Serpens).
   2: [2, 4, 6, 7, 10, 11, 12, 15, 16, 17, 20, 22, 33, 34, 35, 36, 37, 38, 39, 41, 52, 67, 92, 101],
-  // The rest of the sky away from the crowded fields.
+  // The rest of the sky away from the crowded fields, and M43 (0.13° from M42).
   3: [
-    3, 5, 9, 14, 19, 23, 24, 25, 29, 30, 46, 47, 48, 50, 53, 56, 62, 63, 64, 65, 66, 71, 76, 77, 78,
-    79, 80, 83, 94, 97, 103, 106,
+    3, 5, 9, 14, 19, 23, 24, 25, 29, 30, 43, 46, 47, 48, 50, 53, 56, 62, 63, 64, 65, 66, 71, 76, 77,
+    78, 79, 80, 83, 94, 97, 103, 106,
   ],
-  // Faint objects and companions, one or two landmarks of the Virgo Cluster.
-  4: [
-    18, 21, 26, 28, 32, 49, 55, 61, 68, 72, 74, 75, 85, 87, 93, 95, 96, 100, 102, 105, 107, 108,
-    109, 110,
-  ],
-  // Tight Virgo and Coma galaxies, low Sagittarius globulars, M43 (0.13° from
-  // M42) and the two oddities M40 (a double star) and M73 (four stars).
-  5: [40, 43, 54, 58, 59, 60, 69, 70, 73, 84, 86, 88, 89, 90, 91, 98, 99],
+  // Faint objects and companions, and M40 (a double star).
+  4: [18, 21, 26, 28, 32, 40, 55, 68, 72, 74, 75, 93, 95, 96, 102, 105, 107, 108, 109, 110],
+  // The Virgo Cluster, low Sagittarius globulars and M73 (four stars).
+  5: [49, 54, 58, 59, 60, 61, 69, 70, 73, 84, 85, 86, 87, 88, 89, 90, 91, 98, 99, 100],
 };
 
 /** What a tier adds to the one below it. */

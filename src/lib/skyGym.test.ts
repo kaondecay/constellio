@@ -85,7 +85,7 @@ describe("Sky Gym tiers", () => {
   it("keeps the published sizes", () => {
     const sizes = (mode: SkyGymMode) => SKY_GYM_TIERS.map((t) => tierIds(mode, t).length);
     expect(sizes("constellations")).toEqual([14, 33, 55, 72, 88]);
-    expect(sizes("messiers")).toEqual([13, 37, 69, 93, 110]);
+    expect(sizes("messiers")).toEqual([13, 37, 70, 90, 110]);
   });
 
   it("knows the type and the host constellation of every Messier object", () => {
@@ -413,10 +413,10 @@ describe("Mixed", () => {
   });
 
   it("reports missed objects under their own tier", () => {
-    const questions = session(["M31", "M32", "M40"]);
+    const questions = session(["M31", "M32", "M73"]);
     const { missed } = summarize(questions, []);
     expect(Object.fromEntries(missed.map((m) => [m.target, homeTier("messiers", m.target)]))).toEqual(
-      { M31: 1, M32: 4, M40: 5 },
+      { M31: 1, M32: 4, M73: 5 },
     );
     expect(
       breakdown(questions, [], SKY_GYM_TIERS, (id) => homeTier("messiers", id)),

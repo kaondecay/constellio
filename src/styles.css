@@ -447,11 +447,14 @@
  * tall). Laptop palette and base, laid out as distinct pools down the page,
  * placed in px from the top (where the content sits) and sized in vw/px so
  * none stretches with the page: violet top right, amber low left by the
- * hero's buttons, the indigo focus glow behind the solar system, then violet
- * and amber again beside the mission list. Each reaches ~75% across from its
- * edge and fades out before the next, so dark sky shows between them, and
- * each is a touch stronger than on laptops. The inline `--sky-focus` is left
+ * hero's buttons, the indigo focus glow behind the solar system, then light
+ * blue and amber beside the mission list. The inline `--sky-focus` is left
  * out here: sized in % of this tall page it became a ~1500px blob.
+ *
+ * The mission pair is airglow, not pools: centred just off-screen so no bright
+ * core shows, with a bell-shaped falloff that reaches 0 at 94%, above the
+ * page's end (~2500px). Only their faint tails meet, so blue and amber never
+ * mix to green.
  */
 @media (max-width: 767.98px) {
   .sky-base.sky-home {
@@ -459,8 +462,8 @@
       radial-gradient(100vw 380px at 100% 60px, oklch(0.52 0.13 300 / 0.32) 0%, oklch(0.52 0.13 300 / 0.16) 40%, transparent 76%),
       radial-gradient(105vw 380px at 0% 640px, oklch(0.6 0.12 62 / 0.3) 0%, oklch(0.6 0.12 62 / 0.15) 40%, transparent 76%),
       radial-gradient(110vw 400px at 50% 900px, oklch(0.34 0.09 262 / 0.6) 0%, oklch(0.34 0.09 262 / 0.3) 40%, transparent 76%),
-      radial-gradient(105vw 400px at 100% 1480px, oklch(0.52 0.13 300 / 0.34) 0%, oklch(0.52 0.13 300 / 0.17) 40%, transparent 76%),
-      radial-gradient(105vw 400px at 0% 2120px, oklch(0.6 0.12 62 / 0.3) 0%, oklch(0.6 0.12 62 / 0.15) 40%, transparent 76%),
+      radial-gradient(135vw 540px at 108% 1470px, oklch(0.7 0.105 248 / 0.2) 0%, oklch(0.7 0.105 248 / 0.172) 16%, oklch(0.7 0.105 248 / 0.112) 32%, oklch(0.7 0.105 248 / 0.058) 48%, oklch(0.7 0.105 248 / 0.023) 64%, oklch(0.7 0.105 248 / 0.006) 80%, oklch(0.7 0.105 248 / 0) 94%),
+      radial-gradient(130vw 460px at -8% 2060px, oklch(0.66 0.13 68 / 0.2) 0%, oklch(0.66 0.13 68 / 0.172) 16%, oklch(0.66 0.13 68 / 0.112) 32%, oklch(0.66 0.13 68 / 0.058) 48%, oklch(0.66 0.13 68 / 0.023) 64%, oklch(0.66 0.13 68 / 0.006) 80%, oklch(0.66 0.13 68 / 0) 94%),
       linear-gradient(180deg, oklch(0.15 0.045 264) 0%, oklch(0.125 0.04 262) 55%, oklch(0.11 0.035 258) 100%);
   }
 
