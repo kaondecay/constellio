@@ -168,9 +168,9 @@ const PLANETS: Planet[] = [
     glow: "0 0 20px oklch(0.74 0.09 185 / 0.34)",
   },
   {
-    to: "/contact",
-    label: "home.orbit.contact",
-    desc: "home.orbit.desc.contact",
+    to: "/sky-gym",
+    label: "home.orbit.gym",
+    desc: "home.orbit.desc.gym",
     orbit: { r: 27, cx: -0.4, cy: -0.3 },
     size: 22,
     image: "/home/planet-mercury.png",
