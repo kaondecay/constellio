@@ -87,6 +87,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { title: SITE_TITLE },
       { name: "description", content: SITE_DESCRIPTION },
       { name: "author", content: "Constellio" },
+      // Tells phone browsers the page is already dark, so their auto / force
+      // dark does not recolor it (the gold sun came out red-brown).
+      { name: "color-scheme", content: "only dark" },
       { name: "theme-color", content: "#0a0d1f" },
       { property: "og:site_name", content: "Constellio" },
       { property: "og:title", content: SITE_TITLE },

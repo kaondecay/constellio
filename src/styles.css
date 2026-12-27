@@ -112,6 +112,23 @@
   --color-baby-blue-glow: var(--baby-blue-glow);
 }
 
+/*
+ * The site is dark by design. "only dark" tells phone browsers not to apply
+ * their auto / force dark on top, which darkens the gold accents and turns
+ * the sun red-brown.
+ */
+:root {
+  color-scheme: only dark;
+}
+
+/* Without a touchscreen, follow the OS theme instead, so the desktop
+ * scrollbar looks as it did before. */
+@media not all and (any-pointer: coarse) {
+  :root {
+    color-scheme: light dark;
+  }
+}
+
 :root {
   /* Deep-space palette. Nearly-black indigo base with warm sodium-gold accent
    * (the color of urban night-sky glow) and a cool cyan-white for stars. */
@@ -616,9 +633,9 @@
 
 /*
  * Scrolling lists inside dark popovers (problem bank chapter and year
- * filters, the practice test's chapter menu). The page sets no color-scheme,
- * so the browser would draw its light default bar: a white track and a pale
- * thumb. color-scheme keeps any native part dark; scrollbar-width and
+ * filters, the practice test's chapter menu). On desktop the root
+ * color-scheme follows the OS, so in light mode the browser would draw its
+ * light default bar: a white track and a pale thumb. color-scheme keeps any native part dark; scrollbar-width and
  * scrollbar-color style Firefox and Chromium 121+ (which then skip the
  * -webkit- rules); the -webkit- rules style Safari. The track is
  * transparent over the popover's night surface and the thumb a muted slate.
