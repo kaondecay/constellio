@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { CONSTELLIO, eqToVec, nearestConstellation } from "@/lib/constellio";
 import { CONSTELLATION_SHAPES, constellationAt, densifyBoundary } from "@/lib/constellioGeometry";
+import { placeLabels, type LabelOffset } from "@/lib/labelLayout";
 import starsData from "@/data/starsD3.json";
 
 // Asterism (star-figure) lines and IAU boundary polygons, keyed by 3-letter
@@ -64,6 +65,24 @@ function slerpPoints(
   return out;
 }
 
+/** A flat marker of constant size on screen, drawn over the globe. */
+export type SkyMark = {
+  /** RA and Dec in degrees. */
+  ra: number;
+  dec: number;
+  /**
+   * `plus` is a small cross; `dot` is the point of interest, larger once
+   * labelled; `ring` is a second one that stays visible around a dot; `name`
+   * is a label alone.
+   */
+  kind: "plus" | "dot" | "ring" | "name";
+  /** Any CSS colour. */
+  color: string;
+  label?: string;
+  /** A dark edge instead of a halo around a `dot`, to set it off from coloured lines. */
+  outline?: boolean;
+};
+
 interface GlobeProps {
   start: string;
   target: string;
@@ -76,7 +95,19 @@ interface GlobeProps {
   // — either the user's own solved path (perfect) or an example optimal path.
   greenPath?: string[];
   /** Extra point markers (RA/Dec in degrees), e.g. Messier guesses. */
-  points?: Array<{ ra: number; dec: number; color: number; label: string }>;
+  points?: Array<{
+    ra: number;
+    dec: number;
+    color: number;
+    label: string;
+  }>;
+  /**
+   * Flat markers that keep their size at any zoom, with labels that move aside
+   * for each other. Put the most important one first.
+   */
+  marks?: SkyMark[];
+  /** Constellations to light (figure and border), later ones on top. */
+  highlights?: Array<{ code: string; color: number }>;
   /**
    * Turn the globe so this sky position (RA and Dec in degrees) faces the
    * viewer. It runs again only when `id` changes, so the player can pan and
@@ -86,6 +117,19 @@ interface GlobeProps {
   focus?: { ra: number; dec: number; id: string };
   /** Draw every constellation's star figure faintly (the lines hint). */
   showLines?: boolean;
+  /**
+   * A pulsing, unnamed target marker (RA and Dec in degrees), about the same
+   * size on screen at any zoom. `size` is its radius in globe units.
+   */
+  reticle?: { ra: number; dec: number; size: number } | null;
+  /** Camera distance at the start (default 26); smaller is closer. */
+  distance?: number;
+  /** Move the camera by `by` (negative = closer), once per change of `id`. */
+  zoomStep?: { by: number; id: number };
+  /** Glide the camera to this distance, once per change of `id`. */
+  zoomTo?: { distance: number; id: number };
+  /** Closest camera distance (default 14); the sphere's surface is at 10. */
+  minDistance?: number;
 }
 
 /**
@@ -112,7 +156,7 @@ export function ConstellioGlobe(props: GlobeProps) {
 
     const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 200);
     // View the celestial globe from outside.
-    let camDist = 26;
+    let camDist = propsRef.current.distance ?? 26;
     camera.position.set(0, 0, camDist);
     camera.lookAt(0, 0, 0);
 
@@ -382,6 +426,194 @@ export function ConstellioGlobe(props: GlobeProps) {
       return s;
     }
 
+    /** Unit vector along the sphere towards the north pole, at `dir`. */
+    function northOf(dir: THREE.Vector3) {
+      const north = new THREE.Vector3(0, 1, 0).addScaledVector(dir, -dir.y);
+      return north.lengthSq() > 1e-9 ? north.normalize() : new THREE.Vector3(1, 0, 0);
+    }
+
+    // Flat markers, as an SVG over the canvas: crisp and the same size at any
+    // zoom. The elements are rebuilt when the marks change and only moved in
+    // between; labels are laid out again when the zoom changes their spacing.
+    const SVG_NS = "http://www.w3.org/2000/svg";
+    const overlay = document.createElementNS(SVG_NS, "svg");
+    overlay.setAttribute("aria-hidden", "true");
+    overlay.style.cssText =
+      "position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden";
+    mount.appendChild(overlay);
+    type DrawnMark = {
+      dir: THREE.Vector3;
+      g: SVGGElement;
+      text?: SVGTextElement;
+      line?: SVGLineElement;
+    };
+    let drawnMarks: DrawnMark[] = [];
+    let marksKey = "";
+    let layoutKey = "";
+    const markPoint = new THREE.Vector3();
+    const svgEl = <K extends keyof SVGElementTagNameMap>(
+      name: K,
+      attrs: Record<string, string | number>,
+    ) => {
+      const node = document.createElementNS(SVG_NS, name);
+      for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+      return node;
+    };
+    function updateMarks() {
+      const marks = propsRef.current.marks ?? [];
+      const key = JSON.stringify(marks);
+      if (key !== marksKey) {
+        marksKey = key;
+        layoutKey = "";
+        overlay.replaceChildren();
+        drawnMarks = marks.map((m) => {
+          const g = svgEl("g", {});
+          const drawn: DrawnMark = { dir: new THREE.Vector3(...raDegDecToVec(m.ra, m.dec)), g };
+          if (m.label) {
+            drawn.line = svgEl("line", { stroke: m.color, "stroke-opacity": 0.45 });
+            g.append(drawn.line);
+          }
+          if (m.kind === "plus") {
+            const d = "M-3.8,0 H3.8 M0,-3.8 V3.8";
+            // A dark edge first, so the cross reads over stars and lines.
+            g.append(
+              svgEl("path", { d, stroke: "#050812", "stroke-width": 4, "stroke-opacity": 0.75 }),
+              svgEl("path", { d, stroke: m.color, "stroke-width": 1.3, "stroke-opacity": 0.75 }),
+            );
+          } else if (m.kind === "ring") {
+            g.append(
+              svgEl("circle", { r: 8, fill: "none", stroke: "#050812", "stroke-width": 5 }),
+              svgEl("circle", { r: 8, fill: "none", stroke: m.color, "stroke-width": 2.2 }),
+              svgEl("circle", { r: 1.6, fill: m.color }),
+            );
+          } else if (m.kind === "dot") {
+            if (m.outline) g.append(svgEl("circle", { r: 5, fill: "#050812" }));
+            else if (m.label) g.append(svgEl("circle", { r: 9, fill: m.color, "fill-opacity": 0.2 }));
+            g.append(svgEl("circle", { r: m.label ? 3.5 : 1.8, fill: m.color }));
+          }
+          if (m.label) {
+            drawn.text = svgEl("text", {
+              fill: m.color,
+              stroke: "#050812",
+              "stroke-width": 3,
+              "stroke-opacity": 0.8,
+              "paint-order": "stroke",
+              "text-anchor": "middle",
+              "dominant-baseline": "central",
+              "font-family": "'Archivo Variable', sans-serif",
+              "font-weight": m.kind === "plus" ? 500 : 700,
+              "font-size": m.kind === "plus" ? 11.5 : m.kind === "name" ? 14 : 16,
+            });
+            drawn.text.textContent = m.label;
+            g.append(drawn.text);
+          }
+          return drawn;
+        });
+        // Rings go underneath, so a dot at the same spot stays whole.
+        const under = drawnMarks.filter((_, i) => marks[i].kind === "ring");
+        const over = drawnMarks.filter((_, i) => marks[i].kind !== "ring");
+        overlay.append(...[...under, ...over].map((d) => d.g));
+      }
+      if (!marks.length) return;
+      const w = mount!.clientWidth;
+      const h = mount!.clientHeight;
+      for (const { dir, g } of drawnMarks) {
+        markPoint.copy(dir).multiplyScalar(RADIUS * 1.002);
+        world.localToWorld(markPoint);
+        // Beyond the globe's edge as seen from the camera: behind it.
+        const seen = markPoint.z > (RADIUS * RADIUS) / camDist;
+        g.setAttribute("visibility", seen ? "visible" : "hidden");
+        if (!seen) continue;
+        markPoint.project(camera);
+        const x = ((markPoint.x + 1) / 2) * w;
+        const y = ((1 - markPoint.y) / 2) * h;
+        g.setAttribute("transform", `translate(${x.toFixed(2)} ${y.toFixed(2)})`);
+      }
+      // Pixels per degree of sky in the middle of the view.
+      const pxPerDeg =
+        (h / 2 / Math.tan((camera.fov * Math.PI) / 360) / (camDist - RADIUS)) *
+        ((RADIUS * Math.PI) / 180);
+      const nextLayout = pxPerDeg.toFixed(1);
+      if (nextLayout === layoutKey) return;
+      layoutKey = nextLayout;
+      const [first] = marks;
+      const offsets: LabelOffset[] = placeLabels(
+        marks.map((m) => ({
+          // North up and east to the left, as on the globe.
+          x:
+            -((((m.ra - first.ra + 540) % 360) - 180) * Math.cos((first.dec * Math.PI) / 180)) *
+            pxPerDeg,
+          y: -(m.dec - first.dec) * pxPerDeg,
+          r: m.kind === "plus" ? 5 : m.kind === "name" ? 0 : m.kind === "ring" ? 10 : 8,
+          label: m.label
+            ? m.kind === "plus"
+              ? { w: m.label.length * 7.6, h: 13 }
+              : { w: m.label.length * (m.kind === "name" ? 8.5 : 10.5), h: 17 }
+            : undefined,
+        })),
+      );
+      drawnMarks.forEach(({ text, line }, i) => {
+        const at = offsets[i];
+        if (!at || !text || !line) return;
+        text.setAttribute("x", at.dx.toFixed(1));
+        text.setAttribute("y", at.dy.toFixed(1));
+        line.setAttribute("x2", (at.leader ? at.dx * 0.75 : 0).toFixed(1));
+        line.setAttribute("y2", (at.leader ? at.dy * 0.75 : 0).toFixed(1));
+      });
+    }
+
+    // The target marker: a ring with four ticks and a second ring that spreads
+    // and fades. Built on first use, then moved from target to target.
+    let reticle: { group: THREE.Group; pulse: THREE.Mesh } | null = null;
+    let reticleKey = "";
+    function updateReticle(t: number) {
+      const r = propsRef.current.reticle;
+      if (!r) {
+        if (reticle) reticle.group.visible = false;
+        return;
+      }
+      if (!reticle) {
+        const flat = (opacity: number) =>
+          new THREE.MeshBasicMaterial({
+            color: 0xffc547,
+            side: THREE.DoubleSide,
+            transparent: true,
+            opacity,
+            depthWrite: false,
+          });
+        const group = new THREE.Group();
+        group.add(new THREE.Mesh(new THREE.RingGeometry(0.92, 1, 64), flat(0.95)));
+        for (let i = 0; i < 4; i++) {
+          const tick = new THREE.Mesh(new THREE.PlaneGeometry(0.1, 0.45), flat(0.95));
+          const a = (i * Math.PI) / 2;
+          tick.position.set(Math.sin(a) * 1.25, Math.cos(a) * 1.25, 0);
+          tick.rotation.z = -a;
+          group.add(tick);
+        }
+        const pulse = new THREE.Mesh(new THREE.RingGeometry(0.94, 1, 64), flat(0));
+        group.add(pulse);
+        world.add(group);
+        reticle = { group, pulse };
+      }
+      const { group, pulse } = reticle;
+      group.visible = true;
+      const key = `${r.ra},${r.dec}`;
+      if (key !== reticleKey) {
+        reticleKey = key;
+        const dir = new THREE.Vector3(...raDegDecToVec(r.ra, r.dec));
+        const north = northOf(dir);
+        group.position.copy(dir).multiplyScalar(RADIUS * 1.003);
+        // Flat on the sphere, its ticks along north-south and east-west.
+        group.quaternion.setFromRotationMatrix(
+          new THREE.Matrix4().makeBasis(north.clone().cross(dir), north, dir),
+        );
+      }
+      group.scale.setScalar(r.size * Math.min(1.6, Math.max(0.05, (camDist - RADIUS) / 11)));
+      const phase = reduceMotion ? 0 : (t % 1800) / 1800;
+      pulse.scale.setScalar(1 + phase * 1.1);
+      (pulse.material as THREE.MeshBasicMaterial).opacity = reduceMotion ? 0 : (1 - phase) * 0.8;
+    }
+
     // Invisible sphere for click hit-testing — lives in the world group so
     // it rotates with everything else and the returned point can be mapped
     // back to celestial coords by inverse-rotating.
@@ -514,6 +746,10 @@ export function ConstellioGlobe(props: GlobeProps) {
         }
       }
 
+      for (const h of propsRef.current.highlights ?? []) {
+        lightUp(h.code, h.color, "", undefined, false);
+      }
+
       // Intentionally no hover highlight for unguessed constellations —
       // the sky stays quiet until the player commits to a guess.
       void hovered;
@@ -598,7 +834,8 @@ export function ConstellioGlobe(props: GlobeProps) {
       // Scale by the sphere's on-screen radius so the sky tracks the finger.
       const rPx =
         (mount.clientHeight / 2 / Math.tan((camera.fov * Math.PI) / 360)) * (RADIUS / camDist);
-      const k = 1 / Math.max(rPx, 1);
+      // Closer than the usual limit the surface looms larger: slow down to match.
+      const k = nearness() / Math.max(rPx, 1);
       yaw += dx * k;
       pitch += dy * k;
       updateQuat();
@@ -607,11 +844,26 @@ export function ConstellioGlobe(props: GlobeProps) {
       void e;
       dragging = false;
     };
+    /** 1 down to the default closest distance, then shrinking with the height left. */
+    function nearness() {
+      return Math.min(1, (camDist - RADIUS) / (RADIUS * 0.4));
+    }
+    function setDistance(d: number) {
+      camDist = Math.max(propsRef.current.minDistance ?? RADIUS * 1.4, Math.min(60, d));
+      camera.position.set(0, 0, camDist);
+    }
+    // Dolly the camera closer / farther.
+    function zoomBy(delta: number) {
+      glide = null;
+      setDistance(camDist + delta * nearness());
+    }
+    let zoomId = propsRef.current.zoomStep?.id;
+    // A glide to `zoomTo`: the height above the surface changes at a steady ratio.
+    let glide: { h0: number; h1: number; t0: number } | null = null;
+    let glideId = propsRef.current.zoomTo?.id;
     const onWheel = (e: WheelEvent) => {
       e.preventDefault();
-      // Dolly the camera closer / farther.
-      camDist = Math.max(RADIUS * 1.4, Math.min(60, camDist + e.deltaY * 0.03));
-      camera.position.set(0, 0, camDist);
+      zoomBy(e.deltaY * 0.03);
     };
 
     const raycaster = new THREE.Raycaster();
@@ -682,9 +934,24 @@ export function ConstellioGlobe(props: GlobeProps) {
         updateQuat();
         if (f >= 1) turn = null;
       }
+      if (p.zoomStep && p.zoomStep.id !== zoomId) {
+        zoomId = p.zoomStep.id;
+        zoomBy(p.zoomStep.by);
+      }
+      if (p.zoomTo && p.zoomTo.id !== glideId) {
+        glideId = p.zoomTo.id;
+        glide = { h0: camDist - RADIUS, h1: p.zoomTo.distance - RADIUS, t0: performance.now() };
+      }
+      if (glide) {
+        const f = reduceMotion ? 1 : Math.min(1, (performance.now() - glide.t0) / 700);
+        const e = 1 - Math.pow(1 - f, 3);
+        setDistance(RADIUS + glide.h0 * Math.pow(glide.h1 / glide.h0, e));
+        if (f >= 1) glide = null;
+      }
       setAllLines(p.showLines === true);
+      updateReticle(t);
       world.quaternion.copy(worldQuat);
-      const key = `${p.start}|${p.target}|${p.chain.join(",")}|${p.hovered ?? ""}|${p.won ? "w" : ""}|${(p.greenPath ?? []).join(",")}|${(p.points ?? []).map((q) => q.label + q.color).join(",")}`;
+      const key = `${p.start}|${p.target}|${p.chain.join(",")}|${p.hovered ?? ""}|${p.won ? "w" : ""}|${(p.greenPath ?? []).join(",")}|${(p.points ?? []).map((q) => q.label + q.color).join(",")}|${(p.highlights ?? []).map((q) => q.code + q.color).join(",")}`;
       const zoomT = Math.max(0, Math.min(1, (camDist - RADIUS * 1.4) / 28));
       material.uniforms.uStarScale.value = 1 - zoomT * 0.5;
       material.uniforms.uStarAlpha.value = 1 - zoomT * 0.45;
@@ -692,8 +959,8 @@ export function ConstellioGlobe(props: GlobeProps) {
         lastKey = key;
         rebuildMarkers();
       }
-      void t;
       renderer.render(scene, camera);
+      updateMarks();
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
@@ -713,11 +980,17 @@ export function ConstellioGlobe(props: GlobeProps) {
         seg.geometry?.dispose?.();
         (seg.material as THREE.Material | undefined)?.dispose?.();
       });
+      reticle?.group.traverse((n) => {
+        const mesh = n as THREE.Mesh;
+        mesh.geometry?.dispose?.();
+        (mesh.material as THREE.Material | undefined)?.dispose?.();
+      });
       geometry.dispose();
       material.dispose();
       raycasterSphere.geometry.dispose();
       (raycasterSphere.material as THREE.Material).dispose();
       mount.removeChild(el);
+      overlay.remove();
     };
   }, []);
 

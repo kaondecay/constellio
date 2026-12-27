@@ -22,7 +22,7 @@ export function PageShell({
   subtitle?: string;
   intro?: string;
   /** Right under the intro, in the same type (e.g. a disclaimer). */
-  note?: string;
+  note?: ReactNode;
   /** Set the intro and note one size smaller (text-sm instead of text-base). */
   smallIntro?: boolean;
   titleClassName?: string;

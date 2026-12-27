@@ -94,6 +94,18 @@ function DailyPuzzlesHub() {
       eyebrow={date ? `${t("daily.log")} · ${date} UTC` : t("daily.log")}
       title={t("nav.daily")}
       intro={t("daily.intro")}
+      note={
+        <span className="block text-sm leading-relaxed">
+          {t("daily.gym.before")}
+          <Link
+            to="/sky-gym"
+            className="rounded-sm text-primary underline decoration-primary/40 underline-offset-4 transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-baby-blue focus-visible:outline-none"
+          >
+            Sky Gym
+          </Link>
+          {t("daily.gym.after")}
+        </span>
+      }
       wide
     >
       <SkyRuler left={left} progress={progress} />

@@ -14,6 +14,9 @@ import {
   mono,
   monoLabel,
   RIGHT,
+  segment,
+  segmentCount,
+  segmentTrack,
   TAP,
   textBtn,
   WRONG,
@@ -146,20 +149,6 @@ export function PracticeTest() {
 }
 
 // ---------------------------------------------------------------- setup
-
-/** One-line choice: options side by side in a hairline frame. */
-const segmentTrack =
-  "grid gap-0.5 rounded-[1.4rem] border border-white/[0.08] p-0.5 lg:rounded-full";
-const segmentCount = `${mono} text-[10.5px] tabular-nums opacity-60`;
-
-/** An option in a one-line choice (40px on touch, 34px with its frame on desktop). */
-function segment(on: boolean) {
-  return `inline-flex min-h-10 min-w-0 items-center justify-center gap-1.5 rounded-full border px-2 text-[13px] whitespace-nowrap transition duration-200 lg:min-h-7 ${focusRing} ${
-    on
-      ? "border-baby-blue/40 bg-baby-blue/[0.08] text-baby-blue"
-      : "border-transparent text-muted-foreground hover:bg-white/[0.04] hover:text-foreground"
-  }`;
-}
 
 function Setup({
   settings,

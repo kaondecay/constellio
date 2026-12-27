@@ -156,8 +156,8 @@ function Home() {
               </span>
             </Link>
             <div className="flex flex-wrap items-center gap-2.5 md:flex-nowrap lg:flex-wrap xl:flex-nowrap">
-              <Link to="/quiz" className={ghostPill}>
-                {t("home.hero.ctaQuiz")}
+              <Link to="/sky-gym" className={ghostPill}>
+                {t("home.hero.ctaGym")}
                 <ArrowRight
                   size={16}
                   className="text-slate-100/60 transition duration-300 group-hover:translate-x-0.5 group-hover:text-slate-100/90"

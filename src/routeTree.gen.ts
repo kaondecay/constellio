@@ -27,6 +27,9 @@ import { Route as DailyPuzzlesConstellioRouteImport } from './routes/daily-puzzl
 import { Route as DailyPuzzlesMessierOfTheDayRouteImport } from './routes/daily-puzzles.messier-of-the-day'
 import { Route as ProblemBankIndexRouteImport } from './routes/problem-bank.index'
 import { Route as ProblemBankIdRouteImport } from './routes/problem-bank.$id'
+import { Route as SkyGymIndexRouteImport } from './routes/sky-gym.index'
+import { Route as SkyGymConstellationsRouteImport } from './routes/sky-gym.constellations'
+import { Route as SkyGymMessiersRouteImport } from './routes/sky-gym.messiers'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -119,6 +122,21 @@ const ProblemBankIdRoute = ProblemBankIdRouteImport.update({
   path: '/$id',
   getParentRoute: () => ProblemBankRoute,
 } as any)
+const SkyGymIndexRoute = SkyGymIndexRouteImport.update({
+  id: '/sky-gym/',
+  path: '/sky-gym/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SkyGymConstellationsRoute = SkyGymConstellationsRouteImport.update({
+  id: '/sky-gym/constellations',
+  path: '/sky-gym/constellations',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SkyGymMessiersRoute = SkyGymMessiersRouteImport.update({
+  id: '/sky-gym/messiers',
+  path: '/sky-gym/messiers',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -137,8 +155,11 @@ export interface FileRoutesByFullPath {
   '/daily-puzzles/constellio': typeof DailyPuzzlesConstellioRoute
   '/daily-puzzles/messier-of-the-day': typeof DailyPuzzlesMessierOfTheDayRoute
   '/problem-bank/$id': typeof ProblemBankIdRoute
+  '/sky-gym/constellations': typeof SkyGymConstellationsRoute
+  '/sky-gym/messiers': typeof SkyGymMessiersRoute
   '/daily-puzzles/': typeof DailyPuzzlesIndexRoute
   '/problem-bank/': typeof ProblemBankIndexRoute
+  '/sky-gym/': typeof SkyGymIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -156,8 +177,11 @@ export interface FileRoutesByTo {
   '/daily-puzzles/constellio': typeof DailyPuzzlesConstellioRoute
   '/daily-puzzles/messier-of-the-day': typeof DailyPuzzlesMessierOfTheDayRoute
   '/problem-bank/$id': typeof ProblemBankIdRoute
+  '/sky-gym/constellations': typeof SkyGymConstellationsRoute
+  '/sky-gym/messiers': typeof SkyGymMessiersRoute
   '/daily-puzzles': typeof DailyPuzzlesIndexRoute
   '/problem-bank': typeof ProblemBankIndexRoute
+  '/sky-gym': typeof SkyGymIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -177,8 +201,11 @@ export interface FileRoutesById {
   '/daily-puzzles/constellio': typeof DailyPuzzlesConstellioRoute
   '/daily-puzzles/messier-of-the-day': typeof DailyPuzzlesMessierOfTheDayRoute
   '/problem-bank/$id': typeof ProblemBankIdRoute
+  '/sky-gym/constellations': typeof SkyGymConstellationsRoute
+  '/sky-gym/messiers': typeof SkyGymMessiersRoute
   '/daily-puzzles/': typeof DailyPuzzlesIndexRoute
   '/problem-bank/': typeof ProblemBankIndexRoute
+  '/sky-gym/': typeof SkyGymIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -199,8 +226,11 @@ export interface FileRouteTypes {
     | '/daily-puzzles/constellio'
     | '/daily-puzzles/messier-of-the-day'
     | '/problem-bank/$id'
+    | '/sky-gym/constellations'
+    | '/sky-gym/messiers'
     | '/daily-puzzles/'
     | '/problem-bank/'
+    | '/sky-gym/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -218,8 +248,11 @@ export interface FileRouteTypes {
     | '/daily-puzzles/constellio'
     | '/daily-puzzles/messier-of-the-day'
     | '/problem-bank/$id'
+    | '/sky-gym/constellations'
+    | '/sky-gym/messiers'
     | '/daily-puzzles'
     | '/problem-bank'
+    | '/sky-gym'
   id:
     | '__root__'
     | '/'
@@ -238,8 +271,11 @@ export interface FileRouteTypes {
     | '/daily-puzzles/constellio'
     | '/daily-puzzles/messier-of-the-day'
     | '/problem-bank/$id'
+    | '/sky-gym/constellations'
+    | '/sky-gym/messiers'
     | '/daily-puzzles/'
     | '/problem-bank/'
+    | '/sky-gym/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -258,7 +294,10 @@ export interface RootRouteChildren {
   ResourcesRoute: typeof ResourcesRoute
   DailyPuzzlesConstellioRoute: typeof DailyPuzzlesConstellioRoute
   DailyPuzzlesMessierOfTheDayRoute: typeof DailyPuzzlesMessierOfTheDayRoute
+  SkyGymConstellationsRoute: typeof SkyGymConstellationsRoute
+  SkyGymMessiersRoute: typeof SkyGymMessiersRoute
   DailyPuzzlesIndexRoute: typeof DailyPuzzlesIndexRoute
+  SkyGymIndexRoute: typeof SkyGymIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -389,6 +428,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProblemBankIdRouteImport
       parentRoute: typeof ProblemBankRoute
     }
+    '/sky-gym/': {
+      id: '/sky-gym/'
+      path: '/sky-gym'
+      fullPath: '/sky-gym/'
+      preLoaderRoute: typeof SkyGymIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sky-gym/constellations': {
+      id: '/sky-gym/constellations'
+      path: '/sky-gym/constellations'
+      fullPath: '/sky-gym/constellations'
+      preLoaderRoute: typeof SkyGymConstellationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sky-gym/messiers': {
+      id: '/sky-gym/messiers'
+      path: '/sky-gym/messiers'
+      fullPath: '/sky-gym/messiers'
+      preLoaderRoute: typeof SkyGymMessiersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -422,7 +482,10 @@ const rootRouteChildren: RootRouteChildren = {
   ResourcesRoute: ResourcesRoute,
   DailyPuzzlesConstellioRoute: DailyPuzzlesConstellioRoute,
   DailyPuzzlesMessierOfTheDayRoute: DailyPuzzlesMessierOfTheDayRoute,
+  SkyGymConstellationsRoute: SkyGymConstellationsRoute,
+  SkyGymMessiersRoute: SkyGymMessiersRoute,
   DailyPuzzlesIndexRoute: DailyPuzzlesIndexRoute,
+  SkyGymIndexRoute: SkyGymIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

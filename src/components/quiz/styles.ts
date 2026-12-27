@@ -43,6 +43,20 @@ export function chip(active: boolean) {
   }`;
 }
 
+/** One-line choice: options side by side in a hairline frame. */
+export const segmentTrack =
+  "grid gap-0.5 rounded-[1.4rem] border border-white/[0.08] p-0.5 lg:rounded-full";
+export const segmentCount = `${mono} text-[10.5px] tabular-nums opacity-60`;
+
+/** An option in a one-line choice (40px on touch, 34px with its frame on desktop). */
+export function segment(on: boolean) {
+  return `inline-flex min-h-10 min-w-0 items-center justify-center gap-1.5 rounded-full border px-2 text-[13px] whitespace-nowrap transition duration-200 lg:min-h-7 ${focusRing} ${
+    on
+      ? "border-baby-blue/40 bg-baby-blue/[0.08] text-baby-blue"
+      : "border-transparent text-muted-foreground hover:bg-white/[0.04] hover:text-foreground"
+  }`;
+}
+
 /**
  * idle · picked (the student's current selection, Polar Blue) · answer (the
  * right option, green) · wrong (a wrong pick, coral).

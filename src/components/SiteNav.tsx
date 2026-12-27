@@ -53,6 +53,14 @@ const LINKS: NavLink[] = [
       { key: "nav.daily.messier", to: "/daily-puzzles/messier-of-the-day" },
     ],
   },
+  {
+    to: "/sky-gym",
+    key: "nav.gym",
+    items: [
+      { key: "nav.gym.constellations", to: "/sky-gym/constellations" },
+      { key: "nav.gym.messiers", to: "/sky-gym/messiers" },
+    ],
+  },
   { to: "/our-contests", key: "nav.contest" },
   {
     to: "/resources",
@@ -131,10 +139,10 @@ function DesktopItem({ item }: { item: NavLink }) {
       to={item.to}
       activeProps={{
         className:
-          "text-foreground after:absolute after:inset-x-3 after:-bottom-[13px] after:h-px after:bg-primary/80",
+          "text-foreground after:absolute after:inset-x-2 after:-bottom-[13px] after:h-px after:bg-primary/80 xl:after:inset-x-3",
       }}
       inactiveProps={{ className: "text-muted-foreground/80" }}
-      className="relative inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[13px] font-medium whitespace-nowrap transition hover:text-foreground focus-visible:ring-2 focus-visible:ring-baby-blue focus-visible:outline-none"
+      className="relative inline-flex items-center gap-1 rounded-full px-2 py-1.5 text-[13px] font-medium whitespace-nowrap transition hover:text-foreground focus-visible:ring-2 focus-visible:ring-baby-blue focus-visible:outline-none xl:px-3"
     >
       {t(item.key)}
       {item.items ? (
@@ -295,10 +303,10 @@ export function SiteNav() {
           the right-hand controls line up with the content edges below. */}
       <div className="mx-auto flex h-full max-w-7xl items-center justify-between gap-4 px-5 md:px-8">
         {/* Left group: logo flush left, links right beside it. The first link's
-            px-3 is pulled back so its text sits gap-6/8 from the wordmark. */}
+            padding is pulled back so its text sits gap-6/8 from the wordmark. */}
         <div className="flex min-w-0 items-center gap-6 xl:gap-8">
           <Brand />
-          <nav className="hidden items-center lg:-ml-3 lg:flex xl:gap-1" aria-label="Main">
+          <nav className="hidden items-center lg:-ml-2 lg:flex xl:-ml-3 xl:gap-1" aria-label="Main">
             {LINKS.map((l) => (
               <DesktopItem key={l.to} item={l} />
             ))}
