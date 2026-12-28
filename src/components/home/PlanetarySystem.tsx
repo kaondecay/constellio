@@ -9,6 +9,7 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from "react";
 
+import { SunCanvas } from "@/components/home/SunCanvas";
 import { Wordmark } from "@/components/Wordmark";
 import { useI18n, type TKey } from "@/lib/i18n";
 
@@ -451,7 +452,7 @@ export const PlanetarySystem = memo(function PlanetarySystem({
   const onLandedRef = useRef(onLanded);
   onLandedRef.current = onLanded;
   const sunRef = useRef<HTMLDivElement | null>(null);
-  const flashRef = useRef<HTMLDivElement | null>(null);
+  const flashRef = useRef<HTMLCanvasElement | null>(null);
   // Entrance state that must outlive an effect re-run (StrictMode, a
   // resize or a language switch mid-entrance): progress so far (t), whether
   // it has finished, the measured start geometry, and whether the hero was told.
@@ -1009,23 +1010,9 @@ export const PlanetarySystem = memo(function PlanetarySystem({
             introStarted ? "" : layout ? "intro-wait" : "intro-hold"
           }`}
         >
-          {/* Entrance aura: warm Starlight Gold around the sun, only
-              visible while it is still large (never a white glare). */}
-          <div
-            ref={flashRef}
-            className="pointer-events-none absolute -inset-[160%] rounded-full bg-[radial-gradient(circle,rgba(255,206,110,0.5)_0%,rgba(255,184,64,0.32)_24%,rgba(240,150,40,0.12)_46%,transparent_68%)] opacity-0"
-          />
-          <div className="absolute -inset-[70%] rounded-full bg-[radial-gradient(circle,oklch(0.84_0.15_76/0.22)_0%,oklch(0.84_0.15_76/0.06)_40%,transparent_70%)]" />
-          <div className="absolute -inset-[16%] rounded-full border border-primary/20" />
-          <div
-            className="absolute inset-0 flex items-center justify-center rounded-full"
-            style={{
-              background:
-                "radial-gradient(circle at 38% 32%, oklch(0.93 0.11 85), oklch(0.79 0.15 71) 50%, oklch(0.58 0.15 55))",
-              boxShadow:
-                "0 0 40px oklch(0.84 0.16 74 / 0.55), 0 0 90px oklch(0.8 0.15 72 / 0.25), inset -6px -8px 18px oklch(0.45 0.12 50 / 0.5)",
-            }}
-          >
+          {/* Canvas paint, so forced dark modes keep it gold (see GoldCanvas). */}
+          <SunCanvas flashRef={flashRef} />
+          <div className="absolute inset-0 flex items-center justify-center">
             <Wordmark variant="sun" className="translate-y-[4%] text-[25cqw]" />
           </div>
         </div>

@@ -27,7 +27,7 @@ export function Wordmark({
         className={`inline-block -rotate-12 font-[family-name:var(--font-script)] leading-none whitespace-nowrap text-white ${className}`}
         style={{
           textShadow:
-            "0 1px 2px oklch(0.42 0.12 50 / 0.55), 0 0 10px oklch(1 0 0 / 0.45), 0 0 22px oklch(0.97 0.05 90 / 0.35)",
+            "0 1px 2px oklch(0.35 0.11 50 / 0.85), 0 0 8px oklch(0.45 0.13 52 / 0.65), 0 0 22px oklch(0.97 0.05 90 / 0.25)",
         }}
       >
         Constellio

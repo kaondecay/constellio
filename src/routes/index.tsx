@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import { useCallback, useEffect, useState, type CSSProperties } from "react";
 
+import { HeroCta } from "@/components/home/HeroCta";
 import { IdeaWeb } from "@/components/home/IdeaWeb";
 import {
   HERO_FADE_MS,
@@ -38,13 +39,12 @@ export const Route = createFileRoute("/")({
   component: Home,
 });
 
-// Gold pill for the primary actions (Explore Problem Bank, Create account).
+// Gold pill for the closing actions. (The hero's primary button is HeroCta.)
 // One gold (#ffc547) throughout: a faint top-lit gradient fill, an inner
 // highlight on the upper edge and a warm halo that swells on hover. Sizes are
 // kept out of the base so the larger closing button never fights it.
 const goldBase =
   "group relative inline-flex items-center rounded-full border border-[#ffc547]/55 bg-[linear-gradient(180deg,rgba(255,213,120,0.2),rgba(255,197,71,0.07))] font-semibold text-[#ffc547] shadow-[inset_0_1px_0_rgba(255,236,180,0.32),0_0_26px_rgba(255,197,71,0.18)] backdrop-blur-sm transition duration-300 hover:border-[#ffc547]/90 hover:bg-[linear-gradient(180deg,rgba(255,213,120,0.28),rgba(255,197,71,0.12))] hover:shadow-[inset_0_1px_0_rgba(255,236,180,0.45),0_0_38px_rgba(255,197,71,0.3)] focus-visible:ring-2 focus-visible:ring-[#ffc547]/60 focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none";
-const goldPill = `${goldBase} gap-2 px-6 py-3 text-sm`;
 const goldPillLarge = `${goldBase} gap-2 px-7 py-3.5 text-[15px]`;
 
 // Ghost pill for the secondary hero actions: same height and geometry as the
@@ -144,17 +144,7 @@ function Home() {
               the primary together, and gap-y-6 clears the sticker hanging off
               the primary's lower edge. */}
           <div className="mt-9 flex flex-wrap items-center gap-x-2.5 gap-y-6 md:w-max md:flex-nowrap lg:w-auto lg:flex-wrap xl:w-max xl:flex-nowrap">
-            <Link to="/problem-bank" className={goldPill}>
-              {t("home.hero.ctaProblems")}
-              <ArrowRight size={16} className="transition-transform group-hover:translate-x-0.5" />
-              {/* "NEW!"-style sticker hanging off the button's lower edge, in
-                  the same gold as the button. Out of flow, so the row's gap-y-6
-                  leaves room for it when the links wrap on narrow screens. */}
-              <span className="pointer-events-none absolute right-4 -bottom-3 z-10 inline-flex -rotate-3 items-center gap-1 rounded-full bg-[linear-gradient(135deg,#ffe7a6,#ffc547_60%,#f3a92c)] px-2.5 py-0.5 font-[family-name:var(--font-mono)] text-[9.5px] leading-4 font-bold tracking-[0.12em] whitespace-nowrap text-[#1a1300] uppercase shadow-[0_0_0_1.5px_#0b0d17,0_0_14px_rgba(255,197,71,0.5)] transition-transform duration-300 group-hover:-rotate-6">
-                <Glint className="size-2" />
-                {t("home.hero.badge")}
-              </span>
-            </Link>
+            <HeroCta />
             <div className="flex flex-wrap items-center gap-2.5 md:flex-nowrap lg:flex-wrap xl:flex-nowrap">
               <Link to="/sky-gym" className={ghostPill}>
                 {t("home.hero.ctaGym")}
