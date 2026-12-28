@@ -106,6 +106,8 @@ interface GlobeProps {
    * for each other. Put the most important one first.
    */
   marks?: SkyMark[];
+  /** Move a mark's label to its other side when the view's edge would cut it off. */
+  keepLabelsIn?: boolean;
   /** Constellations to light (figure and border), later ones on top. */
   highlights?: Array<{ code: string; color: number }>;
   /**
@@ -446,6 +448,10 @@ export function ConstellioGlobe(props: GlobeProps) {
       g: SVGGElement;
       text?: SVGTextElement;
       line?: SVGLineElement;
+      /** Where it is across the view, and where its label sits from there. */
+      x?: number;
+      at?: LabelOffset;
+      flipped?: boolean;
     };
     let drawnMarks: DrawnMark[] = [];
     let marksKey = "";
@@ -517,7 +523,8 @@ export function ConstellioGlobe(props: GlobeProps) {
       if (!marks.length) return;
       const w = mount!.clientWidth;
       const h = mount!.clientHeight;
-      for (const { dir, g } of drawnMarks) {
+      for (const mark of drawnMarks) {
+        const { dir, g } = mark;
         markPoint.copy(dir).multiplyScalar(RADIUS * 1.002);
         world.localToWorld(markPoint);
         // Beyond the globe's edge as seen from the camera: behind it.
@@ -528,6 +535,7 @@ export function ConstellioGlobe(props: GlobeProps) {
         const x = ((markPoint.x + 1) / 2) * w;
         const y = ((1 - markPoint.y) / 2) * h;
         g.setAttribute("transform", `translate(${x.toFixed(2)} ${y.toFixed(2)})`);
+        mark.x = x;
       }
       // Pixels per degree of sky in the middle of the view.
       const pxPerDeg =
@@ -555,11 +563,27 @@ export function ConstellioGlobe(props: GlobeProps) {
       drawnMarks.forEach(({ text, line }, i) => {
         const at = offsets[i];
         if (!at || !text || !line) return;
+        Object.assign(drawnMarks[i], { at, flipped: false });
         text.setAttribute("x", at.dx.toFixed(1));
         text.setAttribute("y", at.dy.toFixed(1));
         line.setAttribute("x2", (at.leader ? at.dx * 0.75 : 0).toFixed(1));
         line.setAttribute("y2", (at.leader ? at.dy * 0.75 : 0).toFixed(1));
       });
+    }
+
+    function flipCutLabels() {
+      const w = mount!.clientWidth;
+      for (const mark of drawnMarks) {
+        const { x, at, text, line } = mark;
+        if (x === undefined || !at || !text || !line) continue;
+        const half = (text.textContent ?? "").length * 5.25 + 4;
+        const flip = x + at.dx < half || x + at.dx > w - half;
+        if (flip === mark.flipped) continue;
+        mark.flipped = flip;
+        const dx = flip ? -at.dx : at.dx;
+        text.setAttribute("x", dx.toFixed(1));
+        line.setAttribute("x2", (at.leader ? dx * 0.75 : 0).toFixed(1));
+      }
     }
 
     // The target marker: a ring with four ticks and a second ring that spreads
@@ -961,6 +985,7 @@ export function ConstellioGlobe(props: GlobeProps) {
       }
       renderer.render(scene, camera);
       updateMarks();
+      if (p.keepLabelsIn) flipCutLabels();
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
@@ -989,6 +1014,9 @@ export function ConstellioGlobe(props: GlobeProps) {
       material.dispose();
       raycasterSphere.geometry.dispose();
       (raycasterSphere.material as THREE.Material).dispose();
+      // Browsers allow only a few WebGL contexts and drop the oldest one first,
+      // so hand this one back now instead of whenever it is garbage collected.
+      renderer.forceContextLoss();
       mount.removeChild(el);
       overlay.remove();
     };

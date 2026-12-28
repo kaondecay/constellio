@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import { useEffect, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 
+import { ArchiveButton } from "@/components/daily/ArchiveButton";
 import { StreakBadge } from "@/components/daily/StreakBadge";
 import { PageShell } from "@/components/PageShell";
 import { dailySeed } from "@/lib/constellio";
@@ -111,8 +112,9 @@ function DailyPuzzlesHub() {
       <SkyRuler left={left} progress={progress} />
 
       {/*
-        Two instruments side by side. Each plate is a 7-row subgrid of this
-        grid (art, eyebrow, title, description, meta, today's log, link), so
+        Two instruments side by side. Each plate is an 8-row subgrid of this
+        grid (art, eyebrow, title, description, meta, today's log, link,
+        calendar), so
         every row is as tall as the taller of the two and each line sits level
         with its neighbour, whatever the language. Stacked below lg, the
         second plate gets its own top margin.
@@ -292,62 +294,71 @@ function Plate({
   };
 
   return (
-    // The whole plate is one link: name it by its title and CTA only, and
-    // describe it with the blurb, so the art's label and the eyebrow aren't
-    // read as one long run-on link name.
-    <Link
-      to={to}
-      aria-labelledby={`plate-${id}-title plate-${id}-cta`}
-      aria-describedby={`plate-${id}-streak plate-${id}-desc plate-${id}-log`}
-      onMouseMove={track}
-      onMouseLeave={reset}
-      style={{ "--px": 0, "--py": 0 } as CSSProperties}
-      className="group row-span-7 grid grid-rows-subgrid rounded-3xl focus-visible:ring-2 focus-visible:ring-baby-blue focus-visible:ring-offset-4 focus-visible:ring-offset-background focus-visible:outline-none"
-    >
+    <div className="row-span-8 grid grid-rows-subgrid">
       {/*
-        One square frame for both arts: as wide as the column, capped at
-        27rem (phones), 30rem (sm) and 33rem (lg). Both columns are equally
-        wide, so both frames are the same size. Each SVG's viewBox is a square
-        cropped to its sky disc, so the two outer rings come out the same
-        diameter and share a centre line.
+        The whole plate is one link: name it by its title and CTA only, and
+        describe it with the blurb, so the art's label and the eyebrow aren't
+        read as one long run-on link name. The calendar button sits below it.
       */}
-      <figure className="relative flex items-center justify-center [&>svg]:aspect-square [&>svg]:h-auto [&>svg]:w-full [&>svg]:max-w-[min(100%,27rem)] sm:[&>svg]:max-w-[min(100%,30rem)] lg:[&>svg]:max-w-[min(100%,33rem)]">
-        {art}
-      </figure>
+      <Link
+        to={to}
+        aria-labelledby={`plate-${id}-title plate-${id}-cta`}
+        aria-describedby={`plate-${id}-streak plate-${id}-desc plate-${id}-log`}
+        onMouseMove={track}
+        onMouseLeave={reset}
+        style={{ "--px": 0, "--py": 0 } as CSSProperties}
+        className="group row-span-7 grid grid-rows-subgrid rounded-3xl focus-visible:ring-2 focus-visible:ring-baby-blue focus-visible:ring-offset-4 focus-visible:ring-offset-background focus-visible:outline-none"
+      >
+        {/*
+          One square frame for both arts: as wide as the column, capped at
+          27rem (phones), 30rem (sm) and 33rem (lg). Both columns are equally
+          wide, so both frames are the same size. Each SVG's viewBox is a square
+          cropped to its sky disc, so the two outer rings come out the same
+          diameter and share a centre line.
+        */}
+        <figure className="relative flex items-center justify-center [&>svg]:aspect-square [&>svg]:h-auto [&>svg]:w-full [&>svg]:max-w-[min(100%,27rem)] sm:[&>svg]:max-w-[min(100%,30rem)] lg:[&>svg]:max-w-[min(100%,33rem)]">
+          {art}
+        </figure>
 
-      <p className={`eyebrow mt-8 max-w-xl ${colors.text} opacity-80`}>{t(kind)}</p>
-      <div className="mt-3 flex max-w-xl items-center gap-3 md:gap-4">
-        <h2
-          id={`plate-${id}-title`}
-          className="min-w-0 text-3xl font-semibold tracking-[-0.03em] text-foreground md:text-4xl"
+        <p className={`eyebrow mt-8 max-w-xl ${colors.text} opacity-80`}>{t(kind)}</p>
+        <div className="mt-3 flex max-w-xl items-center gap-3 md:gap-4">
+          <h2
+            id={`plate-${id}-title`}
+            className="min-w-0 text-3xl font-semibold tracking-[-0.03em] text-foreground md:text-4xl"
+          >
+            {title}
+          </h2>
+          <StreakBadge id={`plate-${id}-streak`} game={game} />
+        </div>
+        <p
+          id={`plate-${id}-desc`}
+          className="mt-4 max-w-xl text-[15px] leading-relaxed text-muted-foreground"
         >
-          {title}
-        </h2>
-        <StreakBadge id={`plate-${id}-streak`} game={game} />
-      </div>
-      <p
-        id={`plate-${id}-desc`}
-        className="mt-4 max-w-xl text-[15px] leading-relaxed text-muted-foreground"
-      >
-        {description}
-      </p>
-      <p className="mt-4 max-w-xl font-[family-name:var(--font-mono)] text-[11px] tracking-[0.14em] text-muted-foreground uppercase">
-        {t(meta)}
-      </p>
-      <TodayLog id={`plate-${id}-log`} progress={progress} unit={unit} />
-      <span
-        className={`mt-6 inline-flex items-center gap-2 self-start justify-self-start text-sm font-semibold ${colors.text}`}
-      >
-        <span id={`plate-${id}-cta`} className="relative">
-          {t(ctaKey)}
-          <span
-            aria-hidden="true"
-            className={`absolute -bottom-1 left-0 h-px w-full origin-left scale-x-[0.35] ${colors.line} opacity-60 transition-transform duration-500 group-hover:scale-x-100`}
-          />
+          {description}
+        </p>
+        <p className="mt-4 max-w-xl font-[family-name:var(--font-mono)] text-[11px] tracking-[0.14em] text-muted-foreground uppercase">
+          {t(meta)}
+        </p>
+        <TodayLog id={`plate-${id}-log`} progress={progress} unit={unit} />
+        <span
+          className={`mt-6 inline-flex items-center gap-2 self-start justify-self-start text-sm font-semibold ${colors.text}`}
+        >
+          <span id={`plate-${id}-cta`} className="relative">
+            {t(ctaKey)}
+            <span
+              aria-hidden="true"
+              className={`absolute -bottom-1 left-0 h-px w-full origin-left scale-x-[0.35] ${colors.line} opacity-60 transition-transform duration-500 group-hover:scale-x-100`}
+            />
+          </span>
+          <ArrowRight size={15} className="transition-transform group-hover:translate-x-1" />
         </span>
-        <ArrowRight size={15} className="transition-transform group-hover:translate-x-1" />
-      </span>
-    </Link>
+      </Link>
+      <ArchiveButton
+        puzzle={game === "motd" ? "messier" : "constellio"}
+        labelled
+        className="mt-5 self-start justify-self-start"
+      />
+    </div>
   );
 }
 

@@ -29,7 +29,7 @@ export function stereographic(centre: SkyPoint) {
 }
 
 /** The middle of a set of sky points: the direction of their mean vector. */
-function middle(points: RaDec[]): SkyPoint {
+export function middle(points: RaDec[]): SkyPoint {
   let x = 0;
   let y = 0;
   let z = 0;

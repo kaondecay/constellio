@@ -25,7 +25,7 @@ export const puzzlePrimary = `inline-flex min-h-11 items-center justify-center g
 export function PuzzleTopBar({ log, children }: { log?: ReactNode; children: ReactNode }) {
   const { t } = useI18n();
   return (
-    <header className="relative z-10 flex items-center justify-between gap-3 px-4 pt-2 md:px-10 md:pt-3">
+    <header className="relative z-10 flex items-center justify-between gap-2 px-4 pt-2 sm:gap-3 md:px-10 md:pt-3">
       <Link
         to="/daily-puzzles"
         className={`inline-flex min-h-11 items-center gap-2 rounded-full px-1 ${mono} text-[10.5px] tracking-[0.2em] text-muted-foreground uppercase transition hover:text-foreground lg:min-h-8 ${focusRing}`}
@@ -41,7 +41,7 @@ export function PuzzleTopBar({ log, children }: { log?: ReactNode; children: Rea
           {log}
         </p>
       ) : null}
-      <div className="flex items-center gap-2">{children}</div>
+      <div className="flex items-center gap-1.5 sm:gap-2">{children}</div>
     </header>
   );
 }
@@ -96,7 +96,7 @@ export function DifficultyToggle({
             data-id={o.id}
             tabIndex={on ? 0 : -1}
             onClick={() => onChange(o.id)}
-            className={`relative z-10 min-w-[4.5rem] rounded-full px-3 ${mono} text-[10.5px] tracking-[0.2em] uppercase transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-baby-blue focus-visible:outline-none ${
+            className={`relative z-10 min-w-16 rounded-full px-2 sm:min-w-[4.5rem] sm:px-3 ${mono} text-[10.5px] tracking-[0.2em] uppercase transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-baby-blue focus-visible:outline-none ${
               on ? "text-primary" : "text-muted-foreground hover:text-foreground"
             }`}
           >
@@ -229,7 +229,13 @@ export function HintButton({
 export function HelpButton({ open, onToggle }: { open: boolean; onToggle: () => void }) {
   const { t } = useI18n();
   return (
-    <button type="button" onClick={onToggle} aria-expanded={open} className={puzzlePill}>
+    <button
+      type="button"
+      onClick={onToggle}
+      aria-expanded={open}
+      // Tighter on phones, so it stays on one line beside the other controls.
+      className={`${puzzlePill} max-sm:px-2 max-sm:tracking-[0.08em]`}
+    >
       <span aria-hidden="true" className="hidden text-baby-blue/80 sm:inline">
         ?
       </span>

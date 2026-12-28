@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowLeft, Check, Share2 } from "lucide-react";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useId, useState, type ReactNode } from "react";
 
 import { puzzlePrimary } from "@/components/daily/PuzzleControls";
 import { useI18n } from "@/lib/i18n";
@@ -28,6 +28,7 @@ export function ResultPlate({
   stats,
   rows,
   share,
+  footer,
 }: {
   solved: boolean;
   outcome: string;
@@ -37,11 +38,15 @@ export function ResultPlate({
   caption?: ReactNode;
   stats: ResultStat[];
   rows: ResultRow[];
-  share: string;
+  /** The text the share button copies; no button without it. */
+  share?: string;
+  /** In place of the countdown and the link back to the hub. */
+  footer?: ReactNode;
 }) {
   const { t } = useI18n();
   const { left } = useSkyClock();
   const [copied, setCopied] = useState(false);
+  const titleId = useId();
 
   useEffect(() => {
     if (!copied) return;
@@ -50,6 +55,7 @@ export function ResultPlate({
   }, [copied]);
 
   async function onShare() {
+    if (!share) return;
     try {
       await navigator.clipboard.writeText(share);
       setCopied(true);
@@ -60,7 +66,7 @@ export function ResultPlate({
 
   return (
     <section
-      aria-labelledby="result-title"
+      aria-labelledby={titleId}
       className="relative mt-4 w-full border-t border-white/[0.12] pt-5"
     >
       {/* Plate corner ticks on the top rule. */}
@@ -86,7 +92,7 @@ export function ResultPlate({
         <p className="text-muted-foreground/60 tabular-nums">{meta}</p>
       </div>
 
-      <h2 id="result-title" className={`mt-3 text-3xl leading-tight md:text-4xl ${titleClassName}`}>
+      <h2 id={titleId} className={`mt-3 text-3xl leading-tight md:text-4xl ${titleClassName}`}>
         {title}
       </h2>
       {caption ? (
@@ -135,26 +141,32 @@ export function ResultPlate({
       ) : null}
 
       <div className="mt-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-        <button type="button" onClick={onShare} className={puzzlePrimary}>
-          {copied ? (
-            <Check size={13} aria-hidden="true" />
-          ) : (
-            <Share2 size={13} aria-hidden="true" />
-          )}
-          <span aria-live="polite">{copied ? t("result.copied") : t("result.share")}</span>
-        </button>
-        <p
-          className={`order-last w-full ${mono} text-xs tracking-[0.12em] text-baby-blue/80 tabular-nums sm:order-none sm:w-auto`}
-        >
-          {t("daily.next", { t: left })}
-        </p>
-        <Link
-          to="/daily-puzzles"
-          className={`inline-flex min-h-11 items-center gap-2 rounded-full px-1 ${mono} text-[11px] tracking-[0.18em] text-muted-foreground uppercase transition hover:text-foreground lg:min-h-9 focus-visible:ring-2 focus-visible:ring-baby-blue focus-visible:outline-none`}
-        >
-          <ArrowLeft size={13} aria-hidden="true" />
-          {t("result.back")}
-        </Link>
+        {share ? (
+          <button type="button" onClick={onShare} className={puzzlePrimary}>
+            {copied ? (
+              <Check size={13} aria-hidden="true" />
+            ) : (
+              <Share2 size={13} aria-hidden="true" />
+            )}
+            <span aria-live="polite">{copied ? t("result.copied") : t("result.share")}</span>
+          </button>
+        ) : null}
+        {footer ?? (
+          <>
+            <p
+              className={`order-last w-full ${mono} text-xs tracking-[0.12em] text-baby-blue/80 tabular-nums sm:order-none sm:w-auto`}
+            >
+              {t("daily.next", { t: left })}
+            </p>
+            <Link
+              to="/daily-puzzles"
+              className={`inline-flex min-h-11 items-center gap-2 rounded-full px-1 ${mono} text-[11px] tracking-[0.18em] text-muted-foreground uppercase transition hover:text-foreground lg:min-h-9 focus-visible:ring-2 focus-visible:ring-baby-blue focus-visible:outline-none`}
+            >
+              <ArrowLeft size={13} aria-hidden="true" />
+              {t("result.back")}
+            </Link>
+          </>
+        )}
       </div>
     </section>
   );

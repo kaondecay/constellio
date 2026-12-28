@@ -11,11 +11,12 @@ import {
 import { ClientOnly } from "@tanstack/react-router";
 
 import { ConstellioGlobe } from "@/components/constellio/Globe";
+import { ArchiveButton } from "@/components/daily/ArchiveButton";
+import { ConstellioResult, HopLog } from "@/components/daily/ConstellioResult";
 import { Starfield } from "@/components/Starfield";
 import { CONSTELLIO, dailySeed, resolveGuess, suggestions } from "@/lib/constellio";
 import {
   constellioPuzzle,
-  constellioScore,
   constellioVisibleSet,
   hopCount,
   loadConstellioGame,
@@ -31,7 +32,6 @@ import {
   PuzzleTopBar,
   puzzlePrimary,
 } from "@/components/daily/PuzzleControls";
-import { ResultPlate, Trail, type ResultRow } from "@/components/daily/ResultPlate";
 import { StreakBadge } from "@/components/daily/StreakBadge";
 import { keepConstellioGame, useDailyAttemptSync } from "@/lib/dailyAttemptStore";
 import { useRecordDailyWin } from "@/lib/dailyStreakStore";
@@ -144,14 +144,6 @@ function Constellio() {
 
   const perfect = !!solvedPath && stepsTaken === optimalLen;
 
-  // Constellations guessed that ended up outside the connecting chain.
-  const unused = useMemo(() => {
-    if (!solvedPath) return [];
-    const inPath = new Set(solvedPath);
-    return chain.filter((c) => !inPath.has(c) && c !== puzzle.start && c !== puzzle.target);
-  }, [chain, solvedPath, puzzle.start, puzzle.target]);
-  // Scoring rules (incl. the one-time hint penalty) live in dailyGames.ts.
-  const score = useMemo(() => constellioScore(chain, puzzle, hintUsed), [chain, puzzle, hintUsed]);
   // The optimal path to *display* on the globe when the user wins non-optimally.
   // Centre the sky on today's starting constellation when the puzzle opens
   // (and when switching difficulty selects another puzzle).
@@ -246,6 +238,7 @@ function Constellio() {
     <div className="relative flex min-h-screen w-full flex-col overflow-hidden bg-background font-[family-name:var(--font-sans)] text-foreground">
       <Starfield />
       <PuzzleTopBar>
+        <ArchiveButton puzzle="constellio" difficulty={difficulty} onPlay={setDifficulty} />
         <HelpButton open={showHelp} onToggle={() => setShowHelp((s) => !s)} />
         <DifficultyToggle value={difficulty} onChange={setDifficulty} />
       </PuzzleTopBar>
@@ -327,57 +320,13 @@ function Constellio() {
         </div>
       </div>
 
-      {/* Hop log: every pick in order, numbered like an observing log. */}
-      <section
-        aria-label={t("game.log")}
+      <HopLog
+        chain={chain}
+        start={puzzle.start}
+        target={puzzle.target}
+        playing={status === "playing"}
         className="relative z-10 mx-auto mt-2 w-full max-w-4xl px-4 md:px-10"
-      >
-        <ol className="flex flex-wrap items-center justify-center gap-x-1 gap-y-2">
-          {chain.map((code, i) => {
-            const isStart = code === puzzle.start;
-            const isTarget = code === puzzle.target;
-            const latest = i === chain.length - 1 && i > 0 && status === "playing";
-            return (
-              <li key={`${code}-${i}`} className="inline-flex items-center gap-1">
-                <span
-                  className={`inline-flex items-baseline gap-2 rounded-full border px-3 py-1 backdrop-blur-sm ${
-                    latest
-                      ? "border-baby-blue/40 bg-baby-blue/[0.06]"
-                      : "border-white/[0.08] bg-white/[0.02]"
-                  }`}
-                >
-                  <span className={`${mono} text-[10.5px] text-muted-foreground/70 tabular-nums`}>
-                    {String(i).padStart(2, "0")}
-                  </span>
-                  <span
-                    className={`font-serif text-sm ${
-                      isStart
-                        ? "text-[color:var(--star-warm)]"
-                        : isTarget
-                          ? "text-[color:var(--star-cool)]"
-                          : "text-foreground/90"
-                    }`}
-                  >
-                    {CONSTELLIO.names[code]}
-                  </span>
-                </span>
-                {i < chain.length - 1 ? (
-                  <span aria-hidden="true" className="text-muted-foreground/50">
-                    ›
-                  </span>
-                ) : null}
-              </li>
-            );
-          })}
-        </ol>
-        {chain.length === 1 && status === "playing" ? (
-          <p
-            className={`mt-2 text-center ${mono} text-[10.5px] tracking-[0.12em] text-muted-foreground/60`}
-          >
-            {t("game.logEmpty")}
-          </p>
-        ) : null}
-      </section>
+      />
 
       {/* Play panel — pinned near the bottom of the screen. */}
       <div className="relative z-10 mx-auto mt-4 flex w-full max-w-2xl flex-col gap-3 px-4 pb-8 md:px-10">
@@ -537,16 +486,13 @@ function Constellio() {
             </div>
           </form>
         ) : (
-          <WinCard
-            optimal={optimalLen}
-            steps={stepsTaken}
-            chain={solvedPath ?? chain}
-            optimalChain={puzzle.optimal}
+          <ConstellioResult
+            chain={chain}
+            start={puzzle.start}
+            target={puzzle.target}
+            optimal={puzzle.optimal}
+            status={status}
             puzzleKey={key}
-            perfect={perfect}
-            unused={unused}
-            score={score}
-            forfeited={status === "forfeited"}
             hintUsed={hintUsed}
           />
         )}
@@ -554,96 +500,6 @@ function Constellio() {
 
       {showHelp && <ConstellioHelp onClose={closeHelp} />}
     </div>
-  );
-}
-
-function WinCard({
-  optimal,
-  steps,
-  chain,
-  optimalChain,
-  puzzleKey,
-  perfect,
-  unused,
-  score,
-  forfeited,
-  hintUsed,
-}: {
-  optimal: number;
-  steps: number;
-  chain: string[];
-  optimalChain: string[];
-  puzzleKey: string;
-  perfect: boolean;
-  unused: string[];
-  score: number;
-  forfeited: boolean;
-  hintUsed: boolean;
-}) {
-  const { t } = useI18n();
-  const hintNote = hintUsed ? ` (${t("hint.share")})` : "";
-  const share = forfeited
-    ? `Constellio ${puzzleKey} · DNF\n${t("win.solutionLabel")}: ${optimalChain.map((c) => CONSTELLIO.names[c]).join(" → ")}`
-    : perfect
-      ? `Constellio ${puzzleKey} · ${steps}/${optimal} ${t("win.hopsShare")} (${t("win.optimalShare")}) · ${score}/10${hintNote}\n${chain
-          .map((c) => CONSTELLIO.names[c])
-          .join(" → ")}`
-      : `Constellio ${puzzleKey} · ${steps}/${optimal} ${t("win.hopsShare")} · ${score}/10${hintNote}\n${chain
-          .map((c) => CONSTELLIO.names[c])
-          .join(
-            " → ",
-          )}\n${t("win.optimalLabel")}: ${optimalChain.map((c) => CONSTELLIO.names[c]).join(" → ")}`;
-  const name = (c: string) => CONSTELLIO.names[c];
-  const start = optimalChain[0];
-  const target = optimalChain[optimalChain.length - 1];
-  const rows: ResultRow[] = [];
-  if (forfeited) {
-    rows.push({ label: t("win.solutionLabel"), value: <Trail items={optimalChain.map(name)} /> });
-  } else {
-    rows.push({ label: t("result.path"), value: <Trail items={chain.map(name)} /> });
-    if (!perfect) {
-      rows.push({ label: t("win.optimalLabel"), value: <Trail items={optimalChain.map(name)} /> });
-    }
-    if (hintUsed) {
-      rows.push({
-        label: t("hint.result"),
-        value: <span className="font-serif text-base">{t("hint.resultPts")}</span>,
-      });
-    }
-    if (unused.length > 0) {
-      rows.push({
-        label: t("result.offPath"),
-        value: <span className="font-serif text-base">{unused.map(name).join(", ")}</span>,
-      });
-    }
-  }
-
-  return (
-    <ResultPlate
-      solved={!forfeited}
-      outcome={
-        forfeited
-          ? t("result.forfeited")
-          : perfect
-            ? `${t("result.solved")} · ${t("win.optimalPath")}`
-            : t("result.solved")
-      }
-      meta={puzzleKey}
-      title={name(target)}
-      titleClassName="font-serif tracking-normal text-[color:var(--star-cool)]"
-      caption={t("result.from", { name: name(start) })}
-      stats={[
-        { label: t("result.hops"), value: forfeited ? "—" : steps },
-        { label: t("win.optimalLabel"), value: optimal },
-        {
-          label: t("result.score"),
-          value: forfeited ? "—" : score,
-          note: forfeited ? undefined : "/10",
-        },
-      ]}
-      rows={rows}
-      share={share}
-    />
   );
 }
 
