@@ -30,7 +30,7 @@ function setState(next: State) {
 }
 
 /** The migration isn't applied yet: PostgREST knows no such table / function. */
-const notLive = (code: string) => ["PGRST205", "PGRST202", "42P01", "42883"].includes(code);
+export const notLive = (code: string) => ["PGRST205", "PGRST202", "42P01", "42883"].includes(code);
 
 function report(what: string, error: { code: string; message: string }) {
   if (!notLive(error.code)) console.error(`[streaks] could not ${what}`, error.message);

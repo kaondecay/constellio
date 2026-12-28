@@ -24,12 +24,12 @@ import {
   messierCounted,
   messierHintAvailable,
   messierOutOfGuesses,
-  saveMessierGame,
   separation,
   utcDayKey,
   type Difficulty,
   type MessierObject as M,
 } from "@/lib/dailyGames";
+import { keepMessierGame, useDailyAttemptSync } from "@/lib/dailyAttemptStore";
 import { useRecordDailyWin } from "@/lib/dailyStreakStore";
 import { useI18n } from "@/lib/i18n";
 import { canonicalUrl } from "@/lib/seo";
@@ -186,7 +186,7 @@ function MessierOfTheDay() {
     const sep = separation(m, answer);
     const next = [...guesses, { m, sep }];
     setGuesses(next);
-    saveMessierGame(difficulty, {
+    keepMessierGame(difficulty, {
       day: key,
       guesses: next.map((g) => g.m.n),
       forfeited: false,
@@ -202,7 +202,7 @@ function MessierOfTheDay() {
     if (hintUsed || !messierHintAvailable(difficulty, guesses.length)) return;
     setHintUsed(true);
     setLinesOn(true);
-    saveMessierGame(difficulty, {
+    keepMessierGame(difficulty, {
       day: key,
       guesses: guesses.map((g) => g.m.n),
       forfeited: false,
@@ -210,6 +210,7 @@ function MessierOfTheDay() {
     });
   }
 
+  useDailyAttemptSync();
   useRecordDailyWin("motd", key, status === "won");
 
   const revealed = status === "forfeited" || status === "failed";
@@ -392,7 +393,7 @@ function MessierOfTheDay() {
                   label={t("messier.forfeit")}
                   onConfirm={() => {
                     setStatus("forfeited");
-                    saveMessierGame(difficulty, {
+                    keepMessierGame(difficulty, {
                       day: key,
                       guesses: guesses.map((g) => g.m.n),
                       forfeited: true,

@@ -236,6 +236,19 @@ export function saveMessierGame(difficulty: Difficulty, game: MessierSave) {
   writeJson(messierKey(difficulty), game);
 }
 
+/**
+ * The UTC day of the game kept for one puzzle and difficulty, or null. It can
+ * be an earlier day: a save stays until the next game is saved over it.
+ */
+export function savedGameDay(
+  game: "constellio" | "messier",
+  difficulty: Difficulty,
+): string | null {
+  const key = game === "constellio" ? constellioKey(difficulty) : messierKey(difficulty);
+  const day = (readJson(key) as { day?: unknown } | null)?.day;
+  return typeof day === "string" && /^\d{4}-\d{2}-\d{2}$/.test(day) ? day : null;
+}
+
 // ---- Today's progress, for the hub -----------------------------------------
 
 /**

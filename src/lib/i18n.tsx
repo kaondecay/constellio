@@ -133,7 +133,7 @@ const en = {
   "daily.detail.guesses": "guesses",
   "daily.cta.resume": "Resume today's game",
   "daily.cta.review": "Review today's results",
-  "daily.local": "Progress is kept in this browser and resets with the sky.",
+  "daily.local": "Today's progress is kept in this browser and resets with the sky. If you're signed in, your attempts are also saved to your account.",
   "streak.done": "{game}: daily streak (UTC days): {n}. Today's puzzle is solved.",
   "streak.pending": "{game}: daily streak (UTC days): {n}. Today is still pending: solve Easy or Hard.",
 
@@ -332,7 +332,7 @@ const en = {
   "credits.title": "Credits",
   "credits.icons.title": "Icon Credits",
   "privacy.title": "Privacy Policy",
-  "privacy.updated": "Last updated: December 25, 2026",
+  "privacy.updated": "Last updated: December 28, 2026",
   "privacy.intro":
     "Constellio is a free astronomy platform built by students. This page explains, in plain words, what we store about you and why. In short: we keep only what the site needs to work, and we never sell your data.",
   "privacy.who.title": "Who runs Constellio",
@@ -350,12 +350,14 @@ const en = {
     "Your rated quiz rating and history: which questions you answered, whether you were right, how long you took and how your rating changed.",
   "privacy.account.solved": "The problems you mark as solved in the problem bank, with the date.",
   "privacy.account.streak": "The days on which you solved each daily puzzle, for your streak.",
+  "privacy.account.attempts":
+    "Your daily puzzle attempts, from your first guess or hint: the day and mode, your guesses, whether you used the hint, the status (unfinished, won, lost or forfeited), your score and a small copy of that day's answer. We keep them for future features that let you look back at past puzzles.",
   "privacy.account.meta": "Basic account records, such as when your account was created and when you last signed in.",
   "privacy.browser.title": "Stored in your browser",
   "privacy.browser.lead":
-    "We don't use advertising or tracking cookies, and we don't run analytics. A few things are saved in your browser's storage so the site remembers them. They stay on your device:",
+    "We don't use advertising or tracking cookies, and we don't run analytics. A few things are saved in your browser's storage so the site remembers them. Apart from what is listed above for signed-in players, they stay on your device:",
   "privacy.browser.lang": "Your language choice (English or Română).",
-  "privacy.browser.daily": "Your daily puzzle difficulty and today's game progress.",
+  "privacy.browser.daily": "Your daily puzzle difficulty and today's game progress. If you are signed out, this progress stays only in your browser; if you are signed in, your attempts are also saved to your account, and the browser notes which account they belong to.",
   "privacy.browser.session":
     "If you are signed in: your sign-in session, plus your rated quiz settings and progress in the current round.",
   "privacy.browser.salt":
@@ -366,7 +368,7 @@ const en = {
   "privacy.services.lead":
     "Constellio runs on a few services that handle data only to make the site work:",
   "privacy.services.supabase":
-    "Supabase: sign-in and our database (accounts, quiz ratings and solved problems).",
+    "Supabase: sign-in and our database (accounts, quiz ratings, solved problems and daily puzzle history).",
   "privacy.services.cloudflare":
     "Cloudflare: hosting and delivering the website. Like any web server, it processes your IP address and basic request details to serve pages and keep the site secure.",
   "privacy.services.google": "Google: only if you choose Sign in with Google.",
@@ -960,7 +962,7 @@ const ro: Record<TKey, string> = {
   "daily.detail.guesses": "încercări",
   "daily.cta.resume": "Continuă jocul de azi",
   "daily.cta.review": "Vezi rezultatele de azi",
-  "daily.local": "Progresul se păstrează în acest browser și se resetează odată cu cerul.",
+  "daily.local": "Progresul de azi se păstrează în acest browser și se resetează odată cu cerul. Dacă ești autentificat, încercările tale sunt salvate și în cont.",
   "streak.done": "{game}: serie zilnică (zile UTC): {n}. Puzzle-ul de azi este rezolvat.",
   "streak.pending": "{game}: serie zilnică (zile UTC): {n}. Azi nu este încă rezolvat: rezolvă modul Ușor sau Greu.",
 
@@ -1159,7 +1161,7 @@ const ro: Record<TKey, string> = {
   "credits.title": "Credite",
   "credits.icons.title": "Credite pictograme",
   "privacy.title": "Politica de confidențialitate",
-  "privacy.updated": "Ultima actualizare: 25 decembrie 2026",
+  "privacy.updated": "Ultima actualizare: 28 decembrie 2026",
   "privacy.intro":
     "Constellio este o platformă gratuită de astronomie, construită de elevi. Pagina aceasta explică, pe înțelesul tuturor, ce date păstrăm despre tine și de ce. Pe scurt: păstrăm doar ce e necesar ca site-ul să funcționeze și nu îți vindem niciodată datele.",
   "privacy.who.title": "Cine se ocupă de Constellio",
@@ -1177,12 +1179,14 @@ const ro: Record<TKey, string> = {
     "Ratingul și istoricul tău la quiz-ul cu rating: la ce întrebări ai răspuns, dacă ai răspuns corect, cât timp ți-a luat și cum s-a schimbat ratingul.",
   "privacy.account.solved": "Problemele pe care le marchezi ca rezolvate în banca de probleme, cu data.",
   "privacy.account.streak": "Zilele în care ai rezolvat fiecare puzzle zilnic, pentru seria ta.",
+  "privacy.account.attempts":
+    "Încercările tale la puzzle-urile zilnice, de la prima încercare sau primul indiciu: ziua și dificultatea, încercările făcute, dacă ai folosit indiciul, starea (neterminat, câștigat, pierdut sau abandonat), scorul și o mică copie a răspunsului din ziua respectivă. Le păstrăm pentru funcții viitoare cu care vei putea revedea puzzle-urile din trecut.",
   "privacy.account.meta": "Informații de bază despre cont, cum ar fi data creării și data ultimei conectări.",
   "privacy.browser.title": "Salvate în browserul tău",
   "privacy.browser.lead":
-    "Nu folosim cookie-uri de publicitate sau de urmărire și nu folosim servicii de analiză a traficului. Câteva lucruri sunt salvate în memoria browserului, ca site-ul să și le amintească. Ele rămân pe dispozitivul tău:",
+    "Nu folosim cookie-uri de publicitate sau de urmărire și nu folosim servicii de analiză a traficului. Câteva lucruri sunt salvate în memoria browserului, ca site-ul să și le amintească. În afară de ce e menționat mai sus pentru jucătorii autentificați, ele rămân pe dispozitivul tău:",
   "privacy.browser.lang": "Limba aleasă (English sau Română).",
-  "privacy.browser.daily": "Dificultatea aleasă la puzzle-urile zilnice și progresul jocului de azi.",
+  "privacy.browser.daily": "Dificultatea aleasă la puzzle-urile zilnice și progresul jocului de azi. Dacă nu ești autentificat, progresul rămâne doar în browserul tău; dacă ești autentificat, încercările sunt salvate și în contul tău, iar browserul reține cărui cont îi aparțin.",
   "privacy.browser.session":
     "Dacă ești autentificat: sesiunea de conectare, plus setările și progresul din runda curentă a quiz-ului cu rating.",
   "privacy.browser.salt":
@@ -1193,7 +1197,7 @@ const ro: Record<TKey, string> = {
   "privacy.services.lead":
     "Constellio folosește câteva servicii care prelucrează date doar ca site-ul să funcționeze:",
   "privacy.services.supabase":
-    "Supabase: autentificarea și baza noastră de date (conturi, ratinguri la quiz și probleme rezolvate).",
+    "Supabase: autentificarea și baza noastră de date (conturi, ratinguri la quiz, probleme rezolvate și istoricul puzzle-urilor zilnice).",
   "privacy.services.cloudflare":
     "Cloudflare: găzduirea și livrarea site-ului. Ca orice server web, prelucrează adresa ta IP și detalii de bază despre cereri, pentru a afișa paginile și a menține site-ul în siguranță.",
   "privacy.services.google": "Google: doar dacă alegi Conectare cu Google.",

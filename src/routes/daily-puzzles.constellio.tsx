@@ -20,7 +20,6 @@ import {
   hopCount,
   loadConstellioGame,
   pathThrough,
-  saveConstellioGame,
   type Difficulty,
 } from "@/lib/dailyGames";
 import {
@@ -34,6 +33,7 @@ import {
 } from "@/components/daily/PuzzleControls";
 import { ResultPlate, Trail, type ResultRow } from "@/components/daily/ResultPlate";
 import { StreakBadge } from "@/components/daily/StreakBadge";
+import { keepConstellioGame, useDailyAttemptSync } from "@/lib/dailyAttemptStore";
 import { useRecordDailyWin } from "@/lib/dailyStreakStore";
 import { useI18n } from "@/lib/i18n";
 import { canonicalUrl } from "@/lib/seo";
@@ -137,6 +137,7 @@ function Constellio() {
     if (status === "playing" && solvedPath) setStatus("won");
   }, [solvedPath, status]);
 
+  useDailyAttemptSync();
   // `solvedPath` too: right after a difficulty switch the status can still be
   // the other game's.
   useRecordDailyWin("constellio", daily.key, status === "won" && solvedPath !== null);
@@ -187,7 +188,7 @@ function Constellio() {
       }
     }
     setChain(next);
-    saveConstellioGame(difficulty, {
+    keepConstellioGame(difficulty, {
       day: daily.key,
       chain: next,
       forfeited: false,
@@ -498,7 +499,7 @@ function Constellio() {
                   label={t("game.forfeit")}
                   onConfirm={() => {
                     setStatus("forfeited");
-                    saveConstellioGame(difficulty, {
+                    keepConstellioGame(difficulty, {
                       day: daily.key,
                       chain,
                       forfeited: true,
@@ -517,7 +518,7 @@ function Constellio() {
                     if (hintUsed) return;
                     setHintUsed(true);
                     setLinesOn(true);
-                    saveConstellioGame(difficulty, {
+                    keepConstellioGame(difficulty, {
                       day: daily.key,
                       chain,
                       forfeited: false,

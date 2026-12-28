@@ -14,6 +14,52 @@ export type Database = {
   }
   public: {
     Tables: {
+      daily_puzzle_attempts: {
+        Row: {
+          completed_at: string | null
+          difficulty: string
+          guesses: Json
+          hints_used: number
+          puzzle_date: string
+          puzzle_type: string
+          score: number | null
+          started_at: string
+          status: string
+          target_snapshot: Json | null
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          completed_at?: string | null
+          difficulty: string
+          guesses?: Json
+          hints_used?: number
+          puzzle_date: string
+          puzzle_type: string
+          score?: number | null
+          started_at?: string
+          status?: string
+          target_snapshot?: Json | null
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          completed_at?: string | null
+          difficulty?: string
+          guesses?: Json
+          hints_used?: number
+          puzzle_date?: string
+          puzzle_type?: string
+          score?: number | null
+          started_at?: string
+          status?: string
+          target_snapshot?: Json | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       daily_puzzle_wins: {
         Row: {
           day: string
