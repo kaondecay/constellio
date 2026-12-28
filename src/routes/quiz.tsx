@@ -1,4 +1,4 @@
-import { createFileRoute, useCanGoBack, useNavigate, useRouter } from "@tanstack/react-router";
+import { createFileRoute, Link, useCanGoBack, useNavigate, useRouter } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { User } from "@supabase/supabase-js";
@@ -470,6 +470,17 @@ function SignIn() {
             className="transition-transform duration-200 group-hover:translate-x-0.5"
           />
         </button>
+        {mode !== "reset" ? (
+          // Pulls back part of the form's space-y so the notice sits with the button.
+          <p className="-mt-2! text-center text-xs leading-relaxed text-balance">
+            <Link
+              to="/privacy"
+              className={`inline-block rounded-sm py-1 text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline hover:decoration-white/30 focus-visible:text-foreground ${focusRing}`}
+            >
+              {t(mode === "up" ? "auth.privacyNotice" : "auth.privacyNoticeContinue")}
+            </Link>
+          </p>
+        ) : null}
       </form>
 
       {msg ? (
