@@ -1,6 +1,7 @@
-import { useNavigate, useRouterState } from "@tanstack/react-router";
+import { useNavigate } from "@tanstack/react-router";
 import { Check } from "lucide-react";
 
+import { useReturnTo } from "@/hooks/use-return-to";
 import { useI18n } from "@/lib/i18n";
 import { useProblemCompletions } from "@/lib/problemCompletions";
 
@@ -21,7 +22,7 @@ export function CompletionToggle({
 }) {
   const { t } = useI18n();
   const navigate = useNavigate();
-  const here = useRouterState({ select: (s) => s.location.href });
+  const returnTo = useReturnTo();
   const { ready, signedIn, isCompleted, toggle } = useProblemCompletions();
   const done = isCompleted(problemId);
 
@@ -38,7 +39,7 @@ export function CompletionToggle({
     e.stopPropagation();
     if (!ready) return;
     if (!signedIn) {
-      void navigate({ to: "/quiz", search: { next: here } });
+      void navigate({ to: "/quiz", search: { returnTo } });
       return;
     }
     void toggle(problemId);

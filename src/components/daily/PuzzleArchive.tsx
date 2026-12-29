@@ -19,6 +19,7 @@ import { GuessLog, MessierResult } from "@/components/daily/MessierResult";
 import { DifficultyToggle, puzzlePill, puzzlePrimary } from "@/components/daily/PuzzleControls";
 import { SkyPreview } from "@/components/daily/SkyPreview";
 import { useAuthUser } from "@/hooks/use-auth-user";
+import { useReturnTo } from "@/hooks/use-return-to";
 import { supabase } from "@/integrations/supabase/client";
 import {
   ARCHIVE_COLUMNS,
@@ -132,6 +133,7 @@ export default function PuzzleArchive({
 }) {
   const { t } = useI18n();
   const { user, ready } = useAuthUser();
+  const returnTo = useReturnTo();
   const today = useUtcToday();
   const dates = useDates();
   const [difficulty, setDifficulty] = useState<Difficulty>(
@@ -228,7 +230,7 @@ export default function PuzzleArchive({
           </p>
           <Link
             to="/quiz"
-            search={{ mode: "in", next: PATH[puzzle] }}
+            search={{ mode: "in", returnTo }}
             className={`${puzzlePrimary} mt-5`}
           >
             {t("cal.signIn.cta")}

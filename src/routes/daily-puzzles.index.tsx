@@ -5,6 +5,7 @@ import { useEffect, useState, type CSSProperties, type MouseEvent, type ReactNod
 import { ArchiveButton } from "@/components/daily/ArchiveButton";
 import { StreakBadge } from "@/components/daily/StreakBadge";
 import { PageShell } from "@/components/PageShell";
+import { SignedInReadout } from "@/components/SignedInAs";
 import { dailySeed } from "@/lib/constellio";
 import {
   DIFFICULTIES,
@@ -110,6 +111,14 @@ function DailyPuzzlesHub() {
       wide
     >
       <SkyRuler left={left} progress={progress} />
+
+      {/* Account: a quiet readout just under the countdown's rule. It hangs in
+          the gap from a zero-height anchor, so nothing moves when it appears. */}
+      <div className="relative mb-0">
+        <div className="absolute inset-x-0 top-1 flex h-8 -translate-y-1/2 items-center">
+          <SignedInReadout className="w-full" />
+        </div>
+      </div>
 
       {/*
         Two instruments side by side. Each plate is an 8-row subgrid of this

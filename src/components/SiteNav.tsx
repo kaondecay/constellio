@@ -6,6 +6,8 @@ import { CelestialMark } from "@/components/CelestialMark";
 import { GlobalSearch } from "@/components/GlobalSearch";
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Wordmark } from "@/components/Wordmark";
+import { useAuthUser } from "@/hooks/use-auth-user";
+import { useReturnTo } from "@/hooks/use-return-to";
 import { useI18n, type TKey } from "@/lib/i18n";
 import { OLYMPIADS, type Olympiad } from "@/lib/problems";
 
@@ -72,6 +74,24 @@ const LINKS: NavLink[] = [
   },
 ];
 
+/** Added to every /quiz link: `returnTo` while signed out, else nothing. */
+type QuizSearch = { returnTo?: string };
+
+/**
+ * The header's Quizzes links are also how a signed-out visitor reaches the
+ * sign-in form, so they remember the page to come back to. Never when signed
+ * in: /quiz would bounce straight back.
+ */
+function useQuizSearch(): QuizSearch {
+  const { user, ready } = useAuthUser();
+  const returnTo = useReturnTo();
+  return ready && !user && returnTo ? { returnTo } : {};
+}
+
+function searchFor(to: string, search: Record<string, string> | undefined, quiz: QuizSearch) {
+  return to === "/quiz" ? { ...search, ...quiz } : search;
+}
+
 /** Brand emblem used by the nav (kept as a named export for older imports). */
 export function StarMark({ className = "h-7 w-7" }: { className?: string }) {
   return <CelestialMark className={`mark-glow shrink-0 text-primary ${className}`} />;
@@ -132,11 +152,12 @@ function blurActive() {
 }
 
 /** A header link whose sub-links appear on hover or keyboard focus. */
-function DesktopItem({ item }: { item: NavLink }) {
+function DesktopItem({ item, quiz }: { item: NavLink; quiz: QuizSearch }) {
   const { t } = useI18n();
   const top = (
     <Link
       to={item.to}
+      search={searchFor(item.to, undefined, quiz)}
       activeProps={{
         className:
           "text-foreground after:absolute after:inset-x-2 after:-bottom-[13px] after:h-px after:bg-primary/80 xl:after:inset-x-3",
@@ -172,7 +193,7 @@ function DesktopItem({ item }: { item: NavLink }) {
             <li key={sub.key}>
               <Link
                 to={sub.to}
-                search={sub.search}
+                search={searchFor(sub.to, sub.search, quiz)}
                 hash={sub.hash}
                 onClick={blurActive}
                 activeOptions={{ includeSearch: true, includeHash: Boolean(sub.hash) }}
@@ -191,7 +212,7 @@ function DesktopItem({ item }: { item: NavLink }) {
 }
 
 /** The drawer below lg: top-level pages, each sub-list behind its own chevron. */
-function MobileMenu() {
+function MobileMenu({ quiz }: { quiz: QuizSearch }) {
   const { t } = useI18n();
   const [expanded, setExpanded] = useState<string[]>([]);
   const toggle = (to: string) =>
@@ -225,6 +246,7 @@ function MobileMenu() {
                   <SheetClose asChild>
                     <Link
                       to={l.to}
+                      search={searchFor(l.to, undefined, quiz)}
                       activeOptions={{ exact: l.to === "/" }}
                       activeProps={{ className: "text-primary" }}
                       inactiveProps={{ className: "text-muted-foreground" }}
@@ -260,7 +282,7 @@ function MobileMenu() {
                         <SheetClose asChild>
                           <Link
                             to={sub.to}
-                            search={sub.search}
+                            search={searchFor(sub.to, sub.search, quiz)}
                             hash={sub.hash}
                             activeOptions={{ includeSearch: true, includeHash: Boolean(sub.hash) }}
                             activeProps={{ className: "text-primary" }}
@@ -285,6 +307,7 @@ function MobileMenu() {
 
 export function SiteNav() {
   const isHome = useRouterState({ select: (s) => s.location.pathname === "/" });
+  const quiz = useQuizSearch();
 
   return (
     // One bar everywhere. On home it floats over the starry hero below lg (logo,
@@ -308,7 +331,7 @@ export function SiteNav() {
           <Brand />
           <nav className="hidden items-center lg:-ml-2 lg:flex xl:-ml-3 xl:gap-1" aria-label="Main">
             {LINKS.map((l) => (
-              <DesktopItem key={l.to} item={l} />
+              <DesktopItem key={l.to} item={l} quiz={quiz} />
             ))}
           </nav>
         </div>
@@ -317,7 +340,7 @@ export function SiteNav() {
           <GlobalSearch />
           <LanguageToggle />
           <div className="lg:hidden">
-            <MobileMenu />
+            <MobileMenu quiz={quiz} />
           </div>
         </div>
       </div>

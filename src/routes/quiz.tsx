@@ -5,6 +5,7 @@ import type { User } from "@supabase/supabase-js";
 import { ArrowRight, Check, ChevronLeft, Info, X } from "lucide-react";
 
 import { PageShell } from "@/components/PageShell";
+import { SignedInAs } from "@/components/SignedInAs";
 import { Starfield } from "@/components/Starfield";
 import { PracticeTest } from "@/components/quiz/PracticeTest";
 import {
@@ -23,6 +24,12 @@ import { AnswerRow, LanguageTag, OrbitMark, Readout, WithCode } from "@/componen
 import { MathText } from "@/components/problems/MathText";
 import { useQuizTimeLimit } from "@/hooks/use-quiz-time-limit";
 import { supabase } from "@/integrations/supabase/client";
+import {
+  clearReturnTo,
+  peekReturnTo,
+  rememberReturnTo,
+  sanitizeReturnTo,
+} from "@/lib/authRedirect";
 import { useI18n, type TKey } from "@/lib/i18n";
 import { forfeitQuestion, getNextQuestion, submitAnswer } from "@/lib/quiz.functions";
 import {
@@ -64,29 +71,27 @@ export const Route = createFileRoute("/quiz")({
     ],
   }),
   /**
-   * `?tab=rated` (or `practice`) opens the quiz on that tab. `?next=/path`
-   * (an in-site path) is where to go once signed in, e.g. back to a problem
-   * after clicking its completion circle while signed out. `?mode=up` opens
-   * the sign-in form on "Create an account" (the home page's account CTA);
-   * `?mode=in` opens it on "Sign in" (the default).
+   * `?tab=rated` (or `practice`) opens the quiz on that tab. `?returnTo=/path`
+   * (an in-site path) is where to go once signed in: the page whose link led
+   * here (see src/lib/authRedirect.ts). `?mode=up` opens the sign-in form on
+   * "Create an account" (the home page's account CTA); `?mode=in` opens it on
+   * "Sign in" (the default).
    */
   validateSearch: (
     search: Record<string, unknown>,
-  ): { tab?: Tab; next?: string; mode?: "up" | "in" } => ({
-    ...(search.tab === "rated" || search.tab === "practice" ? { tab: search.tab } : {}),
-    ...(safeNext(search.next) ? { next: safeNext(search.next) } : {}),
-    ...(search.mode === "up" || search.mode === "in" ? { mode: search.mode } : {}),
-  }),
+  ): { tab?: Tab; returnTo?: string; mode?: "up" | "in" } => {
+    // `next` is the old name, still in confirmation and reset emails already sent.
+    const returnTo = sanitizeReturnTo(search.returnTo ?? search.next);
+    return {
+      ...(search.tab === "rated" || search.tab === "practice" ? { tab: search.tab } : {}),
+      // Always set: the router lays this over the raw params, so leaving the
+      // key out would let a rejected value through.
+      returnTo: returnTo ?? undefined,
+      ...(search.mode === "up" || search.mode === "in" ? { mode: search.mode } : {}),
+    };
+  },
   component: QuizPage,
 });
-
-/** Only same-site paths ("/problem-bank/x"), never "//host" or "https://…". */
-function safeNext(value: unknown): string | undefined {
-  if (typeof value !== "string" || value.length > 500) return undefined;
-  if (!value.startsWith("/") || value.startsWith("//") || value.startsWith("/\\")) return undefined;
-  if (value === "/quiz" || value.startsWith("/quiz?")) return undefined;
-  return value;
-}
 
 type Question = {
   id: string;
@@ -108,17 +113,27 @@ const MODE_LABELS: Record<RatedMode, TKey> = {
 
 function QuizPage() {
   const { t } = useI18n();
-  const { next } = Route.useSearch();
+  const returnTo = sanitizeReturnTo(Route.useSearch().returnTo);
   const router = useRouter();
+  // Google comes back to a bare /quiz: the page to return to waits in storage.
+  const [stored] = useState(peekReturnTo);
   const [user, setUser] = useState<User | null>(null);
   const [ready, setReady] = useState(false);
   const [recovering, setRecovering] = useState(false);
 
-  // Signed in with somewhere to return to: go back there.
-  const leaving = Boolean(ready && user && next && !recovering);
+  // Signed in with somewhere to return to: go back there. `replace`, so Back
+  // doesn't land on the sign-in form.
+  const target = returnTo ?? stored;
+  const leaving = Boolean(ready && user && target && !recovering);
   useEffect(() => {
-    if (leaving && next) router.history.replace(next);
-  }, [leaving, next, router]);
+    if (leaving && target) void router.navigate({ href: target, replace: true });
+  }, [leaving, target, router]);
+
+  // The stored path is for one arrival only: once auth is known it has been
+  // used, or Google sign-in failed.
+  useEffect(() => {
+    if (ready) clearReturnTo();
+  }, [ready]);
 
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => {
@@ -143,7 +158,7 @@ function QuizPage() {
   if (!ready) return <main className="min-h-[calc(100vh-4rem)] bg-background" />;
   if (recovering && user) return <SetPassword onDone={() => setRecovering(false)} />;
   if (leaving) return <main className="min-h-[calc(100vh-4rem)] bg-background" />;
-  if (!user) return <SignIn />;
+  if (!user) return <SignIn returnTo={target ?? undefined} />;
 
   return (
     <PageShell eyebrow={t("quiz.eyebrow")} title={t("quiz.title")} intro={t("quiz.intro")}>
@@ -336,16 +351,16 @@ function SetPassword({ onDone }: { onDone: () => void }) {
 /** Messages are stored as keys (or raw server text) so they follow the language toggle. */
 type Message = { key: TKey } | { text: string };
 
-function SignIn() {
+function SignIn({ returnTo }: { returnTo: string | undefined }) {
   const { t } = useI18n();
-  const { next, mode: initialMode } = Route.useSearch();
+  const { mode: initialMode } = Route.useSearch();
   const [mode, setMode] = useState<"in" | "up" | "reset">(initialMode === "up" ? "up" : "in");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [msg, setMsg] = useState<Message | null>(null);
   const [busy, setBusy] = useState(false);
-  // Email links and Google come back to /quiz, which then forwards to `next`.
-  const returnPath = next ? `/quiz?next=${encodeURIComponent(next)}` : "/quiz";
+  // Email links come back to /quiz, which then forwards to `returnTo`.
+  const returnPath = returnTo ? `/quiz?returnTo=${encodeURIComponent(returnTo)}` : "/quiz";
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -378,12 +393,17 @@ function SignIn() {
   }
 
   async function google() {
-    // Redirects to Google; the return URL must be in Supabase Auth's redirect allow list.
+    // Redirects to Google; the return URL must be in Supabase Auth's redirect
+    // allow list, so it carries no query: `returnTo` waits in sessionStorage.
+    rememberReturnTo(returnTo);
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
-      options: { redirectTo: `${window.location.origin}${returnPath}` },
+      options: { redirectTo: `${window.location.origin}/quiz` },
     });
-    if (error) setMsg({ text: error.message });
+    if (error) {
+      clearReturnTo();
+      setMsg({ text: error.message });
+    }
   }
 
   const title =
@@ -521,24 +541,7 @@ function Quiz({ email, userId }: { email: string; userId: string }) {
   return (
     <div className="space-y-10">
       {/* Account: a quiet readout above the switch */}
-      <div className="-mt-2 flex flex-wrap items-center justify-end gap-x-3 gap-y-1">
-        <span
-          aria-hidden="true"
-          className="size-1.5 rounded-full bg-baby-blue/80"
-        />
-        <span className={`${mono} text-[10.5px] tracking-[0.2em] text-muted-foreground/80 uppercase`}>
-          {t("quiz.signedIn")}
-        </span>
-        <span
-          className={`hidden max-w-[16rem] truncate ${mono} text-[11px] text-foreground/70 sm:inline`}
-        >
-          {email}
-        </span>
-        <span aria-hidden="true" className="h-3.5 w-px bg-white/[0.12]" />
-        <button onClick={() => supabase.auth.signOut()} className={textBtn} title={email}>
-          {t("auth.signOut")}
-        </button>
-      </div>
+      <SignedInAs email={email} className="-mt-2" />
 
       {/* Mode switch: two instruments side by side; a Polar Blue rule slides
           under the active one. */}

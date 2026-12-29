@@ -1,15 +1,17 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
-import { createFileRoute, Link, notFound, useNavigate, useRouterState } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Check, ChevronLeft, ChevronRight, X } from "lucide-react";
 
 import { PageShell } from "@/components/PageShell";
+import { SignedInReadout } from "@/components/SignedInAs";
 import { ChoiceList } from "@/components/problems/ChoiceList";
 import { CompletionToggle } from "@/components/problems/CompletionToggle";
 import { MathInline, MathText } from "@/components/problems/MathText";
 import { problemChoices } from "@/lib/quizChoices";
 import { DifficultyStars } from "@/components/problems/Stars";
 import { recallListSearch, topicLabel } from "@/components/problems/bankContext";
+import { useReturnTo } from "@/hooks/use-return-to";
 import { contestStyle } from "@/lib/contestStyle";
 import { useI18n, type Lang, type TKey } from "@/lib/i18n";
 import {
@@ -320,6 +322,7 @@ function ProblemDetail() {
       titleClassName="text-foreground [overflow-wrap:anywhere]"
       titleSuffix={<CompletionToggle problemId={data.id} size="md" />}
       meta={meta}
+      account={<SignedInReadout />}
     >
       <div className="space-y-14 md:space-y-16">
         {/* Problem statement: open text on the sky, figures in a hairline frame */}
@@ -821,7 +824,7 @@ function CheckFeedback({
   completes?: boolean;
 }) {
   const { t, lang } = useI18n();
-  const here = useRouterState({ select: (s) => s.location.href });
+  const returnTo = useReturnTo();
   const tol = toleranceText(info, lang);
 
   if (state.kind === "correct") {
@@ -841,7 +844,7 @@ function CheckFeedback({
             ) : (
               <Link
                 to="/quiz"
-                search={{ next: here }}
+                search={{ returnTo }}
                 className="rounded-sm underline underline-offset-4 hover:text-foreground focus-visible:ring-2 focus-visible:ring-baby-blue focus-visible:outline-none"
               >
                 {t("pb.check.signIn")}

@@ -13,6 +13,7 @@ export function PageShell({
   titleSuffix,
   meta,
   lead,
+  account,
   wide = false,
   narrow = false,
   children,
@@ -34,6 +35,8 @@ export function PageShell({
   meta?: ReactNode;
   /** Above the eyebrow and title (e.g. a back link with prev/next). */
   lead?: ReactNode;
+  /** The signed-in readout: top right, in the page's top padding (no layout shift). */
+  account?: ReactNode;
   /** Use a wider (6xl) column, e.g. for card grids. */
   wide?: boolean;
   /** Use a reading (3xl) column, e.g. for a single problem. */
@@ -46,6 +49,11 @@ export function PageShell({
       <div
         className={`relative mx-auto w-full ${wide ? "max-w-6xl" : narrow ? "max-w-3xl" : "max-w-4xl"}`}
       >
+        {account ? (
+          <div className="absolute inset-x-0 bottom-full flex h-8 items-center justify-end md:h-10">
+            {account}
+          </div>
+        ) : null}
         {lead ? <div className="mb-8">{lead}</div> : null}
         {eyebrow ? <p className="eyebrow text-primary/80">{eyebrow}</p> : null}
         {titleAside ? (

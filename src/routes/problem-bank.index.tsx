@@ -4,6 +4,7 @@ import * as PopoverPrimitive from "@radix-ui/react-popover";
 import { Check, ChevronDown, RotateCcw, Search, Shuffle, Star, X } from "lucide-react";
 
 import { PageShell } from "@/components/PageShell";
+import { SignedInReadout } from "@/components/SignedInAs";
 import { CompletionToggle } from "@/components/problems/CompletionToggle";
 import { ContestBadge } from "@/components/problems/ContestBadge";
 import { DifficultyStars } from "@/components/problems/Stars";
@@ -274,7 +275,20 @@ function ProblemBank() {
   ];
 
   return (
-    <PageShell title={t("pb.title")} intro={t("pb.intro")} note={t("pb.note")} smallIntro>
+    <PageShell
+      title={t("pb.title")}
+      intro={t("pb.intro")}
+      note={t("pb.note")}
+      smallIntro
+    >
+      {/* Account: a quiet readout just above the filter strip. It hangs in the
+          gap over a zero-height anchor, so nothing moves when it appears. */}
+      <div className="relative mb-0">
+        <div className="absolute inset-x-0 bottom-0 flex h-8 items-center">
+          <SignedInReadout className="w-full" />
+        </div>
+      </div>
+
       {/* Filters: one instrument strip between hairlines. Menus float above
           the page, so opening one never pushes the list down. */}
       <div role="search" aria-label={t("pb.f.searchLabel")} className="border-y border-white/[0.08]">

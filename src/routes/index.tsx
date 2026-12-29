@@ -12,6 +12,7 @@ import {
 import { Starfield } from "@/components/Starfield";
 import { Wordmark } from "@/components/Wordmark";
 import { useAuthUser } from "@/hooks/use-auth-user";
+import { useReturnTo } from "@/hooks/use-return-to";
 import { useI18n } from "@/lib/i18n";
 import { canonicalUrl } from "@/lib/seo";
 
@@ -212,6 +213,7 @@ function AccountCta() {
   const { t } = useI18n();
   const { user, ready } = useAuthUser();
   const signedIn = ready && user !== null;
+  const returnTo = useReturnTo();
 
   return (
     <section
@@ -262,7 +264,12 @@ function AccountCta() {
           </Link>
         ) : (
           // Opens the form on "Create an account", not on "Welcome back".
-          <Link to="/quiz" search={{ mode: "up" }} className={goldPillLarge}>
+          <Link
+            to="/quiz"
+            // Not before `ready`: the server can't see a #hash in the address.
+            search={{ mode: "up", ...(ready ? { returnTo } : {}) }}
+            className={goldPillLarge}
+          >
             {t("home.account.cta")}
             <ArrowRight size={16} className="transition-transform group-hover:translate-x-0.5" />
           </Link>
