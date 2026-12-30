@@ -1,6 +1,6 @@
 ---
 id: ioaajr-22-01-8
-title: Grid 8. Spaceship to the Sun
+title: Spaceship to the Sun
 contest: IOAA-jr
 year: 2022
 round: Theory
@@ -12,7 +12,6 @@ answer: c
 
 ## Problem
 
-Grid 8. Spaceship to the Sun
 In a future program, NASA plans to launch a spacecraft, aimed directly at the Sun, without a human crew, to gather information, on its way to the Sun, both about all the inner planets and, in particular, about the Sun.
 They are known: the distance Earth Sun, $r_{ES}=1.5\cdot10^{11}$ m; the period of the Earth's rotation around the Sun, $T_{E}=3.15\cdot10^{7}$ s; the radius of the Sun, $R_{s}\approx\frac{r_{ES}}{200}.$
 If the launch of the spacecraft will be done in such a way that its motion relative to the Sun is a free fall, then the approximate duration of the Earth-Sun flight is:

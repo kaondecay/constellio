@@ -1,6 +1,6 @@
 ---
 id: ioaajr-22-01-1
-title: Grid 1. The stars observed with the telescope
+title: The stars observed with the telescope
 contest: IOAA-jr
 year: 2022
 round: Theory
@@ -12,7 +12,6 @@ answer: a
 
 ## Problem
 
-Grid 1. The stars observed with the telescope
 The diameter of the objective lens of a telescope, represented in the drawing in figure 1, is $D_{objective~telescope}=300$ mm, and the diameter of the pupil of the observer's eye is $D_{pupileye}=6mm$
 The degree of collection of light, coming from a star, due to this telescope, is:
 a) $g_{c}=2500;$ b) $g_{c}=1500;$ c) $g_{c}=1000;$ d) $g_{c}=3000.$

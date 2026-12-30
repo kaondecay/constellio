@@ -1,6 +1,6 @@
 ---
 id: ioaajr-22-01-4
-title: Grid 4. The Terrestrial Satellite
+title: The Terrestrial Satellite
 contest: IOAA-jr
 year: 2022
 round: Theory
@@ -12,7 +12,6 @@ answer: a
 
 ## Problem
 
-Grid 4. The Terrestrial Satellite
 A small satellite (a luminous sphere) that orbits the Earth, in an equatorial circular orbit at the altitude h, is photographed with a camera on the ground, the lens of which is a converging lens with focal length f. The photography is made when the satellite aligns with the camera and the center of the Earth.
 Given: the mass of the Earth, M; the constant of gravitational attraction, K. During the photographic exposure the proper rotation of the Earth is neglected.
 The length of the image on the photograph, after developing the photographic plate, placed in the focal plane of the objective lens, as indicated by the drawing in figure 1, if the exposure time of the camera was $\Delta t.$ knowing that the radius of the Earth is R, is given by the expression:

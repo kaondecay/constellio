@@ -1,6 +1,6 @@
 ---
 id: ioaajr-22-01-7
-title: Grid 7. Balls Suspended inside a Terrestrial Satellite
+title: Balls Suspended inside a Terrestrial Satellite
 contest: IOAA-jr
 year: 2022
 round: Theory
@@ -12,7 +12,6 @@ answer: a
 
 ## Problem
 
-Grid 7. Balls Suspended inside a Terrestrial Satellite
 An artificial satellite evolves around the Earth in a circular orbit with radius r, permanently maintaining the same orientation towards the Earth, as shown in the drawing in figure 1. Inside the satellite are suspended, by very light wires, four identical spherical balls, each with mass m, such that the balls (b) and (c) are symmetrical to the ball (a), the balls (a) and (d) are symetrical to the ball (c), and the difference of their distances to the center of the Earth is $\Delta r=2d.$
 Given: M the mass of the Earth; K- gravitational attraction constant.
 The tension in each suspension wire, is:

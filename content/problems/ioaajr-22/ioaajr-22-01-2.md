@@ -1,6 +1,6 @@
 ---
 id: ioaajr-22-01-2
-title: Grid 2. The Sun on the Horizon
+title: The Sun on the Horizon
 contest: IOAA-jr
 year: 2022
 round: Theory
@@ -12,7 +12,6 @@ answer: d
 
 ## Problem
 
-Grid 2. The Sun on the Horizon
 The astronomical refraction correction, $\rho_{r}$, has the minimum value, $\rho_{r,min}=0,$ when the star is at the zenith of the Earth's surface observer $(z=0;h=90^{0}),$ and the maximum value of the astronomical refraction correction, $\rho_{r,max}$, is made when the star, whose light passes through the Earth's atmosphere, to reach the Earth's surface observer. $(z=90^{0};h=0)$ is on the horizon when the star rises or sets
 It is known that, for an observer, atmospheric refraction raises the Sun in the moments of sunrise and sunset, that is, when it is below the horizon, at its limit, approximately, with an apparent disk.
 Knowing: the radius of the Sun, $R_{s}=6,96\cdot10^{5}$ km; the distance between the center of the Earth and the center of the Sun, $d=15\cdot10^{7}$ km, then :

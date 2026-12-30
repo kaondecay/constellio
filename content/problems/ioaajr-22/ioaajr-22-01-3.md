@@ -1,6 +1,6 @@
 ---
 id: ioaajr-22-01-3
-title: Grid 3. The third cosmic speed
+title: The third cosmic speed
 contest: IOAA-jr
 year: 2022
 round: Theory
@@ -12,7 +12,6 @@ answer: d (official solution; $42.42$ km/s is relative to the Sun, no option is 
 
 ## Problem
 
-Grid 3. The third cosmic speed
 $V_{0}\approx30\frac{km}{s}$
 Given: the speed of the Earth in its circular orbit around the Sun; the
 $v_{0}\approx7,9\frac{km}{s},$

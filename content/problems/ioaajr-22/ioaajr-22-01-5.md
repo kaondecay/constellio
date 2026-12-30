@@ -1,6 +1,6 @@
 ---
 id: ioaajr-22-01-5
-title: Grid 5. Andromeda Constellation Rotation
+title: Andromeda Constellation Rotation
 contest: IOAA-jr
 year: 2022
 round: Theory
@@ -12,7 +12,6 @@ answer: b
 
 ## Problem
 
-Grid 5. Andromeda Constellation Rotation
 Our galaxy and the constellation Andromeda can be observed with the help of a telescope whose mirror has a diameter of $D=6$ m.
 The following are known: the Earth - Andromeda distance, $R=1.42\cdot10^{11}R_{0}$, where $R_{0}$ is the radius of the Earth's circular orbit around the Sun; the mass of our Galaxy, $M_{G}=2.5\cdot10^{11}M_{0}$, where $M_{0}$ is the mass of the Sun; $T_{0}=1$ terrestrial year, the period of rotation of the Earth around the Sun; the mass of the constellation Andromeda, $M_{A}=3.6\cdot10^{11}M_{0}$
 Knowing that:

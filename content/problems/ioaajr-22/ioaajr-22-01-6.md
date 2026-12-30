@@ -1,6 +1,6 @@
 ---
 id: ioaajr-22-01-6
-title: Grid 6. The Sun as seen from Saturn
+title: The Sun as seen from Saturn
 contest: IOAA-jr
 year: 2022
 round: Theory
@@ -12,7 +12,6 @@ answer: a
 
 ## Problem
 
-Grid 6. The Sun as seen from Saturn
 It is known that: the distance Saturn - Sun is 9.54 times greater than the distance Earth - Sun; the angular diameter of the Sun's disk, seen from Earth, is 32'.
 The angular diameter of the Sun seen from Saturn, is:
 a) $\alpha_{Sun-Saturn}\approx0.001$ radiani; b) $\alpha_{Sun-Saturn}\approx0.002$ radiani;

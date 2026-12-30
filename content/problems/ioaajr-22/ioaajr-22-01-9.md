@@ -1,6 +1,6 @@
 ---
 id: ioaajr-22-01-9
-title: Grid 9. The Moon, seen on the way to the Moon
+title: The Moon, seen on the way to the Moon
 contest: IOAA-jr
 year: 2022
 round: Theory
@@ -12,7 +12,6 @@ answer: b
 
 ## Problem
 
-Grid 9. The Moon, seen on the way to the Moon
 The Moon, whose linear diameter is $d=3~436~km,$ at Earth in the distance $r_{0}=348~000~km,$ has the apparent magnitude $m_{0}=-12.7.$ The apparent magnitude of the Sun, seen from Earth, is $m_{s}=-26.84.$
 The distance, r, from the Moon, where a cosmonaut is, on the way of his spaceship to the Moon, the brightness of the Moon should be the same as the brightness of the Sun seen from Earth, is:
 a) $r\approx675.25~km;$ b) $r\approx568.88~km;$ c) $r\approx763.23~km;$ d) $r\approx837.44~km.$
