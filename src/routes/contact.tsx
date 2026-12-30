@@ -16,7 +16,7 @@ export const Route = createFileRoute("/contact")({
       {
         name: "description",
         content:
-          "Reach the Constellio team by email, Instagram or phone with questions, problem submissions, contest enquiries or corrections.",
+          "Reach the Constellio team by email or Instagram with questions, problem submissions, contest enquiries or corrections.",
       },
       { property: "og:title", content: "Contact · Constellio" },
       {
