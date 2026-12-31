@@ -46,7 +46,6 @@ export function chip(active: boolean) {
 /** One-line choice: options side by side in a hairline frame. */
 export const segmentTrack =
   "grid gap-0.5 rounded-[1.4rem] border border-white/[0.08] p-0.5 lg:rounded-full";
-export const segmentCount = `${mono} text-[10.5px] tabular-nums opacity-60`;
 
 /** An option in a one-line choice (40px on touch, 34px with its frame on desktop). */
 export function segment(on: boolean) {

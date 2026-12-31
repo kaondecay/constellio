@@ -72,7 +72,7 @@ export function SkyGymTrainer({ mode }: { mode: SkyGymMode }) {
         mode={mode}
         questions={phase.questions}
         result={phase.result}
-        timed={settings.timed}
+        timed={settings.minutes > 0}
         onRetryMissed={begin}
         onAgain={() => begin()}
         onSettings={toSetup}

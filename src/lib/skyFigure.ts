@@ -57,6 +57,12 @@ function magnitudeAt([ra, dec]: RaDec): number {
   return mag;
 }
 
+/** The stars of a figure: the distinct vertices of its lines. */
+export function figureVertices(codes: readonly string[]): RaDec[] {
+  const points = codes.flatMap((code) => CONSTELLATION_SHAPES.lines[code] ?? []).flat();
+  return [...new Map(points.map((p) => [p.join(), p])).values()];
+}
+
 export type SkyFigure = {
   /** SVG `points` strings. */
   lines: string[];
@@ -77,7 +83,7 @@ export function skyFigure(
   mark?: SkyPoint,
 ): SkyFigure {
   const strokes = codes.flatMap((code) => CONSTELLATION_SHAPES.lines[code] ?? []);
-  const vertices = [...new Map(strokes.flat().map((p) => [p.join(), p])).values()];
+  const vertices = figureVertices(codes);
   const all: RaDec[] = mark ? [...vertices, [mark.ra, mark.dec]] : vertices;
   const project = stereographic(middle(all));
   const flat = all.map(([ra, dec]) => project(ra, dec));

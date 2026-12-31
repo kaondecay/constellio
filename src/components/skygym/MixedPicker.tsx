@@ -1,7 +1,8 @@
 import { Check, Search } from "lucide-react";
 import { useId, useMemo, useState } from "react";
 
-import { chip, focusRing, linkBtn, mono, segment, segmentTrack } from "@/components/quiz/styles";
+import { Segmented } from "@/components/launcher/controls";
+import { chip, focusRing, linkBtn, mono } from "@/components/quiz/styles";
 import { useGymText } from "@/components/skygym/text";
 import { TIER_COLOR } from "@/components/skygym/TierBadge";
 import { SKY_GYM_TIERS, tierAdds, type SkyGymMode } from "@/data/skyGymTiers";
@@ -53,14 +54,12 @@ export function MixedPicker({
     .filter((g) => g.items.length);
 
   return (
-    <section aria-label={tm("mixed.list")} className="mt-3">
+    <section aria-label={tm("mixed.list")} className="mt-4 border-t border-white/[0.06] pt-3">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
         <p
           aria-live="polite"
-          className={`rounded-full border px-3 py-1 ${mono} text-xs tabular-nums ${
-            picked.length
-              ? "border-baby-blue/40 bg-baby-blue/[0.08] text-baby-blue"
-              : "border-white/[0.1] text-muted-foreground"
+          className={`${mono} text-xs tabular-nums ${
+            picked.length ? "text-baby-blue" : "text-muted-foreground"
           }`}
         >
           {t("gym.mixed.selected", { n: picked.length })}
@@ -86,11 +85,7 @@ export function MixedPicker({
         )}
       </div>
 
-      <div
-        role="group"
-        aria-label={t("gym.mixed.tiers")}
-        className="mt-2 flex flex-wrap gap-1.5"
-      >
+      <div role="group" aria-label={t("gym.mixed.tiers")} className="mt-2 flex flex-wrap gap-1.5">
         {SKY_GYM_TIERS.map((tier) => {
           const items = tierAdds(mode, tier);
           const n = items.filter((item) => checked.has(item)).length;
@@ -101,7 +96,7 @@ export function MixedPicker({
               type="button"
               aria-pressed={all ? true : n ? "mixed" : false}
               onClick={() => toggle(items, !all)}
-              className={`${chip(all)} text-[13px]`}
+              className={`${chip(all)} !rounded-md text-[13px]`}
             >
               <span
                 aria-hidden="true"
@@ -109,7 +104,7 @@ export function MixedPicker({
                 style={{ backgroundColor: TIER_COLOR[tier], opacity: n ? 1 : 0.4 }}
               />
               {t(`pb.diff.${tier}`)}
-              <span className={`${mono} text-[10.5px] tabular-nums opacity-70`}>
+              <span className={`${mono} text-[10.5px] tabular-nums`}>
                 {n}/{items.length}
               </span>
             </button>
@@ -135,26 +130,19 @@ export function MixedPicker({
             className="min-h-11 w-full border-0 border-b border-white/[0.14] bg-transparent py-1.5 pr-0 pl-7 text-base text-ellipsis text-foreground transition placeholder:text-muted-foreground/70 focus:border-baby-blue/70 focus:ring-0 focus:outline-none sm:text-sm lg:min-h-9"
           />
         </div>
-        <div
-          role="group"
-          aria-label={t("gym.mixed.order")}
-          className={`w-full grid-cols-2 sm:w-52 ${segmentTrack}`}
-        >
-          {[false, true].map((v) => (
-            <button
-              key={String(v)}
-              type="button"
-              aria-pressed={flat === v}
-              onClick={() => setFlat(v)}
-              className={segment(flat === v)}
-            >
-              {v ? tm("mixed.flat") : t("gym.mixed.byTier")}
-            </button>
-          ))}
-        </div>
+        <Segmented
+          className="w-full sm:w-56"
+          label={t("gym.mixed.order")}
+          value={flat}
+          onChange={setFlat}
+          options={[
+            { value: false, label: t("gym.mixed.byTier") },
+            { value: true, label: tm("mixed.flat") },
+          ]}
+        />
       </div>
 
-      <div className="scroll-dark mt-3 max-h-[min(24rem,55svh)] overflow-y-auto rounded-xl border border-white/[0.08] px-2 pb-2">
+      <div className="scroll-dark mt-3 max-h-[min(24rem,55svh)] overflow-y-auto border-t border-white/[0.08] px-2 pb-2">
         {shown.map(({ tier, items }) => (
           <div
             key={tier ?? "all"}
@@ -203,7 +191,7 @@ export function MixedPicker({
                       </span>
                       <span className={`w-9 shrink-0 ${mono} tabular-nums`}>{item}</span>
                       <span
-                        className={`min-w-0 opacity-80 ${messier ? "truncate" : "leading-snug"}`}
+                        className={`min-w-0 opacity-90 ${messier ? "truncate" : "leading-snug"}`}
                         title={describe(item)}
                       >
                         {describe(item)}
@@ -216,9 +204,7 @@ export function MixedPicker({
           </div>
         ))}
         {shown.length ? null : (
-          <p className="px-2 pt-4 pb-2 text-[13px] text-muted-foreground">
-            {tm("mixed.noMatch")}
-          </p>
+          <p className="px-2 pt-4 pb-2 text-[13px] text-muted-foreground">{tm("mixed.noMatch")}</p>
         )}
       </div>
     </section>

@@ -22,6 +22,7 @@ import { useGymText } from "@/components/skygym/text";
 import type { FinishedRound } from "@/components/skygym/Trainer";
 import { Starfield } from "@/components/Starfield";
 import type { SkyGymMode } from "@/data/skyGymTiers";
+import { countdownSeconds } from "@/lib/launcher";
 import { formatClock, outcomeOf, type Question, type Reply } from "@/lib/skyGym";
 import { itemSeparation } from "@/lib/skyGymCatalog";
 import { CLOSEST, closeUp, WIDE } from "@/lib/skyGymReview";
@@ -63,7 +64,7 @@ export function Round({
   const [openedAt, setOpenedAt] = useState(() => Date.now());
   const [now, setNow] = useState(openedAt);
   const elapsed = (spent + (answered ? 0 : Math.max(0, now - openedAt))) / 1000;
-  const limit = settings.timed ? settings.minutes * 60 : null;
+  const limit = countdownSeconds(settings.minutes);
   const remaining = limit === null ? null : Math.max(0, limit - elapsed);
   const timing = limit !== null && !answered;
   useEffect(() => {

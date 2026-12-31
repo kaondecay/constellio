@@ -309,6 +309,74 @@
   }
 }
 
+/*
+ * Session launcher (components/launcher): the setup screens of the Practice
+ * Test and Sky Gym. No surfaces: sections lie open on the sky between
+ * hairlines. A resting option has only a thin rule on its left, like an
+ * answer row; the chosen one gets the site's flat Polar Blue outline and tint.
+ */
+@utility console-tile {
+  position: relative;
+  border: 1px solid transparent;
+  transition:
+    background-color 180ms,
+    color 180ms;
+  &::before {
+    content: "";
+    position: absolute;
+    inset-block: 0.5rem;
+    left: -1px;
+    width: 1px;
+    background: oklch(1 0 0 / 0.12);
+    transition: background-color 180ms;
+  }
+  &:hover:not(:disabled) {
+    background-color: oklch(1 0 0 / 0.025);
+  }
+  &:hover:not(:disabled)::before {
+    background: oklch(0.86 0.07 227 / 0.5);
+  }
+  &[aria-pressed="true"]::before {
+    opacity: 0;
+  }
+}
+
+/* What is chosen: a hairline and a whisper of tint, both flat. */
+@utility console-lit {
+  border: 1px solid oklch(0.86 0.07 227 / 0.45);
+  background-color: oklch(0.86 0.07 227 / 0.07);
+}
+
+/* Panels settle in one after the other (--i is their place in the order). */
+@keyframes console-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+.console-in {
+  animation: console-in 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  animation-delay: calc(var(--i, 0) * 55ms);
+}
+
+/* A number field with its own − and + beside it: no native arrows. */
+.no-spin {
+  appearance: textfield;
+}
+.no-spin::-webkit-inner-spin-button,
+.no-spin::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .console,
+  .console * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
 @utility eyebrow {
   font-family: var(--font-mono);
   font-size: 11px;
