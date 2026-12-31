@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { ArrowLeft, ArrowRight, Check, ChevronDown, Minus, X } from "lucide-react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 import { MathInline, MathText } from "@/components/problems/MathText";
 import {
@@ -216,6 +216,13 @@ function Running({
     return () => window.removeEventListener("keydown", onKey);
   }, [n]);
 
+  // Every question (the first one too) opens at the top of the test, right
+  // under the nav, not wherever the last one was scrolled to. The section is
+  // the anchor: the bar inside it is sticky, so its own position can't tell.
+  useLayoutEffect(() => {
+    sectionRef.current?.scrollIntoView({ block: "start", behavior: "instant" });
+  }, [index]);
+
   const q = test.questions[index];
   const v = shownVersion(q, test.lang);
 
@@ -231,7 +238,8 @@ function Running({
   const progress = limit ? Math.min(1, elapsed / limit) : n ? answered / n : 0;
 
   return (
-    <section ref={sectionRef} className="space-y-8">
+    // scroll-mt-16: the nav's height, same as the bar's top-16.
+    <section ref={sectionRef} className="scroll-mt-16 space-y-8">
       {/* Instrument bar: stays under the nav while the student scrolls a long question. */}
       <div className="sticky top-16 z-20 -mx-4 border-b border-white/[0.08] bg-background/80 px-4 py-4 backdrop-blur-md md:-mx-8 md:px-8">
         <div className="flex items-end justify-between gap-4">

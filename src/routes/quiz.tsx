@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useCanGoBack, useNavigate, useRouter } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { User } from "@supabase/supabase-js";
 import { ArrowRight, Check, ChevronLeft, Info, X } from "lucide-react";
 
@@ -764,6 +764,15 @@ function RatedQuiz({ userId }: { userId: string }) {
     load(false);
   }, [load]);
 
+  // Start and Next open the new question right under the nav, not wherever the
+  // last one was scrolled to: once as loading begins, again when the question
+  // is in. Restoring an open question (page load, category switch) stays put.
+  const frameRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (question === null || !lastDealRef.current) return;
+    frameRef.current?.scrollIntoView({ block: "start", behavior: "instant" });
+  }, [question]);
+
   useEffect(() => {
     if (!question || result) return;
     const timer = setInterval(() => setNow(Date.now()), 250);
@@ -954,146 +963,154 @@ function RatedQuiz({ userId }: { userId: string }) {
         </p>
       ) : null}
 
-      {loadFailed ? (
-        <button onClick={() => load(lastDealRef.current)} className={btnGhost}>
-          {t("rated.tryAgain")}
-        </button>
-      ) : question === undefined ? (
-        <p
-          className={`${mono} text-[11px] tracking-[0.2em] text-muted-foreground uppercase motion-safe:animate-pulse`}
-        >
-          {t("rated.loading")}
-        </p>
-      ) : question === null ? (
-        <div className="flex flex-col gap-6 py-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex max-w-xl items-start gap-4">
-            <OrbitMark className="mt-0.5" />
-            <p className="text-[15px] leading-relaxed text-muted-foreground">
-              {empty ? t("rated.empty") : t("rated.startLead")}
-            </p>
-          </div>
-          <button onClick={() => dealOrEnd(true)} className={`${btnPrimary} shrink-0 self-start sm:self-auto`}>
-            {t("rated.start")}
-            <ArrowRight
-              size={15}
-              aria-hidden="true"
-              className="transition-transform duration-200 group-hover:translate-x-0.5"
-            />
+      {/* scroll-mt-16: the nav's height. The padding keeps the clock off the nav's
+          edge when scrolled there; the negative margin cancels it in the layout. */}
+      <div ref={frameRef} className="-mt-4 scroll-mt-16 pt-4">
+        {loadFailed ? (
+          <button onClick={() => load(lastDealRef.current)} className={btnGhost}>
+            {t("rated.tryAgain")}
           </button>
-        </div>
-      ) : (
-        <article
-          key={question.id}
-          className="animate-in fade-in-0 slide-in-from-top-1 duration-300 ease-out motion-reduce:animate-none"
-        >
-          {/* Instrument line: category and question rating; the clock on the right */}
-          <div className="flex items-end justify-between gap-4 border-b border-white/[0.06] pb-4">
-            <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
-              <span className={monoLabel}>
-                {question.category === "short-problems" ? t("rated.cat.sp") : t("rated.cat.gk")}
-              </span>
-              <span aria-hidden="true" className="h-3.5 w-px bg-white/[0.12]" />
-              <span className={`${mono} text-[11px] tracking-[0.14em] text-muted-foreground uppercase tabular-nums`}>
-                {t("rated.rating", { n: result ? result.questionRating : question.rating })}
-              </span>
-              <LanguageTag lang={shown.lang} />
-            </p>
-            <div className="text-right">
-              <p className={monoLabel}>{t("rated.time")}</p>
-              <p
-                role="timer"
-                aria-live="off"
-                className={`mt-1 ${mono} text-2xl text-baby-blue tabular-nums`}
-              >
-                {formatTime(seconds)}
+        ) : question === undefined ? (
+          // While a dealt question loads, a screenful of height keeps the page
+          // from shrinking, which would pull the scroll position back up.
+          <p
+            className={`${mono} text-[11px] tracking-[0.2em] text-muted-foreground uppercase motion-safe:animate-pulse ${
+              lastDealRef.current ? "min-h-[calc(100svh-4rem)]" : ""
+            }`}
+          >
+            {t("rated.loading")}
+          </p>
+        ) : question === null ? (
+          <div className="flex flex-col gap-6 py-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex max-w-xl items-start gap-4">
+              <OrbitMark className="mt-0.5" />
+              <p className="text-[15px] leading-relaxed text-muted-foreground">
+                {empty ? t("rated.empty") : t("rated.startLead")}
               </p>
             </div>
-          </div>
-          {!result && shown.lang !== lang ? (
-            <p role="status" className="mt-4 text-[13px] leading-relaxed text-muted-foreground">
-              {t("rated.langLocked")}
-            </p>
-          ) : null}
-          <MathText
-            text={shown.text}
-            className="mt-6 text-[16px] leading-[1.8] text-foreground/90 [&_.katex]:text-[1.04em] [&_.katex-display]:my-6 [&_img]:mx-auto [&_img]:my-6 [&_img]:rounded-xl [&_img]:border [&_img]:border-white/[0.08] [&_img]:bg-white/[0.02] [&_img]:p-2"
-          />
-          <ol className="mt-8 border-t border-white/[0.06]">
-            {shown.choices.map((c, i) => {
-              const state: ChoiceState =
-                result && i === result.answer
-                  ? "answer"
-                  : result && i === picked && !result.correct
-                    ? "wrong"
-                    : picked === i
-                      ? "picked"
-                      : "idle";
-              return (
-                <AnswerRow
-                  key={i}
-                  index={i}
-                  text={c}
-                  state={state}
-                  interactive
-                  pressed={picked === i}
-                  disabled={picked !== null}
-                  onClick={() => answer(i)}
-                />
-              );
-            })}
-          </ol>
-          {result ? (
-            <div className="mt-6 flex flex-col gap-5 animate-in fade-in-0 duration-300 motion-reduce:animate-none sm:flex-row sm:items-center sm:justify-between">
-              <div role="status" className="flex flex-wrap items-center gap-x-5 gap-y-2">
-                <span
-                  className={`inline-flex items-center gap-2 text-[15px] font-medium ${
-                    result.correct ? RIGHT : WRONG
-                  }`}
-                >
-                  {result.correct ? (
-                    <Check size={16} strokeWidth={2.5} aria-hidden="true" />
-                  ) : (
-                    <X size={16} strokeWidth={2.5} aria-hidden="true" />
-                  )}
-                  {result.correct ? t("rated.correct") : t("rated.wrong")}
-                </span>
-                <span className={`flex items-center gap-4 ${mono} text-[12px] tabular-nums`}>
-                  <span>
-                    <span className="mr-1.5 text-[10.5px] tracking-[0.18em] text-muted-foreground uppercase">
-                      {t("rated.you")}
-                    </span>
-                    <span className={deltaTone(result.userDelta)}>{fmt(result.userDelta)}</span>
-                  </span>
-                  <span>
-                    <span className="mr-1.5 text-[10.5px] tracking-[0.18em] text-muted-foreground uppercase">
-                      {t("rated.question")}
-                    </span>
-                    <span className="text-muted-foreground">{fmt(result.questionDelta)}</span>
-                  </span>
-                </span>
-              </div>
-              <button onClick={() => dealOrEnd(false)} className={`${btnPrimary} self-start sm:self-auto`}>
-                {t("rated.next")}
-                <ArrowRight
-                  size={15}
-                  aria-hidden="true"
-                  className="transition-transform duration-200 group-hover:translate-x-0.5"
-                />
-              </button>
-            </div>
-          ) : null}
-          <div className="mt-8 border-t border-white/[0.08] pt-5">
-            <button
-              type="button"
-              onClick={() => void endQuiz("manual")}
-              disabled={ending || (picked !== null && !result)}
-              className={textBtn}
-            >
-              {t("quiz.end")}
+            <button onClick={() => dealOrEnd(true)} className={`${btnPrimary} shrink-0 self-start sm:self-auto`}>
+              {t("rated.start")}
+              <ArrowRight
+                size={15}
+                aria-hidden="true"
+                className="transition-transform duration-200 group-hover:translate-x-0.5"
+              />
             </button>
           </div>
-        </article>
-      )}
+        ) : (
+          <article
+            key={question.id}
+            className="animate-in fade-in-0 slide-in-from-top-1 duration-300 ease-out motion-reduce:animate-none"
+          >
+            {/* Instrument line: category and question rating; the clock on the right */}
+            <div className="flex items-end justify-between gap-4 border-b border-white/[0.06] pb-4">
+              <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <span className={monoLabel}>
+                  {question.category === "short-problems" ? t("rated.cat.sp") : t("rated.cat.gk")}
+                </span>
+                <span aria-hidden="true" className="h-3.5 w-px bg-white/[0.12]" />
+                <span className={`${mono} text-[11px] tracking-[0.14em] text-muted-foreground uppercase tabular-nums`}>
+                  {t("rated.rating", { n: result ? result.questionRating : question.rating })}
+                </span>
+                <LanguageTag lang={shown.lang} />
+              </p>
+              <div className="text-right">
+                <p className={monoLabel}>{t("rated.time")}</p>
+                <p
+                  role="timer"
+                  aria-live="off"
+                  className={`mt-1 ${mono} text-2xl text-baby-blue tabular-nums`}
+                >
+                  {formatTime(seconds)}
+                </p>
+              </div>
+            </div>
+            {!result && shown.lang !== lang ? (
+              <p role="status" className="mt-4 text-[13px] leading-relaxed text-muted-foreground">
+                {t("rated.langLocked")}
+              </p>
+            ) : null}
+            <MathText
+              text={shown.text}
+              className="mt-6 text-[16px] leading-[1.8] text-foreground/90 [&_.katex]:text-[1.04em] [&_.katex-display]:my-6 [&_img]:mx-auto [&_img]:my-6 [&_img]:rounded-xl [&_img]:border [&_img]:border-white/[0.08] [&_img]:bg-white/[0.02] [&_img]:p-2"
+            />
+            <ol className="mt-8 border-t border-white/[0.06]">
+              {shown.choices.map((c, i) => {
+                const state: ChoiceState =
+                  result && i === result.answer
+                    ? "answer"
+                    : result && i === picked && !result.correct
+                      ? "wrong"
+                      : picked === i
+                        ? "picked"
+                        : "idle";
+                return (
+                  <AnswerRow
+                    key={i}
+                    index={i}
+                    text={c}
+                    state={state}
+                    interactive
+                    pressed={picked === i}
+                    disabled={picked !== null}
+                    onClick={() => answer(i)}
+                  />
+                );
+              })}
+            </ol>
+            {result ? (
+              <div className="mt-6 flex flex-col gap-5 animate-in fade-in-0 duration-300 motion-reduce:animate-none sm:flex-row sm:items-center sm:justify-between">
+                <div role="status" className="flex flex-wrap items-center gap-x-5 gap-y-2">
+                  <span
+                    className={`inline-flex items-center gap-2 text-[15px] font-medium ${
+                      result.correct ? RIGHT : WRONG
+                    }`}
+                  >
+                    {result.correct ? (
+                      <Check size={16} strokeWidth={2.5} aria-hidden="true" />
+                    ) : (
+                      <X size={16} strokeWidth={2.5} aria-hidden="true" />
+                    )}
+                    {result.correct ? t("rated.correct") : t("rated.wrong")}
+                  </span>
+                  <span className={`flex items-center gap-4 ${mono} text-[12px] tabular-nums`}>
+                    <span>
+                      <span className="mr-1.5 text-[10.5px] tracking-[0.18em] text-muted-foreground uppercase">
+                        {t("rated.you")}
+                      </span>
+                      <span className={deltaTone(result.userDelta)}>{fmt(result.userDelta)}</span>
+                    </span>
+                    <span>
+                      <span className="mr-1.5 text-[10.5px] tracking-[0.18em] text-muted-foreground uppercase">
+                        {t("rated.question")}
+                      </span>
+                      <span className="text-muted-foreground">{fmt(result.questionDelta)}</span>
+                    </span>
+                  </span>
+                </div>
+                <button onClick={() => dealOrEnd(false)} className={`${btnPrimary} self-start sm:self-auto`}>
+                  {t("rated.next")}
+                  <ArrowRight
+                    size={15}
+                    aria-hidden="true"
+                    className="transition-transform duration-200 group-hover:translate-x-0.5"
+                  />
+                </button>
+              </div>
+            ) : null}
+            <div className="mt-8 border-t border-white/[0.08] pt-5">
+              <button
+                type="button"
+                onClick={() => void endQuiz("manual")}
+                disabled={ending || (picked !== null && !result)}
+                className={textBtn}
+              >
+                {t("quiz.end")}
+              </button>
+            </div>
+          </article>
+        )}
+      </div>
     </div>
   );
 }
