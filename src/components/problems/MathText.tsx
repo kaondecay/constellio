@@ -10,14 +10,17 @@ import { normaliseImageSrc } from "@/lib/problemParse";
  * `![alt](/problems/figure.png)`. Blank lines start a new paragraph.
  */
 export function MathText({ text, className = "" }: { text: string; className?: string }) {
-  const html = useMemo(() => renderMathText(text), [text]);
+  // The whole object is memoized, not just the string: React 19 rewrites innerHTML
+  // whenever it gets a new one. Under a ticking quiz clock that replaced the nodes
+  // mid-press, and the browser dropped the click.
+  const html = useMemo(() => ({ __html: renderMathText(text) }), [text]);
   return (
     <div
       // `math-text` (src/styles.css) makes wide display equations scroll inside
       // their own strip with a thin dark scrollbar, never widening the page.
       // No common ligatures: Manrope draws "(c)" as "©", garbling part labels.
       className={`math-text max-w-full [font-variant-ligatures:no-common-ligatures] min-w-0 space-y-3 leading-relaxed [&_.katex-display]:my-4 [&_img]:mt-3 [&_img]:max-w-full [&_img]:rounded-xl [&_img]:border [&_img]:border-border/50 ${className}`}
-      dangerouslySetInnerHTML={{ __html: html }}
+      dangerouslySetInnerHTML={html}
     />
   );
 }
@@ -148,12 +151,13 @@ export function MathInline({
   className?: string;
   lang?: string;
 }) {
-  const html = useMemo(() => renderMath(text.replace(/\s*\n\s*/g, " ")), [text]);
+  // Memoized as an object, as in MathText.
+  const html = useMemo(() => ({ __html: renderMath(text.replace(/\s*\n\s*/g, " ")) }), [text]);
   return (
     <span
       lang={lang}
       className={`[font-variant-ligatures:no-common-ligatures] ${className}`}
-      dangerouslySetInnerHTML={{ __html: html }}
+      dangerouslySetInnerHTML={html}
     />
   );
 }
